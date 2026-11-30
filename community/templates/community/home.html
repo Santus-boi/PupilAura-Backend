@@ -514,6 +514,39 @@
         width: 100%;
     }
 }
+/* =====================================================
+   AI TUTOR — MOBILE BOTTOM NAVIGATION CLEARANCE
+===================================================== */
+
+@media (max-width: 600px) {
+
+    /* Keep the AI Tutor launcher above the bottom navigation */
+    .ai-tutor-launcher {
+        right: 14px;
+        bottom: calc(78px + env(safe-area-inset-bottom));
+        z-index: 10001;
+    }
+
+    /* Keep the AI chat panel above the bottom navigation */
+    .ai-tutor-panel {
+        right: 8px;
+        bottom: calc(78px + env(safe-area-inset-bottom));
+        z-index: 10002;
+
+        width: calc(100vw - 16px);
+        height: min(
+            650px,
+            calc(100dvh - 165px - env(safe-area-inset-bottom))
+        );
+        min-height: 280px;
+    }
+
+    /* Keep selected-text AI action above other mobile elements */
+    .ai-selection-button {
+        z-index: 10003;
+    }
+}
+
 </style>
 {% endblock %}
 
