@@ -38,12 +38,19 @@
             --radius-lg: 20px;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
-        html { scroll-behavior: smooth; }
+        html {
+            scroll-behavior: smooth;
+        }
 
         body {
             margin: 0;
+            width: 100%;
+            min-width: 0;
+            overflow-x: hidden;
             background: var(--page);
             color: var(--ink);
             font-family: "DM Sans", sans-serif;
@@ -52,9 +59,18 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        a { color: inherit; text-decoration: none; }
-        button, input, textarea { font: inherit; }
-        button { cursor: pointer; }
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input, textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
 
         /* =====================================================
            BRAND
@@ -68,9 +84,12 @@
             font: 800 21px "Plus Jakarta Sans", sans-serif;
             letter-spacing: -.7px;
             white-space: nowrap;
+            flex-shrink: 0;
         }
 
-        .pa-brand:hover { color: var(--ink); }
+        .pa-brand:hover {
+            color: var(--ink);
+        }
 
         .pa-brand-icon {
             width: 39px;
@@ -85,7 +104,9 @@
             box-shadow: 0 5px 13px #2563eb30;
         }
 
-        .pa-brand-name span { color: var(--primary); }
+        .pa-brand-name span {
+            color: var(--primary);
+        }
 
         /* =====================================================
            DASHBOARD SIDEBAR
@@ -113,6 +134,7 @@
 
         .pa-nav {
             flex: 1;
+            min-height: 0;
             overflow-y: auto;
             padding: 18px 14px;
         }
@@ -126,7 +148,9 @@
             text-transform: uppercase;
         }
 
-        .pa-nav-label:first-child { margin-top: 2px; }
+        .pa-nav-label:first-child {
+            margin-top: 2px;
+        }
 
         .pa-nav-link {
             position: relative;
@@ -172,9 +196,12 @@
             background: var(--primary);
         }
 
-        .pa-nav-link.logout { color: #dc2626; }
+        .pa-nav-link.logout {
+            color: #dc2626;
+        }
 
         .pa-sidebar-bottom {
+            flex-shrink: 0;
             padding: 14px;
             border-top: 1px solid var(--border);
         }
@@ -222,10 +249,12 @@
         }
 
         /* =====================================================
-           MAIN LAYOUT AND DASHBOARD TOPBAR
+           MAIN LAYOUT
         ===================================================== */
 
         .pa-main {
+            width: calc(100% - var(--sidebar-width));
+            min-width: 0;
             min-height: 100vh;
             margin-left: var(--sidebar-width);
             display: flex;
@@ -252,6 +281,7 @@
             display: flex;
             align-items: center;
             gap: 14px;
+            min-width: 0;
         }
 
         .pa-menu-button {
@@ -259,6 +289,7 @@
             height: 40px;
             display: none;
             place-items: center;
+            flex-shrink: 0;
             border: 1px solid var(--border);
             border-radius: 11px;
             background: white;
@@ -271,7 +302,9 @@
             font-size: 13px;
         }
 
-        .pa-breadcrumb strong { color: var(--ink); }
+        .pa-breadcrumb strong {
+            color: var(--ink);
+        }
 
         .pa-breadcrumb-sep {
             margin: 0 8px;
@@ -288,6 +321,7 @@
             height: 39px;
             display: grid;
             place-items: center;
+            flex-shrink: 0;
             border: 1px solid var(--border);
             border-radius: 11px;
             background: white;
@@ -303,45 +337,59 @@
 
         /* =====================================================
            NORMAL PAGE NAVBAR
-           Used when body_class contains pa-no-sidebar
         ===================================================== */
 
         .pa-normal-navbar {
             position: sticky;
             top: 0;
             z-index: 1000;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            min-height: 76px;
             display: none;
             align-items: center;
             justify-content: space-between;
-            gap: 20px;
-            min-height: 76px;
-            padding: 12px 5%;
+            gap: 14px;
+            padding: 12px 3%;
             border-bottom: 1px solid var(--border);
             background: #ffffffed;
             backdrop-filter: blur(12px);
         }
 
+        .pa-normal-navbar > .pa-brand {
+            flex-shrink: 0;
+        }
+
         .pa-normal-nav-content {
+            flex: 1;
+            min-width: 0;
             display: flex;
             align-items: center;
-            gap: 25px;
+            justify-content: center;
+            gap: 10px;
         }
 
         .pa-normal-links {
+            min-width: 0;
             display: flex;
             align-items: center;
-            gap: 5px;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 2px;
         }
 
         .pa-normal-link {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            padding: 9px 11px;
+            min-height: 40px;
+            padding: 9px 9px;
             border-radius: 9px;
             color: #657187;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
+            white-space: nowrap;
             transition: .2s ease;
         }
 
@@ -354,6 +402,7 @@
         .pa-normal-actions {
             display: flex;
             align-items: center;
+            flex-shrink: 0;
             gap: 10px;
         }
 
@@ -362,6 +411,7 @@
             height: 42px;
             display: none;
             place-items: center;
+            flex-shrink: 0;
             border: 1px solid var(--border);
             border-radius: 11px;
             background: white;
@@ -369,15 +419,20 @@
             font-size: 23px;
         }
 
-        .pa-normal-mobile-actions { display: none; }
+        .pa-normal-mobile-actions {
+            display: none;
+        }
 
         /* Layout selection */
+
         body.pa-no-sidebar .pa-sidebar,
         body.pa-no-sidebar .pa-dashboard-topbar {
             display: none !important;
         }
 
         body.pa-no-sidebar .pa-main {
+            width: 100%;
+            max-width: 100%;
             margin-left: 0;
         }
 
@@ -396,12 +451,19 @@
         .pa-content {
             flex: 1;
             width: 100%;
+            min-width: 0;
             max-width: 1600px;
             margin: 0 auto;
             padding: 30px 32px 42px;
         }
 
-        .pa-messages-container { margin-bottom: 20px; }
+        .pa-content > * {
+            max-width: 100%;
+        }
+
+        .pa-messages-container {
+            margin-bottom: 20px;
+        }
 
         .pa-messages-container .alert {
             border: 1px solid var(--border);
@@ -429,6 +491,7 @@
             margin: 0;
             font: 800 clamp(26px, 2.4vw, 34px)/1.3 "Plus Jakarta Sans", sans-serif;
             letter-spacing: -.7px;
+            overflow-wrap: anywhere;
         }
 
         .pa-page-heading p {
@@ -476,7 +539,7 @@
         }
 
         /* =====================================================
-           SHARED CURRICULUM HERO
+           SHARED HERO
         ===================================================== */
 
         .pa-hero {
@@ -499,6 +562,7 @@
             height: 330px;
             border-radius: 50%;
             background: #ffffff14;
+            pointer-events: none;
         }
 
         .pa-hero::after {
@@ -510,6 +574,7 @@
             height: 180px;
             border-radius: 50%;
             background: #ffffff0d;
+            pointer-events: none;
         }
 
         .pa-hero-content {
@@ -534,7 +599,9 @@
             text-transform: uppercase;
         }
 
-        .pa-hero-label i { color: #fcd34d; }
+        .pa-hero-label i {
+            color: #fcd34d;
+        }
 
         .pa-hero h1 {
             margin: 0 0 15px;
@@ -616,7 +683,9 @@
             font-weight: 700;
         }
 
-        .pa-hero-meta-item i { color: #c7d2fe; }
+        .pa-hero-meta-item i {
+            color: #c7d2fe;
+        }
 
         /* =====================================================
            FOOTER
@@ -646,7 +715,9 @@
             background: #0f172a70;
         }
 
-        .pa-overlay.show { display: block; }
+        .pa-overlay.show {
+            display: block;
+        }
 
         /* =====================================================
            AI TUTOR
@@ -696,7 +767,9 @@
             box-shadow: 0 20px 70px #1720332b;
         }
 
-        .pa-ai-panel.open { display: flex; }
+        .pa-ai-panel.open {
+            display: flex;
+        }
 
         .pa-ai-head {
             display: flex;
@@ -757,6 +830,7 @@
 
         .pa-ai-messages {
             flex: 1;
+            min-height: 0;
             overflow-y: auto;
             padding: 14px;
             background: #fbfcff;
@@ -848,7 +922,7 @@
         }
 
         /* =====================================================
-           TABLET
+           DASHBOARD TABLET AND MOBILE
         ===================================================== */
 
         @media (max-width: 1000px) {
@@ -860,50 +934,95 @@
                 transform: translateX(0);
             }
 
-            .pa-main { margin-left: 0; }
+            .pa-main {
+                width: 100%;
+                margin-left: 0;
+            }
 
             .pa-dashboard-topbar .pa-menu-button {
                 display: inline-grid;
             }
 
-            .pa-content { padding: 25px 22px 35px; }
+            .pa-content {
+                padding: 25px 22px 35px;
+            }
+        }
 
-            .pa-normal-navbar {
-                padding-left: 22px;
-                padding-right: 22px;
+        /* =====================================================
+           NORMAL NAVBAR RESPONSIVE LAYOUT
+        ===================================================== */
+
+        @media (max-width: 1250px) {
+
+            body.pa-no-sidebar .pa-normal-navbar {
+                min-height: 68px;
+                padding: 10px 22px;
+                justify-content: space-between;
+                gap: 12px;
             }
 
-            .pa-normal-menu-button { display: grid; }
+            body.pa-no-sidebar .pa-normal-menu-button {
+                display: grid;
+                margin-left: auto;
+            }
 
-            .pa-normal-nav-content {
+            body.pa-no-sidebar .pa-normal-actions {
+                display: none;
+            }
+
+            body.pa-no-sidebar .pa-normal-nav-content {
                 position: absolute;
-                top: calc(100% + 1px);
+                top: 100%;
                 left: 0;
                 right: 0;
+                z-index: 1001;
+
+                width: 100%;
+                max-width: 100%;
+                min-width: 0;
+
                 display: none;
-                align-items: stretch;
-                padding: 12px 20px 18px;
-                border-bottom: 1px solid var(--border);
-                background: white;
-                box-shadow: 0 12px 25px #1720330d;
-            }
-
-            .pa-normal-nav-content.show { display: flex; }
-
-            .pa-normal-links {
+                flex: none;
                 flex-direction: column;
                 align-items: stretch;
+                justify-content: flex-start;
+                gap: 10px;
+
+                padding: 14px 22px 18px;
+
+                border-bottom: 1px solid var(--border);
+                background: white;
+                box-shadow: 0 14px 25px #17203312;
+            }
+
+            body.pa-no-sidebar .pa-normal-nav-content.show {
+                display: flex;
+            }
+
+            body.pa-no-sidebar .pa-normal-links {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                justify-content: flex-start;
+                flex-wrap: nowrap;
                 gap: 3px;
             }
 
-            .pa-normal-link {
-                min-height: 43px;
-                padding: 10px 12px;
+            body.pa-no-sidebar .pa-normal-link {
+                width: 100%;
+                min-height: 44px;
+                justify-content: flex-start;
+                white-space: normal;
+                padding: 11px 13px;
             }
 
-            .pa-normal-mobile-actions {
+            body.pa-no-sidebar .pa-normal-mobile-actions {
+                width: 100%;
                 display: flex;
-                gap: 8px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 3px;
                 padding-top: 10px;
                 border-top: 1px solid var(--border);
             }
@@ -914,29 +1033,35 @@
         ===================================================== */
 
         @media (max-width: 650px) {
+
             .pa-topbar {
                 min-height: 64px;
                 padding: 9px 13px;
             }
 
-            .pa-date { display: none; }
+            .pa-date {
+                display: none;
+            }
 
             .pa-content {
                 padding: 21px 14px 30px;
             }
 
-            .pa-footer { padding: 17px 14px; }
-
-            .pa-normal-navbar {
-                min-height: 66px;
-                padding: 10px 14px;
+            .pa-footer {
+                padding: 17px 14px;
             }
 
-            .pa-normal-navbar .pa-brand { font-size: 19px; }
+            body.pa-no-sidebar .pa-normal-navbar {
+                min-height: 64px;
+                padding: 9px 14px;
+            }
 
-            .pa-normal-nav-content {
-                padding-left: 14px;
-                padding-right: 14px;
+            body.pa-no-sidebar .pa-normal-navbar .pa-brand {
+                font-size: 19px;
+            }
+
+            body.pa-no-sidebar .pa-normal-nav-content {
+                padding: 12px 14px 16px;
             }
 
             .pa-page-heading {
@@ -949,9 +1074,13 @@
                 border-radius: 17px;
             }
 
-            .pa-hero h1 { font-size: 30px; }
+            .pa-hero h1 {
+                font-size: 30px;
+            }
 
-            .pa-hero-description { font-size: 13px; }
+            .pa-hero-description {
+                font-size: 13px;
+            }
 
             .pa-hero-actions {
                 flex-direction: column;
@@ -959,9 +1088,13 @@
             }
 
             .pa-hero-btn,
-            .pa-hero-back { width: 100%; }
+            .pa-hero-back {
+                width: 100%;
+            }
 
-            .pa-hero-meta { display: grid; }
+            .pa-hero-meta {
+                display: grid;
+            }
 
             .pa-ai-launcher {
                 right: 13px;
@@ -977,13 +1110,23 @@
         }
 
         @media (max-width: 380px) {
-            .pa-normal-navbar .pa-brand { font-size: 17px; }
-            .pa-normal-navbar .pa-brand-icon {
+            body.pa-no-sidebar .pa-normal-navbar .pa-brand {
+                font-size: 17px;
+            }
+
+            body.pa-no-sidebar .pa-normal-navbar .pa-brand-icon {
                 width: 35px;
                 height: 35px;
             }
 
-            .pa-ai-launcher { padding: 9px 12px 9px 9px; }
+            body.pa-no-sidebar .pa-normal-menu-button {
+                width: 39px;
+                height: 39px;
+            }
+
+            .pa-ai-launcher {
+                padding: 9px 12px 9px 9px;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1011,9 +1154,12 @@
 
 {% block sidebar %}
 <aside class="pa-sidebar" id="paSidebar">
+
     <div class="pa-sidebar-brand">
         <a class="pa-brand" href="{% url 'student_dashboard' %}">
-            <span class="pa-brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
+            <span class="pa-brand-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </span>
             <span class="pa-brand-name">Pupil<span>Aura</span></span>
         </a>
     </div>
@@ -1024,87 +1170,121 @@
 
         <a class="pa-nav-link {% if nav_active == 'dashboard' %}active{% endif %}"
            href="{% url 'student_dashboard' %}">
-            <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Dashboard</span>
         </a>
 
         <a class="pa-nav-link {% if nav_active == 'courses' %}active{% endif %}"
            href="{% url 'my_courses' %}">
-            <i class="bi bi-book-half"></i><span>My Courses</span>
+            <i class="bi bi-book-half"></i>
+            <span>My Courses</span>
         </a>
 
         <a class="pa-nav-link {% if nav_active == 'progress' %}active{% endif %}"
            href="{% url 'my_progress' %}">
-            <i class="bi bi-graph-up-arrow"></i><span>My Progress</span>
+            <i class="bi bi-graph-up-arrow"></i>
+            <span>My Progress</span>
         </a>
 
         <div class="pa-nav-label">Learning</div>
 
         <a class="pa-nav-link {% if nav_active == 'classes' %}active{% endif %}"
            href="{% url 'student_classes' %}">
-            <i class="bi bi-mortarboard-fill"></i><span>School Curriculum</span>
+            <i class="bi bi-mortarboard-fill"></i>
+            <span>School Curriculum</span>
         </a>
 
         <a class="pa-nav-link {% if nav_active == 'tech' %}active{% endif %}"
            href="{% url 'tech:tech_home' %}">
-            <i class="bi bi-laptop"></i><span>Tech Academy</span>
+            <i class="bi bi-laptop"></i>
+            <span>Tech Academy</span>
         </a>
+
+        {% url 'play_learn:home' as play_learn_url %}
+        {% if play_learn_url %}
+        <a class="pa-nav-link {% if nav_active == 'play_learn' %}active{% endif %}"
+           href="{{ play_learn_url }}">
+            <i class="bi bi-controller"></i>
+            <span>Play & Learn</span>
+        </a>
+        {% endif %}
 
         <a class="pa-nav-link {% if nav_active == 'assessments' %}active{% endif %}"
            href="{% url 'student_assessments' %}">
-            <i class="bi bi-ui-checks"></i><span>Assessments</span>
+            <i class="bi bi-ui-checks"></i>
+            <span>Assessments</span>
         </a>
 
         <a class="pa-nav-link {% if nav_active == 'community' %}active{% endif %}"
            href="{% url 'community:home' %}">
-            <i class="bi bi-people-fill"></i><span>Community</span>
+            <i class="bi bi-people-fill"></i>
+            <span>Community</span>
         </a>
 
         <div class="pa-nav-label">Exam Preparation</div>
 
         <a class="pa-nav-link {% if nav_active == 'exam_prep' %}active{% endif %}"
            href="{% url 'exam_prep:home' %}">
-            <i class="bi bi-journal-bookmark"></i><span>Exam Preparation</span>
+            <i class="bi bi-journal-bookmark"></i>
+            <span>Exam Preparation</span>
         </a>
 
         <a class="pa-nav-link {% if nav_active == 'exam_history' %}active{% endif %}"
            href="{% url 'exam_prep:history' %}">
-            <i class="bi bi-clock-history"></i><span>Exam History</span>
+            <i class="bi bi-clock-history"></i>
+            <span>Exam History</span>
         </a>
 
         <div class="pa-nav-label">Your Account</div>
 
         <a class="pa-nav-link {% if nav_active == 'certificates' %}active{% endif %}"
            href="{% url 'student_certificates' %}">
-            <i class="bi bi-award"></i><span>Certificates</span>
+            <i class="bi bi-award"></i>
+            <span>Certificates</span>
         </a>
 
         <a class="pa-nav-link {% if nav_active == 'profile' %}active{% endif %}"
            href="{% url 'student_profile' %}">
-            <i class="bi bi-person-circle"></i><span>Profile</span>
+            <i class="bi bi-person-circle"></i>
+            <span>Profile</span>
         </a>
 
         <a class="pa-nav-link {% if nav_active == 'settings' %}active{% endif %}"
            href="{% url 'student_settings' %}">
-            <i class="bi bi-gear"></i><span>Settings</span>
+            <i class="bi bi-gear"></i>
+            <span>Settings</span>
         </a>
 
         <div style="height: 12px;"></div>
 
-        <a class="pa-nav-link logout" href="{% url 'accounts:user_logout' %}">
-            <i class="bi bi-box-arrow-left"></i><span>Logout</span>
+        <a class="pa-nav-link logout"
+           href="{% url 'accounts:user_logout' %}">
+            <i class="bi bi-box-arrow-left"></i>
+            <span>Logout</span>
         </a>
+
     </nav>
 
     <div class="pa-sidebar-bottom">
         <div class="pa-mini-promo">
-            <div class="promo-icon"><i class="bi bi-stars"></i></div>
+            <div class="promo-icon">
+                <i class="bi bi-stars"></i>
+            </div>
+
             <strong>Need help learning?</strong>
-            <p>Explore your subjects, practice questions, and develop new skills.</p>
-            <button type="button" class="pa-promo-link" onclick="paToggleAI(true)">
-                Explore AI Tutor <i class="bi bi-arrow-right"></i>
+
+            <p>
+                Explore your subjects, practice questions, and develop new skills.
+            </p>
+
+            <button type="button" class="pa-promo-link"
+                    onclick="paToggleAI(true)">
+                Explore AI Tutor
+                <i class="bi bi-arrow-right"></i>
             </button>
         </div>
     </div>
+
 </aside>
 {% endblock %}
 
@@ -1116,11 +1296,18 @@
 
     <!-- Dashboard topbar -->
     <header class="pa-topbar pa-dashboard-topbar">
+
         <div class="pa-topbar-left">
-            <button class="pa-menu-button" id="paDashboardMenuButton"
-                    type="button" aria-label="Open dashboard menu"
-                    aria-controls="paSidebar" aria-expanded="false">
+
+            <button class="pa-menu-button"
+                    id="paDashboardMenuButton"
+                    type="button"
+                    aria-label="Open dashboard menu"
+                    aria-controls="paSidebar"
+                    aria-expanded="false">
+
                 <i class="bi bi-list"></i>
+
             </button>
 
             <div class="pa-breadcrumb">
@@ -1130,159 +1317,290 @@
                     <strong>Dashboard</strong>
                 {% endblock %}
             </div>
+
         </div>
 
         <div class="pa-topbar-right">
+
             <span class="pa-date" id="paToday"></span>
 
-            <button type="button" class="pa-icon-button"
+            <button type="button"
+                    class="pa-icon-button"
                     onclick="paToggleAI(true)"
-                    aria-label="Open AI Tutor" title="Open AI Tutor">
+                    aria-label="Open AI Tutor"
+                    title="Open AI Tutor">
+
                 <i class="bi bi-stars"></i>
+
             </button>
+
         </div>
+
     </header>
 
-    <!-- Normal page navbar -->
+    <!-- =================================================
+         NORMAL PAGE NAVBAR
+    ================================================== -->
+
     <header class="pa-normal-navbar">
+
         <a class="pa-brand" href="{% url 'student_dashboard' %}">
-            <span class="pa-brand-icon"><i class="bi bi-mortarboard-fill"></i></span>
-            <span class="pa-brand-name">Pupil<span>Aura</span></span>
+            <span class="pa-brand-icon">
+                <i class="bi bi-mortarboard-fill"></i>
+            </span>
+
+            <span class="pa-brand-name">
+                Pupil<span>Aura</span>
+            </span>
         </a>
 
-        <button class="pa-normal-menu-button" id="paNormalMenuButton"
-                type="button" aria-label="Toggle navigation"
-                aria-controls="paNormalNavContent" aria-expanded="false">
+        <button class="pa-normal-menu-button"
+                id="paNormalMenuButton"
+                type="button"
+                aria-label="Toggle navigation"
+                aria-controls="paNormalNavContent"
+                aria-expanded="false">
+
             <i class="bi bi-list"></i>
+
         </button>
 
         <div class="pa-normal-nav-content" id="paNormalNavContent">
-            <nav class="pa-normal-links" aria-label="Main student navigation">
+
+            <nav class="pa-normal-links"
+                 aria-label="Main student navigation">
 
                 <a class="pa-normal-link {% if nav_active == 'dashboard' %}active{% endif %}"
                    href="{% url 'student_dashboard' %}">
-                    <i class="bi bi-grid-1x2"></i> Dashboard
+                    <i class="bi bi-grid-1x2"></i>
+                    Dashboard
                 </a>
 
                 <a class="pa-normal-link {% if nav_active == 'classes' %}active{% endif %}"
                    href="{% url 'student_classes' %}">
-                    <i class="bi bi-mortarboard"></i> Classes
+                    <i class="bi bi-mortarboard"></i>
+                    Classes
                 </a>
 
                 <a class="pa-normal-link {% if nav_active == 'courses' %}active{% endif %}"
                    href="{% url 'my_courses' %}">
-                    <i class="bi bi-book"></i> Courses
+                    <i class="bi bi-book"></i>
+                    Courses
+                </a>
+
+                <a class="pa-normal-link {% if nav_active == 'progress' %}active{% endif %}"
+                   href="{% url 'my_progress' %}">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    Progress
                 </a>
 
                 <a class="pa-normal-link {% if nav_active == 'tech' %}active{% endif %}"
                    href="{% url 'tech:tech_home' %}">
-                    <i class="bi bi-laptop"></i> Tech Academy
+                    <i class="bi bi-laptop"></i>
+                    Tech Academy
+                </a>
+
+                {% if play_learn_url %}
+                <a class="pa-normal-link {% if nav_active == 'play_learn' %}active{% endif %}"
+                   href="{{ play_learn_url }}">
+                    <i class="bi bi-controller"></i>
+                    Play & Learn
+                </a>
+                {% endif %}
+
+                <a class="pa-normal-link {% if nav_active == 'assessments' %}active{% endif %}"
+                   href="{% url 'student_assessments' %}">
+                    <i class="bi bi-ui-checks"></i>
+                    Assessments
                 </a>
 
                 <a class="pa-normal-link {% if nav_active == 'community' %}active{% endif %}"
                    href="{% url 'community:home' %}">
-                    <i class="bi bi-people"></i> Community
+                    <i class="bi bi-people"></i>
+                    Community
                 </a>
 
                 <a class="pa-normal-link {% if nav_active == 'exam_prep' %}active{% endif %}"
                    href="{% url 'exam_prep:home' %}">
-                    <i class="bi bi-journal-bookmark"></i> Exam Prep
+                    <i class="bi bi-journal-bookmark"></i>
+                    Exam Prep
                 </a>
+
+                <a class="pa-normal-link {% if nav_active == 'certificates' %}active{% endif %}"
+                   href="{% url 'student_certificates' %}">
+                    <i class="bi bi-award"></i>
+                    Certificates
+                </a>
+
             </nav>
 
+            <!-- Mobile account links -->
             <div class="pa-normal-mobile-actions">
-                <a class="pa-normal-link" href="{% url 'student_profile' %}">
-                    <i class="bi bi-person-circle"></i> My Profile
+
+                <a class="pa-normal-link {% if nav_active == 'profile' %}active{% endif %}"
+                   href="{% url 'student_profile' %}">
+                    <i class="bi bi-person-circle"></i>
+                    My Profile
                 </a>
 
-                <a class="pa-normal-link" href="{% url 'student_settings' %}">
-                    <i class="bi bi-gear"></i> Settings
+                <a class="pa-normal-link {% if nav_active == 'settings' %}active{% endif %}"
+                   href="{% url 'student_settings' %}">
+                    <i class="bi bi-gear"></i>
+                    Settings
                 </a>
 
-                <a class="pa-normal-link" href="{% url 'accounts:user_logout' %}">
-                    <i class="bi bi-box-arrow-left"></i> Logout
+                <a class="pa-normal-link"
+                   href="{% url 'accounts:user_logout' %}">
+                    <i class="bi bi-box-arrow-left"></i>
+                    Logout
                 </a>
 
-                <button type="button" class="pa-normal-link"
+                <button type="button"
+                        class="pa-normal-link border-0 bg-transparent text-start"
                         onclick="paToggleAI(true)">
-                    <i class="bi bi-stars"></i> AI Tutor
+                    <i class="bi bi-stars"></i>
+                    AI Tutor
                 </button>
+
             </div>
+
         </div>
 
+        <!-- Desktop AI button -->
         <div class="pa-normal-actions">
-            <button type="button" class="pa-icon-button"
+
+            <button type="button"
+                    class="pa-icon-button"
                     onclick="paToggleAI(true)"
-                    aria-label="Open AI Tutor" title="Open AI Tutor">
+                    aria-label="Open AI Tutor"
+                    title="Open AI Tutor">
+
                 <i class="bi bi-stars"></i>
+
             </button>
+
         </div>
+
     </header>
 
-    <!-- Page content -->
+    <!-- =================================================
+         PAGE CONTENT
+    ================================================== -->
+
     <div class="pa-content">
 
         {% if messages %}
-            <div class="pa-messages-container">
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
-                         role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close"
-                                data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                {% endfor %}
+        <div class="pa-messages-container">
+
+            {% for message in messages %}
+
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                 role="alert">
+
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+
             </div>
+
+            {% endfor %}
+
+        </div>
         {% endif %}
 
         {% block content %}{% endblock %}
+
     </div>
 
+    <!-- Footer -->
     <footer class="pa-footer">
-        <span>© {% now "Y" %} PupilAura. All rights reserved.</span>
-        <span>Learn. Practice. Grow.</span>
+
+        <span>
+            © {% now "Y" %} PupilAura. All rights reserved.
+        </span>
+
+        <span>
+            Learn. Practice. Grow.
+        </span>
+
     </footer>
+
 </main>
 
 <!-- =====================================================
      AI TUTOR
 ===================================================== -->
 
-<button type="button" class="pa-ai-launcher" id="paAiLauncher"
+<button type="button"
+        class="pa-ai-launcher"
+        id="paAiLauncher"
         onclick="paToggleAI()"
-        aria-controls="paAiPanel" aria-expanded="false">
-    <span class="pa-ai-launcher-icon"><i class="bi bi-stars"></i></span>
+        aria-controls="paAiPanel"
+        aria-expanded="false">
+
+    <span class="pa-ai-launcher-icon">
+        <i class="bi bi-stars"></i>
+    </span>
+
     <span>Ask AI Tutor</span>
+
 </button>
 
-<section class="pa-ai-panel" id="paAiPanel"
-         aria-label="AI Tutor" aria-hidden="true">
+<section class="pa-ai-panel"
+         id="paAiPanel"
+         aria-label="AI Tutor"
+         aria-hidden="true">
 
     <header class="pa-ai-head">
+
         <div class="pa-ai-head-main">
-            <div class="pa-ai-avatar"><i class="bi bi-stars"></i></div>
+
+            <div class="pa-ai-avatar">
+                <i class="bi bi-stars"></i>
+            </div>
+
             <div>
                 <h3>PupilAura AI Tutor</h3>
-                <p><i class="bi bi-circle-fill me-1" style="font-size:7px;"></i> Interface preview</p>
+                <p>
+                    <i class="bi bi-circle-fill me-1"
+                       style="font-size:7px;"></i>
+                    Interface preview
+                </p>
             </div>
+
         </div>
 
         <div class="d-flex align-items-center gap-3">
-            <button type="button" class="pa-ai-clear" onclick="paClearAI()">
+
+            <button type="button"
+                    class="pa-ai-clear"
+                    onclick="paClearAI()">
                 Clear chat
             </button>
-            <button type="button" class="pa-ai-close"
-                    onclick="paToggleAI(false)" aria-label="Close AI Tutor">
+
+            <button type="button"
+                    class="pa-ai-close"
+                    onclick="paToggleAI(false)"
+                    aria-label="Close AI Tutor">
                 &times;
             </button>
+
         </div>
+
     </header>
 
     <div class="pa-ai-notice">
         The AI service is not connected yet. Messages are not currently sent to an AI model.
     </div>
 
-    <div class="pa-ai-messages" id="paAiMessages" aria-live="polite">
+    <div class="pa-ai-messages"
+         id="paAiMessages"
+         aria-live="polite">
+
         <div class="pa-ai-message">
             Hello, {{ request.user.first_name|default:"Student" }}! 👋
 
@@ -1290,37 +1608,55 @@
         </div>
 
         <div class="pa-ai-suggestions">
-            <button type="button" class="pa-ai-suggestion"
+
+            <button type="button"
+                    class="pa-ai-suggestion"
                     data-prompt="Help me understand a school subject">
                 School subjects
             </button>
 
-            <button type="button" class="pa-ai-suggestion"
+            <button type="button"
+                    class="pa-ai-suggestion"
                     data-prompt="Help me prepare for an exam">
                 Exam preparation
             </button>
 
-            <button type="button" class="pa-ai-suggestion"
+            <button type="button"
+                    class="pa-ai-suggestion"
                     data-prompt="Help me learn programming">
                 Learn programming
             </button>
+
         </div>
+
     </div>
 
     <form class="pa-ai-form" id="paAiForm">
+
         {% csrf_token %}
 
-        <textarea id="paAiInput" rows="1" maxlength="2000"
+        <textarea id="paAiInput"
+                  rows="1"
+                  maxlength="2000"
                   placeholder="Ask your tutor a question..."
                   aria-label="Your question"></textarea>
 
-        <button type="submit" class="pa-ai-send" aria-label="Send message">
+        <button type="submit"
+                class="pa-ai-send"
+                aria-label="Send message">
+
             <i class="bi bi-arrow-up"></i>
+
         </button>
+
     </form>
+
 </section>
 
-<!-- Scripts -->
+<!-- =====================================================
+     SCRIPTS
+===================================================== -->
+
 <script src="{% static 'assets/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js' %}"></script>
 
 <script>
@@ -1329,10 +1665,15 @@
 
     const sidebar = document.getElementById("paSidebar");
     const overlay = document.getElementById("paOverlay");
-    const dashboardMenuButton = document.getElementById("paDashboardMenuButton");
 
-    const normalMenuButton = document.getElementById("paNormalMenuButton");
-    const normalNavContent = document.getElementById("paNormalNavContent");
+    const dashboardMenuButton =
+        document.getElementById("paDashboardMenuButton");
+
+    const normalMenuButton =
+        document.getElementById("paNormalMenuButton");
+
+    const normalNavContent =
+        document.getElementById("paNormalNavContent");
 
     const aiPanel = document.getElementById("paAiPanel");
     const aiLauncher = document.getElementById("paAiLauncher");
@@ -1345,79 +1686,142 @@
     ===================================================== */
 
     window.paOpenSidebar = function () {
-        if (!sidebar) return;
+
+        if (!sidebar || !overlay) return;
 
         sidebar.classList.add("show");
         overlay.classList.add("show");
+
         overlay.setAttribute("aria-hidden", "false");
 
         if (dashboardMenuButton) {
-            dashboardMenuButton.setAttribute("aria-expanded", "true");
+            dashboardMenuButton.setAttribute(
+                "aria-expanded",
+                "true"
+            );
         }
 
         document.body.style.overflow = "hidden";
     };
 
     window.paCloseSidebar = function () {
-        if (!sidebar) return;
 
-        sidebar.classList.remove("show");
-        overlay.classList.remove("show");
-        overlay.setAttribute("aria-hidden", "true");
+        if (sidebar) {
+            sidebar.classList.remove("show");
+        }
+
+        if (overlay) {
+            overlay.classList.remove("show");
+            overlay.setAttribute("aria-hidden", "true");
+        }
 
         if (dashboardMenuButton) {
-            dashboardMenuButton.setAttribute("aria-expanded", "false");
+            dashboardMenuButton.setAttribute(
+                "aria-expanded",
+                "false"
+            );
         }
 
         document.body.style.overflow = "";
     };
 
     if (dashboardMenuButton) {
+
         dashboardMenuButton.addEventListener("click", function () {
+
             if (sidebar && sidebar.classList.contains("show")) {
-                paCloseSidebar();
+                window.paCloseSidebar();
             } else {
-                paOpenSidebar();
+                window.paOpenSidebar();
             }
+
         });
+
     }
 
     if (overlay) {
-        overlay.addEventListener("click", paCloseSidebar);
+        overlay.addEventListener(
+            "click",
+            window.paCloseSidebar
+        );
     }
 
     if (sidebar) {
+
         sidebar.querySelectorAll("a").forEach(function (link) {
+
             link.addEventListener("click", function () {
+
                 if (window.innerWidth <= 1000) {
-                    paCloseSidebar();
+                    window.paCloseSidebar();
                 }
+
             });
+
         });
+
     }
 
     /* =====================================================
-       NORMAL PAGE MOBILE NAVIGATION
+       NORMAL PAGE NAVIGATION
     ===================================================== */
 
-    if (normalMenuButton && normalNavContent) {
-        normalMenuButton.addEventListener("click", function () {
-            const isOpen = normalNavContent.classList.toggle("show");
+    function closeNormalNavigation() {
 
-            normalMenuButton.setAttribute("aria-expanded", String(isOpen));
+        if (!normalNavContent || !normalMenuButton) return;
+
+        normalNavContent.classList.remove("show");
+
+        normalNavContent.setAttribute(
+            "aria-hidden",
+            "true"
+        );
+
+        normalMenuButton.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+        normalMenuButton.innerHTML =
+            '<i class="bi bi-list"></i>';
+    }
+
+    if (normalMenuButton && normalNavContent) {
+
+        normalNavContent.setAttribute(
+            "aria-hidden",
+            "true"
+        );
+
+        normalMenuButton.addEventListener("click", function () {
+
+            const isOpen =
+                normalNavContent.classList.toggle("show");
+
+            normalMenuButton.setAttribute(
+                "aria-expanded",
+                String(isOpen)
+            );
+
+            normalNavContent.setAttribute(
+                "aria-hidden",
+                String(!isOpen)
+            );
 
             normalMenuButton.innerHTML = isOpen
                 ? '<i class="bi bi-x-lg"></i>'
                 : '<i class="bi bi-list"></i>';
+
         });
 
         normalNavContent.querySelectorAll("a").forEach(function (link) {
+
             link.addEventListener("click", function () {
-                normalNavContent.classList.remove("show");
-                normalMenuButton.setAttribute("aria-expanded", "false");
-                normalMenuButton.innerHTML = '<i class="bi bi-list"></i>';
+                closeNormalNavigation();
             });
+
         });
+
     }
 
     /* =====================================================
@@ -1425,6 +1829,7 @@
     ===================================================== */
 
     window.paToggleAI = function (force) {
+
         if (!aiPanel || !aiLauncher) return;
 
         const shouldOpen = typeof force === "boolean"
@@ -1432,96 +1837,129 @@
             : !aiPanel.classList.contains("open");
 
         aiPanel.classList.toggle("open", shouldOpen);
-        aiPanel.setAttribute("aria-hidden", String(!shouldOpen));
-        aiLauncher.setAttribute("aria-expanded", String(shouldOpen));
+
+        aiPanel.setAttribute(
+            "aria-hidden",
+            String(!shouldOpen)
+        );
+
+        aiLauncher.setAttribute(
+            "aria-expanded",
+            String(shouldOpen)
+        );
 
         if (shouldOpen && aiInput) {
+
             window.setTimeout(function () {
                 aiInput.focus();
             }, 100);
+
         }
+
     };
 
     window.paAddMessage = function (message, type) {
+
         if (!aiMessages) return null;
 
         const element = document.createElement("div");
+
         element.className = "pa-ai-message" + (
             type === "user" ? " user" : ""
         );
 
         element.textContent = message;
+
         aiMessages.appendChild(element);
+
         aiMessages.scrollTop = aiMessages.scrollHeight;
 
         return element;
     };
 
     window.paClearAI = function () {
+
         if (!aiMessages) return;
 
         aiMessages.replaceChildren();
 
         const intro = document.createElement("div");
+
         intro.className = "pa-ai-message";
         intro.textContent = "Your chat has been cleared.";
 
         aiMessages.appendChild(intro);
+
     };
 
     document.querySelectorAll(".pa-ai-suggestion").forEach(function (button) {
+
         button.addEventListener("click", function () {
+
             if (!aiInput) return;
 
             aiInput.value = button.dataset.prompt || "";
             aiInput.focus();
+
         });
+
     });
 
     if (aiForm) {
+
         aiForm.addEventListener("submit", function (event) {
+
             event.preventDefault();
 
             const question = aiInput.value.trim();
+
             if (!question) return;
 
-            paAddMessage(question, "user");
-            paAddMessage(
+            window.paAddMessage(question, "user");
+
+            window.paAddMessage(
                 "The AI backend is not connected yet. Your question has not been sent.",
                 "assistant"
             );
 
             aiInput.value = "";
+
         });
+
     }
 
     /* =====================================================
-       KEYBOARD AND RESPONSIVE BEHAVIOUR
+       KEYBOARD BEHAVIOUR
     ===================================================== */
 
     document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-            paCloseSidebar();
-            paToggleAI(false);
 
-            if (normalNavContent && normalMenuButton) {
-                normalNavContent.classList.remove("show");
-                normalMenuButton.setAttribute("aria-expanded", "false");
-                normalMenuButton.innerHTML = '<i class="bi bi-list"></i>';
-            }
+        if (event.key === "Escape") {
+
+            window.paCloseSidebar();
+
+            window.paToggleAI(false);
+
+            closeNormalNavigation();
+
         }
+
     });
 
+    /* =====================================================
+       RESPONSIVE BEHAVIOUR
+    ===================================================== */
+
     window.addEventListener("resize", function () {
+
         if (window.innerWidth > 1000) {
-            paCloseSidebar();
+            window.paCloseSidebar();
         }
 
-        if (window.innerWidth > 1000 && normalNavContent && normalMenuButton) {
-            normalNavContent.classList.remove("show");
-            normalMenuButton.setAttribute("aria-expanded", "false");
-            normalMenuButton.innerHTML = '<i class="bi bi-list"></i>';
+        if (window.innerWidth > 1250) {
+            closeNormalNavigation();
         }
+
     });
 
     /* =====================================================
@@ -1531,12 +1969,15 @@
     const todayElement = document.getElementById("paToday");
 
     if (todayElement) {
-        todayElement.textContent = new Date().toLocaleDateString(undefined, {
-            weekday: "short",
-            day: "numeric",
-            month: "short",
-            year: "numeric"
-        });
+
+        todayElement.textContent =
+            new Date().toLocaleDateString(undefined, {
+                weekday: "short",
+                day: "numeric",
+                month: "short",
+                year: "numeric"
+            });
+
     }
 
 })();
