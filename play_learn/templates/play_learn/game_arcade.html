@@ -1,0 +1,579 @@
+
+{% extends "play_learn/base.html" %}
+
+{% block title %}Game Arcade | PupilAura{% endblock %}
+
+{% block extra_css %}
+<style>
+    .arcade-page {
+        padding-bottom: 50px;
+    }
+
+    .arcade-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 65px 25px;
+        color: white;
+        background: linear-gradient(120deg, #38218e, #7048e8 65%, #9b78ff);
+    }
+
+    .arcade-hero::before,
+    .arcade-hero::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255,255,255,.08);
+    }
+
+    .arcade-hero::before {
+        width: 260px;
+        height: 260px;
+        top: -120px;
+        right: 8%;
+    }
+
+    .arcade-hero::after {
+        width: 180px;
+        height: 180px;
+        bottom: -110px;
+        left: 10%;
+    }
+
+    .arcade-hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 760px;
+        margin: auto;
+        text-align: center;
+    }
+
+    .arcade-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 30px;
+        background: rgba(255,255,255,.12);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .arcade-hero h1 {
+        margin: 20px 0 12px;
+        font-size: clamp(32px, 5vw, 51px);
+        font-weight: 900;
+    }
+
+    .arcade-hero p {
+        max-width: 570px;
+        margin: auto;
+        color: rgba(255,255,255,.85);
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .arcade-search {
+        display: flex;
+        max-width: 550px;
+        margin: 28px auto 0;
+        padding: 6px;
+        border-radius: 15px;
+        background: white;
+        box-shadow: 0 12px 35px rgba(0,0,0,.15);
+    }
+
+    .arcade-search input {
+        min-width: 0;
+        flex: 1;
+        padding: 12px 14px;
+        border: none;
+        outline: none;
+        color: #303047;
+        font-size: 13px;
+    }
+
+    .arcade-search button {
+        padding: 11px 19px;
+        border: none;
+        border-radius: 10px;
+        color: white;
+        background: #7048e8;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .arcade-stats {
+        display: flex;
+        justify-content: center;
+        gap: 35px;
+        margin-top: 28px;
+    }
+
+    .arcade-stat strong {
+        display: block;
+        font-size: 23px;
+        font-weight: 900;
+    }
+
+    .arcade-stat span {
+        color: rgba(255,255,255,.75);
+        font-size: 11px;
+    }
+
+    .arcade-section {
+        padding-top: 42px;
+    }
+
+    .arcade-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .arcade-heading h2 {
+        margin: 0;
+        color: #20213a;
+        font-size: 23px;
+        font-weight: 900;
+    }
+
+    .arcade-heading p {
+        margin: 6px 0 0;
+        color: #777b91;
+        font-size: 12px;
+    }
+
+    .arcade-categories {
+        display: flex;
+        gap: 10px;
+        padding-bottom: 5px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .arcade-categories::-webkit-scrollbar {
+        display: none;
+    }
+
+    .arcade-category {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 16px;
+        border: 1px solid #eceaf5;
+        border-radius: 12px;
+        color: #55566b;
+        background: white;
+        font-size: 12px;
+        font-weight: 800;
+        transition: .2s;
+    }
+
+    .arcade-category:hover,
+    .arcade-category.active {
+        color: white;
+        border-color: #7048e8;
+        background: #7048e8;
+    }
+
+    .arcade-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .arcade-card {
+        overflow: hidden;
+        border: 1px solid #eceaf5;
+        border-radius: 18px;
+        background: white;
+        transition: .25s ease;
+    }
+
+    .arcade-card:hover {
+        transform: translateY(-5px);
+        border-color: #d8ceff;
+        box-shadow: 0 12px 35px rgba(45,30,100,.09);
+    }
+
+    .arcade-art {
+        min-height: 145px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--game-bg, #eee9ff);
+    }
+
+    .arcade-art span {
+        font-size: 65px;
+        transition: .25s;
+    }
+
+    .arcade-card:hover .arcade-art span {
+        transform: scale(1.15) rotate(-5deg);
+    }
+
+    .arcade-card-body {
+        padding: 17px;
+    }
+
+    .arcade-card-body h3 {
+        margin: 0 0 8px;
+        color: #20213a;
+        font-size: 15px;
+        font-weight: 900;
+    }
+
+    .arcade-card-body p {
+        min-height: 40px;
+        margin: 0 0 14px;
+        color: #777b91;
+        font-size: 11px;
+        line-height: 1.7;
+    }
+
+    .arcade-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-bottom: 15px;
+    }
+
+    .arcade-meta span {
+        padding: 6px 9px;
+        border-radius: 7px;
+        color: #66647b;
+        background: #f6f5fa;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .arcade-play {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 11px;
+        border-radius: 10px;
+        color: white;
+        background: #7048e8;
+        font-size: 12px;
+        font-weight: 800;
+        transition: .2s;
+    }
+
+    .arcade-play:hover {
+        color: white;
+        background: #5935ca;
+    }
+
+    .arcade-play.disabled {
+        color: #777;
+        background: #eeeeF3;
+        pointer-events: none;
+    }
+
+    .arcade-empty {
+        padding: 55px 20px;
+        border: 1px dashed #dcd8e9;
+        border-radius: 18px;
+        text-align: center;
+        background: #faf9ff;
+    }
+
+    .arcade-empty i {
+        color: #7048e8;
+        font-size: 45px;
+    }
+
+    .arcade-empty h3 {
+        margin-top: 15px;
+        color: #20213a;
+        font-size: 19px;
+        font-weight: 900;
+    }
+
+    .arcade-empty p {
+        color: #777b91;
+        font-size: 12px;
+    }
+
+    .arcade-reset {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        color: white;
+        background: #7048e8;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    @media(max-width: 991px) {
+        .arcade-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media(max-width: 767px) {
+        .arcade-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 13px;
+        }
+
+        .arcade-art {
+            min-height: 120px;
+        }
+
+        .arcade-art span {
+            font-size: 52px;
+        }
+
+        .arcade-card-body {
+            padding: 13px;
+        }
+
+        .arcade-heading h2 {
+            font-size: 19px;
+        }
+
+        .arcade-hero {
+            padding: 48px 18px;
+        }
+    }
+
+    @media(max-width: 380px) {
+        .arcade-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .arcade-art {
+            min-height: 155px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="arcade-page">
+
+    <!-- HERO -->
+
+    <section class="arcade-hero">
+
+        <div class="arcade-hero-content">
+
+            <span class="arcade-label">
+                <i class="bi bi-controller"></i>
+                PupilAura Game Arcade
+            </span>
+
+            <h1>Play. Learn. Level Up.</h1>
+
+            <p>
+                Explore exciting learning games, brain challenges,
+                adventures and simulations. Choose a game and start playing.
+            </p>
+
+            <form method="GET" class="arcade-search">
+
+                <input
+                    type="search"
+                    name="q"
+                    placeholder="Search games..."
+                    value="{{ search_query }}"
+                    aria-label="Search games"
+                >
+
+                {% if selected_category != "all" %}
+                    <input type="hidden" name="category" value="{{ selected_category }}">
+                {% endif %}
+
+                <button type="submit">
+                    <i class="bi bi-search me-1"></i>
+                    Search
+                </button>
+
+            </form>
+
+            <div class="arcade-stats">
+
+                <div class="arcade-stat">
+                    <strong>{{ total_games }}</strong>
+                    <span>Published Games</span>
+                </div>
+
+                <div class="arcade-stat">
+                    <strong>{{ games|length }}</strong>
+                    <span>Games Found</span>
+                </div>
+
+                <div class="arcade-stat">
+                    <strong>5</strong>
+                    <span>Game Categories</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <div class="container">
+
+        <!-- CATEGORIES -->
+
+        <section class="arcade-section">
+
+            <div class="arcade-heading">
+                <div>
+                    <h2>Explore Game Categories</h2>
+                    <p>Choose the kind of challenge you want.</p>
+                </div>
+            </div>
+
+            <div class="arcade-categories">
+
+                {% for category in categories %}
+
+                    <a
+                        href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}category={{ category.slug }}"
+                        class="arcade-category {% if selected_category == category.slug %}active{% endif %}"
+                    >
+                        <i class="bi {{ category.icon }}"></i>
+                        {{ category.name }}
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- GAME COLLECTION -->
+
+        <section class="arcade-section">
+
+            <div class="arcade-heading">
+
+                <div>
+                    <h2>
+                        {% if selected_category == "all" %}
+                            All Games
+                        {% else %}
+                            {{ selected_category|title }} Games
+                        {% endif %}
+                    </h2>
+
+                    <p>
+                        {{ games|length }} game{{ games|length|pluralize }} available in this selection.
+                    </p>
+                </div>
+
+            </div>
+
+
+            {% if games %}
+
+                <div class="arcade-grid">
+
+                    {% for game in games %}
+
+                        <article class="arcade-card">
+
+                            <div
+                                class="arcade-art"
+                                style="--game-bg: {{ game.art_background }};"
+                            >
+                                <span>{{ game.display_icon }}</span>
+                            </div>
+
+                            <div class="arcade-card-body">
+
+                                <h3>{{ game.name }}</h3>
+
+                                <p>
+                                    {{ game.description|default:"Explore this exciting game and challenge yourself."|truncatechars:90 }}
+                                </p>
+
+                                <div class="arcade-meta">
+
+                                    {% if game.get_difficulty_display %}
+                                        <span>
+                                            <i class="bi bi-speedometer2 me-1"></i>
+                                            {{ game.get_difficulty_display }}
+                                        </span>
+                                    {% endif %}
+
+                                    {% if game.min_age != None and game.max_age != None %}
+                                        <span>
+                                            <i class="bi bi-people me-1"></i>
+                                            Ages {{ game.min_age }}–{{ game.max_age }}
+                                        </span>
+                                    {% endif %}
+
+                                </div>
+
+                                {% if game.play_url %}
+
+                                    <a href="{{ game.play_url }}" class="arcade-play">
+                                        Play Game
+                                        <i class="bi bi-arrow-right"></i>
+                                    </a>
+
+                                {% else %}
+
+                                    <span class="arcade-play disabled">
+                                        <i class="bi bi-exclamation-circle"></i>
+                                        Game link unavailable
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="arcade-empty">
+
+                    <i class="bi bi-controller"></i>
+
+                    <h3>No Games Found</h3>
+
+                    <p>
+                        No published games match your search or selected category.
+                        Try another search.
+                    </p>
+
+                    <a href="{% url 'play_learn:game_arcade' %}" class="arcade-reset">
+                        View All Games
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}
