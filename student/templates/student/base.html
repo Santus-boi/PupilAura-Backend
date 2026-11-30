@@ -30,12 +30,8 @@
             --surface: #ffffff;
             --page: #f6f8fc;
             --border: #e8edf5;
-            --green: #16a34a;
-            --purple: #7c3aed;
-            --orange: #ea580c;
             --sidebar-width: 258px;
-            --radius: 16px;
-            --radius-lg: 20px;
+            --radius: 15px;
         }
 
         * {
@@ -48,9 +44,7 @@
 
         body {
             margin: 0;
-            width: 100%;
-            min-width: 0;
-            overflow-x: hidden;
+            min-width: 320px;
             background: var(--page);
             color: var(--ink);
             font-family: "DM Sans", sans-serif;
@@ -59,12 +53,24 @@
             -webkit-font-smoothing: antialiased;
         }
 
+        body,
+        main,
+        header,
+        footer,
+        section,
+        div,
+        nav {
+            min-width: 0;
+        }
+
         a {
             color: inherit;
             text-decoration: none;
         }
 
-        button, input, textarea {
+        button,
+        input,
+        textarea {
             font: inherit;
         }
 
@@ -72,12 +78,18 @@
             cursor: pointer;
         }
 
+        img,
+        video,
+        iframe {
+            max-width: 100%;
+        }
+
         /* =====================================================
            BRAND
         ===================================================== */
 
         .pa-brand {
-            display: flex;
+            display: inline-flex;
             align-items: center;
             gap: 10px;
             color: var(--ink);
@@ -134,7 +146,6 @@
 
         .pa-nav {
             flex: 1;
-            min-height: 0;
             overflow-y: auto;
             padding: 18px 14px;
         }
@@ -157,8 +168,8 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            min-height: 46px;
-            padding: 11px 13px;
+            min-height: 45px;
+            padding: 10px 13px;
             margin-bottom: 4px;
             border-radius: 11px;
             color: #657187;
@@ -201,7 +212,6 @@
         }
 
         .pa-sidebar-bottom {
-            flex-shrink: 0;
             padding: 14px;
             border-top: 1px solid var(--border);
         }
@@ -253,9 +263,8 @@
         ===================================================== */
 
         .pa-main {
-            width: calc(100% - var(--sidebar-width));
-            min-width: 0;
             min-height: 100vh;
+            min-width: 0;
             margin-left: var(--sidebar-width);
             display: flex;
             flex-direction: column;
@@ -281,7 +290,6 @@
             display: flex;
             align-items: center;
             gap: 14px;
-            min-width: 0;
         }
 
         .pa-menu-button {
@@ -289,7 +297,6 @@
             height: 40px;
             display: none;
             place-items: center;
-            flex-shrink: 0;
             border: 1px solid var(--border);
             border-radius: 11px;
             background: white;
@@ -344,47 +351,40 @@
             top: 0;
             z-index: 1000;
             width: 100%;
-            max-width: 100%;
-            min-width: 0;
             min-height: 76px;
             display: none;
             align-items: center;
             justify-content: space-between;
-            gap: 14px;
-            padding: 12px 3%;
+            gap: 16px;
+            padding: 12px clamp(14px, 4vw, 55px);
             border-bottom: 1px solid var(--border);
             background: #ffffffed;
             backdrop-filter: blur(12px);
         }
 
-        .pa-normal-navbar > .pa-brand {
-            flex-shrink: 0;
-        }
-
         .pa-normal-nav-content {
-            flex: 1;
-            min-width: 0;
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 10px;
+            justify-content: flex-end;
+            flex: 1;
+            min-width: 0;
         }
 
         .pa-normal-links {
-            min-width: 0;
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-end;
             flex-wrap: wrap;
-            gap: 2px;
+            gap: 3px;
         }
 
         .pa-normal-link {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 7px;
-            min-height: 40px;
-            padding: 9px 9px;
+            min-height: 38px;
+            padding: 8px 10px;
             border-radius: 9px;
             color: #657187;
             font-size: 12px;
@@ -402,8 +402,8 @@
         .pa-normal-actions {
             display: flex;
             align-items: center;
+            gap: 9px;
             flex-shrink: 0;
-            gap: 10px;
         }
 
         .pa-normal-menu-button {
@@ -423,7 +423,7 @@
             display: none;
         }
 
-        /* Layout selection */
+        /* Normal page selection */
 
         body.pa-no-sidebar .pa-sidebar,
         body.pa-no-sidebar .pa-dashboard-topbar {
@@ -431,17 +431,11 @@
         }
 
         body.pa-no-sidebar .pa-main {
-            width: 100%;
-            max-width: 100%;
             margin-left: 0;
         }
 
         body.pa-no-sidebar .pa-normal-navbar {
             display: flex;
-        }
-
-        body.pa-no-sidebar .pa-content {
-            max-width: 1500px;
         }
 
         /* =====================================================
@@ -458,6 +452,12 @@
         }
 
         .pa-content > * {
+            max-width: 100%;
+        }
+
+        .pa-content img,
+        .pa-content video,
+        .pa-content iframe {
             max-width: 100%;
         }
 
@@ -547,7 +547,7 @@
             overflow: hidden;
             margin-bottom: 26px;
             padding: 44px;
-            border-radius: var(--radius-lg);
+            border-radius: 20px;
             background: linear-gradient(135deg, #2563eb, #4338ca);
             color: white;
             box-shadow: 0 20px 50px rgba(37, 99, 235, .18);
@@ -562,7 +562,6 @@
             height: 330px;
             border-radius: 50%;
             background: #ffffff14;
-            pointer-events: none;
         }
 
         .pa-hero::after {
@@ -574,7 +573,6 @@
             height: 180px;
             border-radius: 50%;
             background: #ffffff0d;
-            pointer-events: none;
         }
 
         .pa-hero-content {
@@ -701,6 +699,11 @@
             background: white;
             color: var(--muted);
             font-size: 12px;
+        }
+
+        .pa-footer a {
+            color: var(--primary);
+            font-weight: 700;
         }
 
         /* =====================================================
@@ -830,7 +833,6 @@
 
         .pa-ai-messages {
             flex: 1;
-            min-height: 0;
             overflow-y: auto;
             padding: 14px;
             background: #fbfcff;
@@ -922,10 +924,11 @@
         }
 
         /* =====================================================
-           DASHBOARD TABLET AND MOBILE
+           TABLET AND SMALL LAPTOP
         ===================================================== */
 
-        @media (max-width: 1000px) {
+        @media (max-width: 1150px) {
+            /* Dashboard sidebar */
             .pa-sidebar {
                 transform: translateX(-100%);
             }
@@ -935,12 +938,65 @@
             }
 
             .pa-main {
-                width: 100%;
                 margin-left: 0;
             }
 
             .pa-dashboard-topbar .pa-menu-button {
                 display: inline-grid;
+            }
+
+            /* Normal page navbar */
+            .pa-normal-navbar {
+                padding: 11px 20px;
+            }
+
+            .pa-normal-menu-button {
+                display: grid;
+            }
+
+            .pa-normal-nav-content {
+                position: absolute;
+                top: calc(100% + 1px);
+                left: 0;
+                right: 0;
+                z-index: 1001;
+                display: none;
+                flex-direction: column;
+                align-items: stretch;
+                justify-content: flex-start;
+                gap: 10px;
+                padding: 14px 20px 18px;
+                border-bottom: 1px solid var(--border);
+                background: white;
+                box-shadow: 0 12px 25px #17203312;
+            }
+
+            .pa-normal-nav-content.show {
+                display: flex;
+            }
+
+            .pa-normal-links {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                align-items: stretch;
+                justify-content: stretch;
+                gap: 5px;
+                width: 100%;
+            }
+
+            .pa-normal-link {
+                justify-content: flex-start;
+                white-space: normal;
+                min-width: 0;
+                padding: 10px 12px;
+            }
+
+            .pa-normal-mobile-actions {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 5px;
+                padding-top: 10px;
+                border-top: 1px solid var(--border);
             }
 
             .pa-content {
@@ -949,91 +1005,10 @@
         }
 
         /* =====================================================
-           NORMAL NAVBAR RESPONSIVE LAYOUT
-        ===================================================== */
-
-        @media (max-width: 1250px) {
-
-            body.pa-no-sidebar .pa-normal-navbar {
-                min-height: 68px;
-                padding: 10px 22px;
-                justify-content: space-between;
-                gap: 12px;
-            }
-
-            body.pa-no-sidebar .pa-normal-menu-button {
-                display: grid;
-                margin-left: auto;
-            }
-
-            body.pa-no-sidebar .pa-normal-actions {
-                display: none;
-            }
-
-            body.pa-no-sidebar .pa-normal-nav-content {
-                position: absolute;
-                top: 100%;
-                left: 0;
-                right: 0;
-                z-index: 1001;
-
-                width: 100%;
-                max-width: 100%;
-                min-width: 0;
-
-                display: none;
-                flex: none;
-                flex-direction: column;
-                align-items: stretch;
-                justify-content: flex-start;
-                gap: 10px;
-
-                padding: 14px 22px 18px;
-
-                border-bottom: 1px solid var(--border);
-                background: white;
-                box-shadow: 0 14px 25px #17203312;
-            }
-
-            body.pa-no-sidebar .pa-normal-nav-content.show {
-                display: flex;
-            }
-
-            body.pa-no-sidebar .pa-normal-links {
-                width: 100%;
-                display: flex;
-                flex-direction: column;
-                align-items: stretch;
-                justify-content: flex-start;
-                flex-wrap: nowrap;
-                gap: 3px;
-            }
-
-            body.pa-no-sidebar .pa-normal-link {
-                width: 100%;
-                min-height: 44px;
-                justify-content: flex-start;
-                white-space: normal;
-                padding: 11px 13px;
-            }
-
-            body.pa-no-sidebar .pa-normal-mobile-actions {
-                width: 100%;
-                display: flex;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 3px;
-                padding-top: 10px;
-                border-top: 1px solid var(--border);
-            }
-        }
-
-        /* =====================================================
            MOBILE
         ===================================================== */
 
         @media (max-width: 650px) {
-
             .pa-topbar {
                 min-height: 64px;
                 padding: 9px 13px;
@@ -1049,19 +1024,31 @@
 
             .pa-footer {
                 padding: 17px 14px;
+                flex-direction: column;
             }
 
-            body.pa-no-sidebar .pa-normal-navbar {
-                min-height: 64px;
-                padding: 9px 14px;
+            .pa-normal-navbar {
+                min-height: 66px;
+                padding: 10px 14px;
+                gap: 10px;
             }
 
-            body.pa-no-sidebar .pa-normal-navbar .pa-brand {
+            .pa-normal-navbar .pa-brand {
                 font-size: 19px;
             }
 
-            body.pa-no-sidebar .pa-normal-nav-content {
+            .pa-normal-nav-content {
                 padding: 12px 14px 16px;
+            }
+
+            .pa-normal-links,
+            .pa-normal-mobile-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .pa-normal-actions .pa-icon-button {
+                width: 37px;
+                height: 37px;
             }
 
             .pa-page-heading {
@@ -1110,18 +1097,13 @@
         }
 
         @media (max-width: 380px) {
-            body.pa-no-sidebar .pa-normal-navbar .pa-brand {
+            .pa-normal-navbar .pa-brand {
                 font-size: 17px;
             }
 
-            body.pa-no-sidebar .pa-normal-navbar .pa-brand-icon {
+            .pa-normal-navbar .pa-brand-icon {
                 width: 35px;
                 height: 35px;
-            }
-
-            body.pa-no-sidebar .pa-normal-menu-button {
-                width: 39px;
-                height: 39px;
             }
 
             .pa-ai-launcher {
@@ -1200,19 +1182,22 @@
             <span>Tech Academy</span>
         </a>
 
-        {% url 'play_learn:home' as play_learn_url %}
-        {% if play_learn_url %}
-        <a class="pa-nav-link {% if nav_active == 'play_learn' %}active{% endif %}"
-           href="{{ play_learn_url }}">
-            <i class="bi bi-controller"></i>
-            <span>Play & Learn</span>
-        </a>
-        {% endif %}
-
         <a class="pa-nav-link {% if nav_active == 'assessments' %}active{% endif %}"
            href="{% url 'student_assessments' %}">
             <i class="bi bi-ui-checks"></i>
             <span>Assessments</span>
+        </a>
+
+        <a class="pa-nav-link {% if nav_active == 'play_learn' %}active{% endif %}"
+           href="{% url 'play_learn:home' %}">
+            <i class="bi bi-controller"></i>
+            <span>Play & Learn</span>
+        </a>
+
+        <a class="pa-nav-link {% if nav_active == 'story_library' %}active{% endif %}"
+           href="{% url 'play_learn:story_library' %}">
+            <i class="bi bi-book"></i>
+            <span>Story Library</span>
         </a>
 
         <a class="pa-nav-link {% if nav_active == 'community' %}active{% endif %}"
@@ -1274,7 +1259,8 @@
             <strong>Need help learning?</strong>
 
             <p>
-                Explore your subjects, practice questions, and develop new skills.
+                Explore your subjects, practice questions,
+                and develop new skills.
             </p>
 
             <button type="button" class="pa-promo-link"
@@ -1307,7 +1293,6 @@
                     aria-expanded="false">
 
                 <i class="bi bi-list"></i>
-
             </button>
 
             <div class="pa-breadcrumb">
@@ -1331,7 +1316,6 @@
                     title="Open AI Tutor">
 
                 <i class="bi bi-stars"></i>
-
             </button>
 
         </div>
@@ -1344,7 +1328,8 @@
 
     <header class="pa-normal-navbar">
 
-        <a class="pa-brand" href="{% url 'student_dashboard' %}">
+        <!-- Brand links to main public homepage -->
+        <a class="pa-brand" href="{% url 'home' %}">
             <span class="pa-brand-icon">
                 <i class="bi bi-mortarboard-fill"></i>
             </span>
@@ -1354,6 +1339,7 @@
             </span>
         </a>
 
+        <!-- Mobile navigation toggle -->
         <button class="pa-normal-menu-button"
                 id="paNormalMenuButton"
                 type="button"
@@ -1362,13 +1348,19 @@
                 aria-expanded="false">
 
             <i class="bi bi-list"></i>
-
         </button>
 
+        <!-- Navigation links -->
         <div class="pa-normal-nav-content" id="paNormalNavContent">
 
             <nav class="pa-normal-links"
                  aria-label="Main student navigation">
+
+                <a class="pa-normal-link"
+                   href="{% url 'home' %}">
+                    <i class="bi bi-house"></i>
+                    Main Homepage
+                </a>
 
                 <a class="pa-normal-link {% if nav_active == 'dashboard' %}active{% endif %}"
                    href="{% url 'student_dashboard' %}">
@@ -1388,30 +1380,16 @@
                     Courses
                 </a>
 
-                <a class="pa-normal-link {% if nav_active == 'progress' %}active{% endif %}"
-                   href="{% url 'my_progress' %}">
-                    <i class="bi bi-graph-up-arrow"></i>
-                    Progress
-                </a>
-
                 <a class="pa-normal-link {% if nav_active == 'tech' %}active{% endif %}"
                    href="{% url 'tech:tech_home' %}">
                     <i class="bi bi-laptop"></i>
                     Tech Academy
                 </a>
 
-                {% if play_learn_url %}
                 <a class="pa-normal-link {% if nav_active == 'play_learn' %}active{% endif %}"
-                   href="{{ play_learn_url }}">
+                   href="{% url 'play_learn:home' %}">
                     <i class="bi bi-controller"></i>
                     Play & Learn
-                </a>
-                {% endif %}
-
-                <a class="pa-normal-link {% if nav_active == 'assessments' %}active{% endif %}"
-                   href="{% url 'student_assessments' %}">
-                    <i class="bi bi-ui-checks"></i>
-                    Assessments
                 </a>
 
                 <a class="pa-normal-link {% if nav_active == 'community' %}active{% endif %}"
@@ -1426,28 +1404,59 @@
                     Exam Prep
                 </a>
 
-                <a class="pa-normal-link {% if nav_active == 'certificates' %}active{% endif %}"
+            </nav>
+
+            <!-- Additional links shown in the dropdown -->
+            <div class="pa-normal-mobile-actions">
+
+                <a class="pa-normal-link"
+                   href="{% url 'play_learn:story_library' %}">
+                    <i class="bi bi-book-half"></i>
+                    Story Library
+                </a>
+
+                <a class="pa-normal-link"
+                   href="{% url 'student_assessments' %}">
+                    <i class="bi bi-ui-checks"></i>
+                    Assessments
+                </a>
+
+                <a class="pa-normal-link"
+                   href="{% url 'my_progress' %}">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    My Progress
+                </a>
+
+                <a class="pa-normal-link"
+                   href="{% url 'exam_prep:history' %}">
+                    <i class="bi bi-clock-history"></i>
+                    Exam History
+                </a>
+
+                <a class="pa-normal-link"
                    href="{% url 'student_certificates' %}">
                     <i class="bi bi-award"></i>
                     Certificates
                 </a>
 
-            </nav>
-
-            <!-- Mobile account links -->
-            <div class="pa-normal-mobile-actions">
-
-                <a class="pa-normal-link {% if nav_active == 'profile' %}active{% endif %}"
+                <a class="pa-normal-link"
                    href="{% url 'student_profile' %}">
                     <i class="bi bi-person-circle"></i>
                     My Profile
                 </a>
 
-                <a class="pa-normal-link {% if nav_active == 'settings' %}active{% endif %}"
+                <a class="pa-normal-link"
                    href="{% url 'student_settings' %}">
                     <i class="bi bi-gear"></i>
                     Settings
                 </a>
+
+                <button type="button"
+                        class="pa-normal-link"
+                        onclick="paToggleAI(true)">
+                    <i class="bi bi-stars"></i>
+                    AI Tutor
+                </button>
 
                 <a class="pa-normal-link"
                    href="{% url 'accounts:user_logout' %}">
@@ -1455,18 +1464,10 @@
                     Logout
                 </a>
 
-                <button type="button"
-                        class="pa-normal-link border-0 bg-transparent text-start"
-                        onclick="paToggleAI(true)">
-                    <i class="bi bi-stars"></i>
-                    AI Tutor
-                </button>
-
             </div>
 
         </div>
 
-        <!-- Desktop AI button -->
         <div class="pa-normal-actions">
 
             <button type="button"
@@ -1476,7 +1477,6 @@
                     title="Open AI Tutor">
 
                 <i class="bi bi-stars"></i>
-
             </button>
 
         </div>
@@ -1490,26 +1490,26 @@
     <div class="pa-content">
 
         {% if messages %}
-        <div class="pa-messages-container">
+            <div class="pa-messages-container">
 
-            {% for message in messages %}
+                {% for message in messages %}
 
-            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
-                 role="alert">
+                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                         role="alert">
 
-                {{ message }}
+                        {{ message }}
 
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert"
-                        aria-label="Close">
-                </button>
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close">
+                        </button>
+
+                    </div>
+
+                {% endfor %}
 
             </div>
-
-            {% endfor %}
-
-        </div>
         {% endif %}
 
         {% block content %}{% endblock %}
@@ -1524,6 +1524,8 @@
         </span>
 
         <span>
+            <a href="{% url 'home' %}">Main Homepage</a>
+            &nbsp; · &nbsp;
             Learn. Practice. Grow.
         </span>
 
@@ -1594,7 +1596,8 @@
     </header>
 
     <div class="pa-ai-notice">
-        The AI service is not connected yet. Messages are not currently sent to an AI model.
+        The AI service is not connected yet. Messages are not currently
+        sent to an AI model.
     </div>
 
     <div class="pa-ai-messages"
@@ -1604,7 +1607,9 @@
         <div class="pa-ai-message">
             Hello, {{ request.user.first_name|default:"Student" }}! 👋
 
-            I'm your AI Tutor interface. Once the AI service is connected, you'll be able to ask questions about school subjects, exam preparation, and Tech Academy.
+            I'm your AI Tutor interface. Once the AI service is connected,
+            you'll be able to ask questions about school subjects,
+            exam preparation, and Tech Academy.
         </div>
 
         <div class="pa-ai-suggestions">
@@ -1654,7 +1659,7 @@
 </section>
 
 <!-- =====================================================
-     SCRIPTS
+     JAVASCRIPT
 ===================================================== -->
 
 <script src="{% static 'assets/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js' %}"></script>
@@ -1686,13 +1691,14 @@
     ===================================================== */
 
     window.paOpenSidebar = function () {
-
-        if (!sidebar || !overlay) return;
+        if (!sidebar) return;
 
         sidebar.classList.add("show");
-        overlay.classList.add("show");
 
-        overlay.setAttribute("aria-hidden", "false");
+        if (overlay) {
+            overlay.classList.add("show");
+            overlay.setAttribute("aria-hidden", "false");
+        }
 
         if (dashboardMenuButton) {
             dashboardMenuButton.setAttribute(
@@ -1705,7 +1711,6 @@
     };
 
     window.paCloseSidebar = function () {
-
         if (sidebar) {
             sidebar.classList.remove("show");
         }
@@ -1726,7 +1731,6 @@
     };
 
     if (dashboardMenuButton) {
-
         dashboardMenuButton.addEventListener("click", function () {
 
             if (sidebar && sidebar.classList.contains("show")) {
@@ -1736,7 +1740,6 @@
             }
 
         });
-
     }
 
     if (overlay) {
@@ -1747,19 +1750,17 @@
     }
 
     if (sidebar) {
-
         sidebar.querySelectorAll("a").forEach(function (link) {
 
             link.addEventListener("click", function () {
 
-                if (window.innerWidth <= 1000) {
+                if (window.innerWidth <= 1150) {
                     window.paCloseSidebar();
                 }
 
             });
 
         });
-
     }
 
     /* =====================================================
@@ -1772,11 +1773,6 @@
 
         normalNavContent.classList.remove("show");
 
-        normalNavContent.setAttribute(
-            "aria-hidden",
-            "true"
-        );
-
         normalMenuButton.setAttribute(
             "aria-expanded",
             "false"
@@ -1788,11 +1784,6 @@
 
     if (normalMenuButton && normalNavContent) {
 
-        normalNavContent.setAttribute(
-            "aria-hidden",
-            "true"
-        );
-
         normalMenuButton.addEventListener("click", function () {
 
             const isOpen =
@@ -1801,11 +1792,6 @@
             normalMenuButton.setAttribute(
                 "aria-expanded",
                 String(isOpen)
-            );
-
-            normalNavContent.setAttribute(
-                "aria-hidden",
-                String(!isOpen)
             );
 
             normalMenuButton.innerHTML = isOpen
@@ -1825,16 +1811,17 @@
     }
 
     /* =====================================================
-       AI TUTOR INTERFACE
+       AI TUTOR
     ===================================================== */
 
     window.paToggleAI = function (force) {
 
         if (!aiPanel || !aiLauncher) return;
 
-        const shouldOpen = typeof force === "boolean"
-            ? force
-            : !aiPanel.classList.contains("open");
+        const shouldOpen =
+            typeof force === "boolean"
+                ? force
+                : !aiPanel.classList.contains("open");
 
         aiPanel.classList.toggle("open", shouldOpen);
 
@@ -1849,11 +1836,7 @@
         );
 
         if (shouldOpen && aiInput) {
-
-            window.setTimeout(function () {
-                aiInput.focus();
-            }, 100);
-
+            aiInput.focus();
         }
 
     };
@@ -1864,9 +1847,9 @@
 
         const element = document.createElement("div");
 
-        element.className = "pa-ai-message" + (
-            type === "user" ? " user" : ""
-        );
+        element.className =
+            "pa-ai-message" +
+            (type === "user" ? " user" : "");
 
         element.textContent = message;
 
@@ -1875,6 +1858,7 @@
         aiMessages.scrollTop = aiMessages.scrollHeight;
 
         return element;
+
     };
 
     window.paClearAI = function () {
@@ -1886,30 +1870,40 @@
         const intro = document.createElement("div");
 
         intro.className = "pa-ai-message";
+
         intro.textContent = "Your chat has been cleared.";
 
         aiMessages.appendChild(intro);
 
     };
 
-    document.querySelectorAll(".pa-ai-suggestion").forEach(function (button) {
+    /* AI suggestion buttons */
 
-        button.addEventListener("click", function () {
+    document.querySelectorAll(".pa-ai-suggestion")
+        .forEach(function (button) {
 
-            if (!aiInput) return;
+            button.addEventListener("click", function () {
 
-            aiInput.value = button.dataset.prompt || "";
-            aiInput.focus();
+                if (!aiInput) return;
+
+                aiInput.value =
+                    button.dataset.prompt || "";
+
+                aiInput.focus();
+
+            });
 
         });
 
-    });
+    /* AI form preview */
 
     if (aiForm) {
 
         aiForm.addEventListener("submit", function (event) {
 
             event.preventDefault();
+
+            if (!aiInput) return;
 
             const question = aiInput.value.trim();
 
@@ -1929,7 +1923,7 @@
     }
 
     /* =====================================================
-       KEYBOARD BEHAVIOUR
+       KEYBOARD AND RESPONSIVE BEHAVIOUR
     ===================================================== */
 
     document.addEventListener("keydown", function (event) {
@@ -1946,17 +1940,10 @@
 
     });
 
-    /* =====================================================
-       RESPONSIVE BEHAVIOUR
-    ===================================================== */
-
     window.addEventListener("resize", function () {
 
-        if (window.innerWidth > 1000) {
+        if (window.innerWidth > 1150) {
             window.paCloseSidebar();
-        }
-
-        if (window.innerWidth > 1250) {
             closeNormalNavigation();
         }
 
@@ -1966,7 +1953,8 @@
        DATE
     ===================================================== */
 
-    const todayElement = document.getElementById("paToday");
+    const todayElement =
+        document.getElementById("paToday");
 
     if (todayElement) {
 
