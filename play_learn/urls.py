@@ -115,4 +115,10 @@ path(
     views.finish_game_attempt,
     name="attempt_finish",
 ),
+
+path(
+    "games/",
+    views.game_arcade,
+    name="game_arcade",
+),
 ]
