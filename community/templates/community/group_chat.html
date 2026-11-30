@@ -4,20 +4,28 @@
 {% block title %}{{ group.name }} Chat | PupilAura{% endblock %}
 
 {% block community_breadcrumb %}
-<a href="{% url 'community:home' %}">Community</a>
+<a href="{% url 'community:home' %}" class="text-decoration-none">Community</a>
 <span class="mx-2">/</span>
-<a href="{% url 'community:group_detail' group.slug %}">{{ group.name }}</a>
+<a href="{% url 'community:group_detail' group.slug %}" class="text-decoration-none">{{ group.name }}</a>
 <span class="mx-2">/</span>
 <strong>Group Chat</strong>
 {% endblock %}
 
 {% block extra_css %}
 <style>
+/* =====================================================
+   PUPILAURA GROUP CHAT
+===================================================== */
+
 .group-chat-page {
     --gc-primary: #dc2626;
+    --gc-primary-dark: #b91c1c;
+    --gc-primary-soft: #fff1f2;
     --gc-dark: #172033;
     --gc-muted: #8993a5;
     --gc-border: #e9edf4;
+    --gc-surface: #ffffff;
+
     width: 100%;
     max-width: 1450px;
     margin: 0 auto;
@@ -25,32 +33,45 @@
     color: var(--gc-dark);
 }
 
+/* Back navigation */
+
 .gc-back {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 16px;
+    margin-bottom: 17px;
+    padding: 8px 12px;
+    border: 1px solid #e9edf4;
+    border-radius: 10px;
+    background: #fff;
     color: #64748b;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 750;
     text-decoration: none;
     transition: .2s ease;
 }
 
 .gc-back:hover {
+    border-color: #fecaca;
+    background: #fff5f5;
     color: var(--gc-primary);
     transform: translateX(-3px);
 }
 
+/* Main layout */
+
 .gc-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-columns: minmax(0, 1fr) 285px;
     gap: 18px;
-    height: min(780px, calc(100dvh - 225px));
+    height: min(790px, calc(100dvh - 225px));
     min-height: 540px;
 }
 
-/* Main chat panel */
+/* =====================================================
+   MAIN CHAT PANEL
+===================================================== */
+
 .gc-main {
     display: flex;
     flex-direction: column;
@@ -58,19 +79,24 @@
     min-height: 0;
     overflow: hidden;
     border: 1px solid var(--gc-border);
-    border-radius: 21px;
+    border-radius: 20px;
     background: #fff;
-    box-shadow: 0 8px 30px rgba(15,23,42,.045);
+    box-shadow: 0 8px 32px rgba(15,23,42,.05);
 }
 
+/* Header */
+
 .gc-header {
+    min-height: 79px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 16px 20px;
+    padding: 14px 20px;
     border-bottom: 1px solid var(--gc-border);
     background: #fff;
+    position: relative;
+    z-index: 2;
 }
 
 .gc-header-left {
@@ -87,10 +113,15 @@
     flex-shrink: 0;
     width: 47px;
     height: 47px;
+    border: 1px solid #fecaca;
     border-radius: 15px;
-    background: linear-gradient(145deg, #fee2e2, #fecaca);
+    background: linear-gradient(145deg, #fff1f2, #fecaca);
     color: #dc2626;
     font-size: 21px;
+}
+
+.gc-header-info {
+    min-width: 0;
 }
 
 .gc-header h2 {
@@ -104,12 +135,14 @@
 .gc-header p {
     margin: 4px 0 0;
     color: #8993a5;
-    font-size: 11px;
+    font-size: 10px;
 }
 
 .gc-header-actions {
     display: flex;
+    align-items: center;
     gap: 8px;
+    flex-shrink: 0;
 }
 
 .gc-icon-btn {
@@ -122,6 +155,7 @@
     border-radius: 11px;
     background: #fff;
     color: #64748b;
+    font-size: 15px;
     text-decoration: none;
     transition: .2s ease;
 }
@@ -132,42 +166,65 @@
     color: #dc2626;
 }
 
-/* Messages */
+/* =====================================================
+   MESSAGE AREA
+===================================================== */
+
 .gc-messages {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
-    padding: 22px;
+    padding: 23px clamp(13px, 4%, 45px);
     background:
-        radial-gradient(circle at 15% 20%, rgba(220,38,38,.025), transparent 30%),
-        #f9fafc;
+        radial-gradient(circle at 15% 20%, rgba(220,38,38,.035), transparent 30%),
+        radial-gradient(circle at 85% 80%, rgba(220,38,38,.025), transparent 30%),
+        #f8fafc;
     scrollbar-width: thin;
     scrollbar-color: #d5dbe5 transparent;
+    scroll-behavior: smooth;
 }
+
+.gc-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+.gc-messages::-webkit-scrollbar-thumb {
+    background: #d5dbe5;
+    border-radius: 20px;
+}
+
+.gc-messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Date divider */
 
 .gc-date-divider {
     display: flex;
     justify-content: center;
-    margin-bottom: 24px;
+    margin-bottom: 26px;
 }
 
 .gc-date-divider span {
-    padding: 7px 13px;
+    padding: 8px 14px;
     border: 1px solid #e9edf4;
     border-radius: 20px;
-    background: #fff;
+    background: rgba(255,255,255,.95);
     color: #8993a5;
     font-size: 10px;
     font-weight: 750;
     box-shadow: 0 2px 8px rgba(15,23,42,.035);
 }
 
+/* Message row */
+
 .gc-message {
     display: flex;
     align-items: flex-end;
     gap: 9px;
+    width: fit-content;
     max-width: 85%;
-    margin-bottom: 19px;
+    margin-bottom: 20px;
 }
 
 .gc-message.mine {
@@ -175,22 +232,26 @@
     margin-left: auto;
 }
 
+/* Message avatars */
+
 .gc-message-avatar {
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 32px;
-    height: 32px;
+    width: 33px;
+    height: 33px;
+    border: 1px solid #fecaca;
     border-radius: 11px;
-    background: #fee2e2;
-    color: #dc2626;
+    background: linear-gradient(135deg, #fee2e2, #fecaca);
+    color: #b91c1c;
     font-size: 13px;
     font-weight: 850;
 }
 
 .gc-message.mine .gc-message-avatar {
-    background: #dbeafe;
+    border-color: #bfdbfe;
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
     color: #2563eb;
 }
 
@@ -199,8 +260,10 @@
     max-width: 100%;
 }
 
+/* Sender name */
+
 .gc-sender {
-    margin: 0 0 5px 4px;
+    margin: 0 0 6px 4px;
     color: #64748b;
     font-size: 10px;
     font-weight: 850;
@@ -209,6 +272,8 @@
 .gc-message.mine .gc-sender {
     text-align: right;
 }
+
+/* Message bubble */
 
 .gc-bubble {
     padding: 12px 15px;
@@ -220,28 +285,36 @@
     line-height: 1.75;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    box-shadow: 0 3px 9px rgba(15,23,42,.025);
+    box-shadow: 0 3px 9px rgba(15,23,42,.035);
 }
 
 .gc-message.mine .gc-bubble {
-    border-color: #fee2e2;
+    border-color: #fecaca;
     border-radius: 16px 5px 16px 16px;
     background: #fff0f0;
 }
 
+/* Message metadata */
+
 .gc-message-meta {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
     gap: 7px;
-    margin-top: 5px;
+    margin-top: 6px;
     color: #a0a9b8;
     font-size: 9px;
 }
 
+.gc-message-meta i {
+    font-size: 11px;
+}
+
 /* Reply preview */
+
 .gc-reply-preview {
-    margin-bottom: 8px;
-    padding: 8px 11px;
+    margin-bottom: 9px;
+    padding: 9px 11px;
     border-left: 3px solid #dc6262;
     border-radius: 8px;
     background: #f3f5f9;
@@ -259,21 +332,26 @@
 }
 
 .gc-reply-preview strong {
-    margin-bottom: 3px;
+    margin-bottom: 4px;
     color: #475569;
+    font-weight: 800;
 }
 
 .gc-reply-preview span {
     overflow-wrap: anywhere;
+    line-height: 1.5;
 }
 
-/* Reactions and actions */
+/* =====================================================
+   REACTIONS AND MESSAGE ACTIONS
+===================================================== */
+
 .gc-reactions,
 .gc-message-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
-    margin-top: 7px;
+    margin-top: 8px;
 }
 
 .gc-reaction-form {
@@ -287,6 +365,7 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
+    min-height: 28px;
     padding: 5px 9px;
     border: 1px solid #e5eaf1;
     border-radius: 20px;
@@ -306,9 +385,11 @@
 
 .gc-action-btn {
     border-radius: 8px;
+    background: rgba(255,255,255,.8);
 }
 
 /* Empty state */
+
 .gc-empty {
     display: flex;
     flex-direction: column;
@@ -323,16 +404,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 75px;
-    height: 75px;
-    margin-bottom: 17px;
-    border-radius: 24px;
-    background: #fff0f0;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 18px;
+    border: 1px solid #fecaca;
+    border-radius: 23px;
+    background: linear-gradient(135deg, #fff1f2, #fee2e2);
     color: #dc6262;
     font-size: 30px;
 }
 
 .gc-empty h3 {
+    margin-bottom: 8px;
     color: #263449;
     font-size: 17px;
     font-weight: 850;
@@ -340,12 +423,16 @@
 
 .gc-empty p {
     max-width: 320px;
+    margin-bottom: 0;
     color: #8993a5;
     font-size: 12px;
     line-height: 1.8;
 }
 
-/* Reply indicator */
+/* =====================================================
+   REPLY INDICATOR
+===================================================== */
+
 .gc-replying {
     display: none;
     align-items: center;
@@ -353,7 +440,7 @@
     gap: 10px;
     padding: 10px 17px;
     border-top: 1px solid #edf0f5;
-    background: #fff9f9;
+    background: #fff8f8;
 }
 
 .gc-replying.active {
@@ -366,7 +453,7 @@
 
 .gc-replying-info strong {
     display: block;
-    margin-bottom: 3px;
+    margin-bottom: 4px;
     color: #dc2626;
     font-size: 10px;
 }
@@ -385,16 +472,24 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 30px;
-    height: 30px;
+    width: 31px;
+    height: 31px;
     border: 0;
     border-radius: 9px;
     background: #fee2e2;
     color: #dc2626;
     cursor: pointer;
+    transition: .2s ease;
 }
 
-/* Composer */
+.gc-reply-cancel:hover {
+    background: #fecaca;
+}
+
+/* =====================================================
+   MESSAGE COMPOSER
+===================================================== */
+
 .gc-composer {
     display: flex;
     align-items: flex-end;
@@ -407,7 +502,7 @@
 .gc-composer textarea {
     flex: 1;
     min-width: 0;
-    min-height: 45px;
+    min-height: 46px;
     max-height: 130px;
     resize: none;
     padding: 12px 15px;
@@ -416,15 +511,20 @@
     outline: none;
     background: #f9fafc;
     color: #334155;
+    font-family: inherit;
     font-size: 13px;
     line-height: 1.6;
     transition: .2s ease;
 }
 
+.gc-composer textarea::placeholder {
+    color: #a0a9b8;
+}
+
 .gc-composer textarea:focus {
     border-color: #f87171;
     background: #fff;
-    box-shadow: 0 0 0 4px rgba(220,38,38,.06);
+    box-shadow: 0 0 0 4px rgba(220,38,38,.065);
 }
 
 .gc-send-btn {
@@ -445,18 +545,34 @@
 }
 
 .gc-send-btn:hover {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
     transform: translateY(-2px);
     box-shadow: 0 8px 18px rgba(220,38,38,.25);
 }
 
+.gc-send-btn:active {
+    transform: scale(.96);
+}
+
 .gc-composer-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     padding: 0 18px 11px;
     background: #fff;
     color: #a0a9b8;
     font-size: 9px;
 }
 
-/* Sidebar */
+.gc-composer-hint i {
+    color: #16a34a;
+}
+
+/* =====================================================
+   SIDEBAR
+===================================================== */
+
 .gc-sidebar {
     display: flex;
     flex-direction: column;
@@ -477,14 +593,21 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 17px;
+    margin-bottom: 18px;
 }
 
 .gc-sidebar-heading h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     margin: 0;
     color: #263449;
     font-size: 13px;
     font-weight: 850;
+}
+
+.gc-sidebar-heading h3 i {
+    color: #dc6262;
 }
 
 .gc-member-count {
@@ -496,12 +619,16 @@
     font-weight: 850;
 }
 
+/* Members */
+
 .gc-member-list {
     display: flex;
     flex-direction: column;
     gap: 13px;
     max-height: 410px;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #d5dbe5 transparent;
 }
 
 .gc-member {
@@ -516,8 +643,9 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    width: 36px;
-    height: 36px;
+    width: 37px;
+    height: 37px;
+    border: 1px solid #edf0f5;
     border-radius: 12px;
     background: #f1f5f9;
     color: #475569;
@@ -544,6 +672,8 @@
     font-size: 9px;
 }
 
+/* About card */
+
 .gc-about-card {
     background:
         radial-gradient(circle at 100% 0%, rgba(220,38,38,.08), transparent 40%),
@@ -554,9 +684,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 42px;
-    height: 42px;
-    margin-bottom: 13px;
+    width: 43px;
+    height: 43px;
+    margin-bottom: 14px;
+    border: 1px solid #fecaca;
     border-radius: 13px;
     background: #fff0f0;
     color: #dc2626;
@@ -564,14 +695,14 @@
 }
 
 .gc-about-card h4 {
-    margin-bottom: 7px;
+    margin-bottom: 8px;
     color: #263449;
     font-size: 13px;
     font-weight: 850;
 }
 
 .gc-about-card p {
-    margin-bottom: 14px;
+    margin-bottom: 15px;
     color: #8993a5;
     font-size: 11px;
     line-height: 1.8;
@@ -589,12 +720,21 @@
 
 .gc-about-link:hover {
     color: #b91c1c;
+    gap: 10px;
 }
 
-/* Responsive */
-@media (max-width: 1050px) {
+/* =====================================================
+   RESPONSIVE DESIGN
+===================================================== */
+
+@media (max-width: 1100px) {
     .gc-layout {
-        grid-template-columns: minmax(0, 1fr) 240px;
+        grid-template-columns: minmax(0, 1fr) 250px;
+        gap: 14px;
+    }
+
+    .gc-sidebar-card {
+        padding: 16px;
     }
 }
 
@@ -607,7 +747,7 @@
     }
 
     .gc-main {
-        height: min(720px, 72dvh);
+        height: min(720px, 75dvh);
         min-height: 480px;
     }
 
@@ -618,28 +758,44 @@
 }
 
 @media (max-width: 576px) {
+    .group-chat-page {
+        padding-bottom: 15px;
+    }
+
+    .gc-back {
+        margin-bottom: 12px;
+        padding: 7px 10px;
+        font-size: 11px;
+    }
+
     .gc-main {
-        height: min(680px, calc(100dvh - 205px));
-        min-height: 440px;
-        border-radius: 16px;
+        height: min(700px, calc(100dvh - 205px));
+        min-height: 430px;
+        border-radius: 15px;
     }
 
     .gc-header {
-        padding: 12px;
+        min-height: 67px;
+        padding: 10px 12px;
+    }
+
+    .gc-header-left {
+        gap: 9px;
     }
 
     .gc-group-avatar {
-        width: 42px;
-        height: 42px;
-        border-radius: 13px;
+        width: 41px;
+        height: 41px;
+        border-radius: 12px;
+        font-size: 18px;
     }
 
     .gc-header h2 {
-        font-size: 13px;
+        font-size: 12px;
     }
 
     .gc-header p {
-        font-size: 10px;
+        font-size: 9px;
     }
 
     .gc-icon-btn {
@@ -648,18 +804,28 @@
     }
 
     .gc-messages {
-        padding: 17px 11px;
+        padding: 17px 10px;
+    }
+
+    .gc-date-divider {
+        margin-bottom: 20px;
     }
 
     .gc-message {
-        max-width: 95%;
+        max-width: 96%;
         gap: 6px;
+        margin-bottom: 16px;
     }
 
     .gc-message-avatar {
         width: 28px;
         height: 28px;
         border-radius: 9px;
+        font-size: 11px;
+    }
+
+    .gc-sender {
+        font-size: 9px;
     }
 
     .gc-bubble {
@@ -667,23 +833,39 @@
         font-size: 12px;
     }
 
+    .gc-message-meta {
+        font-size: 8px;
+    }
+
+    .gc-action-btn,
+    .gc-reaction-btn {
+        min-height: 26px;
+        padding: 4px 7px;
+        font-size: 9px;
+    }
+
     .gc-composer {
         gap: 8px;
-        padding: 11px 10px 8px;
+        padding: 10px 10px 8px;
     }
 
     .gc-composer textarea {
-        padding: 10px;
+        min-height: 43px;
+        padding: 10px 11px;
+        border-radius: 12px;
         font-size: 12px;
     }
 
     .gc-send-btn {
         width: 42px;
         height: 42px;
+        border-radius: 12px;
+        font-size: 15px;
     }
 
     .gc-composer-hint {
         padding: 0 11px 9px;
+        font-size: 8px;
     }
 
     .gc-sidebar {
@@ -691,12 +873,64 @@
     }
 
     .gc-sidebar-card {
-        padding: 16px;
+        padding: 15px;
+        border-radius: 15px;
     }
 
     .gc-member-list {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .gc-empty {
+        min-height: 280px;
+        padding: 20px;
+    }
+
+    .gc-empty-icon {
+        width: 65px;
+        height: 65px;
+        font-size: 25px;
+    }
+
+    .gc-empty h3 {
+        font-size: 15px;
+    }
+
+    .gc-empty p {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 360px) {
+    .gc-header {
+        padding: 9px;
+    }
+
+    .gc-header h2 {
+        font-size: 11px;
+    }
+
+    .gc-header-actions {
+        gap: 5px;
+    }
+
+    .gc-icon-btn {
+        width: 31px;
+        height: 31px;
+    }
+
+    .gc-message {
+        max-width: 98%;
+    }
+
+    .gc-message-actions {
+        gap: 3px;
+    }
+
+    .gc-action-btn {
+        padding: 4px 6px;
     }
 }
 
@@ -712,8 +946,10 @@
 {% endblock %}
 
 {% block community_content %}
+
 <div class="group-chat-page">
 
+    <!-- Back Navigation -->
     <a href="{% url 'community:group_detail' group.slug %}" class="gc-back">
         <i class="bi bi-arrow-left"></i>
         Back to Group
@@ -721,32 +957,47 @@
 
     <div class="gc-layout">
 
-        <!-- Main chat -->
+        <!-- =========================================
+             MAIN CHAT PANEL
+        ========================================== -->
+
         <section class="gc-main">
 
+            <!-- Header -->
             <header class="gc-header">
+
                 <div class="gc-header-left">
+
                     <div class="gc-group-avatar">
                         <i class="bi bi-people-fill"></i>
                     </div>
 
-                    <div>
+                    <div class="gc-header-info">
                         <h2>{{ group.name }}</h2>
+
                         <p>
-                            {{ member_count }} active member{{ member_count|pluralize }}
-                            · Group conversation
+                            <i class="bi bi-people me-1"></i>
+                            {{ member_count }} member{{ member_count|pluralize }}
+                            <span class="mx-1">·</span>
+                            Group conversation
                         </p>
                     </div>
+
                 </div>
 
                 <div class="gc-header-actions">
+
                     <a href="{% url 'community:group_detail' group.slug %}"
                        class="gc-icon-btn"
                        title="Group information"
                        aria-label="Group information">
+
                         <i class="bi bi-info-lg"></i>
+
                     </a>
+
                 </div>
+
             </header>
 
             <!-- Messages -->
@@ -755,110 +1006,174 @@
                 {% if chat_messages %}
 
                     <div class="gc-date-divider">
-                        <span>Conversation messages</span>
+                        <span>
+                            <i class="bi bi-chat-square-text me-1"></i>
+                            Conversation messages
+                        </span>
                     </div>
 
                     {% for message in chat_messages %}
+
                         <article class="gc-message {% if message.sender_id == request.user.id %}mine{% endif %}"
                                  id="message-{{ message.id }}">
 
+                            <!-- Avatar -->
                             <div class="gc-message-avatar">
                                 {{ message.sender.first_name|default:message.sender.email|first|upper }}
                             </div>
 
+                            <!-- Message Content -->
                             <div class="gc-message-content">
 
                                 {% if message.sender_id != request.user.id %}
+
                                     <div class="gc-sender">
                                         {{ message.sender.first_name|default:message.sender.email }}
                                     </div>
+
                                 {% endif %}
 
                                 <div class="gc-bubble">
 
                                     {% if message.reply_to %}
+
                                         <div class="gc-reply-preview">
+
                                             <strong>
                                                 {{ message.reply_to.sender.first_name|default:message.reply_to.sender.email }}
                                             </strong>
+
                                             <span>
                                                 {{ message.reply_to.content|truncatechars:100 }}
                                             </span>
+
                                         </div>
+
                                     {% endif %}
 
                                     {{ message.content }}
+
                                 </div>
 
+                                <!-- Metadata -->
                                 <div class="gc-message-meta">
-                                    <span>{{ message.created_at|date:"g:i A" }}</span>
+
+                                    <span>
+                                        {{ message.created_at|date:"g:i A" }}
+                                    </span>
 
                                     {% if message.is_edited %}
                                         <span>Edited</span>
                                     {% endif %}
+
                                 </div>
 
-                                <!-- Existing reactions -->
+                                <!-- Existing Reactions -->
                                 {% if message.reactions.all %}
+
                                     <div class="gc-reactions">
+
                                         {% for reaction in message.reactions.all %}
+
                                             <form method="POST"
                                                   action="{% url 'community:toggle_chat_reaction' group.slug message.id %}"
                                                   class="gc-reaction-form">
+
                                                 {% csrf_token %}
-                                                <input type="hidden" name="emoji" value="{{ reaction.emoji }}">
+
+                                                <input type="hidden"
+                                                       name="emoji"
+                                                       value="{{ reaction.emoji }}">
 
                                                 <button type="submit"
                                                         class="gc-reaction-btn"
                                                         title="Toggle reaction">
+
                                                     {{ reaction.emoji }}
+
                                                 </button>
+
                                             </form>
+
                                         {% endfor %}
+
                                     </div>
+
                                 {% endif %}
 
-                                <!-- Message actions -->
+                                <!-- Message Actions -->
                                 <div class="gc-message-actions">
 
                                     <button type="button"
                                             class="gc-action-btn"
                                             onclick="setReply('{{ message.id }}', '{{ message.sender.first_name|default:message.sender.email|escapejs }}', '{{ message.content|truncatechars:100|escapejs }}')">
+
                                         <i class="bi bi-reply"></i>
                                         Reply
+
                                     </button>
 
                                     <form method="POST"
                                           action="{% url 'community:toggle_chat_reaction' group.slug message.id %}"
                                           class="gc-reaction-form">
+
                                         {% csrf_token %}
+
                                         <input type="hidden" name="emoji" value="👍">
-                                        <button type="submit" class="gc-action-btn" title="Like">👍</button>
+
+                                        <button type="submit"
+                                                class="gc-action-btn"
+                                                title="Like">
+                                            👍
+                                        </button>
+
                                     </form>
 
                                     <form method="POST"
                                           action="{% url 'community:toggle_chat_reaction' group.slug message.id %}"
                                           class="gc-reaction-form">
+
                                         {% csrf_token %}
+
                                         <input type="hidden" name="emoji" value="❤️">
-                                        <button type="submit" class="gc-action-btn" title="Love">❤️</button>
+
+                                        <button type="submit"
+                                                class="gc-action-btn"
+                                                title="Love">
+                                            ❤️
+                                        </button>
+
                                     </form>
 
                                     <form method="POST"
                                           action="{% url 'community:toggle_chat_reaction' group.slug message.id %}"
                                           class="gc-reaction-form">
+
                                         {% csrf_token %}
+
                                         <input type="hidden" name="emoji" value="😂">
-                                        <button type="submit" class="gc-action-btn" title="Laugh">😂</button>
+
+                                        <button type="submit"
+                                                class="gc-action-btn"
+                                                title="Laugh">
+                                            😂
+                                        </button>
+
                                     </form>
 
                                 </div>
+
                             </div>
+
                         </article>
+
                     {% endfor %}
 
                 {% else %}
+
+                    <!-- Empty State -->
                     <div class="gc-empty">
+
                         <div class="gc-empty-icon">
                             <i class="bi bi-chat-heart"></i>
                         </div>
@@ -867,40 +1182,57 @@
 
                         <p>
                             There are no messages in this group yet.
-                            Send the first message and get the conversation started.
+                            Share an idea, ask a question or welcome
+                            other members by sending the first message.
                         </p>
+
                     </div>
+
                 {% endif %}
 
             </div>
 
-            <!-- Reply indicator -->
+            <!-- Reply Indicator -->
             <div class="gc-replying" id="replyingTo">
+
                 <div class="gc-replying-info">
-                    <strong>Replying to <span id="replySender"></span></strong>
+
+                    <strong>
+                        <i class="bi bi-reply-fill me-1"></i>
+                        Replying to <span id="replySender"></span>
+                    </strong>
+
                     <span id="replyContent"></span>
+
                 </div>
 
                 <button type="button"
                         class="gc-reply-cancel"
                         onclick="clearReply()"
                         aria-label="Cancel reply">
+
                     <i class="bi bi-x-lg"></i>
+
                 </button>
+
             </div>
 
-            <!-- Composer -->
+            <!-- Message Composer -->
             <form method="POST"
                   action="{% url 'community:send_chat_message' group.slug %}"
                   class="gc-composer"
                   id="chatComposer">
+
                 {% csrf_token %}
 
-                <input type="hidden" name="reply_to" id="replyToInput" value="">
+                <input type="hidden"
+                       name="reply_to"
+                       id="replyToInput"
+                       value="">
 
                 <textarea name="content"
                           id="chatInput"
-                          placeholder="Write a message..."
+                          placeholder="Write something to your group..."
                           maxlength="5000"
                           required
                           rows="1"
@@ -908,63 +1240,111 @@
 
                 <button type="submit"
                         class="gc-send-btn"
-                        aria-label="Send message">
+                        aria-label="Send message"
+                        title="Send message">
+
                     <i class="bi bi-send-fill"></i>
+
                 </button>
+
             </form>
 
             <div class="gc-composer-hint">
-                Press Enter to send · Shift + Enter for a new line
+                <span>
+                    <i class="bi bi-keyboard me-1"></i>
+                    Enter to send · Shift + Enter for a new line
+                </span>
+
+                <span>
+                    <i class="bi bi-shield-check me-1"></i>
+                    Group chat
+                </span>
             </div>
 
         </section>
 
-        <!-- Members sidebar -->
+        <!-- =========================================
+             SIDEBAR
+        ========================================== -->
+
         <aside class="gc-sidebar">
 
+            <!-- Members Card -->
             <section class="gc-sidebar-card">
+
                 <div class="gc-sidebar-heading">
-                    <h3>Group Members</h3>
-                    <span class="gc-member-count">{{ member_count }}</span>
+
+                    <h3>
+                        <i class="bi bi-people-fill"></i>
+                        Group Members
+                    </h3>
+
+                    <span class="gc-member-count">
+                        {{ member_count }}
+                    </span>
+
                 </div>
 
                 <div class="gc-member-list">
+
                     {% for member in members %}
+
                         <div class="gc-member">
 
                             <div class="gc-member-avatar">
+
                                 {{ member.user.first_name|default:member.user.email|first|upper }}
+
                             </div>
 
                             <div class="gc-member-info">
+
                                 <div class="gc-member-name">
+
                                     {{ member.user.first_name|default:member.user.email }}
+
                                     {% if member.user_id == request.user.id %}
                                         (You)
                                     {% endif %}
+
                                 </div>
 
                                 <div class="gc-member-role">
+
                                     {% if member.role == "caretaker" %}
+                                        <i class="bi bi-shield-check me-1"></i>
                                         Group Caretaker
+
                                     {% elif member.user_id == group.created_by_id %}
+                                        <i class="bi bi-star-fill me-1"></i>
                                         Group Creator
+
                                     {% else %}
+                                        <i class="bi bi-person me-1"></i>
                                         Member
                                     {% endif %}
+
                                 </div>
+
                             </div>
 
                         </div>
+
                     {% empty %}
+
                         <p class="text-muted small mb-0">
                             No active members found.
                         </p>
+
                     {% endfor %}
+
                 </div>
+
             </section>
 
+            <!-- Community Guidelines -->
             <section class="gc-sidebar-card gc-about-card">
+
                 <div class="gc-about-icon">
                     <i class="bi bi-shield-check"></i>
                 </div>
@@ -973,20 +1353,26 @@
 
                 <p>
                     Keep conversations respectful, educational and useful.
-                    Avoid sharing private information or inappropriate content.
+                    Respect other members, avoid sharing private information
+                    and help maintain a positive learning environment.
                 </p>
 
                 <a href="{% url 'community:group_detail' group.slug %}"
                    class="gc-about-link">
+
                     View Group Details
                     <i class="bi bi-arrow-right"></i>
+
                 </a>
+
             </section>
 
         </aside>
 
     </div>
+
 </div>
+
 {% endblock %}
 
 {% block extra_js %}
@@ -1003,6 +1389,7 @@
     const replySender = document.getElementById("replySender");
     const replyContent = document.getElementById("replyContent");
 
+    /* Scroll to the latest message */
     function scrollChatToBottom() {
         if (chatMessages) {
             chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -1011,10 +1398,13 @@
 
     window.addEventListener("load", scrollChatToBottom);
 
+    /* Select a message to reply to */
     window.setReply = function (messageId, sender, content) {
+
         if (!replyToInput || !replyContainer) return;
 
         replyToInput.value = messageId;
+
         replySender.textContent = sender;
         replyContent.textContent = content;
 
@@ -1023,12 +1413,16 @@
         if (chatInput) {
             chatInput.focus();
         }
+
     };
 
+    /* Cancel reply */
     window.clearReply = function () {
+
         if (!replyToInput || !replyContainer) return;
 
         replyToInput.value = "";
+
         replyContainer.classList.remove("active");
 
         replySender.textContent = "";
@@ -1037,28 +1431,42 @@
         if (chatInput) {
             chatInput.focus();
         }
+
     };
 
+    /* Automatically resize the message input */
     if (chatInput) {
+
         chatInput.addEventListener("input", function () {
+
             this.style.height = "auto";
-            this.style.height = Math.min(this.scrollHeight, 130) + "px";
+
+            this.style.height =
+                Math.min(this.scrollHeight, 130) + "px";
+
         });
 
+        /* Enter sends, Shift + Enter creates a new line */
         chatInput.addEventListener("keydown", function (event) {
+
             if (
                 event.key === "Enter" &&
                 !event.shiftKey &&
                 !event.isComposing
             ) {
+
                 event.preventDefault();
 
                 if (this.value.trim() && chatComposer) {
                     chatComposer.requestSubmit();
                 }
+
             }
+
         });
+
     }
+
 })();
 </script>
 {% endblock %}
