@@ -20,14 +20,12 @@
     --pa-muted: #64748b;
     --pa-light: #f5f7ff;
     --pa-border: #e7eaf2;
-    --pa-white: #ffffff;
+    --pa-white: #fff;
     --pa-radius: 20px;
-    --pa-shadow: 0 15px 45px rgba(31, 48, 91, .08);
+    --pa-shadow: 0 15px 45px rgba(31,48,91,.08);
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 html {
     scroll-behavior: smooth;
@@ -41,23 +39,16 @@ body {
     background: #fff;
 }
 
-a {
-    text-decoration: none;
-}
+a { text-decoration: none; }
 
-button,
-input {
-    font: inherit;
-}
+button, input { font: inherit; }
 
 .pa-container {
     width: min(1160px, calc(100% - 40px));
     margin-inline: auto;
 }
 
-.pa-section {
-    padding: 90px 0;
-}
+.pa-section { padding: 90px 0; }
 
 .pa-section-heading {
     max-width: 680px;
@@ -82,7 +73,7 @@ input {
 .pa-section-heading h2 {
     margin: 17px 0 12px;
     font-family: "Poppins", sans-serif;
-    font-size: clamp(27px, 4vw, 39px);
+    font-size: clamp(27px,4vw,39px);
     line-height: 1.2;
     font-weight: 800;
     letter-spacing: -1.2px;
@@ -113,7 +104,7 @@ input {
 .pa-button-primary {
     color: #fff;
     background: var(--pa-primary);
-    box-shadow: 0 8px 20px rgba(49, 85, 217, .18);
+    box-shadow: 0 8px 20px rgba(49,85,217,.18);
 }
 
 .pa-button-primary:hover {
@@ -149,8 +140,8 @@ input {
     position: sticky;
     top: 0;
     z-index: 1000;
-    background: rgba(255, 255, 255, .96);
-    border-bottom: 1px solid rgba(231, 234, 242, .9);
+    background: rgba(255,255,255,.96);
+    border-bottom: 1px solid rgba(231,234,242,.9);
     backdrop-filter: blur(16px);
 }
 
@@ -170,9 +161,7 @@ input {
     flex-shrink: 0;
 }
 
-.pa-brand:hover {
-    color: var(--pa-ink);
-}
+.pa-brand:hover { color: var(--pa-ink); }
 
 .pa-brand-mark {
     display: grid;
@@ -180,14 +169,14 @@ input {
     width: 42px;
     height: 42px;
     color: #fff;
-    background: linear-gradient(135deg, var(--pa-primary), #6685ff);
+    background: linear-gradient(135deg,var(--pa-primary),#6685ff);
     border-radius: 13px;
     font-size: 21px;
 }
 
 .pa-brand-name {
     display: block;
-    font-family: "Poppins", sans-serif;
+    font-family: "Poppins",sans-serif;
     font-size: 19px;
     line-height: 1.1;
     font-weight: 800;
@@ -222,13 +211,9 @@ input {
 }
 
 .pa-nav-link:hover,
-.pa-nav-link:focus {
-    color: var(--pa-primary);
-}
+.pa-nav-link:focus { color: var(--pa-primary); }
 
-.pa-dropdown {
-    position: relative;
-}
+.pa-dropdown { position: relative; }
 
 .pa-dropdown-menu {
     position: absolute;
@@ -245,9 +230,7 @@ input {
 
 .pa-dropdown:hover .pa-dropdown-menu,
 .pa-dropdown:focus-within .pa-dropdown-menu,
-.pa-dropdown.open .pa-dropdown-menu {
-    display: block;
-}
+.pa-dropdown.open .pa-dropdown-menu { display: block; }
 
 .pa-dropdown-menu a {
     display: flex;
@@ -305,9 +288,7 @@ input {
 
 /* SEARCH */
 
-.pa-search-wrap {
-    position: relative;
-}
+.pa-search-wrap { position: relative; }
 
 .pa-search-trigger {
     display: inline-flex;
@@ -322,9 +303,7 @@ input {
     cursor: pointer;
 }
 
-.pa-search-trigger:hover {
-    color: var(--pa-primary);
-}
+.pa-search-trigger:hover { color: var(--pa-primary); }
 
 .pa-search-panel {
     position: absolute;
@@ -332,7 +311,7 @@ input {
     right: 0;
     z-index: 1002;
     display: none;
-    width: min(360px, calc(100vw - 35px));
+    width: min(360px,calc(100vw - 35px));
     padding: 17px;
     background: #fff;
     border: 1px solid var(--pa-border);
@@ -340,9 +319,7 @@ input {
     box-shadow: var(--pa-shadow);
 }
 
-.pa-search-panel.active {
-    display: block;
-}
+.pa-search-panel.active { display: block; }
 
 .pa-search-input {
     display: flex;
@@ -353,9 +330,7 @@ input {
     border-radius: 11px;
 }
 
-.pa-search-input i {
-    color: var(--pa-primary);
-}
+.pa-search-input i { color: var(--pa-primary); }
 
 .pa-search-input input {
     width: 100%;
@@ -403,7 +378,7 @@ input {
     line-height: 1.6;
 }
 
-/* MOBILE NAVIGATION */
+/* MOBILE MENU */
 
 .pa-mobile-menu {
     display: none;
@@ -411,9 +386,7 @@ input {
     border-top: 1px solid var(--pa-border);
 }
 
-.pa-mobile-menu.active {
-    display: block;
-}
+.pa-mobile-menu.active { display: block; }
 
 .pa-mobile-menu > a,
 .pa-mobile-menu .pa-mobile-submenu a {
@@ -427,9 +400,7 @@ input {
 }
 
 .pa-mobile-menu > a:hover,
-.pa-mobile-menu .pa-mobile-submenu a:hover {
-    color: var(--pa-primary);
-}
+.pa-mobile-menu .pa-mobile-submenu a:hover { color: var(--pa-primary); }
 
 .pa-mobile-submenu {
     margin: 0 0 8px 15px;
@@ -449,7 +420,7 @@ input {
     overflow: hidden;
     padding: 90px 0 85px;
     background:
-        linear-gradient(110deg, rgba(15, 27, 66, .96), rgba(32, 56, 125, .88)),
+        linear-gradient(110deg,rgba(15,27,66,.96),rgba(32,56,125,.88)),
         url("{% static 'assets/images/pupilaura-hero.jpg' %}") center/cover;
     color: #fff;
 }
@@ -476,9 +447,7 @@ input {
     gap: 55px;
 }
 
-.pa-hero-content {
-    max-width: 620px;
-}
+.pa-hero-content { max-width: 620px; }
 
 .pa-hero-badge {
     display: inline-flex;
@@ -493,22 +462,18 @@ input {
     font-weight: 750;
 }
 
-.pa-hero-badge i {
-    color: #ffc36c;
-}
+.pa-hero-badge i { color: #ffc36c; }
 
 .pa-hero h1 {
     margin: 23px 0 18px;
-    font-family: "Poppins", sans-serif;
-    font-size: clamp(37px, 5.4vw, 61px);
+    font-family: "Poppins",sans-serif;
+    font-size: clamp(37px,5.4vw,61px);
     line-height: 1.12;
     letter-spacing: -2.4px;
     font-weight: 800;
 }
 
-.pa-hero h1 span {
-    color: #82d8e3;
-}
+.pa-hero h1 span { color: #82d8e3; }
 
 .pa-hero-description {
     max-width: 550px;
@@ -535,9 +500,7 @@ input {
     font-weight: 600;
 }
 
-.pa-hero-note i {
-    color: #74d7b4;
-}
+.pa-hero-note i { color: #74d7b4; }
 
 .pa-hero-visual {
     position: relative;
@@ -555,7 +518,7 @@ input {
     border: 7px solid rgba(255,255,255,.14);
     border-radius: 28px;
     background:
-        linear-gradient(140deg, rgba(14,165,164,.2), rgba(49,85,217,.1)),
+        linear-gradient(140deg,rgba(14,165,164,.2),rgba(49,85,217,.1)),
         url("{% static 'assets/images/pupilaura-hero.jpg' %}") center/cover;
     box-shadow: 0 25px 70px rgba(0,0,0,.25);
 }
@@ -596,17 +559,10 @@ input {
     font-size: 9px;
 }
 
-.pa-floating-one {
-    top: 15px;
-    left: -12px;
-}
+.pa-floating-one { top: 15px; left: -12px; }
+.pa-floating-two { right: -12px; bottom: 20px; }
 
-.pa-floating-two {
-    right: -12px;
-    bottom: 20px;
-}
-
-/* INTRO STRIP */
+/* TRUST STRIP */
 
 .pa-trust-strip {
     padding: 24px 0;
@@ -616,7 +572,7 @@ input {
 
 .pa-trust-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4,1fr);
     gap: 20px;
 }
 
@@ -644,15 +600,13 @@ input {
     font-size: 10px;
 }
 
-/* LEARNING AREAS */
+/* LEARNING CARDS */
 
-.pa-learning-section {
-    background: var(--pa-light);
-}
+.pa-learning-section { background: var(--pa-light); }
 
 .pa-learning-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3,1fr);
     gap: 20px;
 }
 
@@ -683,39 +637,16 @@ input {
     font-size: 22px;
 }
 
-.pa-icon-blue {
-    color: #3155d9;
-    background: #edf1ff;
-}
-
-.pa-icon-teal {
-    color: #0d9488;
-    background: #e4faf6;
-}
-
-.pa-icon-orange {
-    color: #e98b27;
-    background: #fff3e5;
-}
-
-.pa-icon-purple {
-    color: #8554d8;
-    background: #f3edff;
-}
-
-.pa-icon-pink {
-    color: #d84e91;
-    background: #fff0f6;
-}
-
-.pa-icon-green {
-    color: #29965e;
-    background: #e9f9ef;
-}
+.pa-icon-blue { color: #3155d9; background: #edf1ff; }
+.pa-icon-teal { color: #0d9488; background: #e4faf6; }
+.pa-icon-orange { color: #e98b27; background: #fff3e5; }
+.pa-icon-purple { color: #8554d8; background: #f3edff; }
+.pa-icon-pink { color: #d84e91; background: #fff0f6; }
+.pa-icon-green { color: #29965e; background: #e9f9ef; }
 
 .pa-learning-card h3 {
     margin: 0 0 9px;
-    font-family: "Poppins", sans-serif;
+    font-family: "Poppins",sans-serif;
     font-size: 17px;
     font-weight: 800;
 }
@@ -737,15 +668,13 @@ input {
     font-weight: 800;
 }
 
-.pa-card-link:hover {
-    gap: 12px;
-}
+.pa-card-link:hover { gap: 12px; }
 
-/* PLATFORM FEATURES */
+/* FEATURES */
 
 .pa-feature-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3,1fr);
     gap: 22px;
 }
 
@@ -763,7 +692,7 @@ input {
 
 .pa-feature-card h3 {
     margin: 17px 0 9px;
-    font-family: "Poppins", sans-serif;
+    font-family: "Poppins",sans-serif;
     font-size: 16px;
     font-weight: 800;
 }
@@ -775,15 +704,13 @@ input {
     line-height: 1.8;
 }
 
-/* HOW IT WORKS */
+/* STEPS */
 
-.pa-steps-section {
-    background: #f8faff;
-}
+.pa-steps-section { background: #f8faff; }
 
 .pa-steps-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3,1fr);
     gap: 24px;
 }
 
@@ -804,13 +731,13 @@ input {
     border-radius: 15px;
     color: #fff;
     background: var(--pa-primary);
-    font-family: "Poppins", sans-serif;
+    font-family: "Poppins",sans-serif;
     font-weight: 800;
 }
 
 .pa-step h3 {
     margin: 0 0 9px;
-    font-family: "Poppins", sans-serif;
+    font-family: "Poppins",sans-serif;
     font-size: 16px;
 }
 
@@ -823,9 +750,7 @@ input {
 
 /* COMMUNITY */
 
-.pa-community-section {
-    padding: 80px 0;
-}
+.pa-community-section { padding: 80px 0; }
 
 .pa-community-panel {
     display: grid;
@@ -835,13 +760,13 @@ input {
     padding: 45px;
     border-radius: 25px;
     color: #fff;
-    background: linear-gradient(115deg, #253f9f, #3155d9 65%, #0e9d9d);
+    background: linear-gradient(115deg,#253f9f,#3155d9 65%,#0e9d9d);
 }
 
 .pa-community-panel h2 {
     margin: 0 0 12px;
-    font-family: "Poppins", sans-serif;
-    font-size: clamp(25px, 3vw, 35px);
+    font-family: "Poppins",sans-serif;
+    font-size: clamp(25px,3vw,35px);
     font-weight: 800;
 }
 
@@ -861,9 +786,7 @@ input {
 
 /* SAFETY */
 
-.pa-safety-section {
-    background: var(--pa-light);
-}
+.pa-safety-section { background: var(--pa-light); }
 
 .pa-safety-grid {
     display: grid;
@@ -874,8 +797,8 @@ input {
 
 .pa-safety-content h2 {
     margin: 16px 0;
-    font-family: "Poppins", sans-serif;
-    font-size: clamp(27px, 4vw, 38px);
+    font-family: "Poppins",sans-serif;
+    font-size: clamp(27px,4vw,38px);
     line-height: 1.2;
     font-weight: 800;
 }
@@ -931,9 +854,7 @@ input {
     font-size: 29px;
 }
 
-.pa-safety-box strong {
-    font-size: 12px;
-}
+.pa-safety-box strong { font-size: 12px; }
 
 .pa-safety-box span {
     margin-top: 6px;
@@ -943,9 +864,7 @@ input {
 
 /* UPDATES */
 
-.pa-updates-section {
-    padding: 65px 0;
-}
+.pa-updates-section { padding: 65px 0; }
 
 .pa-updates-panel {
     display: flex;
@@ -960,7 +879,7 @@ input {
 
 .pa-updates-panel h3 {
     margin: 0 0 6px;
-    font-family: "Poppins", sans-serif;
+    font-family: "Poppins",sans-serif;
     font-size: 17px;
 }
 
@@ -976,15 +895,15 @@ input {
 .pa-final-cta {
     padding: 75px 0;
     color: #fff;
-    background: linear-gradient(120deg, #172d75, #3155d9);
+    background: linear-gradient(120deg,#172d75,#3155d9);
     text-align: center;
 }
 
 .pa-final-cta h2 {
-    margin: 0 auto 13px;
     max-width: 700px;
-    font-family: "Poppins", sans-serif;
-    font-size: clamp(28px, 4vw, 40px);
+    margin: 0 auto 13px;
+    font-family: "Poppins",sans-serif;
+    font-size: clamp(28px,4vw,40px);
     font-weight: 800;
 }
 
@@ -996,9 +915,7 @@ input {
     line-height: 1.8;
 }
 
-.pa-final-cta .pa-button {
-    margin-top: 25px;
-}
+.pa-final-cta .pa-button { margin-top: 25px; }
 
 /* FOOTER */
 
@@ -1015,13 +932,8 @@ input {
     padding-bottom: 40px;
 }
 
-.pa-footer .pa-brand {
-    color: #fff;
-}
-
-.pa-footer .pa-brand-tagline {
-    color: #9caaca;
-}
+.pa-footer .pa-brand { color: #fff; }
+.pa-footer .pa-brand-tagline { color: #9caaca; }
 
 .pa-footer-about {
     max-width: 300px;
@@ -1049,9 +961,7 @@ input {
     transition: .2s;
 }
 
-.pa-footer-links a:hover {
-    color: #fff;
-}
+.pa-footer-links a:hover { color: #fff; }
 
 .pa-footer-bottom {
     display: flex;
@@ -1065,138 +975,83 @@ input {
 
 /* MOBILE BOTTOM NAV */
 
-.pa-bottom-nav {
-    display: none;
-}
+.pa-bottom-nav { display: none; }
 
 /* RESPONSIVE */
 
-@media (max-width: 1050px) {
-    .pa-nav-links {
-        gap: 14px;
-    }
-
-    .pa-nav-link {
-        font-size: 11px;
-    }
-
-    .pa-hero-grid {
-        gap: 30px;
-    }
+@media (max-width:1050px) {
+    .pa-nav-links { gap: 14px; }
+    .pa-nav-link { font-size: 11px; }
+    .pa-hero-grid { gap: 30px; }
 }
 
-@media (max-width: 850px) {
+@media (max-width:850px) {
     .pa-nav-links,
-    .pa-nav-actions {
-        display: none;
-    }
+    .pa-nav-actions { display: none; }
 
     .pa-mobile-toggle {
         display: grid;
         place-items: center;
     }
 
-    .pa-hero {
-        padding: 70px 0;
-    }
-
-    .pa-hero-grid {
-        grid-template-columns: 1fr;
-    }
+    .pa-hero { padding: 70px 0; }
+    .pa-hero-grid { grid-template-columns: 1fr; }
 
     .pa-hero-content {
         max-width: 720px;
-        text-align: center;
         margin: auto;
+        text-align: center;
     }
 
-    .pa-hero-description {
-        margin-inline: auto;
-    }
+    .pa-hero-description { margin-inline: auto; }
 
     .pa-hero-actions,
-    .pa-hero-note {
-        justify-content: center;
-    }
+    .pa-hero-note { justify-content: center; }
 
-    .pa-hero-visual {
-        min-height: 320px;
-    }
-
-    .pa-hero-image {
-        height: 300px;
-    }
+    .pa-hero-visual { min-height: 320px; }
+    .pa-hero-image { height: 300px; }
 
     .pa-learning-grid,
-    .pa-feature-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
+    .pa-feature-grid { grid-template-columns: repeat(2,1fr); }
 
     .pa-community-panel {
         grid-template-columns: 1fr;
         text-align: center;
     }
 
-    .pa-community-panel p {
-        margin-inline: auto;
-    }
+    .pa-community-panel p { margin-inline: auto; }
+    .pa-community-actions { justify-content: center; }
 
-    .pa-community-actions {
-        justify-content: center;
-    }
-
-    .pa-footer-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
+    .pa-footer-grid { grid-template-columns: repeat(2,1fr); }
 }
 
-@media (max-width: 600px) {
-    .pa-container {
-        width: min(100% - 30px, 1160px);
-    }
-
-    .pa-section {
-        padding: 65px 0;
-    }
-
-    .pa-navbar {
-        min-height: 67px;
-    }
+@media (max-width:600px) {
+    .pa-container { width: min(100% - 30px,1160px); }
+    .pa-section { padding: 65px 0; }
+    .pa-navbar { min-height: 67px; }
 
     .pa-brand-mark {
         width: 38px;
         height: 38px;
     }
 
-    .pa-brand-name {
-        font-size: 17px;
-    }
-
-    .pa-hero {
-        padding: 60px 0 45px;
-    }
+    .pa-brand-name { font-size: 17px; }
+    .pa-hero { padding: 60px 0 45px; }
 
     .pa-hero h1 {
         font-size: 39px;
         letter-spacing: -1.8px;
     }
 
-    .pa-hero-description {
-        font-size: 13px;
-    }
-
-    .pa-hero-visual {
-        min-height: 260px;
-    }
+    .pa-hero-description { font-size: 13px; }
+    .pa-hero-visual { min-height: 260px; }
 
     .pa-hero-image {
         height: 245px;
         border-width: 5px;
     }
 
-    .pa-hero-floating {
-        padding: 10px;
-    }
+    .pa-hero-floating { padding: 10px; }
 
     .pa-hero-floating i {
         width: 30px;
@@ -1204,65 +1059,37 @@ input {
         font-size: 15px;
     }
 
-    .pa-floating-one {
-        left: -3px;
-    }
-
-    .pa-floating-two {
-        right: -3px;
-    }
+    .pa-floating-one { left: -3px; }
+    .pa-floating-two { right: -3px; }
 
     .pa-trust-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2,1fr);
         gap: 22px 10px;
     }
 
-    .pa-trust-item {
-        justify-content: flex-start;
-    }
-
-    .pa-trust-item strong {
-        font-size: 10px;
-    }
-
-    .pa-trust-item span {
-        font-size: 9px;
-    }
+    .pa-trust-item { justify-content: flex-start; }
+    .pa-trust-item strong { font-size: 10px; }
+    .pa-trust-item span { font-size: 9px; }
 
     .pa-learning-grid,
     .pa-feature-grid,
-    .pa-steps-grid {
-        grid-template-columns: 1fr;
-    }
+    .pa-steps-grid { grid-template-columns: 1fr; }
 
-    .pa-learning-card {
-        min-height: auto;
-    }
+    .pa-learning-card { min-height: auto; }
+    .pa-learning-card p { min-height: 0; }
 
-    .pa-learning-card p {
-        min-height: 0;
-    }
+    .pa-community-panel { padding: 30px 20px; }
 
-    .pa-community-panel {
-        padding: 30px 20px;
-    }
+    .pa-community-actions { flex-direction: column; }
 
-    .pa-community-actions {
-        flex-direction: column;
-    }
-
-    .pa-community-actions .pa-button {
-        width: 100%;
-    }
+    .pa-community-actions .pa-button { width: 100%; }
 
     .pa-safety-grid {
         grid-template-columns: 1fr;
         gap: 25px;
     }
 
-    .pa-safety-visual {
-        gap: 10px;
-    }
+    .pa-safety-visual { gap: 10px; }
 
     .pa-safety-box {
         min-height: 125px;
@@ -1279,9 +1106,7 @@ input {
         gap: 28px 20px;
     }
 
-    .pa-footer-grid > div:first-child {
-        grid-column: 1 / -1;
-    }
+    .pa-footer-grid > div:first-child { grid-column: 1/-1; }
 
     .pa-footer-bottom {
         flex-direction: column;
@@ -1295,7 +1120,7 @@ input {
         bottom: 0;
         left: 0;
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4,1fr);
         padding: 9px 5px calc(9px + env(safe-area-inset-bottom));
         border-top: 1px solid var(--pa-border);
         background: rgba(255,255,255,.97);
@@ -1313,23 +1138,14 @@ input {
         font-weight: 750;
     }
 
-    .pa-bottom-nav a i {
-        font-size: 19px;
-    }
+    .pa-bottom-nav a i { font-size: 19px; }
+    .pa-bottom-nav a:hover { color: var(--pa-primary); }
 
-    .pa-bottom-nav a:hover {
-        color: var(--pa-primary);
-    }
-
-    body {
-        padding-bottom: 68px;
-    }
+    body { padding-bottom: 68px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    html {
-        scroll-behavior: auto;
-    }
+@media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior: auto; }
 
     *,
     *::before,
@@ -1347,14 +1163,12 @@ input {
 <!-- NAVIGATION -->
 <header class="pa-header">
     <div class="pa-container">
-
         <nav class="pa-navbar">
 
             <a href="{% url 'home' %}" class="pa-brand">
                 <span class="pa-brand-mark">
                     <i class="bi bi-mortarboard-fill"></i>
                 </span>
-
                 <span>
                     <span class="pa-brand-name">PupilAura</span>
                     <span class="pa-brand-tagline">Learn. Practice. Grow.</span>
@@ -1363,9 +1177,7 @@ input {
 
             <div class="pa-nav-links">
 
-                <a href="{% url 'home' %}" class="pa-nav-link">
-                    Home
-                </a>
+                <a href="{% url 'home' %}" class="pa-nav-link">Home</a>
 
                 <div class="pa-dropdown">
                     <a href="#learning" class="pa-nav-link">
@@ -1376,23 +1188,16 @@ input {
                         <div class="pa-dropdown-label">Learning resources</div>
 
                         <a href="{% url 'student_classes' %}">
-                            <i class="bi bi-book"></i>
-                            School Subjects
+                            <i class="bi bi-book"></i> School Subjects
                         </a>
-
                         <a href="/student/tech/">
-                            <i class="bi bi-code-slash"></i>
-                            Tech Academy
+                            <i class="bi bi-code-slash"></i> Tech Academy
                         </a>
-
                         <a href="/exam-prep/">
-                            <i class="bi bi-clipboard-check"></i>
-                            Exam Preparation
+                            <i class="bi bi-clipboard-check"></i> Exam Preparation
                         </a>
-
                         <a href="/play-learn/">
-                            <i class="bi bi-controller"></i>
-                            Play and Learn
+                            <i class="bi bi-controller"></i> Play and Learn
                         </a>
                     </div>
                 </div>
@@ -1406,28 +1211,19 @@ input {
                         <div class="pa-dropdown-label">Student community</div>
 
                         <a href="{% url 'community:home' %}">
-                            <i class="bi bi-people"></i>
-                            Discover Groups
+                            <i class="bi bi-people"></i> Discover Groups
                         </a>
-
                         <a href="{% url 'community:dashboard' %}">
-                            <i class="bi bi-speedometer2"></i>
-                            Community Dashboard
+                            <i class="bi bi-speedometer2"></i> Community Dashboard
                         </a>
-
                         <a href="{% url 'community:study_buddy_discover' %}">
-                            <i class="bi bi-person-hearts"></i>
-                            Find Study Buddies
+                            <i class="bi bi-person-hearts"></i> Find Study Buddies
                         </a>
-
                         <a href="{% url 'community:study_buddy_partners' %}">
-                            <i class="bi bi-people-fill"></i>
-                            Study Partners
+                            <i class="bi bi-people-fill"></i> Study Partners
                         </a>
-
                         <a href="{% url 'community:private_message_inbox' %}">
-                            <i class="bi bi-chat-dots"></i>
-                            Messages
+                            <i class="bi bi-chat-dots"></i> Messages
                         </a>
                     </div>
                 </div>
@@ -1435,7 +1231,6 @@ input {
                 <a href="#features" class="pa-nav-link">Features</a>
                 <a href="#safety" class="pa-nav-link">Safety</a>
                 <a href="#contact" class="pa-nav-link">Contact</a>
-
             </div>
 
             <div class="pa-nav-actions">
@@ -1445,9 +1240,9 @@ input {
                             class="pa-search-trigger"
                             id="paSearchToggle"
                             aria-label="Open search"
-                            aria-expanded="false">
-                        <i class="bi bi-search"></i>
-                        Search
+                            aria-expanded="false"
+                            aria-controls="paSearchPanel">
+                        <i class="bi bi-search"></i> Search
                     </button>
 
                     <div class="pa-search-panel" id="paSearchPanel">
@@ -1468,34 +1263,32 @@ input {
                 </div>
 
                 {% if user.is_authenticated %}
-
                     {% if user.is_staff or user.is_superuser %}
-                        <a href="{% url 'admin_dashboard:dashboard' %}">
+                        <a href="{% url 'admin_dashboard:dashboard' %}"
+                           class="pa-button pa-button-primary">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
                     {% else %}
-                      <a href="{% url 'student_dashboard' %}">
+                        <a href="{% url 'student_dashboard' %}"
+                           class="pa-button pa-button-primary">
+                            <i class="bi bi-grid"></i> Dashboard
+                        </a>
                     {% endif %}
-
                 {% else %}
-
                     <a href="{% url 'accounts:user_login' %}"
-                       class="pa-button pa-button-outline">
-                        Log In
-                    </a>
+                       class="pa-button pa-button-outline">Log In</a>
 
                     <a href="{% url 'accounts:register' %}"
-                       class="pa-button pa-button-primary">
-                        Get Started
-                    </a>
-
+                       class="pa-button pa-button-primary">Get Started</a>
                 {% endif %}
-
             </div>
 
             <button type="button"
                     class="pa-mobile-toggle"
                     id="paMobileToggle"
                     aria-label="Open navigation menu"
-                    aria-expanded="false">
+                    aria-expanded="false"
+                    aria-controls="paMobileMenu">
                 <i class="bi bi-list"></i>
             </button>
 
@@ -1530,44 +1323,28 @@ input {
                 <a href="{% url 'community:private_message_inbox' %}">Messages</a>
             </div>
 
-            <a href="#features">
-                <i class="bi bi-stars"></i> Features
-            </a>
-
-            <a href="#safety">
-                <i class="bi bi-shield-check"></i> Safety
-            </a>
-
-            <a href="#contact">
-                <i class="bi bi-envelope"></i> Contact
-            </a>
+            <a href="#features"><i class="bi bi-stars"></i> Features</a>
+            <a href="#safety"><i class="bi bi-shield-check"></i> Safety</a>
+            <a href="#contact"><i class="bi bi-envelope"></i> Contact</a>
 
             {% if user.is_authenticated %}
-
                 {% if user.is_staff or user.is_superuser %}
-                    <a href="/admin-dashboard/" class="pa-button pa-button-primary">
-                        <i class="bi bi-speedometer2"></i>
-                        Return to Dashboard
+                    <a href="{% url 'admin_dashboard:dashboard' %}"
+                       class="pa-button pa-button-primary">
+                        <i class="bi bi-speedometer2"></i> Return to Admin Dashboard
                     </a>
                 {% else %}
-                    <a href="/student/" class="pa-button pa-button-primary">
-                        <i class="bi bi-grid"></i>
-                        Return to Dashboard
+                    <a href="{% url 'student_dashboard' %}"
+                       class="pa-button pa-button-primary">
+                        <i class="bi bi-grid"></i> Return to Dashboard
                     </a>
                 {% endif %}
-
             {% else %}
-
-                <a href="{% url 'accounts:user_login' %}" class="pa-button pa-button-outline">
-                    Log In
-                </a>
-
-                <a href="{% url 'accounts:register' %}" class="pa-button pa-button-primary">
-                    Get Started
-                </a>
-
+                <a href="{% url 'accounts:user_login' %}"
+                   class="pa-button pa-button-outline">Log In</a>
+                <a href="{% url 'accounts:register' %}"
+                   class="pa-button pa-button-primary">Get Started</a>
             {% endif %}
-
         </div>
     </div>
 </header>
@@ -1576,11 +1353,9 @@ input {
 <!-- HERO -->
 <section class="pa-hero">
     <div class="pa-container">
-
         <div class="pa-hero-grid">
 
             <div class="pa-hero-content">
-
                 <span class="pa-hero-badge">
                     <i class="bi bi-stars"></i>
                     Your learning journey starts here
@@ -1600,46 +1375,37 @@ input {
                 </p>
 
                 <div class="pa-hero-actions">
-
                     {% if user.is_authenticated %}
-
                         {% if user.is_staff or user.is_superuser %}
-                            <a href="/admin-dashboard/" class="pa-button pa-button-primary">
-                                Open Admin Dashboard
-                                <i class="bi bi-arrow-right"></i>
+                            <a href="{% url 'admin_dashboard:dashboard' %}"
+                               class="pa-button pa-button-primary">
+                                Open Admin Dashboard <i class="bi bi-arrow-right"></i>
                             </a>
                         {% else %}
-                            <a href="/student/" class="pa-button pa-button-primary">
-                                Continue to Dashboard
-                                <i class="bi bi-arrow-right"></i>
+                            <a href="{% url 'student_dashboard' %}"
+                               class="pa-button pa-button-primary">
+                                Continue to Dashboard <i class="bi bi-arrow-right"></i>
                             </a>
                         {% endif %}
-
                     {% else %}
-
-                        <a href="{% url 'accounts:register' %}" class="pa-button pa-button-primary">
-                            Get Started
-                            <i class="bi bi-arrow-right"></i>
+                        <a href="{% url 'accounts:register' %}"
+                           class="pa-button pa-button-primary">
+                            Get Started <i class="bi bi-arrow-right"></i>
                         </a>
-
-                        <a href="{% url 'accounts:user_login' %}" class="pa-button pa-button-white">
-                            <i class="bi bi-box-arrow-in-right"></i>
-                            Log In
+                        <a href="{% url 'accounts:user_login' %}"
+                           class="pa-button pa-button-white">
+                            <i class="bi bi-box-arrow-in-right"></i> Log In
                         </a>
-
                     {% endif %}
-
                 </div>
 
                 <div class="pa-hero-note">
                     <i class="bi bi-check-circle-fill"></i>
                     Learn at your pace. Build skills. Explore opportunities.
                 </div>
-
             </div>
 
             <div class="pa-hero-visual">
-
                 <div class="pa-hero-image"></div>
 
                 <div class="pa-hero-floating pa-floating-one">
@@ -1657,7 +1423,6 @@ input {
                         <small>Build your future</small>
                     </span>
                 </div>
-
             </div>
 
         </div>
@@ -1668,7 +1433,6 @@ input {
 <!-- PLATFORM HIGHLIGHTS -->
 <section class="pa-trust-strip">
     <div class="pa-container">
-
         <div class="pa-trust-grid">
 
             <div class="pa-trust-item">
@@ -1714,12 +1478,9 @@ input {
 
         <div class="pa-section-heading">
             <span class="pa-eyebrow">
-                <i class="bi bi-compass"></i>
-                Explore PupilAura
+                <i class="bi bi-compass"></i> Explore PupilAura
             </span>
-
             <h2>Everything You Need to Keep Learning</h2>
-
             <p>
                 Explore different learning experiences designed to help
                 students improve academically, develop useful skills and
@@ -1733,104 +1494,81 @@ input {
                 <div class="pa-card-icon pa-icon-blue">
                     <i class="bi bi-journal-bookmark-fill"></i>
                 </div>
-
                 <h3>School Subjects</h3>
-
                 <p>
                     Explore school subjects, lessons and learning materials
                     designed to support your academic progress.
                 </p>
-
                 <a href="{% url 'student_classes' %}" class="pa-card-link">
                     Explore Subjects <i class="bi bi-arrow-right"></i>
                 </a>
             </article>
 
-
             <article class="pa-learning-card">
                 <div class="pa-card-icon pa-icon-teal">
                     <i class="bi bi-code-slash"></i>
                 </div>
-
                 <h3>Tech Academy</h3>
-
                 <p>
                     Develop digital skills through technology courses,
                     practical learning and guided projects.
                 </p>
-
                 <a href="/student/tech/" class="pa-card-link">
                     Explore Tech Academy <i class="bi bi-arrow-right"></i>
                 </a>
             </article>
 
-
             <article class="pa-learning-card">
                 <div class="pa-card-icon pa-icon-orange">
                     <i class="bi bi-clipboard2-check-fill"></i>
                 </div>
-
                 <h3>Exam Preparation</h3>
-
                 <p>
                     Prepare for examinations with revision resources,
                     practice questions and assessment activities.
                 </p>
-
                 <a href="/exam-prep/" class="pa-card-link">
                     Prepare for Exams <i class="bi bi-arrow-right"></i>
                 </a>
             </article>
 
-
             <article class="pa-learning-card">
                 <div class="pa-card-icon pa-icon-purple">
                     <i class="bi bi-controller"></i>
                 </div>
-
                 <h3>Play and Learn</h3>
-
                 <p>
                     Explore interactive learning experiences that make
                     practice, discovery and knowledge building engaging.
                 </p>
-
                 <a href="/play-learn/" class="pa-card-link">
                     Start Exploring <i class="bi bi-arrow-right"></i>
                 </a>
             </article>
 
-
             <article class="pa-learning-card">
                 <div class="pa-card-icon pa-icon-pink">
                     <i class="bi bi-people-fill"></i>
                 </div>
-
                 <h3>Student Community</h3>
-
                 <p>
                     Join groups, exchange ideas, connect with study buddies
                     and communicate with other learners.
                 </p>
-
                 <a href="{% url 'community:home' %}" class="pa-card-link">
                     Explore Community <i class="bi bi-arrow-right"></i>
                 </a>
             </article>
 
-
             <article class="pa-learning-card">
                 <div class="pa-card-icon pa-icon-green">
                     <i class="bi bi-stars"></i>
                 </div>
-
                 <h3>AI Learning Support</h3>
-
                 <p>
                     Explore AI-powered learning support and tools available
                     within the PupilAura learning experience.
                 </p>
-
                 <a href="/student/tech/#ai-tutor" class="pa-card-link">
                     Explore AI Support <i class="bi bi-arrow-right"></i>
                 </a>
@@ -1847,12 +1585,9 @@ input {
 
         <div class="pa-section-heading">
             <span class="pa-eyebrow">
-                <i class="bi bi-stars"></i>
-                More than a learning platform
+                <i class="bi bi-stars"></i> More than a learning platform
             </span>
-
             <h2>A Platform Built Around Your Growth</h2>
-
             <p>
                 PupilAura combines different learning experiences
                 to support knowledge, creativity and collaboration.
@@ -1926,12 +1661,9 @@ input {
 
         <div class="pa-section-heading">
             <span class="pa-eyebrow">
-                <i class="bi bi-signpost-split"></i>
-                Getting started
+                <i class="bi bi-signpost-split"></i> Getting started
             </span>
-
             <h2>Your Journey Starts With Three Steps</h2>
-
             <p>
                 Getting started with PupilAura is straightforward.
                 Create your account, explore the platform and begin learning.
@@ -1977,15 +1709,11 @@ input {
     <div class="pa-container">
 
         <div class="pa-community-panel">
-
             <div>
                 <span class="pa-eyebrow">
-                    <i class="bi bi-people-fill"></i>
-                    Learn together
+                    <i class="bi bi-people-fill"></i> Learn together
                 </span>
-
                 <h2>Learning Is Better Together.</h2>
-
                 <p>
                     Connect with learners, discover study groups,
                     find study buddies, share ideas and build meaningful
@@ -1994,20 +1722,17 @@ input {
             </div>
 
             <div class="pa-community-actions">
-
-                <a href="{% url 'community:home' %}" class="pa-button pa-button-white">
-                    Explore Community
-                    <i class="bi bi-arrow-right"></i>
+                <a href="{% url 'community:home' %}"
+                   class="pa-button pa-button-white">
+                    Explore Community <i class="bi bi-arrow-right"></i>
                 </a>
-
                 <a href="{% url 'community:study_buddy_discover' %}"
                    class="pa-button pa-button-outline">
                     Find Study Buddies
                 </a>
-
             </div>
-
         </div>
+
     </div>
 </section>
 
@@ -2019,10 +1744,8 @@ input {
         <div class="pa-safety-grid">
 
             <div class="pa-safety-content">
-
                 <span class="pa-eyebrow">
-                    <i class="bi bi-shield-check"></i>
-                    Responsible learning
+                    <i class="bi bi-shield-check"></i> Responsible learning
                 </span>
 
                 <h2>A Better Learning Experience Starts With Responsibility.</h2>
@@ -2035,57 +1758,46 @@ input {
                 </p>
 
                 <div class="pa-safety-list">
-
                     <div>
                         <i class="bi bi-check-circle-fill"></i>
                         <span>Respect other learners and their contributions.</span>
                     </div>
-
                     <div>
                         <i class="bi bi-check-circle-fill"></i>
                         <span>Use community spaces for constructive learning and communication.</span>
                     </div>
-
                     <div>
                         <i class="bi bi-check-circle-fill"></i>
                         <span>Protect your account details and personal information.</span>
                     </div>
-
                     <div>
                         <i class="bi bi-check-circle-fill"></i>
                         <span>Use learning resources and AI tools responsibly.</span>
                     </div>
-
                 </div>
-
             </div>
 
             <div class="pa-safety-visual">
-
                 <div class="pa-safety-box">
                     <i class="bi bi-shield-lock"></i>
                     <strong>Account Awareness</strong>
                     <span>Protect your account</span>
                 </div>
-
                 <div class="pa-safety-box">
                     <i class="bi bi-chat-heart"></i>
                     <strong>Respectful Community</strong>
                     <span>Communicate responsibly</span>
                 </div>
-
                 <div class="pa-safety-box">
                     <i class="bi bi-lightbulb"></i>
                     <strong>Responsible Learning</strong>
                     <span>Learn with purpose</span>
                 </div>
-
                 <div class="pa-safety-box">
                     <i class="bi bi-person-check"></i>
                     <strong>Positive Participation</strong>
                     <span>Help others grow</span>
                 </div>
-
             </div>
 
         </div>
@@ -2098,7 +1810,6 @@ input {
     <div class="pa-container">
 
         <div class="pa-updates-panel">
-
             <div>
                 <h3>Keep Exploring PupilAura</h3>
                 <p>
@@ -2107,12 +1818,12 @@ input {
                 </p>
             </div>
 
-            <a href="{% url 'student_classes' %}" class="pa-button pa-button-outline">
-                Explore Learning
-                <i class="bi bi-arrow-right"></i>
+            <a href="{% url 'student_classes' %}"
+               class="pa-button pa-button-outline">
+                Explore Learning <i class="bi bi-arrow-right"></i>
             </a>
-
         </div>
+
     </div>
 </section>
 
@@ -2122,33 +1833,28 @@ input {
     <div class="pa-container">
 
         <h2>Take the Next Step in Your Learning Journey.</h2>
-
         <p>
             Build knowledge, develop practical skills, prepare for
             examinations and connect with a community of learners.
         </p>
 
         {% if user.is_authenticated %}
-
             {% if user.is_staff or user.is_superuser %}
-                <a href="/admin-dashboard/" class="pa-button pa-button-white">
-                    Return to Admin Dashboard
-                    <i class="bi bi-arrow-right"></i>
+                <a href="{% url 'admin_dashboard:dashboard' %}"
+                   class="pa-button pa-button-white">
+                    Return to Admin Dashboard <i class="bi bi-arrow-right"></i>
                 </a>
             {% else %}
-                <a href="/student/" class="pa-button pa-button-white">
-                    Return to Dashboard
-                    <i class="bi bi-arrow-right"></i>
+                <a href="{% url 'student_dashboard' %}"
+                   class="pa-button pa-button-white">
+                    Return to Dashboard <i class="bi bi-arrow-right"></i>
                 </a>
             {% endif %}
-
         {% else %}
-
-            <a href="{% url 'accounts:register' %}" class="pa-button pa-button-white">
-                Create Your Account
-                <i class="bi bi-arrow-right"></i>
+            <a href="{% url 'accounts:register' %}"
+               class="pa-button pa-button-white">
+                Create Your Account <i class="bi bi-arrow-right"></i>
             </a>
-
         {% endif %}
 
     </div>
@@ -2166,7 +1872,6 @@ input {
                     <span class="pa-brand-mark">
                         <i class="bi bi-mortarboard-fill"></i>
                     </span>
-
                     <span>
                         <span class="pa-brand-name">PupilAura</span>
                         <span class="pa-brand-tagline">Learn. Practice. Grow.</span>
@@ -2180,10 +1885,8 @@ input {
                 </p>
             </div>
 
-
             <div>
                 <h4>Learning</h4>
-
                 <div class="pa-footer-links">
                     <a href="{% url 'student_classes' %}">School Subjects</a>
                     <a href="/student/tech/">Tech Academy</a>
@@ -2192,10 +1895,8 @@ input {
                 </div>
             </div>
 
-
             <div>
                 <h4>Community</h4>
-
                 <div class="pa-footer-links">
                     <a href="{% url 'community:home' %}">Discover Groups</a>
                     <a href="{% url 'community:study_buddy_discover' %}">Study Buddies</a>
@@ -2204,44 +1905,31 @@ input {
                 </div>
             </div>
 
-
             <div>
                 <h4>Account</h4>
-
                 <div class="pa-footer-links">
-
                     {% if user.is_authenticated %}
-
                         {% if user.is_staff or user.is_superuser %}
-                            <a href="/admin-dashboard/">Admin Dashboard</a>
+                            <a href="{% url 'admin_dashboard:dashboard' %}">Admin Dashboard</a>
                         {% else %}
-                            <a href="/student/">My Dashboard</a>
+                            <a href="{% url 'student_dashboard' %}">My Dashboard</a>
                         {% endif %}
-
                     {% else %}
-
                         <a href="{% url 'accounts:user_login' %}">Log In</a>
                         <a href="{% url 'accounts:register' %}">Create Account</a>
-
                     {% endif %}
 
                     <a href="#safety">Responsible Learning</a>
                     <a href="#updates">Platform Updates</a>
                     <a href="#contact">Contact</a>
-
                 </div>
             </div>
 
         </div>
 
         <div class="pa-footer-bottom">
-            <span>
-                &copy; {% now "Y" %} PupilAura. All rights reserved.
-            </span>
-
-            <span>
-                Learn. Practice. Connect. Grow.
-            </span>
+            <span>&copy; {% now "Y" %} PupilAura. All rights reserved.</span>
+            <span>Learn. Practice. Connect. Grow.</span>
         </div>
 
     </div>
@@ -2267,26 +1955,22 @@ input {
     </a>
 
     {% if user.is_authenticated %}
-
         {% if user.is_staff or user.is_superuser %}
-            <a href="/admin-dashboard/">
+            <a href="{% url 'admin_dashboard:dashboard' %}">
                 <i class="bi bi-speedometer2"></i>
                 <span>Dashboard</span>
             </a>
         {% else %}
-            <a href="/student/">
+            <a href="{% url 'student_dashboard' %}">
                 <i class="bi bi-grid"></i>
                 <span>Dashboard</span>
             </a>
         {% endif %}
-
     {% else %}
-
         <a href="{% url 'accounts:user_login' %}">
             <i class="bi bi-person"></i>
             <span>Log In</span>
         </a>
-
     {% endif %}
 
 </div>
@@ -2304,10 +1988,15 @@ document.addEventListener("DOMContentLoaded", function () {
     const mobileMenu = document.getElementById("paMobileMenu");
 
     if (mobileToggle && mobileMenu) {
+
         mobileToggle.addEventListener("click", function () {
             const isOpen = mobileMenu.classList.toggle("active");
 
             mobileToggle.setAttribute("aria-expanded", String(isOpen));
+            mobileToggle.setAttribute(
+                "aria-label",
+                isOpen ? "Close navigation menu" : "Open navigation menu"
+            );
 
             mobileToggle.innerHTML = isOpen
                 ? '<i class="bi bi-x-lg"></i>'
@@ -2316,11 +2005,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         mobileMenu.querySelectorAll("a").forEach(function (link) {
             link.addEventListener("click", function () {
-                if (link.getAttribute("href").startsWith("#")) {
-                    mobileMenu.classList.remove("active");
-                    mobileToggle.setAttribute("aria-expanded", "false");
-                    mobileToggle.innerHTML = '<i class="bi bi-list"></i>';
-                }
+                mobileMenu.classList.remove("active");
+                mobileToggle.setAttribute("aria-expanded", "false");
+                mobileToggle.setAttribute("aria-label", "Open navigation menu");
+                mobileToggle.innerHTML = '<i class="bi bi-list"></i>';
             });
         });
     }
@@ -2334,6 +2022,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const searchResults = document.getElementById("paSearchResults");
 
     if (searchToggle && searchPanel) {
+
         searchToggle.addEventListener("click", function (event) {
             event.stopPropagation();
 
@@ -2446,7 +2135,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            searchResults.innerHTML = matches.map(function (page) {
+            searchResults.innerHTML = "";
+
+            matches.forEach(function (page) {
                 const link = document.createElement("a");
                 link.href = page.url;
 
@@ -2463,14 +2154,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 link.appendChild(label);
                 link.appendChild(arrow);
 
-                return link.outerHTML;
-            }).join("");
-
+                searchResults.appendChild(link);
+            });
         });
     }
 
 
-    /* DESKTOP DROPDOWN KEYBOARD SUPPORT */
+    /* DESKTOP DROPDOWN SUPPORT */
 
     document.querySelectorAll(".pa-dropdown > a").forEach(function (trigger) {
 
@@ -2499,6 +2189,34 @@ document.addEventListener("DOMContentLoaded", function () {
 
     document.addEventListener("click", function (event) {
         if (!event.target.closest(".pa-dropdown")) {
+            document.querySelectorAll(".pa-dropdown.open").forEach(function (item) {
+                item.classList.remove("open");
+            });
+        }
+    });
+
+    /* CLOSE SEARCH WHEN ESCAPE IS PRESSED */
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            if (searchPanel) {
+                searchPanel.classList.remove("active");
+            }
+
+            if (searchToggle) {
+                searchToggle.setAttribute("aria-expanded", "false");
+            }
+
+            if (mobileMenu) {
+                mobileMenu.classList.remove("active");
+            }
+
+            if (mobileToggle) {
+                mobileToggle.setAttribute("aria-expanded", "false");
+                mobileToggle.setAttribute("aria-label", "Open navigation menu");
+                mobileToggle.innerHTML = '<i class="bi bi-list"></i>';
+            }
+
             document.querySelectorAll(".pa-dropdown.open").forEach(function (item) {
                 item.classList.remove("open");
             });
