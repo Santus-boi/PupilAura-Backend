@@ -8,7 +8,16 @@ app_name = "play_learn"
 
 
 urlpatterns = [
+    # =====================================================
+    # MAIN PAGES
+    # =====================================================
+
     path("", views.home, name="home"),
+    path("games/", views.game_arcade, name="game_arcade"),
+
+    # =====================================================
+    # LEARNING GAMES
+    # =====================================================
 
     path(
         "alphabet-adventure/",
@@ -23,75 +32,157 @@ urlpatterns = [
     ),
 
     path(
-    "word-builder/",
-    views.word_builder,
-    name="word_builder",
+        "word-builder/",
+        views.word_builder,
+        name="word_builder",
     ),
 
     path(
-    "pronunciation-lab/",
-    views.pronunciation_lab,
-    name="pronunciation_lab",
+        "pronunciation-lab/",
+        views.pronunciation_lab,
+        name="pronunciation_lab",
     ),
 
-    
-path("cartoon-adventure/", views.cartoon_adventure, name="cartoon_adventure"),
+    # =====================================================
+    # ARCADE GAMES
+    # =====================================================
 
-path("cartoon-stories/", views.cartoon_stories, name="cartoon_stories"),
+    path(
+        "memory-match/",
+        views.memory_match,
+        name="memory_match",
+    ),
 
+    path(
+        "bubble-pop/",
+        views.bubble_pop,
+        name="bubble_pop",
+    ),
 
-path("memory-match/", views.memory_match, name="memory_match"),
+    path(
+        "whack-a-mole/",
+        views.whack_a_mole,
+        name="whack_a_mole",
+    ),
 
-path("bubble-pop/", views.bubble_pop, name="bubble_pop"),
+    path(
+        "number-ninja/",
+        views.number_ninja,
+        name="number_ninja",
+    ),
 
+    path(
+        "color-rush/",
+        views.color_rush,
+        name="color_rush",
+    ),
 
-path("whack-a-mole/", views.whack_a_mole, name="whack_a_mole"),
+    path(
+        "simon-says/",
+        views.simon_says,
+        name="simon_says",
+    ),
 
+    path(
+        "treasure-hunt/",
+        views.treasure_hunt,
+        name="treasure_hunt",
+    ),
 
-path("number-ninja/", views.number_ninja, name="number_ninja"),
+    path(
+        "maze-runner/",
+        views.maze_runner,
+        name="maze_runner",
+    ),
 
-path("color-rush/", views.color_rush, name="color_rush"),
+    # =====================================================
+    # STRATEGY GAMES
+    # =====================================================
 
-path("simon-says/", views.simon_says, name="simon_says"),
+    path(
+        "chess-master/",
+        views.chess_master,
+        name="chess_master",
+    ),
 
-path("treasure-hunt/", views.treasure_hunt, name="treasure_hunt"),
+    path(
+        "sudoku-challenge/",
+        views.sudoku_challenge,
+        name="sudoku_challenge",
+    ),
 
-path("maze-runner/", views.maze_runner, name="maze_runner"),
+    path(
+        "detective-case-files/",
+        views.detective_case_files,
+        name="detective_case_files",
+    ),
 
+    path(
+        "tower-defense/",
+        views.tower_defense,
+        name="tower_defense",
+    ),
 
-path("chess-master/", views.chess_master, name="chess_master"),
+    path(
+        "word-master/",
+        views.word_master,
+        name="word_master",
+    ),
 
+    # =====================================================
+    # BUSINESS & FINANCE GAMES
+    # =====================================================
 
-path("sudoku-challenge/", views.sudoku_challenge, name="sudoku_challenge"),
+    path(
+        "business-tycoon/",
+        views.business_tycoon,
+        name="business_tycoon",
+    ),
 
+    path(
+        "stock-market-simulator/",
+        views.stock_market_simulator,
+        name="stock_market_simulator",
+    ),
 
-path("detective-case-files/", views.detective_case_files, name="detective_case_files"),
+    # =====================================================
+    # CARTOON WORLD
+    # =====================================================
 
-path("tower-defense/", views.tower_defense, name="tower_defense"),
+    path(
+        "cartoon-adventure/",
+        views.cartoon_adventure,
+        name="cartoon_adventure",
+    ),
 
-path("word-master/", views.word_master, name="word_master"),
+    path(
+        "cartoon-stories/",
+        views.cartoon_stories,
+        name="cartoon_stories",
+    ),
 
-path("business-tycoon/", views.business_tycoon, name="business_tycoon"),
+    # =====================================================
+    # STORIES & NOVELS
+    # =====================================================
 
-path(
-    "stock-market-simulator/",
-    views.stock_market_simulator,
-    name="stock_market_simulator"
-),
+    path(
+        "stories/",
+        views.story_library,
+        name="story_library",
+    ),
 
-
-    # Stories & Novels
-    path("stories/", views.story_library, name="story_library"),
     path(
         "stories/<slug:slug>/",
         views.story_detail,
         name="story_detail",
     ),
+
     path(
         "stories/<slug:slug>/chapter/<int:chapter_number>/",
         views.read_story_chapter,
         name="read_story_chapter",
     ),
+
     path(
         "stories/<slug:slug>/bookmark/",
         views.toggle_story_bookmark,
@@ -99,26 +190,24 @@ path(
     ),
 
     path(
-    "my-library/",
-    views.my_story_library,
-    name="my_story_library",
+        "my-library/",
+        views.my_story_library,
+        name="my_story_library",
+    ),
+
+    # =====================================================
+    # GAME ATTEMPTS
+    # =====================================================
+
+    path(
+        "attempt-start/",
+        views.start_game_attempt,
+        name="attempt_start",
     ),
 
     path(
-    "attempt-start/",
-    views.start_game_attempt,
-    name="attempt_start",
-),
-
-path(
-    "attempt-finish/<int:attempt_id>/",
-    views.finish_game_attempt,
-    name="attempt_finish",
-),
-
-path(
-    "games/",
-    views.game_arcade,
-    name="game_arcade",
-),
+        "attempt-finish/<int:attempt_id>/",
+        views.finish_game_attempt,
+        name="attempt_finish",
+    ),
 ]
