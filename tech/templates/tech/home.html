@@ -1013,6 +1013,30 @@
         animation-iteration-count: 1 !important;
     }
 }
+
+/* AI TUTOR — BOTTOM NAVIGATION CLEARANCE */
+.ai-tutor-widget {
+    z-index: 10000;
+}
+
+.ai-tutor-launcher {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    z-index: 10001;
+}
+
+.ai-tutor-panel {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    height: min(
+        650px,
+        calc(100dvh - 165px - env(safe-area-inset-bottom))
+    );
+    min-height: 280px;
+    z-index: 10002;
+}
+
+.ai-selection-button {
+    z-index: 10003;
+}
 </style>
 {% endblock %}
 
