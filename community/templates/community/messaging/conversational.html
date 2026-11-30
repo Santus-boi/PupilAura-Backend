@@ -8,263 +8,578 @@
     <span class="mx-2">/</span>
     <a href="{% url 'community:private_message_inbox' %}" class="text-decoration-none">Messages</a>
     <span class="mx-2">/</span>
-    <span>Conversation</span>
+    <span class="fw-semibold">Conversation</span>
 {% endblock %}
 
 {% block community_content %}
 
 <style>
-    .pa-chat-wrapper {
-        max-width: 1100px;
-        margin: 0 auto;
+/* =====================================================
+   PUPILAURA PRIVATE CHAT
+===================================================== */
+
+.pa-chat-page {
+    --chat-primary: #2563eb;
+    --chat-primary-dark: #1d4ed8;
+    --chat-primary-soft: #eff6ff;
+    --chat-text: #172033;
+    --chat-muted: #64748b;
+    --chat-border: #e8edf4;
+    --chat-surface: #ffffff;
+
+    width: 100%;
+    max-width: 1150px;
+    margin: 0 auto;
+    padding-bottom: 25px;
+    color: var(--chat-text);
+}
+
+/* Navigation */
+
+.pa-chat-navigation {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-bottom: 17px;
+}
+
+.pa-chat-navigation a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border: 1px solid #e5edfc;
+    border-radius: 10px;
+    background: #f8faff;
+    color: #315ca8;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.pa-chat-navigation a:hover {
+    background: #eaf1ff;
+    border-color: #cbdcff;
+    transform: translateY(-1px);
+}
+
+/* Main Chat Container */
+
+.pa-chat-card {
+    height: min(76vh, 790px);
+    min-height: 480px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--chat-surface);
+    border: 1px solid var(--chat-border);
+    border-radius: 19px;
+    box-shadow: 0 10px 35px rgba(15, 23, 42, .065);
+}
+
+/* Header */
+
+.pa-chat-header {
+    min-height: 79px;
+    padding: 13px 21px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #fff;
+    border-bottom: 1px solid var(--chat-border);
+    position: relative;
+    z-index: 2;
+}
+
+.pa-chat-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.pa-chat-back {
+    width: 35px;
+    height: 35px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    color: #475569;
+    background: #f1f5f9;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.pa-chat-back:hover {
+    background: #e2e8f0;
+    color: var(--chat-primary);
+}
+
+.pa-chat-avatar {
+    width: 47px;
+    height: 47px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    color: #1d4ed8;
+    font-size: 19px;
+    font-weight: 800;
+    border: 2px solid #eff6ff;
+}
+
+.pa-chat-user-info {
+    min-width: 0;
+}
+
+.pa-chat-user-info h6 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 750;
+    color: #172033;
+    overflow-wrap: anywhere;
+}
+
+.pa-chat-user-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: #16a34a;
+    font-weight: 600;
+}
+
+.pa-chat-user-status i {
+    font-size: 7px;
+}
+
+.pa-chat-header-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1px solid #e5eaf1;
+    border-radius: 9px;
+    color: #475569;
+    background: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 650;
+    transition: .2s ease;
+}
+
+.pa-chat-header-action:hover {
+    background: #f8fafc;
+    color: var(--chat-primary);
+    border-color: #cbdcff;
+}
+
+/* Chat Body */
+
+.pa-chat-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 25px clamp(14px, 5%, 65px);
+    background-color: #f5f7fb;
+    background-image:
+        radial-gradient(rgba(37, 99, 235, .045) 1px, transparent 1px);
+    background-size: 21px 21px;
+    scroll-behavior: smooth;
+}
+
+.pa-chat-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.pa-chat-body::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 20px;
+}
+
+.pa-chat-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Conversation Label */
+
+.pa-chat-date {
+    width: fit-content;
+    max-width: 90%;
+    margin: 0 auto 27px;
+    padding: 8px 15px;
+    border: 1px solid #edf0f5;
+    border-radius: 30px;
+    background: rgba(255,255,255,.92);
+    color: #64748b;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    box-shadow: 0 2px 7px rgba(15,23,42,.035);
+}
+
+/* Message Rows */
+
+.pa-message-row {
+    width: 100%;
+    display: flex;
+    margin-bottom: 13px;
+}
+
+.pa-message-row.sent {
+    justify-content: flex-end;
+}
+
+.pa-message-row.received {
+    justify-content: flex-start;
+}
+
+.pa-message-bubble {
+    position: relative;
+    min-width: 95px;
+    max-width: 75%;
+    padding: 11px 14px 8px;
+    border-radius: 14px;
+    overflow-wrap: anywhere;
+    box-shadow: 0 2px 5px rgba(15,23,42,.055);
+}
+
+.pa-message-row.sent .pa-message-bubble {
+    color: #1e293b;
+    background: #dceafe;
+    border: 1px solid #c9ddff;
+    border-top-right-radius: 4px;
+}
+
+.pa-message-row.received .pa-message-bubble {
+    color: #1e293b;
+    background: #fff;
+    border: 1px solid #edf0f5;
+    border-top-left-radius: 4px;
+}
+
+.pa-message-content {
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.pa-message-meta {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    margin-top: 6px;
+    color: #8491a5;
+    font-size: 9px;
+}
+
+.pa-message-meta i {
+    font-size: 13px;
+}
+
+.pa-message-row.sent .pa-message-meta i {
+    color: #3982d9;
+}
+
+/* Empty State */
+
+.pa-chat-empty {
+    width: 100%;
+    max-width: 340px;
+    margin: 65px auto;
+    padding: 25px 20px;
+    text-align: center;
+    background: rgba(255,255,255,.85);
+    border: 1px solid #edf0f5;
+    border-radius: 17px;
+}
+
+.pa-chat-empty-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: var(--chat-primary);
+    font-size: 27px;
+}
+
+.pa-chat-empty h6 {
+    font-size: 15px;
+    font-weight: 750;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.pa-chat-empty p {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* Message Composer */
+
+.pa-chat-composer {
+    padding: 15px 20px 12px;
+    background: #fff;
+    border-top: 1px solid var(--chat-border);
+}
+
+.pa-chat-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 11px;
+    max-width: 100%;
+}
+
+.pa-chat-input-wrapper {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+}
+
+.pa-chat-input {
+    display: block;
+    width: 100%;
+    min-height: 47px;
+    max-height: 120px;
+    resize: none;
+    padding: 13px 17px;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    outline: none;
+    background: #f8fafc;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.pa-chat-input::placeholder {
+    color: #94a3b8;
+}
+
+.pa-chat-input:focus {
+    border-color: #93b4f8;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.09);
+}
+
+.pa-send-btn {
+    width: 47px;
+    height: 47px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: #fff;
+    font-size: 17px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37,99,235,.2);
+    transition: .2s ease;
+}
+
+.pa-send-btn:hover {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(37,99,235,.25);
+}
+
+.pa-send-btn:active {
+    transform: scale(.96);
+}
+
+.pa-chat-footer-note {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+/* =====================================================
+   RESPONSIVE DESIGN
+===================================================== */
+
+@media (max-width: 768px) {
+    .pa-chat-page {
+        padding-bottom: 10px;
     }
 
     .pa-chat-card {
-        height: min(76vh, 780px);
-        min-height: 480px;
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        border: 1px solid #e5e7eb;
-        border-radius: 18px;
-        background: #fff;
-        box-shadow: 0 8px 30px rgba(15, 23, 42, .06);
-    }
-
-    .pa-chat-header {
-        padding: 15px 20px;
-        background: #fff;
-        border-bottom: 1px solid #e5e7eb;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        z-index: 2;
-    }
-
-    .pa-chat-avatar {
-        width: 46px;
-        height: 46px;
-        flex-shrink: 0;
-        border-radius: 50%;
-        background: #dbeafe;
-        color: #1d4ed8;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        font-weight: 700;
+        height: min(76dvh, 720px);
+        min-height: 450px;
     }
 
     .pa-chat-body {
-        flex: 1;
-        overflow-y: auto;
-        padding: 24px 22px;
-        background-color: #f0f2f5;
-        background-image:
-            radial-gradient(rgba(37, 99, 235, .045) 1px, transparent 1px);
-        background-size: 20px 20px;
-        scroll-behavior: smooth;
-    }
-
-    .pa-chat-date {
-        width: fit-content;
-        margin: 0 auto 22px;
-        padding: 6px 13px;
-        border-radius: 20px;
-        background: rgba(255, 255, 255, .9);
-        color: #64748b;
-        font-size: 11px;
-        box-shadow: 0 1px 3px rgba(0,0,0,.05);
-    }
-
-    .pa-message-row {
-        display: flex;
-        margin-bottom: 13px;
-        width: 100%;
-    }
-
-    .pa-message-row.sent {
-        justify-content: flex-end;
-    }
-
-    .pa-message-row.received {
-        justify-content: flex-start;
+        padding: 20px 15px;
     }
 
     .pa-message-bubble {
-        max-width: 75%;
-        min-width: 100px;
-        padding: 10px 13px 7px;
-        border-radius: 12px;
-        overflow-wrap: anywhere;
-        box-shadow: 0 1px 2px rgba(0,0,0,.08);
+        max-width: 83%;
+    }
+}
+
+@media (max-width: 576px) {
+    .pa-chat-navigation {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 5px;
+        scrollbar-width: none;
     }
 
-    .pa-message-row.sent .pa-message-bubble {
-        background: #d9fdd3;
-        color: #1f2937;
-        border-top-right-radius: 3px;
+    .pa-chat-navigation::-webkit-scrollbar {
+        display: none;
     }
 
-    .pa-message-row.received .pa-message-bubble {
-        background: #fff;
-        color: #1f2937;
-        border-top-left-radius: 3px;
+    .pa-chat-navigation a {
+        flex-shrink: 0;
+        padding: 8px 11px;
+        font-size: 11px;
+    }
+
+    .pa-chat-card {
+        height: calc(100dvh - 245px);
+        min-height: 390px;
+        max-height: 720px;
+        border-radius: 14px;
+    }
+
+    .pa-chat-header {
+        min-height: 69px;
+        padding: 10px 12px;
+    }
+
+    .pa-chat-avatar {
+        width: 41px;
+        height: 41px;
+        font-size: 16px;
+    }
+
+    .pa-chat-user {
+        gap: 9px;
+    }
+
+    .pa-chat-user-info h6 {
+        font-size: 12px;
+    }
+
+    .pa-chat-body {
+        padding: 17px 11px;
+    }
+
+    .pa-message-bubble {
+        max-width: 88%;
+        padding: 10px 12px 7px;
     }
 
     .pa-message-content {
-        white-space: pre-wrap;
-        line-height: 1.55;
-        font-size: 14px;
-    }
-
-    .pa-message-meta {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 5px;
-        margin-top: 5px;
-        font-size: 10px;
-        color: #64748b;
-    }
-
-    .pa-chat-empty {
-        text-align: center;
-        max-width: 300px;
-        margin: 80px auto;
-        color: #64748b;
+        font-size: 12px;
     }
 
     .pa-chat-composer {
-        padding: 14px 18px;
-        background: #fff;
-        border-top: 1px solid #e5e7eb;
-    }
-
-    .pa-chat-form {
-        display: flex;
-        align-items: flex-end;
-        gap: 10px;
+        padding: 10px 10px 9px;
     }
 
     .pa-chat-input {
-        flex: 1;
-        min-width: 0;
-        resize: none;
-        max-height: 120px;
-        min-height: 46px;
-        padding: 12px 16px;
-        border: 1px solid #e2e8f0;
-        border-radius: 24px;
-        background: #f8fafc;
-        font-size: 14px;
-        outline: none;
-        transition: border-color .2s, box-shadow .2s;
-    }
-
-    .pa-chat-input:focus {
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
-        background: #fff;
+        min-height: 44px;
+        padding: 11px 13px;
+        font-size: 12px;
     }
 
     .pa-send-btn {
-        width: 46px;
-        height: 46px;
-        flex-shrink: 0;
-        border: none;
-        border-radius: 50%;
-        background: #2563eb;
-        color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: background .2s, transform .2s;
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
     }
 
-    .pa-send-btn:hover {
-        background: #1d4ed8;
-        transform: scale(1.04);
+    .pa-chat-footer-note {
+        font-size: 9px;
     }
 
-    .pa-chat-nav {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 15px;
+    .pa-chat-date {
+        font-size: 9px;
+        padding: 7px 12px;
+    }
+}
+
+@media (max-width: 360px) {
+    .pa-chat-header-action {
+        display: none;
     }
 
-    .pa-chat-nav a {
-        text-decoration: none;
-        font-size: 12px;
-        font-weight: 600;
-        padding: 8px 13px;
-        border-radius: 20px;
-        background: #eff6ff;
-        color: #1d4ed8;
+    .pa-message-bubble {
+        max-width: 92%;
     }
 
-    .pa-chat-nav a:hover {
-        background: #dbeafe;
+    .pa-chat-navigation a {
+        font-size: 10px;
+        padding: 7px 9px;
     }
+}
 
-    @media (max-width: 576px) {
-        .pa-chat-card {
-            height: calc(100dvh - 220px);
-            min-height: 420px;
-            border-radius: 12px;
-        }
-
-        .pa-chat-header {
-            padding: 12px;
-        }
-
-        .pa-chat-body {
-            padding: 17px 11px;
-        }
-
-        .pa-message-bubble {
-            max-width: 88%;
-        }
-
-        .pa-chat-composer {
-            padding: 10px;
-        }
-
-        .pa-chat-nav a {
-            padding: 7px 10px;
-        }
+@media (prefers-reduced-motion: reduce) {
+    .pa-chat-page *,
+    .pa-chat-page *::before,
+    .pa-chat-page *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
     }
+}
 </style>
 
-<div class="container-fluid py-3 pa-chat-wrapper">
+<div class="container-fluid pa-chat-page py-3">
 
-    <div class="pa-chat-nav">
+    <!-- Chat Navigation -->
+    <div class="pa-chat-navigation">
+
         <a href="{% url 'community:dashboard' %}">
-            <i class="bi bi-house-door me-1"></i> Community
+            <i class="bi bi-house-door"></i>
+            Community
         </a>
 
         <a href="{% url 'community:study_buddy_partners' %}">
-            <i class="bi bi-people me-1"></i> Study Partners
+            <i class="bi bi-people"></i>
+            Study Partners
         </a>
 
         <a href="{% url 'community:private_message_inbox' %}">
-            <i class="bi bi-chat-dots me-1"></i> All Messages
+            <i class="bi bi-chat-dots"></i>
+            All Messages
         </a>
+
     </div>
 
+    <!-- Main Chat Card -->
     <div class="pa-chat-card">
 
         <!-- Conversation Header -->
-        <div class="pa-chat-header">
+        <header class="pa-chat-header">
 
-            <div class="d-flex align-items-center gap-3">
+            <div class="pa-chat-user">
 
                 <a href="{% url 'community:private_message_inbox' %}"
-                   class="text-secondary d-md-none"
+                   class="pa-chat-back d-md-none"
                    aria-label="Back to messages">
-                    <i class="bi bi-arrow-left fs-5"></i>
+                    <i class="bi bi-arrow-left"></i>
                 </a>
 
                 <div class="pa-chat-avatar">
@@ -273,49 +588,47 @@
                     {% endwith %}
                 </div>
 
-                <div>
-                    <h6 class="fw-bold mb-1">
+                <div class="pa-chat-user-info">
+
+                    <h6>
                         {{ other_user.get_full_name|default:other_user.username }}
                     </h6>
 
-                    <small class="text-success">
-                        <i class="bi bi-circle-fill me-1"
-                           style="font-size:7px;"></i>
+                    <div class="pa-chat-user-status">
+                        <i class="bi bi-circle-fill"></i>
                         Study Partner
-                    </small>
+                    </div>
+
                 </div>
 
             </div>
 
             <a href="{% url 'community:private_message_inbox' %}"
-               class="btn btn-light btn-sm d-none d-md-inline-flex align-items-center gap-2">
+               class="pa-chat-header-action d-none d-md-inline-flex">
                 <i class="bi bi-arrow-left"></i>
                 Back to Inbox
             </a>
 
-        </div>
+        </header>
 
-        <!-- Chat Messages -->
-        <div class="pa-chat-body" id="private-chat-messages">
+        <!-- Messages Area -->
+        <main class="pa-chat-body" id="private-chat-messages">
 
             <div class="pa-chat-date">
+                <i class="bi bi-lock-fill me-1"></i>
                 Private conversation with your study partner
             </div>
 
             {% for message in chat_messages %}
 
-                <div class="pa-message-row
-                    {% if message.sender_id == request.user.id %}
-                        sent
-                    {% else %}
-                        received
-                    {% endif %}">
+                <div class="pa-message-row {% if message.sender_id == request.user.id %}sent{% else %}received{% endif %}">
 
                     <div class="pa-message-bubble">
 
                         <div class="pa-message-content">{{ message.content }}</div>
 
                         <div class="pa-message-meta">
+
                             {% if message.is_edited %}
                                 <span>Edited</span>
                             {% endif %}
@@ -329,6 +642,7 @@
                                    title="{% if message.is_read %}Read{% else %}Sent{% endif %}">
                                 </i>
                             {% endif %}
+
                         </div>
 
                     </div>
@@ -338,20 +652,27 @@
             {% empty %}
 
                 <div class="pa-chat-empty">
-                    <i class="bi bi-chat-heart fs-1 text-primary"></i>
-                    <h6 class="fw-bold mt-3">Start a conversation</h6>
-                    <p class="small">
-                        Say hello to your study partner. Share ideas,
-                        ask questions and learn together.
+
+                    <div class="pa-chat-empty-icon">
+                        <i class="bi bi-chat-heart"></i>
+                    </div>
+
+                    <h6>Start a conversation</h6>
+
+                    <p>
+                        Your study journey is better together.
+                        Say hello, exchange ideas, ask questions
+                        and support each other's learning.
                     </p>
+
                 </div>
 
             {% endfor %}
 
-        </div>
+        </main>
 
         <!-- Message Composer -->
-        <div class="pa-chat-composer">
+        <footer class="pa-chat-composer">
 
             <form method="POST"
                   action="{% url 'community:send_private_message' conversation.id %}"
@@ -360,32 +681,37 @@
 
                 {% csrf_token %}
 
-                <textarea
-                    name="content"
-                    id="private-message-input"
-                    class="pa-chat-input"
-                    rows="1"
-                    maxlength="5000"
-                    placeholder="Type a message..."
-                    aria-label="Write a private message"
-                    required></textarea>
+                <div class="pa-chat-input-wrapper">
+
+                    <textarea
+                        name="content"
+                        id="private-message-input"
+                        class="pa-chat-input"
+                        rows="1"
+                        maxlength="5000"
+                        placeholder="Write a message..."
+                        aria-label="Write a private message"
+                        required></textarea>
+
+                </div>
 
                 <button type="submit"
                         class="pa-send-btn"
-                        aria-label="Send message">
+                        aria-label="Send message"
+                        title="Send message">
+
                     <i class="bi bi-send-fill"></i>
+
                 </button>
 
             </form>
 
-            <div class="text-center mt-2">
-                <small class="text-muted" style="font-size:10px;">
-                    <i class="bi bi-lock-fill me-1"></i>
-                    Private conversation between study partners
-                </small>
+            <div class="pa-chat-footer-note">
+                <i class="bi bi-shield-lock-fill"></i>
+                Private conversation between study partners
             </div>
 
-        </div>
+        </footer>
 
     </div>
 
@@ -393,30 +719,53 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
     const chatBox = document.getElementById("private-chat-messages");
     const input = document.getElementById("private-message-input");
     const form = document.getElementById("private-message-form");
 
-    if (chatBox) {
-        chatBox.scrollTop = chatBox.scrollHeight;
+    /* Automatically show the latest messages */
+    function scrollToLatestMessage() {
+        if (chatBox) {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
     }
 
+    scrollToLatestMessage();
+
+    /* Automatically resize textarea */
     if (input) {
+
         input.addEventListener("input", function () {
+
             this.style.height = "auto";
-            this.style.height = Math.min(this.scrollHeight, 120) + "px";
+
+            this.style.height =
+                Math.min(this.scrollHeight, 120) + "px";
+
         });
 
+        /* Enter sends, Shift + Enter creates a new line */
         input.addEventListener("keydown", function (event) {
-            if (event.key === "Enter" && !event.shiftKey) {
+
+            if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !event.isComposing
+            ) {
+
                 event.preventDefault();
 
                 if (this.value.trim() && form) {
                     form.requestSubmit();
                 }
+
             }
+
         });
+
     }
+
 });
 </script>
 
