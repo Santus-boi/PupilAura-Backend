@@ -5,47 +5,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
 
     <title>{% block title %}Play & Learn | PupilAura{% endblock %}</title>
-
-    <meta name="description" content="PupilAura Play & Learn - Discover educational games, interactive activities, puzzles and exciting stories.">
-    <meta name="theme-color" content="#7048e8">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- Bootstrap 5 -->
+    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
-    <!-- Play & Learn Base Styles -->
     <style>
         :root {
             --pl-primary: #7048e8;
-            --pl-primary-dark: #5933ce;
-            --pl-primary-light: #eee9ff;
-
+            --pl-primary-dark: #5935ca;
             --pl-secondary: #ff7043;
             --pl-yellow: #ffd43b;
-
             --pl-dark: #20213a;
-            --pl-text: #45465c;
+            --pl-text: #34364a;
             --pl-muted: #777b91;
-
-            --pl-bg: #f7f6ff;
+            --pl-light: #f7f6ff;
+            --pl-border: #eceaf5;
             --pl-white: #ffffff;
-
-            --pl-border: #eeeaf5;
-
             --pl-radius: 18px;
-            --pl-radius-lg: 26px;
-
-            --pl-shadow: 0 12px 35px rgba(41, 32, 68, .07);
+            --pl-shadow: 0 8px 30px rgba(35, 25, 80, .07);
         }
 
         * {
@@ -54,15 +42,14 @@
 
         html {
             scroll-behavior: smooth;
-            scroll-padding-top: 90px;
         }
 
         body {
             margin: 0;
-            font-family: 'Inter', Arial, sans-serif;
-            color: var(--pl-dark);
-            background: var(--pl-bg);
-            -webkit-font-smoothing: antialiased;
+            font-family: 'Inter', sans-serif;
+            color: var(--pl-text);
+            background: #fff;
+            overflow-x: hidden;
         }
 
         a {
@@ -76,241 +63,392 @@
             font-family: inherit;
         }
 
-        .pl-site {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .pl-main {
-            flex: 1;
-        }
-
-        .pl-container {
-            width: min(1200px, 92%);
-            margin: 0 auto;
-        }
-
-        /* NAVIGATION */
+        /* NAVBAR */
 
         .pl-navbar {
-            position: relative;
-            z-index: 1000;
-            background: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 1050;
+            background: rgba(255, 255, 255, .97);
             border-bottom: 1px solid var(--pl-border);
-            padding: 15px 0;
+            box-shadow: 0 3px 15px rgba(20, 15, 50, .035);
+            backdrop-filter: blur(14px);
         }
 
-        .pl-nav-inner {
+        .pl-navbar-inner {
+            min-height: 76px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 25px;
+            gap: 22px;
         }
 
         .pl-brand {
-            display: inline-flex;
+            display: flex;
             align-items: center;
-            gap: 3px;
-            color: var(--pl-primary);
-            font-size: 23px;
+            gap: 10px;
+            color: var(--pl-dark);
+            font-size: 21px;
             font-weight: 900;
-            letter-spacing: -1px;
             white-space: nowrap;
         }
 
-        .pl-brand span {
-            color: var(--pl-secondary);
+        .pl-brand:hover {
+            color: var(--pl-primary);
         }
 
-        .pl-brand:hover {
-            color: var(--pl-primary-dark);
+        .pl-brand-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            color: white;
+            background: linear-gradient(135deg, var(--pl-primary), #9b78ff);
+            font-size: 23px;
+        }
+
+        .pl-brand small {
+            display: block;
+            margin-top: -3px;
+            color: var(--pl-muted);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
         }
 
         .pl-nav-links {
             display: flex;
             align-items: center;
-            gap: 25px;
+            gap: 5px;
         }
 
-        .pl-nav-links a {
-            color: #55566c;
+        .pl-nav-links > a,
+        .pl-nav-links .nav-link {
+            padding: 10px 12px;
+            border-radius: 10px;
+            color: #55566b;
             font-size: 13px;
             font-weight: 700;
             transition: .2s ease;
         }
 
-        .pl-nav-links a:hover {
+        .pl-nav-links > a:hover,
+        .pl-nav-links .nav-link:hover,
+        .pl-nav-links .nav-link.show {
             color: var(--pl-primary);
+            background: var(--pl-light);
         }
 
-        .pl-nav-links .pl-main-link {
-            color: #fff;
+        .pl-nav-links .dropdown-menu {
+            min-width: 245px;
+            padding: 10px;
+            border: 1px solid var(--pl-border);
+            border-radius: 15px;
+            box-shadow: var(--pl-shadow);
+        }
+
+        .pl-nav-links .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            color: var(--pl-text);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .pl-nav-links .dropdown-item i {
+            width: 20px;
+            color: var(--pl-primary);
+            font-size: 16px;
+        }
+
+        .pl-nav-links .dropdown-item:hover {
+            color: var(--pl-primary);
+            background: var(--pl-light);
+        }
+
+        .pl-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pl-main-site-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 11px 16px;
+            border-radius: 12px;
+            color: white;
+            background: var(--pl-dark);
+            font-size: 12px;
+            font-weight: 800;
+            transition: .2s ease;
+            white-space: nowrap;
+        }
+
+        .pl-main-site-btn:hover {
+            color: white;
             background: var(--pl-primary);
-            padding: 11px 19px;
-            border-radius: 30px;
-        }
-
-        .pl-nav-links .pl-main-link:hover {
-            color: #fff;
-            background: var(--pl-primary-dark);
+            transform: translateY(-2px);
         }
 
         .pl-mobile-toggle {
-            display: none;
             width: 43px;
             height: 43px;
-            border: 1px solid var(--pl-border);
-            background: #fff;
-            color: var(--pl-primary);
-            border-radius: 12px;
-            font-size: 22px;
+            display: none;
             align-items: center;
             justify-content: center;
+            border: 1px solid var(--pl-border);
+            border-radius: 12px;
+            color: var(--pl-dark);
+            background: white;
+            font-size: 23px;
         }
 
-        .pl-mobile-menu {
+        /* MODULE NAVIGATION */
+
+        .pl-module-strip {
+            padding: 9px 0;
+            background: var(--pl-light);
+            border-bottom: 1px solid var(--pl-border);
+        }
+
+        .pl-module-strip-inner {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .pl-module-strip-inner::-webkit-scrollbar {
             display: none;
-            background: #fff;
-            border-top: 1px solid var(--pl-border);
-            padding: 12px 4% 18px;
         }
 
-        .pl-mobile-menu a {
-            display: block;
-            padding: 12px 8px;
-            color: var(--pl-text);
-            font-size: 14px;
+        .pl-module-label {
+            flex-shrink: 0;
+            margin-right: 5px;
+            color: var(--pl-muted);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .pl-module-link {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 12px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            color: #55566b;
+            font-size: 11px;
             font-weight: 700;
-            border-bottom: 1px solid #f3f0f8;
+            transition: .2s ease;
         }
 
-        .pl-mobile-menu a:last-child {
-            border-bottom: 0;
-        }
-
-        .pl-mobile-menu a:hover {
+        .pl-module-link:hover {
             color: var(--pl-primary);
+            background: white;
+            border-color: var(--pl-border);
         }
 
-        .pl-mobile-menu.show {
-            display: block;
+        .pl-module-link.active {
+            color: var(--pl-primary);
+            background: white;
+            border-color: #ded5ff;
+        }
+
+        .pl-module-link i {
+            font-size: 14px;
+        }
+
+        /* MAIN CONTENT */
+
+        .pl-main-content {
+            min-height: 65vh;
         }
 
         /* FOOTER */
 
         .pl-footer {
-            margin-top: auto;
+            margin-top: 65px;
+            padding: 55px 0 22px;
+            color: #d7d6e5;
             background: #20213a;
-            color: #fff;
-            padding: 38px 0 25px;
         }
 
-        .pl-footer-inner {
-            display: flex;
-            justify-content: space-between;
+        .pl-footer-brand {
+            display: inline-flex;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: white;
+            font-size: 22px;
+            font-weight: 900;
         }
 
-        .pl-footer .pl-brand {
-            color: #fff;
+        .pl-footer-brand:hover {
+            color: white;
         }
 
-        .pl-footer .pl-brand span {
-            color: var(--pl-secondary);
+        .pl-footer-brand-icon {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 13px;
+            background: var(--pl-primary);
+            font-size: 22px;
         }
 
         .pl-footer-description {
-            color: #c4c4d2;
+            max-width: 350px;
+            color: #aaaac0;
             font-size: 13px;
-            margin: 10px 0 0;
+            line-height: 1.9;
+        }
+
+        .pl-footer h6 {
+            margin-bottom: 18px;
+            color: white;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .pl-footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .pl-footer-links a {
+            color: #aaaac0;
+            font-size: 12px;
+            transition: .2s ease;
+        }
+
+        .pl-footer-links a:hover {
+            color: #c1aaff;
+            transform: translateX(3px);
         }
 
         .pl-footer-bottom {
-            border-top: 1px solid rgba(255,255,255,.12);
-            margin-top: 25px;
-            padding-top: 18px;
-            color: #b8b8c8;
-            font-size: 12px;
-            text-align: center;
-        }
-
-        /* GENERAL BUTTONS */
-
-        .pl-button {
-            display: inline-flex;
+            display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 12px 21px;
-            background: var(--pl-primary);
-            color: #fff;
-            border: 0;
-            border-radius: 30px;
-            font-size: 14px;
-            font-weight: 800;
-            transition: .25s ease;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 38px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, .1);
+            color: #9999b1;
+            font-size: 11px;
         }
 
-        .pl-button:hover {
-            background: var(--pl-primary-dark);
-            color: #fff;
-            transform: translateY(-2px);
+        .pl-footer-bottom a {
+            color: #c1aaff;
         }
 
-        /* RESPONSIVE */
+        /* RESPONSIVE NAVIGATION */
 
-        @media (max-width: 768px) {
-            .pl-nav-links {
-                display: none;
+        @media (max-width: 1199px) {
+            .pl-nav-links > a,
+            .pl-nav-links .nav-link {
+                padding: 9px 8px;
+                font-size: 12px;
+            }
+
+            .pl-navbar-inner {
+                gap: 12px;
+            }
+        }
+
+        @media (max-width: 991px) {
+            .pl-navbar-inner {
+                min-height: 70px;
             }
 
             .pl-mobile-toggle {
                 display: inline-flex;
             }
 
-            .pl-navbar {
-                padding: 12px 0;
+            .pl-navbar-collapse {
+                display: none;
+                width: 100%;
+                padding: 12px 0 18px;
             }
 
-            .pl-brand {
-                font-size: 21px;
+            .pl-navbar-collapse.show {
+                display: block;
             }
 
-            .pl-footer-inner {
+            .pl-navbar-inner {
+                flex-wrap: wrap;
+            }
+
+            .pl-navbar-collapse .pl-nav-links {
+                align-items: stretch;
                 flex-direction: column;
-                align-items: flex-start;
+                gap: 3px;
+            }
+
+            .pl-nav-links > a,
+            .pl-nav-links .nav-link {
+                display: block;
+                width: 100%;
+                padding: 12px;
+                text-align: left;
+            }
+
+            .pl-nav-links .dropdown-menu {
+                position: static !important;
+                width: 100%;
+                margin-top: 5px;
+                border: 0;
+                box-shadow: none;
+                background: var(--pl-light);
+                transform: none !important;
+            }
+
+            .pl-nav-actions {
+                margin-top: 12px;
+            }
+
+            .pl-nav-actions a {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .pl-module-strip {
+                padding: 8px 0;
             }
         }
 
-        @media (max-width: 480px) {
-            .pl-container {
-                width: 92%;
+        @media (max-width: 575px) {
+            .pl-brand {
+                font-size: 19px;
+            }
+
+            .pl-brand-icon {
+                width: 39px;
+                height: 39px;
             }
 
             .pl-footer {
-                padding: 30px 0 20px;
+                padding-top: 40px;
             }
-        }
 
-        /* Accessibility */
-
-        a:focus-visible,
-        button:focus-visible {
-            outline: 3px solid rgba(112, 72, 232, .35);
-            outline-offset: 3px;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
-                scroll-behavior: auto !important;
-                animation-duration: .01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: .01ms !important;
+            .pl-footer-bottom {
+                align-items: flex-start;
+                flex-direction: column;
             }
         }
     </style>
@@ -320,45 +458,24 @@
 
 <body>
 
-<div class="pl-site">
+<!-- =====================================================
+     MAIN NAVIGATION
+===================================================== -->
 
-    <!-- MODULE NAVIGATION -->
-    <header class="pl-navbar">
-
-        <div class="pl-container pl-nav-inner">
+<header class="pl-navbar">
+    <div class="container">
+        <div class="pl-navbar-inner">
 
             <a href="{% url 'play_learn:home' %}" class="pl-brand">
-                PupilAura <span>Play!</span>
+                <span class="pl-brand-icon">
+                    <i class="bi bi-controller"></i>
+                </span>
+
+                <span>
+                    PupilAura
+                    <small>PLAY & LEARN</small>
+                </span>
             </a>
-
-            <nav class="pl-nav-links" aria-label="Play and Learn navigation">
-
-                <a href="{% url 'play_learn:home' %}">
-                    Home
-                </a>
-
-                <a href="{% url 'play_learn:home' %}#age-groups">
-                    Age Groups
-                </a>
-
-                <a href="{% url 'play_learn:home' %}#categories">
-                    Explore
-                </a>
-
-                <a href="{% url 'play_learn:home' %}#games">
-                    Games
-                </a>
-
-                <a href="{% url 'play_learn:cartoon_stories' %}">
-                    Stories
-                </a>
-
-                <a href="{% url 'home' %}" class="pl-main-link">
-                    <i class="bi bi-house-door"></i>
-                    Main Website
-                </a>
-
-            </nav>
 
             <button
                 class="pl-mobile-toggle"
@@ -366,125 +483,285 @@
                 id="plMobileToggle"
                 aria-label="Toggle navigation"
                 aria-expanded="false"
-                aria-controls="plMobileMenu">
-
+                aria-controls="plNavbarCollapse"
+            >
                 <i class="bi bi-list"></i>
-
             </button>
 
-        </div>
+            <div class="pl-navbar-collapse" id="plNavbarCollapse">
 
-        <!-- MOBILE NAVIGATION -->
-        <div class="pl-mobile-menu" id="plMobileMenu">
+                <nav class="pl-nav-links">
 
-            <a href="{% url 'play_learn:home' %}">
-                <i class="bi bi-house me-2"></i> Home
-            </a>
-
-            <a href="{% url 'play_learn:home' %}#age-groups">
-                <i class="bi bi-people me-2"></i> Age Groups
-            </a>
-
-            <a href="{% url 'play_learn:home' %}#categories">
-                <i class="bi bi-grid me-2"></i> Explore
-            </a>
-
-            <a href="{% url 'play_learn:home' %}#games">
-                <i class="bi bi-controller me-2"></i> Games
-            </a>
-
-            <a href="{% url 'play_learn:cartoon_stories' %}">
-                <i class="bi bi-book me-2"></i> Stories
-            </a>
-
-            <a href="{% url 'home' %}">
-                <i class="bi bi-arrow-left-circle me-2"></i> Main Website
-            </a>
-
-        </div>
-
-    </header>
-
-    <!-- PAGE CONTENT -->
-    <main class="pl-main">
-
-        {% block content %}
-        {% endblock %}
-
-    </main>
-
-    <!-- MODULE FOOTER -->
-    <footer class="pl-footer">
-
-        <div class="pl-container">
-
-            <div class="pl-footer-inner">
-
-                <div>
-                    <a href="{% url 'play_learn:home' %}" class="pl-brand">
-                        PupilAura <span>Play!</span>
-                    </a>
-
-                    <p class="pl-footer-description">
-                        Learn, play, explore and grow.
-                    </p>
-                </div>
-
-                <div>
-                    <a href="{% url 'play_learn:home' %}" class="text-white me-3">
+                    <a href="{% url 'play_learn:home' %}">
+                        <i class="bi bi-house-door me-1"></i>
                         Home
                     </a>
 
-                    <a href="{% url 'play_learn:cartoon_stories' %}" class="text-white">
+                    <a href="{% url 'play_learn:story_library' %}">
+                        <i class="bi bi-book me-1"></i>
                         Stories
+                    </a>
+
+                    <a href="{% url 'play_learn:my_story_library' %}">
+                        <i class="bi bi-bookmark-heart me-1"></i>
+                        My Library
+                    </a>
+
+                    <!-- PUPILAURA MODULES DROPDOWN -->
+
+                    <div class="dropdown">
+                        <a
+                            href="#"
+                            class="nav-link dropdown-toggle"
+                            role="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                        >
+                            <i class="bi bi-grid me-1"></i>
+                            Explore PupilAura
+                        </a>
+
+                        <ul class="dropdown-menu">
+
+                            <li>
+                                <a class="dropdown-item" href="{% url 'home' %}">
+                                    <i class="bi bi-house-heart"></i>
+                                    Main Website
+                                </a>
+                            </li>
+
+                            <li><hr class="dropdown-divider"></li>
+
+                            <li>
+                                <a class="dropdown-item" href="{% url 'student_dashboard' %}">
+                                    <i class="bi bi-speedometer2"></i>
+                                    Student Dashboard
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="{% url 'student_classes' %}">
+                                    <i class="bi bi-mortarboard"></i>
+                                    School & Curriculum
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="{% url 'my_courses' %}">
+                                    <i class="bi bi-journal-bookmark"></i>
+                                    My Courses
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="{% url 'tech:tech_home' %}">
+                                    <i class="bi bi-code-slash"></i>
+                                    Technology Academy
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="{% url 'exam_prep:home' %}">
+                                    <i class="bi bi-pencil-square"></i>
+                                    Exam Preparation
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="{% url 'community:home' %}">
+                                    <i class="bi bi-people"></i>
+                                    Community
+                                </a>
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item" href="{% url 'community:study_buddy_discover' %}">
+                                    <i class="bi bi-person-hearts"></i>
+                                    Find Study Buddies
+                                </a>
+                            </li>
+
+                        </ul>
+                    </div>
+
+                </nav>
+
+                <div class="pl-nav-actions">
+                    <a href="{% url 'home' %}" class="pl-main-site-btn">
+                        <i class="bi bi-arrow-left"></i>
+                        Main Website
                     </a>
                 </div>
 
             </div>
+        </div>
+    </div>
+</header>
 
-            <div class="pl-footer-bottom">
-                © {% now "Y" %} PupilAura Play & Learn. All rights reserved.
+
+<!-- =====================================================
+     QUICK MODULE NAVIGATION
+===================================================== -->
+
+<div class="pl-module-strip">
+    <div class="container">
+        <div class="pl-module-strip-inner">
+
+            <span class="pl-module-label">Explore</span>
+
+            <a href="{% url 'play_learn:home' %}" class="pl-module-link active">
+                <i class="bi bi-controller"></i>
+                Play & Learn
+            </a>
+
+            <a href="{% url 'student_classes' %}" class="pl-module-link">
+                <i class="bi bi-mortarboard"></i>
+                School
+            </a>
+
+            <a href="{% url 'tech:tech_home' %}" class="pl-module-link">
+                <i class="bi bi-code-slash"></i>
+                Tech Academy
+            </a>
+
+            <a href="{% url 'exam_prep:home' %}" class="pl-module-link">
+                <i class="bi bi-journal-check"></i>
+                Exam Prep
+            </a>
+
+            <a href="{% url 'community:home' %}" class="pl-module-link">
+                <i class="bi bi-people"></i>
+                Community
+            </a>
+
+            <a href="{% url 'student_dashboard' %}" class="pl-module-link">
+                <i class="bi bi-person-circle"></i>
+                Dashboard
+            </a>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- =====================================================
+     PAGE CONTENT
+===================================================== -->
+
+<main class="pl-main-content">
+    {% block content %}
+    {% endblock %}
+</main>
+
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer class="pl-footer">
+    <div class="container">
+
+        <div class="row g-4">
+
+            <div class="col-lg-4 col-md-6">
+
+                <a href="{% url 'play_learn:home' %}" class="pl-footer-brand">
+                    <span class="pl-footer-brand-icon">
+                        <i class="bi bi-controller"></i>
+                    </span>
+                    PupilAura
+                </a>
+
+                <p class="pl-footer-description">
+                    A world where learning becomes an adventure.
+                    Play, explore, develop new skills and grow with PupilAura.
+                </p>
+
+            </div>
+
+            <div class="col-lg-2 col-md-6 col-6">
+                <h6>Play & Learn</h6>
+
+                <div class="pl-footer-links">
+                    <a href="{% url 'play_learn:home' %}">Home</a>
+                    <a href="{% url 'play_learn:story_library' %}">Story Library</a>
+                    <a href="{% url 'play_learn:my_story_library' %}">My Library</a>
+                    <a href="{% url 'play_learn:alphabet_adventure' %}">Alphabet Adventure</a>
+                    <a href="{% url 'play_learn:math_challenge' %}">Math Challenge</a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6 col-6">
+                <h6>Learning Modules</h6>
+
+                <div class="pl-footer-links">
+                    <a href="{% url 'student_classes' %}">School & Curriculum</a>
+                    <a href="{% url 'my_courses' %}">My Courses</a>
+                    <a href="{% url 'tech:tech_home' %}">Technology Academy</a>
+                    <a href="{% url 'exam_prep:home' %}">Exam Preparation</a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <h6>Connect</h6>
+
+                <div class="pl-footer-links">
+                    <a href="{% url 'community:home' %}">Community</a>
+                    <a href="{% url 'community:study_buddy_discover' %}">Study Buddies</a>
+                    <a href="{% url 'community:private_message_inbox' %}">Messages</a>
+                    <a href="{% url 'student_dashboard' %}">Student Dashboard</a>
+                    <a href="{% url 'home' %}">Main Website</a>
+                </div>
             </div>
 
         </div>
 
-    </footer>
+        <div class="pl-footer-bottom">
+            <span>
+                &copy; {% now "Y" %} PupilAura. All rights reserved.
+            </span>
 
-</div>
+            <span>
+                Learn. Play. Connect. Grow.
+            </span>
+        </div>
+
+    </div>
+</footer>
+
 
 <!-- Bootstrap JavaScript -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- Module JavaScript -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
     const toggle = document.getElementById("plMobileToggle");
-    const menu = document.getElementById("plMobileMenu");
+    const navigation = document.getElementById("plNavbarCollapse");
 
-    if (toggle && menu) {
+    if (toggle && navigation) {
 
         toggle.addEventListener("click", function () {
 
-            const isOpen = menu.classList.toggle("show");
+            const isOpen = navigation.classList.toggle("show");
 
             toggle.setAttribute("aria-expanded", isOpen);
 
             toggle.innerHTML = isOpen
                 ? '<i class="bi bi-x-lg"></i>'
                 : '<i class="bi bi-list"></i>';
-
         });
 
-        menu.querySelectorAll("a").forEach(function (link) {
+        // Close mobile navigation after clicking a normal link.
+        navigation.querySelectorAll("a:not(.dropdown-toggle)").forEach(function (link) {
 
             link.addEventListener("click", function () {
 
-                menu.classList.remove("show");
-
-                toggle.setAttribute("aria-expanded", "false");
-
-                toggle.innerHTML = '<i class="bi bi-list"></i>';
+                if (window.innerWidth < 992) {
+                    navigation.classList.remove("show");
+                    toggle.setAttribute("aria-expanded", "false");
+                    toggle.innerHTML = '<i class="bi bi-list"></i>';
+                }
 
             });
 
