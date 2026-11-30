@@ -1,35 +1,169 @@
+
+import json
+
 from django.db.models import Q
 from django.urls import reverse, NoReverseMatch
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
+from django.http import JsonResponse
+from django.utils import timezone
+from django.views.decorators.csrf import csrf_protect
 
 from .models import (
     Story,
     StoryChapter,
     StoryBookmark,
     CartoonStory,
+    PlayGame,
+    GameAttempt,
 )
-import json
 
-from datetime import timedelta
 
-from django.http import JsonResponse
-from django.utils import timezone
-from django.views.decorators.csrf import csrf_protect
+# =========================================================
+# PLAY & LEARN GAME PRESENTATION SETTINGS
+# =========================================================
 
-from .models import PlayGame, GameAttempt
+GAME_APPEARANCES = {
+    "alphabet_adventure": {
+        "icon": "🔤",
+        "background": "#fff0c2",
+    },
+    "math_challenge": {
+        "icon": "🔢",
+        "background": "#e2edff",
+    },
+    "word_builder": {
+        "icon": "🧩",
+        "background": "#e4f8e9",
+    },
+    "pronunciation_lab": {
+        "icon": "🎙️",
+        "background": "#f4e6ff",
+    },
+    "cartoon_adventure": {
+        "icon": "🐉",
+        "background": "#ffe6e8",
+    },
+    "memory_match": {
+        "icon": "🧠",
+        "background": "#fff0dc",
+    },
+    "bubble_pop": {
+        "icon": "🫧",
+        "background": "#dff6ff",
+    },
+    "whack_a_mole": {
+        "icon": "🐹",
+        "background": "#fce7d8",
+    },
+    "number_ninja": {
+        "icon": "🥷",
+        "background": "#e5e7ff",
+    },
+    "color_rush": {
+        "icon": "🎨",
+        "background": "#ffe4ef",
+    },
+    "simon_says": {
+        "icon": "🎯",
+        "background": "#e0f2fe",
+    },
+    "treasure_hunt": {
+        "icon": "💎",
+        "background": "#fff1cc",
+    },
+    "maze_runner": {
+        "icon": "🌀",
+        "background": "#e0f2e9",
+    },
+    "chess_master": {
+        "icon": "♟️",
+        "background": "#e8e8e8",
+    },
+    "sudoku_challenge": {
+        "icon": "🔲",
+        "background": "#e0eaff",
+    },
+    "detective_case_files": {
+        "icon": "🔎",
+        "background": "#f1e6d8",
+    },
+    "tower_defense": {
+        "icon": "🏰",
+        "background": "#e8e4ff",
+    },
+    "word_master": {
+        "icon": "📚",
+        "background": "#e5f8e9",
+    },
+    "business_tycoon": {
+        "icon": "💼",
+        "background": "#e0edff",
+    },
+    "stock_market_simulator": {
+        "icon": "📈",
+        "background": "#dcfce7",
+    },
+}
 
+
+# =========================================================
+# REUSABLE GAME PREPARATION
+# =========================================================
+
+def prepare_play_games(games):
+    """
+    Prepare game objects for display.
+
+    Adds:
+    - play_url
+    - display_icon
+    - art_background
+
+    Used by both the Play & Learn homepage
+    and the Game Arcade.
+    """
+
+    prepared_games = []
+
+    for game in games:
+        game.play_url = ""
+
+        if game.url_name:
+            try:
+                game.play_url = reverse(
+                    f"play_learn:{game.url_name}"
+                )
+            except NoReverseMatch:
+                game.play_url = ""
+
+        appearance = GAME_APPEARANCES.get(
+            game.url_name,
+            {
+                "icon": "🎮",
+                "background": "#eee9ff",
+            },
+        )
+
+        game.display_icon = appearance["icon"]
+        game.art_background = appearance["background"]
+
+        prepared_games.append(game)
+
+    return prepared_games
+
+
+# =========================================================
+# PLAY & LEARN HOMEPAGE
+# =========================================================
 
 def home(request):
     """
     Main landing page for PupilAura Play & Learn.
-    Loads published games dynamically from the PlayGame database.
+    Loads published games dynamically from the database.
     """
-
-    from django.urls import reverse, NoReverseMatch
-    from .models import PlayGame
 
     age_groups = [
         {
@@ -96,116 +230,11 @@ def home(request):
         },
     ]
 
-    # Game presentation settings.
-    game_appearances = {
-        "alphabet_adventure": {
-            "icon": "🔤",
-            "background": "#fff0c2",
-        },
-        "math_challenge": {
-            "icon": "🔢",
-            "background": "#e2edff",
-        },
-        "word_builder": {
-            "icon": "🧩",
-            "background": "#e4f8e9",
-        },
-        "pronunciation_lab": {
-            "icon": "🎙️",
-            "background": "#f4e6ff",
-        },
-        "cartoon_adventure": {
-            "icon": "🐉",
-            "background": "#ffe6e8",
-        },
-        "memory_match": {
-            "icon": "🧠",
-            "background": "#fff0dc",
-        },
-        "bubble_pop": {
-            "icon": "🫧",
-            "background": "#dff6ff",
-        },
-        "whack_a_mole": {
-            "icon": "🐹",
-            "background": "#fce7d8",
-        },
-        "number_ninja": {
-            "icon": "🥷",
-            "background": "#e5e7ff",
-        },
-        "color_rush": {
-            "icon": "🎨",
-            "background": "#ffe4ef",
-        },
-        "simon_says": {
-            "icon": "🎯",
-            "background": "#e0f2fe",
-        },
-        "treasure_hunt": {
-            "icon": "💎",
-            "background": "#fff1cc",
-        },
-        "maze_runner": {
-            "icon": "🌀",
-            "background": "#e0f2e9",
-        },
-        "chess_master": {
-            "icon": "♟️",
-            "background": "#e8e8e8",
-        },
-        "sudoku_challenge": {
-            "icon": "🔲",
-            "background": "#e0eaff",
-        },
-        "detective_case_files": {
-            "icon": "🔎",
-            "background": "#f1e6d8",
-        },
-        "tower_defense": {
-            "icon": "🏰",
-            "background": "#e8e4ff",
-        },
-        "word_master": {
-            "icon": "📚",
-            "background": "#e5f8e9",
-        },
-        "business_tycoon": {
-            "icon": "💼",
-            "background": "#e0edff",
-        },
-        "stock_market_simulator": {
-            "icon": "📈",
-            "background": "#dcfce7",
-        },
-    }
-
-    # Retrieve published games from the database.
     games = PlayGame.objects.filter(
         is_published=True
     ).order_by("order", "name")
 
-    # Resolve each game's existing URL.
-    for game in games:
-        try:
-            game.play_url = (
-                reverse(f"play_learn:{game.url_name}")
-                if game.url_name
-                else ""
-            )
-        except NoReverseMatch:
-            game.play_url = ""
-
-        appearance = game_appearances.get(
-            game.url_name,
-            {
-                "icon": "🎮",
-                "background": "#eee9ff",
-            },
-        )
-
-        game.display_icon = appearance["icon"]
-        game.art_background = appearance["background"]
+    games = prepare_play_games(games)
 
     context = {
         "age_groups": age_groups,
@@ -220,67 +249,63 @@ def home(request):
     )
 
 
+# =========================================================
+# GAME ARCADE
+# =========================================================
+
 def game_arcade(request):
     """
     Displays all published Play & Learn games.
-    Supports category filtering and keyword search.
+
+    Supports:
+    - Keyword search
+    - Category filtering
+    - Dynamic game URLs
+    - Game icons and background colours
     """
 
     games = PlayGame.objects.filter(
         is_published=True
     ).order_by("order", "name")
 
-    # Search
     search_query = request.GET.get("q", "").strip()
-
-    if search_query:
-        games = games.filter(
-            Q(name__icontains=search_query) |
-            Q(description__icontains=search_query)
-        )
-
-    # Category filtering
     selected_category = request.GET.get("category", "").strip()
 
+    # Keyword search
+    if search_query:
+        games = games.filter(
+            Q(name__icontains=search_query)
+            | Q(description__icontains=search_query)
+        )
+
+    # Validate category against the actual model choices
     valid_categories = [
-        value for value, label in PlayGame.Category.choices
+        value
+        for value, label in PlayGame.Category.choices
     ]
 
     if selected_category in valid_categories:
-        games = games.filter(category=selected_category)
+        games = games.filter(
+            category=selected_category
+        )
     else:
         selected_category = ""
 
-    # Prepare game URLs and display information
-    prepared_games = []
-
-    for game in games:
-        game.play_url = None
-
-        if game.url_name:
-            try:
-                game.play_url = reverse(
-                    f"play_learn:{game.url_name}"
-                )
-            except NoReverseMatch:
-                game.play_url = None
-
-        prepared_games.append(game)
-
-    categories = PlayGame.Category.choices
+    # Prepare URLs and presentation information
+    games = prepare_play_games(games)
 
     context = {
-        "games": prepared_games,
-        "categories": categories,
+        "games": games,
+        "categories": PlayGame.Category.choices,
         "search_query": search_query,
         "selected_category": selected_category,
-        "total_games": len(prepared_games),
+        "total_games": len(games),
     }
 
     return render(
         request,
         "play_learn/game_arcade.html",
-        context
+        context,
     )
 
 def alphabet_adventure(request):
