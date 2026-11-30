@@ -3,267 +3,627 @@
 
 {% block title %}My Study Partners | PupilAura{% endblock %}
 
-{% block community_breadcrumb %}
-    <span class="text-muted">Study Buddies</span>
-    <i class="bi bi-chevron-right small mx-2"></i>
-    <span class="fw-semibold">My Partners</span>
+{% block breadcrumb %}
+Community
+<span class="pa-breadcrumb-sep">/</span>
+<strong>My Study Partners</strong>
 {% endblock %}
 
-{% block community_content %}
-
+{% block extra_css %}
 <style>
-    .sp-page {
-        color: #1e293b;
+/* =========================================
+   PUPILAURA - MY STUDY PARTNERS
+========================================= */
+
+.sp-page {
+    --sp-primary: #2563eb;
+    --sp-primary-dark: #1d4ed8;
+    --sp-soft: #eff6ff;
+    --sp-text: #172033;
+    --sp-muted: #748096;
+    --sp-border: #e8edf4;
+
+    width: 100%;
+    max-width: 1250px;
+    margin: 0 auto;
+    padding-bottom: 35px;
+    color: var(--sp-text);
+}
+
+.sp-page,
+.sp-page * {
+    box-sizing: border-box;
+}
+
+/* HERO */
+
+.sp-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 30px;
+    margin-bottom: 22px;
+    border-radius: 20px;
+    background: linear-gradient(115deg, #172554, #1d4ed8 65%, #3b82f6);
+    color: #fff;
+}
+
+.sp-hero::after {
+    content: "";
+    position: absolute;
+    width: 245px;
+    height: 245px;
+    top: -120px;
+    right: -60px;
+    border: 35px solid rgba(255,255,255,.08);
+    border-radius: 50%;
+}
+
+.sp-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.sp-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 12px;
+    color: #bfdbfe;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.sp-hero h1 {
+    margin: 0 0 9px;
+    color: #fff;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: clamp(25px, 4vw, 35px);
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.sp-hero p {
+    max-width: 520px;
+    margin: 0;
+    color: #dbeafe;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.sp-hero-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.sp-hero-icon {
+    display: grid;
+    width: 70px;
+    height: 70px;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 20px;
+    background: rgba(255,255,255,.13);
+    color: #fff;
+    font-size: 30px;
+}
+
+.sp-find-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 10px;
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.sp-find-btn:hover {
+    background: #fff;
+    color: #1d4ed8;
+}
+
+/* NAVIGATION */
+
+.sp-nav {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 5px 2px 13px;
+    margin-bottom: 18px;
+    scrollbar-width: thin;
+}
+
+.sp-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-shrink: 0;
+    min-height: 39px;
+    padding: 0 15px;
+    border: 1px solid #e8edf4;
+    border-radius: 10px;
+    background: #fff;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 750;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.sp-nav a:hover {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.sp-nav a.active {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(37,99,235,.15);
+}
+
+/* RESULTS HEADING */
+
+.sp-results-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.sp-results-heading h2 {
+    margin: 0 0 5px;
+    color: #172033;
+    font-size: 17px;
+    font-weight: 850;
+}
+
+.sp-results-heading p {
+    margin: 0;
+    color: #8993a3;
+    font-size: 11px;
+}
+
+.sp-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid #dbeafe;
+    border-radius: 30px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 850;
+    white-space: nowrap;
+}
+
+/* PARTNER CARD */
+
+.sp-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--sp-border);
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(15,23,42,.025);
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.sp-card:hover {
+    transform: translateY(-4px);
+    border-color: #bfdbfe;
+    box-shadow: 0 14px 35px rgba(15,23,42,.075);
+}
+
+.sp-card-top {
+    height: 5px;
+    background: linear-gradient(90deg, #2563eb, #60a5fa);
+}
+
+.sp-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 20px;
+}
+
+/* PARTNER IDENTITY */
+
+.sp-identity {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+}
+
+.sp-avatar {
+    display: grid;
+    width: 57px;
+    height: 57px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid #dbeafe;
+    border-radius: 17px;
+    background: linear-gradient(145deg, #eff6ff, #dbeafe);
+    color: #1d4ed8;
+    font-size: 22px;
+    font-weight: 850;
+    text-transform: uppercase;
+}
+
+.sp-identity-info {
+    min-width: 0;
+}
+
+.sp-name {
+    overflow: hidden;
+    margin: 0 0 8px;
+    color: #172554;
+    font-size: 14px;
+    font-weight: 850;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sp-connected {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border: 1px solid #bbf7d0;
+    border-radius: 30px;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 10px;
+    font-weight: 850;
+}
+
+/* CONNECTION DATE */
+
+.sp-date {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #8993a3;
+    font-size: 11px;
+}
+
+.sp-date i {
+    color: #2563eb;
+    font-size: 14px;
+}
+
+.sp-divider {
+    height: 1px;
+    margin: 17px 0;
+    background: #edf0f5;
+}
+
+/* PARTNER DETAILS */
+
+.sp-info-block {
+    margin-bottom: 16px;
+}
+
+.sp-info-block:last-child {
+    margin-bottom: 0;
+}
+
+.sp-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 7px;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: .55px;
+    text-transform: uppercase;
+}
+
+.sp-label i {
+    color: #2563eb;
+    font-size: 14px;
+}
+
+.sp-info {
+    margin: 0;
+    color: #748096;
+    font-size: 12px;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+/* MESSAGE BUTTON */
+
+.sp-card-footer {
+    margin-top: auto;
+    padding-top: 18px;
+}
+
+.sp-message-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid #2563eb;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 850;
+    transition: .2s ease;
+}
+
+.sp-message-btn:hover {
+    border-color: #1d4ed8;
+    background: #1d4ed8;
+    color: #fff;
+    box-shadow: 0 5px 13px rgba(37,99,235,.17);
+}
+
+/* EMPTY STATE */
+
+.sp-empty {
+    padding: 55px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 18px;
+    background: #f8fafc;
+    text-align: center;
+}
+
+.sp-empty-icon {
+    display: grid;
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 20px;
+    place-items: center;
+    border: 1px solid #dbeafe;
+    border-radius: 24px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 32px;
+}
+
+.sp-empty h3 {
+    margin-bottom: 9px;
+    color: #172033;
+    font-size: 17px;
+    font-weight: 850;
+}
+
+.sp-empty p {
+    max-width: 440px;
+    margin: 0 auto 23px;
+    color: #748096;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.sp-empty-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 43px;
+    padding: 0 19px;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 850;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.sp-empty-btn:hover {
+    background: #1d4ed8;
+    color: #fff;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 767px) {
+    .sp-hero {
+        padding: 23px 20px;
+        border-radius: 16px;
     }
 
-    .sp-hero {
-        padding: 27px;
-        border-radius: 22px;
-        background: linear-gradient(120deg, #eff6ff, #f8fafc);
-        border: 1px solid #dbeafe;
+    .sp-hero p {
+        font-size: 12px;
     }
 
     .sp-hero-icon {
-        width: 58px;
-        height: 58px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        border-radius: 18px;
-        background: #dbeafe;
-        color: #2563eb;
-        font-size: 25px;
+        width: 57px;
+        height: 57px;
+        border-radius: 15px;
+        font-size: 24px;
+    }
+
+    .sp-card-body {
+        padding: 17px;
+    }
+}
+
+@media(max-width: 576px) {
+    .sp-hero {
+        align-items: flex-start;
+    }
+
+    .sp-hero-actions {
+        gap: 8px;
+    }
+
+    .sp-hero-icon {
+        display: none;
+    }
+
+    .sp-find-btn {
+        padding: 0 11px;
+        font-size: 10px;
     }
 
     .sp-nav {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin: 22px 0;
+        gap: 6px;
     }
 
     .sp-nav a {
-        padding: 9px 15px;
-        border-radius: 30px;
-        background: #f1f5f9;
-        color: #475569;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 600;
-        transition: .2s ease;
+        min-height: 37px;
+        padding: 0 12px;
+        font-size: 10px;
     }
 
-    .sp-nav a:hover,
-    .sp-nav a.active {
-        background: #2563eb;
-        color: #fff;
-    }
-
-    .sp-count {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 32px;
-        height: 32px;
-        padding: 0 10px;
-        border-radius: 30px;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 12px;
-        font-weight: 800;
-    }
-
-    .sp-card {
-        height: 100%;
-        overflow: hidden;
-        background: #fff;
-        border: 1px solid #e8edf4;
-        border-radius: 20px;
-        transition: .2s ease;
-    }
-
-    .sp-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 14px 35px rgba(15, 23, 42, .08);
-    }
-
-    .sp-card-top {
-        height: 7px;
-        background: linear-gradient(90deg, #2563eb, #60a5fa);
-    }
-
-    .sp-avatar {
-        width: 58px;
-        height: 58px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        border-radius: 18px;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 22px;
-        font-weight: 800;
-    }
-
-    .sp-name {
-        color: #172554;
-        font-size: 16px;
-        font-weight: 750;
-        overflow-wrap: anywhere;
-    }
-
-    .sp-connected {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 5px 10px;
-        border-radius: 30px;
-        background: #dcfce7;
-        color: #15803d;
-        font-size: 11px;
-        font-weight: 750;
-    }
-
-    .sp-date {
-        color: #94a3b8;
-        font-size: 12px;
-    }
-
-    .sp-divider {
-        border-top: 1px solid #f1f5f9;
-        margin: 17px 0;
-    }
-
-    .sp-label {
-        margin-bottom: 5px;
-        color: #64748b;
-        font-size: 11px;
-        font-weight: 800;
-        letter-spacing: .6px;
-        text-transform: uppercase;
-    }
-
-    .sp-info {
-        color: #64748b;
-        font-size: 13px;
-        line-height: 1.7;
-        overflow-wrap: anywhere;
-    }
-
-    .sp-info-block {
-        margin-bottom: 15px;
-    }
-
-    .sp-message-btn {
-        border-radius: 12px;
-        padding: 11px;
-        font-size: 13px;
-        font-weight: 700;
+    .sp-results-heading h2 {
+        font-size: 15px;
     }
 
     .sp-empty {
-        padding: 55px 20px;
-        border: 1px dashed #cbd5e1;
-        border-radius: 20px;
-        background: #f8fafc;
+        padding: 40px 17px;
+    }
+}
+
+@media(max-width: 380px) {
+    .sp-hero {
+        flex-direction: column;
     }
 
-    .sp-empty-icon {
-        width: 76px;
-        height: 76px;
-        margin: 0 auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 24px;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 32px;
+    .sp-hero-actions {
+        width: 100%;
+        align-items: stretch;
     }
 
-    @media(max-width: 576px) {
-        .sp-hero {
-            padding: 20px;
-        }
-
-        .sp-hero .btn {
-            width: 100%;
-        }
+    .sp-find-btn {
+        width: 100%;
     }
+
+    .sp-results-heading {
+        align-items: flex-start;
+    }
+}
 </style>
+{% endblock %}
 
-<div class="sp-page container-fluid py-3">
 
-    <!-- Hero -->
+{% block community_content %}
+
+<div class="sp-page">
+
+    <!-- HERO -->
     <section class="sp-hero">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
 
-            <div class="d-flex align-items-center gap-3">
-                <div class="sp-hero-icon">
-                    <i class="bi bi-people-fill"></i>
-                </div>
+        <div class="sp-hero-content">
 
-                <div>
-                    <h3 class="fw-bold mb-1">My Study Partners</h3>
-                    <p class="text-muted small mb-0">
-                        Build meaningful learning connections and study together.
-                    </p>
-                </div>
+            <div class="sp-eyebrow">
+                <i class="bi bi-stars"></i>
+                Your learning network
+            </div>
+
+            <h1>My Study Partners</h1>
+
+            <p>
+                Build meaningful learning connections, exchange knowledge
+                and make progress together with your study partners.
+            </p>
+
+        </div>
+
+        <div class="sp-hero-actions">
+
+            <div class="sp-hero-icon">
+                <i class="bi bi-people-fill"></i>
             </div>
 
             <a href="{% url 'community:study_buddy_discover' %}"
-               class="btn btn-primary rounded-pill px-4 py-2">
-                <i class="bi bi-person-plus me-2"></i>
+               class="sp-find-btn">
+                <i class="bi bi-person-plus-fill"></i>
                 Find Study Buddies
             </a>
 
         </div>
+
     </section>
 
-    <!-- Navigation -->
-    <nav class="sp-nav">
+
+    <!-- NAVIGATION -->
+    <nav class="sp-nav" aria-label="Study buddy navigation">
+
         <a href="{% url 'community:dashboard' %}">
-            <i class="bi bi-grid me-1"></i> Community
+            <i class="bi bi-grid"></i>
+            Community
         </a>
 
         <a href="{% url 'community:study_buddy_discover' %}">
-            <i class="bi bi-search me-1"></i> Discover
+            <i class="bi bi-search"></i>
+            Discover
         </a>
 
         <a href="{% url 'community:study_buddy_profile' %}">
-            <i class="bi bi-person me-1"></i> My Profile
+            <i class="bi bi-person"></i>
+            My Profile
         </a>
 
         <a href="{% url 'community:study_buddy_requests' %}">
-            <i class="bi bi-person-plus me-1"></i> Requests
+            <i class="bi bi-person-plus"></i>
+            Requests
         </a>
 
         <a href="{% url 'community:study_buddy_partners' %}" class="active">
-            <i class="bi bi-people me-1"></i> Partners
+            <i class="bi bi-people"></i>
+            Partners
         </a>
 
         <a href="{% url 'community:private_message_inbox' %}">
-            <i class="bi bi-chat-dots me-1"></i> Messages
+            <i class="bi bi-chat-dots"></i>
+            Messages
         </a>
+
     </nav>
 
-    <!-- Section heading -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+
+    <!-- RESULTS HEADING -->
+    <div class="sp-results-heading">
+
         <div>
-            <h5 class="fw-bold mb-1">Your learning network</h5>
-            <p class="text-muted small mb-0">
-                Students you have successfully connected with.
-            </p>
+            <h2>Your learning network</h2>
+            <p>Students you have successfully connected with.</p>
         </div>
 
         <span class="sp-count">
+            <i class="bi bi-people-fill"></i>
             {{ partners|length }} connected
         </span>
+
     </div>
 
-    <!-- Partners -->
+
+    <!-- PARTNERS -->
     {% if partners %}
 
         <div class="row g-3">
@@ -276,112 +636,149 @@
 
                         <div class="sp-card-top"></div>
 
-                        <div class="p-3 p-lg-4">
+                        <div class="sp-card-body">
 
-                            <!-- Identity -->
-                            <div class="d-flex align-items-center gap-3">
+                            <!-- IDENTITY -->
+                            <div class="sp-identity">
 
                                 <div class="sp-avatar">
                                     {{ partner.user.first_name|default:partner.user.username|first|upper }}
                                 </div>
 
-                                <div class="min-w-0">
-                                    <h6 class="sp-name mb-1">
+                                <div class="sp-identity-info">
+
+                                    <h3 class="sp-name">
                                         {{ partner.user.get_full_name|default:partner.user.username }}
-                                    </h6>
+                                    </h3>
 
                                     <span class="sp-connected">
                                         <i class="bi bi-check-circle-fill"></i>
                                         Connected
                                     </span>
+
                                 </div>
 
                             </div>
 
+
                             <div class="sp-divider"></div>
 
-                            <!-- Connection date -->
-                            <div class="sp-date mb-3">
-                                <i class="bi bi-calendar-check me-1"></i>
-                                Connected since
-                                {% if partner.partnership.responded_at %}
-                                    {{ partner.partnership.responded_at|date:"M d, Y" }}
-                                {% else %}
-                                    recently
-                                {% endif %}
+
+                            <!-- CONNECTION DATE -->
+                            <div class="sp-date">
+
+                                <i class="bi bi-calendar-check-fill"></i>
+
+                                <span>
+                                    Connected since
+                                    {% if partner.partnership.responded_at %}
+                                        {{ partner.partnership.responded_at|date:"M d, Y" }}
+                                    {% else %}
+                                        recently
+                                    {% endif %}
+                                </span>
+
                             </div>
 
-                            <!-- Bio -->
+
+                            <div class="sp-divider"></div>
+
+
+                            <!-- BIO -->
                             {% if partner.profile.bio %}
+
                                 <div class="sp-info-block">
+
                                     <div class="sp-label">
-                                        <i class="bi bi-person-lines-fill me-1"></i>
+                                        <i class="bi bi-person-lines-fill"></i>
                                         About
                                     </div>
 
-                                    <p class="sp-info mb-0">
+                                    <p class="sp-info">
                                         {{ partner.profile.bio|truncatewords:25 }}
                                     </p>
+
                                 </div>
+
                             {% endif %}
 
-                            <!-- Subjects -->
+
+                            <!-- SUBJECTS -->
                             {% if partner.profile.subjects %}
+
                                 <div class="sp-info-block">
+
                                     <div class="sp-label">
-                                        <i class="bi bi-book me-1"></i>
+                                        <i class="bi bi-book-half"></i>
                                         Subjects
                                     </div>
 
-                                    <p class="sp-info mb-0">
+                                    <p class="sp-info">
                                         {{ partner.profile.subjects|truncatechars:120 }}
                                     </p>
+
                                 </div>
+
                             {% endif %}
 
-                            <!-- Study mode -->
+
+                            <!-- STUDY MODE -->
                             {% if partner.profile.study_mode %}
+
                                 <div class="sp-info-block">
+
                                     <div class="sp-label">
-                                        <i class="bi bi-laptop me-1"></i>
+                                        <i class="bi bi-laptop"></i>
                                         Study preference
                                     </div>
 
-                                    <p class="sp-info mb-0">
+                                    <p class="sp-info">
                                         {{ partner.profile.get_study_mode_display }}
                                     </p>
+
                                 </div>
+
                             {% endif %}
 
-                            <!-- Availability -->
+
+                            <!-- AVAILABILITY -->
                             {% if partner.profile.availability %}
+
                                 <div class="sp-info-block">
+
                                     <div class="sp-label">
-                                        <i class="bi bi-clock me-1"></i>
+                                        <i class="bi bi-clock-fill"></i>
                                         Availability
                                     </div>
 
-                                    <p class="sp-info mb-0">
+                                    <p class="sp-info">
                                         {{ partner.profile.availability }}
                                     </p>
+
                                 </div>
+
                             {% endif %}
 
-                            <div class="sp-divider"></div>
 
-                            <!-- Message action -->
-                            <form method="POST"
-                                  action="{% url 'community:start_private_conversation' partner.partnership.id %}">
-                                {% csrf_token %}
+                            <!-- MESSAGE ACTION -->
+                            <div class="sp-card-footer">
 
-                                <button type="submit"
-                                        class="btn btn-primary w-100 sp-message-btn">
-                                    <i class="bi bi-chat-dots-fill me-2"></i>
-                                    Send Message
-                                </button>
-                            </form>
+                                <form method="POST"
+                                      action="{% url 'community:start_private_conversation' partner.partnership.id %}">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="btn sp-message-btn">
+                                        <i class="bi bi-chat-dots-fill"></i>
+                                        Send Message
+                                    </button>
+
+                                </form>
+
+                            </div>
 
                         </div>
+
                     </article>
 
                 </div>
@@ -392,29 +789,28 @@
 
     {% else %}
 
-        <!-- Empty state -->
-        <div class="sp-empty text-center">
+        <!-- EMPTY STATE -->
+        <section class="sp-empty">
 
             <div class="sp-empty-icon">
                 <i class="bi bi-people"></i>
             </div>
 
-            <h5 class="fw-bold mt-4 mb-2">
-                No study partners yet
-            </h5>
+            <h3>No study partners yet</h3>
 
-            <p class="text-muted small mb-4">
+            <p>
                 Your learning network starts with one connection.
-                Discover students who share your interests and send them a request.
+                Discover students who share your interests, send a study
+                request and start building meaningful partnerships.
             </p>
 
             <a href="{% url 'community:study_buddy_discover' %}"
-               class="btn btn-primary rounded-pill px-4">
-                <i class="bi bi-search me-2"></i>
+               class="sp-empty-btn">
+                <i class="bi bi-search"></i>
                 Discover Students
             </a>
 
-        </div>
+        </section>
 
     {% endif %}
 
