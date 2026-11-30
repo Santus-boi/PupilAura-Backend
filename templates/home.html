@@ -1470,15 +1470,9 @@ input {
                 {% if user.is_authenticated %}
 
                     {% if user.is_staff or user.is_superuser %}
-                        <a href="/admin-dashboard/" class="pa-button pa-button-primary">
-                            <i class="bi bi-speedometer2"></i>
-                            Return to Dashboard
-                        </a>
+                        <a href="{% url 'admin_dashboard:dashboard' %}">
                     {% else %}
-                        <a href="/student/" class="pa-button pa-button-primary">
-                            <i class="bi bi-grid"></i>
-                            Return to Dashboard
-                        </a>
+                      <a href="{% url 'student_dashboard' %}">
                     {% endif %}
 
                 {% else %}
