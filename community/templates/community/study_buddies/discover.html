@@ -3,292 +3,753 @@
 
 {% block title %}Find Study Buddies | PupilAura{% endblock %}
 
-{% block community_breadcrumb %}
-<span class="text-muted">Community</span>
-<i class="bi bi-chevron-right small mx-2"></i>
-<span class="fw-semibold">Find Study Buddies</span>
+{% block breadcrumb %}
+Community
+<span class="pa-breadcrumb-sep">/</span>
+<strong>Find Study Buddies</strong>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* =========================================
+   PUPILAURA - FIND STUDY BUDDIES
+========================================= */
+
+.sb-page {
+    --sb-primary: #2563eb;
+    --sb-primary-dark: #1d4ed8;
+    --sb-primary-soft: #eff6ff;
+    --sb-text: #172033;
+    --sb-muted: #748096;
+    --sb-border: #e8edf4;
+
+    width: 100%;
+    max-width: 1250px;
+    margin: 0 auto;
+    padding-bottom: 35px;
+    color: var(--sb-text);
+}
+
+.sb-page,
+.sb-page * {
+    box-sizing: border-box;
+}
+
+/* HERO */
+
+.sb-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    padding: 30px;
+    margin-bottom: 23px;
+    border-radius: 20px;
+    background: linear-gradient(115deg, #172554, #1d4ed8 65%, #3b82f6);
+    color: #fff;
+}
+
+.sb-hero::before {
+    content: "";
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    right: -65px;
+    top: -120px;
+    border: 35px solid rgba(255,255,255,.08);
+    border-radius: 50%;
+}
+
+.sb-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.sb-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 12px;
+    color: #bfdbfe;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.sb-hero h1 {
+    margin: 0 0 9px;
+    color: #fff;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: clamp(25px, 4vw, 35px);
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.sb-hero p {
+    max-width: 530px;
+    margin: 0;
+    color: #dbeafe;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.sb-hero-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+.sb-hero-icon {
+    display: grid;
+    width: 70px;
+    height: 70px;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 20px;
+    background: rgba(255,255,255,.13);
+    color: white;
+    font-size: 30px;
+}
+
+.sb-profile-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 10px;
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.sb-profile-btn:hover {
+    background: #fff;
+    color: #1d4ed8;
+}
+
+/* STUDY BUDDY NAVIGATION */
+
+.sb-nav {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 5px 2px 13px;
+    margin-bottom: 16px;
+    scrollbar-width: thin;
+}
+
+.sb-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex-shrink: 0;
+    min-height: 39px;
+    padding: 0 15px;
+    border: 1px solid #e8edf4;
+    border-radius: 10px;
+    background: #fff;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 750;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.sb-nav a:hover {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.sb-nav a.active {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(37,99,235,.15);
+}
+
+/* SEARCH PANEL */
+
+.sb-filter {
+    padding: 23px;
+    margin-bottom: 28px;
+    border: 1px solid var(--sb-border);
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 6px 25px rgba(15,23,42,.035);
+}
+
+.sb-filter-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.sb-filter-icon {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 19px;
+}
+
+.sb-filter-heading h2 {
+    margin: 0 0 4px;
+    color: #172033;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.sb-filter-heading p {
+    margin: 0;
+    color: #8993a3;
+    font-size: 11px;
+}
+
+.sb-filter .form-label {
+    margin-bottom: 8px;
+    color: #344054;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.sb-filter .form-control,
+.sb-filter .form-select {
+    min-height: 46px;
+    border: 1px solid #dfe5ed;
+    border-radius: 10px;
+    background-color: #fff;
+    color: #172033;
+    font-size: 12px;
+    box-shadow: none;
+    transition: .2s ease;
+}
+
+.sb-filter .form-control:focus,
+.sb-filter .form-select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.09);
+}
+
+.sb-search-btn {
+    min-height: 46px;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.sb-search-btn:hover {
+    background: #1d4ed8;
+    color: #fff;
+}
+
+.sb-clear-btn {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid #dfe5ed;
+    border-radius: 10px;
+    background: #fff;
+    color: #64748b;
+    text-decoration: none;
+}
+
+.sb-clear-btn:hover {
+    background: #f8fafc;
+    color: #1d4ed8;
+}
+
+/* RESULTS HEADING */
+
+.sb-results-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.sb-results-heading h2 {
+    margin: 0 0 5px;
+    color: #172033;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.sb-results-heading p {
+    margin: 0;
+    color: #8993a3;
+    font-size: 11px;
+}
+
+.sb-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border: 1px solid #dbeafe;
+    border-radius: 30px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* STUDENT CARDS */
+
+.sb-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--sb-border);
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(15,23,42,.025);
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+
+.sb-card:hover {
+    transform: translateY(-4px);
+    border-color: #bfdbfe;
+    box-shadow: 0 14px 35px rgba(15,23,42,.075);
+}
+
+.sb-card-top {
+    height: 5px;
+    background: linear-gradient(90deg, #2563eb, #60a5fa);
+}
+
+.sb-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.sb-identity {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+    margin-bottom: 17px;
+}
+
+.sb-avatar {
+    display: grid;
+    width: 55px;
+    height: 55px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid #dbeafe;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #eff6ff, #dbeafe);
+    color: #1d4ed8;
+    font-size: 21px;
+    font-weight: 850;
+    text-transform: uppercase;
+}
+
+.sb-identity-info {
+    min-width: 0;
+}
+
+.sb-name {
+    overflow: hidden;
+    margin: 0 0 7px;
+    color: #172554;
+    font-size: 14px;
+    font-weight: 850;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sb-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 30px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.sb-bio {
+    min-height: 48px;
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.75;
+}
+
+.sb-divider {
+    height: 1px;
+    margin: 16px 0;
+    background: #edf0f5;
+}
+
+.sb-detail {
+    margin-bottom: 15px;
+}
+
+.sb-detail:last-of-type {
+    margin-bottom: 0;
+}
+
+.sb-section-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 6px;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: .55px;
+    text-transform: uppercase;
+}
+
+.sb-section-label i {
+    color: #2563eb;
+    font-size: 14px;
+}
+
+.sb-info {
+    margin: 0;
+    color: #748096;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.sb-card-footer {
+    margin-top: auto;
+    padding-top: 17px;
+}
+
+.sb-request-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 43px;
+    border: 1px solid #2563eb;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 850;
+    transition: .2s ease;
+}
+
+.sb-request-btn:hover {
+    border-color: #1d4ed8;
+    background: #1d4ed8;
+    color: #fff;
+    box-shadow: 0 5px 13px rgba(37,99,235,.17);
+}
+
+/* EMPTY STATE */
+
+.sb-empty {
+    padding: 55px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 18px;
+    background: #f8fafc;
+    text-align: center;
+}
+
+.sb-empty-icon {
+    display: grid;
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 20px;
+    place-items: center;
+    border: 1px solid #dbeafe;
+    border-radius: 23px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 31px;
+}
+
+.sb-empty h3 {
+    margin-bottom: 9px;
+    color: #172033;
+    font-size: 17px;
+    font-weight: 850;
+}
+
+.sb-empty p {
+    max-width: 440px;
+    margin: 0 auto 22px;
+    color: #748096;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.sb-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.sb-empty-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 0 17px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.sb-empty-primary {
+    background: #2563eb;
+    color: #fff;
+}
+
+.sb-empty-primary:hover {
+    background: #1d4ed8;
+    color: #fff;
+}
+
+.sb-empty-secondary {
+    border: 1px solid #dbeafe;
+    background: #fff;
+    color: #1d4ed8;
+}
+
+.sb-empty-secondary:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 767px) {
+    .sb-hero {
+        padding: 23px 20px;
+        border-radius: 16px;
+    }
+
+    .sb-hero p {
+        font-size: 12px;
+    }
+
+    .sb-hero-icon {
+        width: 57px;
+        height: 57px;
+        border-radius: 15px;
+        font-size: 24px;
+    }
+
+    .sb-filter {
+        padding: 18px;
+    }
+
+    .sb-card-body {
+        padding: 17px;
+    }
+}
+
+@media (max-width: 576px) {
+    .sb-hero {
+        align-items: flex-start;
+    }
+
+    .sb-hero-actions {
+        gap: 8px;
+    }
+
+    .sb-hero-icon {
+        display: none;
+    }
+
+    .sb-profile-btn {
+        padding: 0 11px;
+        font-size: 10px;
+    }
+
+    .sb-nav {
+        gap: 6px;
+    }
+
+    .sb-nav a {
+        min-height: 37px;
+        padding: 0 12px;
+        font-size: 10px;
+    }
+
+    .sb-results-heading h2 {
+        font-size: 15px;
+    }
+
+    .sb-empty {
+        padding: 40px 17px;
+    }
+}
+
+@media (max-width: 380px) {
+    .sb-hero {
+        flex-direction: column;
+    }
+
+    .sb-hero-actions {
+        width: 100%;
+        align-items: stretch;
+    }
+
+    .sb-profile-btn {
+        width: 100%;
+    }
+
+    .sb-results-heading {
+        align-items: flex-start;
+    }
+}
+</style>
 {% endblock %}
 
 {% block community_content %}
 
-<style>
-    .sb-page {
-        --sb-primary: #2563eb;
-        --sb-dark: #172554;
-        --sb-muted: #64748b;
-        color: #1e293b;
-    }
+<div class="sb-page">
 
-    .sb-hero {
-        background: linear-gradient(120deg, #eff6ff, #f8fafc);
-        border: 1px solid #dbeafe;
-        border-radius: 22px;
-        padding: 28px;
-    }
+    <!-- HERO -->
+    <section class="sb-hero">
 
-    .sb-hero-icon {
-        width: 58px;
-        height: 58px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 18px;
-        background: #dbeafe;
-        color: #2563eb;
-        font-size: 25px;
-    }
+        <div class="sb-hero-content">
+            <div class="sb-eyebrow">
+                <i class="bi bi-stars"></i>
+                Learn together. Grow together.
+            </div>
 
-    .sb-nav {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin: 22px 0;
-    }
+            <h1>Find Your Study Circle</h1>
 
-    .sb-nav a {
-        text-decoration: none;
-        padding: 9px 15px;
-        border-radius: 30px;
-        color: #475569;
-        background: #f1f5f9;
-        font-size: 13px;
-        font-weight: 600;
-        transition: .2s ease;
-    }
+            <p>
+                Meet learners who share your subjects, interests and ambitions.
+                Build meaningful study partnerships and make learning more productive.
+            </p>
+        </div>
 
-    .sb-nav a:hover,
-    .sb-nav a.active {
-        background: #2563eb;
-        color: white;
-    }
-
-    .sb-filter {
-        background: white;
-        border: 1px solid #e2e8f0;
-        border-radius: 18px;
-        box-shadow: 0 5px 20px rgba(15, 23, 42, .035);
-    }
-
-    .sb-filter .form-control,
-    .sb-filter .form-select {
-        min-height: 46px;
-        border-radius: 11px;
-        border-color: #e2e8f0;
-        font-size: 14px;
-    }
-
-    .sb-filter .form-control:focus,
-    .sb-filter .form-select:focus {
-        border-color: #93c5fd;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
-    }
-
-    .sb-card {
-        height: 100%;
-        background: white;
-        border: 1px solid #e8edf4;
-        border-radius: 20px;
-        overflow: hidden;
-        transition: transform .2s ease, box-shadow .2s ease;
-    }
-
-    .sb-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 14px 35px rgba(15, 23, 42, .09);
-    }
-
-    .sb-card-top {
-        height: 7px;
-        background: linear-gradient(90deg, #2563eb, #60a5fa);
-    }
-
-    .sb-avatar {
-        width: 58px;
-        height: 58px;
-        flex-shrink: 0;
-        border-radius: 18px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 22px;
-        font-weight: 800;
-    }
-
-    .sb-name {
-        font-size: 16px;
-        color: #172554;
-        font-weight: 750;
-        margin-bottom: 5px;
-    }
-
-    .sb-mode {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 5px 10px;
-        background: #eff6ff;
-        color: #1d4ed8;
-        border-radius: 30px;
-        font-size: 11px;
-        font-weight: 700;
-    }
-
-    .sb-section-label {
-        font-size: 11px;
-        font-weight: 800;
-        color: #64748b;
-        text-transform: uppercase;
-        letter-spacing: .7px;
-        margin-bottom: 6px;
-    }
-
-    .sb-info {
-        font-size: 13px;
-        line-height: 1.7;
-        color: #64748b;
-        overflow-wrap: anywhere;
-    }
-
-    .sb-divider {
-        border-top: 1px solid #f1f5f9;
-        margin: 16px 0;
-    }
-
-    .sb-request-btn {
-        border-radius: 12px;
-        padding: 11px 15px;
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    .sb-count {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 30px;
-        height: 30px;
-        padding: 0 9px;
-        border-radius: 30px;
-        background: #eff6ff;
-        color: #2563eb;
-        font-size: 12px;
-        font-weight: 800;
-    }
-
-    .sb-empty {
-        border: 1px dashed #cbd5e1;
-        border-radius: 20px;
-        background: #f8fafc;
-        padding: 55px 20px;
-    }
-
-    .sb-empty-icon {
-        width: 75px;
-        height: 75px;
-        margin: auto;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #eff6ff;
-        color: #2563eb;
-        border-radius: 24px;
-        font-size: 32px;
-    }
-
-    @media(max-width: 576px) {
-        .sb-hero {
-            padding: 20px;
-        }
-
-        .sb-hero .btn {
-            width: 100%;
-        }
-    }
-</style>
-
-<div class="sb-page container-fluid py-3">
-
-    <!-- Hero -->
-    <section class="sb-hero mb-3">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <div class="d-flex align-items-center gap-3">
-                <div class="sb-hero-icon">
-                    <i class="bi bi-people-fill"></i>
-                </div>
-
-                <div>
-                    <h3 class="fw-bold mb-1">Find Your Study Circle</h3>
-                    <p class="text-muted small mb-0">
-                        Connect, collaborate and grow with students who share your goals.
-                    </p>
-                </div>
+        <div class="sb-hero-actions">
+            <div class="sb-hero-icon">
+                <i class="bi bi-people-fill"></i>
             </div>
 
             <a href="{% url 'community:study_buddy_profile' %}"
-               class="btn btn-primary rounded-pill px-4 py-2">
-                <i class="bi bi-person-gear me-2"></i>
+               class="sb-profile-btn">
+                <i class="bi bi-person-gear"></i>
                 My Study Profile
             </a>
         </div>
+
     </section>
 
-    <!-- Navigation -->
-    <nav class="sb-nav">
+
+    <!-- STUDY BUDDY NAVIGATION -->
+    <nav class="sb-nav" aria-label="Study buddy navigation">
+
         <a href="{% url 'community:dashboard' %}">
-            <i class="bi bi-grid me-1"></i> Community
+            <i class="bi bi-grid"></i>
+            Community
         </a>
 
         <a href="{% url 'community:study_buddy_discover' %}" class="active">
-            <i class="bi bi-search me-1"></i> Discover
+            <i class="bi bi-search"></i>
+            Discover
         </a>
 
         <a href="{% url 'community:study_buddy_profile' %}">
-            <i class="bi bi-person me-1"></i> My Profile
+            <i class="bi bi-person"></i>
+            My Profile
         </a>
 
         <a href="{% url 'community:study_buddy_requests' %}">
-            <i class="bi bi-person-plus me-1"></i> Requests
+            <i class="bi bi-person-plus"></i>
+            Requests
         </a>
 
         <a href="{% url 'community:study_buddy_partners' %}">
-            <i class="bi bi-people me-1"></i> Partners
+            <i class="bi bi-people"></i>
+            Partners
         </a>
 
         <a href="{% url 'community:private_message_inbox' %}">
-            <i class="bi bi-chat-dots me-1"></i> Messages
+            <i class="bi bi-chat-dots"></i>
+            Messages
         </a>
+
     </nav>
 
-    <!-- Search -->
-    <section class="sb-filter p-3 p-md-4 mb-4">
-        <div class="mb-3">
-            <h5 class="fw-bold mb-1">
-                <i class="bi bi-funnel text-primary me-2"></i>
-                Find the right study partner
-            </h5>
-            <p class="text-muted small mb-0">
-                Search by name, subjects, interests or preferred study style.
-            </p>
+
+    <!-- SEARCH AND FILTER -->
+    <section class="sb-filter">
+
+        <div class="sb-filter-heading">
+            <div class="sb-filter-icon">
+                <i class="bi bi-funnel-fill"></i>
+            </div>
+
+            <div>
+                <h2>Find the right study partner</h2>
+                <p>Filter learners by their name and preferred study style.</p>
+            </div>
         </div>
 
         <form method="GET" class="row g-3 align-items-end">
 
             <div class="col-12 col-md-6">
-                <label class="form-label small fw-bold">Search students</label>
+                <label for="buddySearch" class="form-label">
+                    Search students
+                </label>
+
                 <input
                     type="text"
+                    id="buddySearch"
                     name="q"
                     class="form-control"
                     placeholder="Name, subjects or interests..."
-                    value="{{ search_query }}"
+                    value="{{ search_query|default:'' }}"
                 >
             </div>
 
             <div class="col-12 col-md-4">
-                <label class="form-label small fw-bold">Study preference</label>
-                <select name="mode" class="form-select">
+                <label for="studyMode" class="form-label">
+                    Study preference
+                </label>
+
+                <select name="mode" id="studyMode" class="form-select">
                     <option value="">All study preferences</option>
 
                     {% for value, label in study_modes %}
@@ -300,67 +761,81 @@
                 </select>
             </div>
 
-            <div class="col-12 col-md-2 d-flex gap-2">
-                <button type="submit" class="btn btn-primary flex-grow-1">
-                    <i class="bi bi-search me-1"></i>
-                    Search
-                </button>
+            <div class="col-12 col-md-2">
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn sb-search-btn flex-grow-1">
+                        <i class="bi bi-search me-1"></i>
+                        Search
+                    </button>
 
-                <a href="{% url 'community:study_buddy_discover' %}"
-                   class="btn btn-light border"
-                   title="Clear filters">
-                    <i class="bi bi-arrow-counterclockwise"></i>
-                </a>
+                    <a href="{% url 'community:study_buddy_discover' %}"
+                       class="sb-clear-btn"
+                       title="Clear filters"
+                       aria-label="Clear search filters">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
             </div>
 
         </form>
+
     </section>
 
-    <!-- Results heading -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+
+    <!-- RESULTS HEADING -->
+    <div class="sb-results-heading">
+
         <div>
-            <h5 class="fw-bold mb-1">Discover students</h5>
-            <p class="text-muted small mb-0">
-                Students available to connect with.
-            </p>
+            <h2>Discover students</h2>
+            <p>Explore learners who are ready to connect and collaborate.</p>
         </div>
 
         <span class="sb-count">
+            <i class="bi bi-people-fill"></i>
             {{ profiles|length }} found
         </span>
+
     </div>
 
-    <!-- Student cards -->
+
+    <!-- STUDENT RESULTS -->
     <div class="row g-3">
 
         {% for profile in profiles %}
+
             <div class="col-12 col-md-6 col-xl-4">
 
                 <article class="sb-card">
+
                     <div class="sb-card-top"></div>
 
-                    <div class="p-3 p-lg-4">
+                    <div class="sb-card-body">
 
-                        <!-- Student identity -->
-                        <div class="d-flex align-items-center gap-3 mb-3">
+                        <!-- STUDENT IDENTITY -->
+                        <div class="sb-identity">
+
                             <div class="sb-avatar">
                                 {{ profile.user.first_name|default:profile.user.username|first|upper }}
                             </div>
 
-                            <div class="min-w-0">
-                                <h6 class="sb-name text-truncate">
+                            <div class="sb-identity-info">
+
+                                <h3 class="sb-name">
                                     {{ profile.user.get_full_name|default:profile.user.username }}
-                                </h6>
+                                </h3>
 
                                 <span class="sb-mode">
                                     <i class="bi bi-laptop"></i>
                                     {{ profile.get_study_mode_display }}
                                 </span>
+
                             </div>
+
                         </div>
 
-                        <!-- Bio -->
-                        <p class="sb-info mb-3">
+
+                        <!-- BIO -->
+                        <p class="sb-bio">
                             {% if profile.bio %}
                                 {{ profile.bio|truncatewords:25 }}
                             {% else %}
@@ -368,95 +843,123 @@
                             {% endif %}
                         </p>
 
+
                         <div class="sb-divider"></div>
 
-                        <!-- Subjects -->
-                        <div class="mb-3">
+
+                        <!-- SUBJECTS -->
+                        <div class="sb-detail">
+
                             <div class="sb-section-label">
-                                <i class="bi bi-book text-primary me-1"></i>
+                                <i class="bi bi-book-half"></i>
                                 Subjects
                             </div>
 
-                            <div class="sb-info">
+                            <p class="sb-info">
                                 {{ profile.subjects|default:"Not specified"|truncatewords:15 }}
-                            </div>
+                            </p>
+
                         </div>
 
-                        <!-- Interests -->
-                        <div class="mb-3">
+
+                        <!-- INTERESTS -->
+                        <div class="sb-detail">
+
                             <div class="sb-section-label">
-                                <i class="bi bi-lightbulb text-primary me-1"></i>
+                                <i class="bi bi-lightbulb-fill"></i>
                                 Interests
                             </div>
 
-                            <div class="sb-info">
+                            <p class="sb-info">
                                 {{ profile.interests|default:"Not specified"|truncatewords:15 }}
-                            </div>
+                            </p>
+
                         </div>
 
-                        <!-- Availability -->
+
+                        <!-- AVAILABILITY -->
                         {% if profile.availability %}
-                            <div class="mb-3">
+
+                            <div class="sb-detail">
+
                                 <div class="sb-section-label">
-                                    <i class="bi bi-clock text-primary me-1"></i>
+                                    <i class="bi bi-clock-fill"></i>
                                     Availability
                                 </div>
 
-                                <div class="sb-info">
+                                <p class="sb-info">
                                     {{ profile.availability }}
-                                </div>
+                                </p>
+
                             </div>
+
                         {% endif %}
+
 
                         <div class="sb-divider"></div>
 
-                        <!-- Request action -->
-                        <form method="POST"
-                              action="{% url 'community:send_study_buddy_request' profile.user.id %}">
-                            {% csrf_token %}
 
-                            <button type="submit"
-                                    class="btn btn-primary w-100 sb-request-btn">
-                                <i class="bi bi-person-plus-fill me-2"></i>
-                                Send Study Request
-                            </button>
-                        </form>
+                        <!-- SEND REQUEST -->
+                        <div class="sb-card-footer">
+
+                            <form method="POST"
+                                  action="{% url 'community:send_study_buddy_request' profile.user.id %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="btn sb-request-btn">
+                                    <i class="bi bi-person-plus-fill"></i>
+                                    Send Study Request
+                                </button>
+
+                            </form>
+
+                        </div>
 
                     </div>
+
                 </article>
 
             </div>
 
         {% empty %}
 
+            <!-- EMPTY STATE -->
             <div class="col-12">
-                <div class="sb-empty text-center">
+
+                <section class="sb-empty">
+
                     <div class="sb-empty-icon">
                         <i class="bi bi-people"></i>
                     </div>
 
-                    <h5 class="fw-bold mt-4 mb-2">
-                        No study buddies found
-                    </h5>
+                    <h3>No study buddies found</h3>
 
-                    <p class="text-muted small mb-4">
-                        We couldn't find students matching your search.
-                        Try another keyword or change your study preference.
+                    <p>
+                        We couldn't find students matching your current search.
+                        Try a different keyword or change your study preference.
+                        You can also complete your profile to improve your chances
+                        of connecting with other learners.
                     </p>
 
-                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <div class="sb-empty-actions">
+
                         <a href="{% url 'community:study_buddy_discover' %}"
-                           class="btn btn-outline-primary rounded-pill px-4">
-                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                           class="sb-empty-secondary">
+                            <i class="bi bi-arrow-counterclockwise"></i>
                             Clear search
                         </a>
 
                         <a href="{% url 'community:study_buddy_profile' %}"
-                           class="btn btn-primary rounded-pill px-4">
+                           class="sb-empty-primary">
+                            <i class="bi bi-person-check"></i>
                             Complete your profile
                         </a>
+
                     </div>
-                </div>
+
+                </section>
+
             </div>
 
         {% endfor %}
