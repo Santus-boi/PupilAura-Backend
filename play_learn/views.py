@@ -217,6 +217,70 @@ def home(request):
         context,
     )
 
+
+def game_arcade(request):
+    """
+    Displays all published Play & Learn games.
+    Supports category filtering and keyword search.
+    """
+
+    games = PlayGame.objects.filter(
+        is_published=True
+    ).order_by("order", "name")
+
+    # Search
+    search_query = request.GET.get("q", "").strip()
+
+    if search_query:
+        games = games.filter(
+            Q(name__icontains=search_query) |
+            Q(description__icontains=search_query)
+        )
+
+    # Category filtering
+    selected_category = request.GET.get("category", "").strip()
+
+    valid_categories = [
+        value for value, label in PlayGame.Category.choices
+    ]
+
+    if selected_category in valid_categories:
+        games = games.filter(category=selected_category)
+    else:
+        selected_category = ""
+
+    # Prepare game URLs and display information
+    prepared_games = []
+
+    for game in games:
+        game.play_url = None
+
+        if game.url_name:
+            try:
+                game.play_url = reverse(
+                    f"play_learn:{game.url_name}"
+                )
+            except NoReverseMatch:
+                game.play_url = None
+
+        prepared_games.append(game)
+
+    categories = PlayGame.Category.choices
+
+    context = {
+        "games": prepared_games,
+        "categories": categories,
+        "search_query": search_query,
+        "selected_category": selected_category,
+        "total_games": len(prepared_games),
+    }
+
+    return render(
+        request,
+        "play_learn/game_arcade.html",
+        context
+    )
+
 def alphabet_adventure(request):
     """
     Alphabet Adventure game page.
