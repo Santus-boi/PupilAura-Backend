@@ -1,5 +1,8 @@
 
 from django.contrib import admin
+from django.utils.html import format_html
+from django.urls import reverse, NoReverseMatch
+
 from .models import (
     PlayGame,
     GameAttempt,
@@ -19,14 +22,18 @@ from .models import (
 
 @admin.register(PlayGame)
 class PlayGameAdmin(admin.ModelAdmin):
+
     list_display = (
+        "thumbnail_preview",
         "name",
         "category",
+        "url_name",
         "min_age",
         "max_age",
         "difficulty",
         "is_published",
         "order",
+        "route_status",
     )
 
     list_filter = (
@@ -39,6 +46,7 @@ class PlayGameAdmin(admin.ModelAdmin):
         "name",
         "description",
         "slug",
+        "url_name",
     )
 
     prepopulated_fields = {
@@ -50,16 +58,172 @@ class PlayGameAdmin(admin.ModelAdmin):
         "order",
     )
 
+    readonly_fields = (
+        "thumbnail_preview",
+        "route_preview",
+        "created_at",
+        "updated_at",
+    )
+
+    fieldsets = (
+        (
+            "Game Information",
+            {
+                "fields": (
+                    "name",
+                    "slug",
+                    "description",
+                    "category",
+                ),
+            },
+        ),
+        (
+            "Game Navigation",
+            {
+                "fields": (
+                    "url_name",
+                    "route_preview",
+                ),
+                "description": (
+                    "Select the existing URL name that opens "
+                    "this game's template."
+                ),
+            },
+        ),
+        (
+            "Game Appearance",
+            {
+                "fields": (
+                    "thumbnail",
+                    "thumbnail_preview",
+                ),
+            },
+        ),
+        (
+            "Age & Difficulty",
+            {
+                "fields": (
+                    "min_age",
+                    "max_age",
+                    "difficulty",
+                ),
+            },
+        ),
+        (
+            "Publishing & Display",
+            {
+                "fields": (
+                    "is_published",
+                    "order",
+                ),
+            },
+        ),
+        (
+            "Timestamps",
+            {
+                "fields": (
+                    "created_at",
+                    "updated_at",
+                ),
+                "classes": ("collapse",),
+            },
+        ),
+    )
+
     ordering = ("order", "name")
 
+    actions = (
+        "publish_games",
+        "unpublish_games",
+    )
+
+    @admin.display(description="Thumbnail")
+    def thumbnail_preview(self, obj):
+        if obj.thumbnail:
+            return format_html(
+                '<img src="{}" width="65" height="50" '
+                'style="object-fit:cover;border-radius:9px;">',
+                obj.thumbnail.url,
+            )
+
+        return "No image"
+
+    @admin.display(description="Game Route")
+    def route_preview(self, obj):
+        if not obj.url_name:
+            return "No URL name selected"
+
+        try:
+            url = reverse(
+                f"play_learn:{obj.url_name}"
+            )
+
+            return format_html(
+                '<a href="{}" target="_blank">{}</a>',
+                url,
+                url,
+            )
+
+        except NoReverseMatch:
+            return format_html(
+                '<span style="color:#dc3545;font-weight:bold;">'
+                'Invalid URL name: {}</span>',
+                obj.url_name,
+            )
+
+    @admin.display(description="Route Status")
+    def route_status(self, obj):
+        if not obj.url_name:
+            return format_html(
+                '<span style="color:#dc3545;">Missing route</span>'
+            )
+
+        try:
+            reverse(f"play_learn:{obj.url_name}")
+
+            return format_html(
+                '<span style="color:#198754;font-weight:bold;">'
+                'Connected</span>'
+            )
+
+        except NoReverseMatch:
+            return format_html(
+                '<span style="color:#dc3545;font-weight:bold;">'
+                'Invalid route</span>'
+            )
+
+    @admin.action(description="Publish selected games")
+    def publish_games(self, request, queryset):
+        updated = queryset.update(is_published=True)
+
+        self.message_user(
+            request,
+            f"{updated} game(s) published successfully."
+        )
+
+    @admin.action(description="Unpublish selected games")
+    def unpublish_games(self, request, queryset):
+        updated = queryset.update(is_published=False)
+
+        self.message_user(
+            request,
+            f"{updated} game(s) unpublished successfully."
+        )
+
+
+# =========================================================
+# GAME ATTEMPTS
+# =========================================================
 
 @admin.register(GameAttempt)
 class GameAttemptAdmin(admin.ModelAdmin):
+
     list_display = (
         "user",
         "game",
         "score",
         "max_score",
+        "percentage",
         "status",
         "started_at",
         "completed_at",
@@ -79,6 +243,7 @@ class GameAttemptAdmin(admin.ModelAdmin):
     readonly_fields = (
         "started_at",
         "completed_at",
+        "percentage",
     )
 
     ordering = ("-started_at",)
@@ -103,6 +268,7 @@ class StoryChapterInline(admin.TabularInline):
 
 @admin.register(Story)
 class StoryAdmin(admin.ModelAdmin):
+
     list_display = (
         "title",
         "genre",
@@ -150,6 +316,7 @@ class StoryAdmin(admin.ModelAdmin):
 
 @admin.register(StoryChapter)
 class StoryChapterAdmin(admin.ModelAdmin):
+
     list_display = (
         "title",
         "story",
@@ -177,6 +344,7 @@ class StoryChapterAdmin(admin.ModelAdmin):
 
 @admin.register(StoryBookmark)
 class StoryBookmarkAdmin(admin.ModelAdmin):
+
     list_display = (
         "user",
         "story",
@@ -262,6 +430,7 @@ class CartoonStoryQuestionInline(admin.StackedInline):
 
 @admin.register(CartoonStory)
 class CartoonStoryAdmin(admin.ModelAdmin):
+
     list_display = (
         "title",
         "category",
@@ -368,6 +537,7 @@ class CartoonStoryAdmin(admin.ModelAdmin):
 
 @admin.register(CartoonStoryScene)
 class CartoonStorySceneAdmin(admin.ModelAdmin):
+
     list_display = (
         "story",
         "scene_number",
@@ -396,6 +566,7 @@ class CartoonStorySceneAdmin(admin.ModelAdmin):
 
 @admin.register(CartoonStoryQuestion)
 class CartoonStoryQuestionAdmin(admin.ModelAdmin):
+
     list_display = (
         "story",
         "question_number",
@@ -423,6 +594,7 @@ class CartoonStoryQuestionAdmin(admin.ModelAdmin):
 
 @admin.register(CartoonStoryAnswer)
 class CartoonStoryAnswerAdmin(admin.ModelAdmin):
+
     list_display = (
         "question",
         "answer_text",
