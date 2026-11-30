@@ -1,7 +1,8 @@
+
 {% extends "student/base.html" %}
 {% load static %}
 
-{% block title %}My Class | PupilAura{% endblock %}
+{% block title %}My Classes | PupilAura{% endblock %}
 
 {% block body_class %}pa-no-sidebar{% endblock %}
 {% block sidebar %}{% endblock %}
@@ -11,593 +12,624 @@
     <span class="pa-breadcrumb-sep">/</span>
     <a href="{% url 'student_dashboard' %}" style="color: inherit;">Dashboard</a>
     <span class="pa-breadcrumb-sep">/</span>
-    <strong>My Class</strong>
+    <strong>My Classes</strong>
 {% endblock %}
 
 {% block extra_css %}
+{{ block.super }}
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
     :root {
         --pa-primary: #4f46e5;
         --pa-primary-dark: #4338ca;
         --pa-primary-soft: #eef2ff;
-
         --pa-text: #172033;
         --pa-text-soft: #64748b;
         --pa-text-muted: #94a3b8;
-
         --pa-bg: #f8fafc;
         --pa-card: #ffffff;
         --pa-border: #e5e7eb;
-
-        --pa-shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
-        --pa-shadow-md: 0 12px 30px rgba(15, 23, 42, 0.10);
-
+        --pa-shadow-sm: 0 4px 14px rgba(15, 23, 42, .05);
+        --pa-shadow-md: 0 12px 30px rgba(15, 23, 42, .09);
         --pa-radius: 18px;
-        --pa-radius-sm: 12px;
     }
 
-    * {
+    .pa-classes-page,
+    .pa-classes-page * {
         box-sizing: border-box;
     }
 
     .pa-classes-page {
         min-height: calc(100vh - 80px);
-        background: var(--pa-bg);
         padding: 30px 20px 60px;
+        background: var(--pa-bg);
         color: var(--pa-text);
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     .pa-container {
         width: 100%;
-        max-width: 1280px;
+        max-width: 1250px;
         margin: 0 auto;
     }
 
-    /* =========================================
-       BREADCRUMB
-    ========================================= */
+    /* Breadcrumb */
 
     .pa-breadcrumb {
-        margin-bottom: 26px;
+        margin-bottom: 24px;
     }
 
     .pa-breadcrumb a {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
-
+        gap: 8px;
         color: var(--pa-text-soft);
         text-decoration: none;
-
-        font-size: 14px;
-        font-weight: 600;
-
-        transition: color 0.2s ease;
+        font-size: 13px;
+        font-weight: 650;
+        transition: color .2s ease;
     }
 
     .pa-breadcrumb a:hover {
         color: var(--pa-primary);
     }
 
-    /* =========================================
-       SECTION HEADER
-    ========================================= */
+    /* Hero */
 
-    .pa-section-header {
+    .pa-hero {
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 30px;
+        padding: 38px;
+        border: 1px solid #e0e7ff;
+        border-radius: 22px;
+        background: linear-gradient(120deg, #eef2ff, #f5f3ff 65%, #eff6ff);
+    }
+
+    .pa-hero::after {
+        content: "\f19d";
+        position: absolute;
+        right: 45px;
+        bottom: -35px;
+        color: rgba(79, 70, 229, .07);
+        font-family: bootstrap-icons;
+        font-size: 170px;
+        pointer-events: none;
+    }
+
+    .pa-hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .pa-hero-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 13px;
+        color: var(--pa-primary);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .8px;
+        text-transform: uppercase;
+    }
+
+    .pa-hero h1 {
+        margin: 0 0 12px;
+        color: var(--pa-text);
+        font-size: clamp(27px, 4vw, 38px);
+        font-weight: 800;
+        letter-spacing: -1.2px;
+    }
+
+    .pa-hero-description {
+        max-width: 620px;
+        margin: 0 0 20px;
+        color: var(--pa-text-soft);
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .pa-hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .pa-hero-meta-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #4338ca;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    /* Section heading */
+
+    .pa-section-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 17px;
+    }
+
+    .pa-section-heading h2 {
+        margin: 0 0 5px;
+        color: var(--pa-text);
+        font-size: 19px;
+        font-weight: 800;
+    }
+
+    .pa-section-heading p {
+        margin: 0;
+        color: var(--pa-text-muted);
+        font-size: 12px;
+    }
+
+    .pa-level-count {
+        flex-shrink: 0;
+        padding: 7px 11px;
+        border: 1px solid var(--pa-border);
+        border-radius: 20px;
+        background: #fff;
+        color: var(--pa-text-soft);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    /* Education level tabs */
+
+    .pa-level-tabs-wrapper {
+        position: relative;
+        margin-bottom: 25px;
+    }
+
+    .pa-level-tabs {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        padding: 5px 2px 12px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: thin;
+        scrollbar-color: #c7d2fe transparent;
+        -webkit-overflow-scrolling: touch;
+        scroll-behavior: smooth;
+    }
+
+    .pa-level-tabs::-webkit-scrollbar {
+        height: 5px;
+    }
+
+    .pa-level-tabs::-webkit-scrollbar-thumb {
+        border-radius: 10px;
+        background: #c7d2fe;
+    }
+
+    .pa-level-tab {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        min-height: 46px;
+        padding: 10px 17px;
+        border: 1px solid var(--pa-border);
+        border-radius: 12px;
+        background: #fff;
+        color: var(--pa-text-soft);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 750;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .pa-level-tab:hover {
+        border-color: #c7d2fe;
+        background: var(--pa-primary-soft);
+        color: var(--pa-primary);
+    }
+
+    .pa-level-tab.active {
+        border-color: var(--pa-primary);
+        background: var(--pa-primary);
+        color: #fff;
+        box-shadow: 0 6px 15px rgba(79, 70, 229, .18);
+    }
+
+    .pa-level-tab:focus-visible {
+        outline: 3px solid #c7d2fe;
+        outline-offset: 3px;
+    }
+
+    .pa-tab-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 20px;
+        background: #f1f5f9;
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .pa-level-tab.active .pa-tab-count {
+        background: rgba(255, 255, 255, .2);
+        color: #fff;
+    }
+
+    /* Tab panels */
+
+    .pa-level-panel {
+        display: none;
+        animation: pa-panel-in .25s ease;
+    }
+
+    .pa-level-panel.active {
+        display: block;
+    }
+
+    @keyframes pa-panel-in {
+        from {
+            opacity: 0;
+            transform: translateY(7px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .pa-panel-heading {
         display: flex;
         align-items: center;
         justify-content: space-between;
-
-        gap: 15px;
-
+        gap: 12px;
         margin-bottom: 18px;
     }
 
-    .pa-section-header h2 {
+    .pa-panel-heading h3 {
         margin: 0;
-
         color: var(--pa-text);
-
-        font-size: 19px;
-        font-weight: 750;
+        font-size: 17px;
+        font-weight: 800;
     }
 
-    .pa-section-header span {
+    .pa-panel-heading span {
         color: var(--pa-text-muted);
-
-        font-size: 13px;
-        font-weight: 600;
+        font-size: 12px;
+        font-weight: 650;
     }
 
-    /* =========================================
-       CLASS GRID
-
-       IMPORTANT:
-       This is the main responsive card system.
-    ========================================= */
+    /* Class grid */
 
     .pa-class-grid {
         display: grid;
-
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-
-        gap: 22px;
-
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         align-items: stretch;
+        gap: 20px;
     }
 
-    /* =========================================
-       CLASS CARD
-    ========================================= */
+    /* Class card */
 
     .pa-class-card {
         position: relative;
-
-        width: 100%;
+        display: flex;
+        flex-direction: column;
         min-width: 0;
-
         overflow: hidden;
-
-        background: var(--pa-card);
-
         border: 1px solid var(--pa-border);
         border-radius: var(--pa-radius);
-
+        background: var(--pa-card);
         box-shadow: var(--pa-shadow-sm);
-
-        transition:
-            transform 0.25s ease,
-            box-shadow 0.25s ease,
-            border-color 0.25s ease;
-    }
-
-    .pa-class-card:hover {
-        transform: translateY(-4px);
-
-        border-color: rgba(79, 70, 229, 0.25);
-
-        box-shadow: var(--pa-shadow-md);
+        transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
     }
 
     .pa-class-card::before {
         content: "";
-
         position: absolute;
-
         top: 0;
         left: 0;
         right: 0;
-
         height: 4px;
+        background: linear-gradient(90deg, #4f46e5, #8b5cf6);
+    }
 
-        background: linear-gradient(
-            90deg,
-            var(--pa-primary),
-            #7c3aed
-        );
+    .pa-class-card:hover {
+        transform: translateY(-4px);
+        border-color: #c7d2fe;
+        box-shadow: var(--pa-shadow-md);
     }
 
     .pa-class-card-body {
-        padding: 25px;
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        padding: 23px;
     }
 
-    /* =========================================
-       ICON
-    ========================================= */
+    .pa-class-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 17px;
+    }
 
     .pa-class-icon {
-        width: 58px;
-        height: 58px;
-
         display: flex;
         align-items: center;
         justify-content: center;
-
-        margin-bottom: 19px;
-
+        width: 53px;
+        height: 53px;
+        flex-shrink: 0;
         border-radius: 15px;
-
         background: var(--pa-primary-soft);
         color: var(--pa-primary);
-
-        font-size: 26px;
+        font-size: 24px;
     }
 
-    /* =========================================
-       CLASS TEXT
-    ========================================= */
+    .pa-class-badge {
+        padding: 6px 9px;
+        border-radius: 20px;
+        background: #f1f5f9;
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 750;
+    }
 
     .pa-education-level {
         margin-bottom: 6px;
-
         color: var(--pa-text-muted);
-
-        font-size: 12px;
-        font-weight: 700;
-
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .7px;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
     }
 
     .pa-class-name {
-        margin: 0 0 11px;
-
+        margin: 0 0 10px;
         color: var(--pa-text);
-
-        font-size: 24px;
-        line-height: 1.2;
+        font-size: 22px;
+        line-height: 1.3;
         font-weight: 800;
+        overflow-wrap: anywhere;
     }
 
     .pa-class-description {
-        margin: 0 0 22px;
-
+        min-height: 65px;
+        margin: 0 0 19px;
         color: var(--pa-text-soft);
-
-        font-size: 14px;
-        line-height: 1.65;
+        font-size: 12px;
+        line-height: 1.75;
     }
 
-    /* =========================================
-       LEARNING PATH
-    ========================================= */
+    /* Learning path */
 
     .pa-learning-path {
         display: grid;
-
-        grid-template-columns: repeat(2, 1fr);
-
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
-
-        margin-bottom: 22px;
+        margin-bottom: 20px;
     }
 
     .pa-path-item {
         min-width: 0;
-
-        padding: 9px 6px;
-
-        text-align: center;
-
-        background: #f8fafc;
-
+        padding: 10px 7px;
         border: 1px solid #edf1f6;
         border-radius: 10px;
+        background: #f8fafc;
+        text-align: center;
     }
 
     .pa-path-number {
         display: block;
-
-        margin-bottom: 2px;
-
+        margin-bottom: 3px;
         color: var(--pa-primary);
-
         font-size: 12px;
         font-weight: 800;
     }
 
     .pa-path-label {
         display: block;
-
         color: var(--pa-text-muted);
-
         font-size: 10px;
         font-weight: 650;
     }
 
-    /* =========================================
-       BUTTON
-    ========================================= */
+    /* Button */
 
     .pa-primary-button {
-        width: 100%;
-        min-height: 46px;
-
         display: inline-flex;
         align-items: center;
         justify-content: center;
-
-        gap: 8px;
-
-        padding: 11px 15px;
-
+        gap: 9px;
+        width: 100%;
+        min-height: 45px;
+        margin-top: auto;
+        padding: 11px 14px;
         border: 0;
         border-radius: 11px;
-
         background: var(--pa-primary);
-        color: #ffffff;
-
-        font-size: 14px;
-        font-weight: 700;
-
+        color: #fff;
         text-decoration: none;
-
-        transition:
-            background 0.2s ease,
-            transform 0.2s ease,
-            box-shadow 0.2s ease;
+        font-size: 13px;
+        font-weight: 750;
+        transition: background .2s ease, box-shadow .2s ease;
     }
 
     .pa-primary-button:hover {
         background: var(--pa-primary-dark);
-        color: #ffffff;
-
-        transform: translateY(-1px);
-
-        box-shadow: 0 7px 16px rgba(79, 70, 229, 0.22);
+        color: #fff;
+        box-shadow: 0 6px 16px rgba(79, 70, 229, .2);
     }
 
     .pa-primary-button i {
-        transition: transform 0.2s ease;
+        transition: transform .2s ease;
     }
 
     .pa-primary-button:hover i {
         transform: translateX(3px);
     }
 
-    /* =========================================
-       NO CLASS
-    ========================================= */
+    /* Empty states */
 
     .pa-empty-state {
-        width: 100%;
-
-        padding: 55px 25px;
-
-        text-align: center;
-
-        background: var(--pa-card);
-
+        padding: 45px 22px;
         border: 1px solid var(--pa-border);
         border-radius: var(--pa-radius);
-
+        background: #fff;
         box-shadow: var(--pa-shadow-sm);
+        text-align: center;
     }
 
     .pa-empty-icon {
-        width: 76px;
-        height: 76px;
-
         display: flex;
         align-items: center;
         justify-content: center;
-
-        margin: 0 auto 20px;
-
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 17px;
         border-radius: 50%;
-
         background: #f1f5f9;
         color: var(--pa-text-muted);
-
-        font-size: 32px;
+        font-size: 28px;
     }
 
-    .pa-empty-state h2 {
+    .pa-empty-state h3 {
         margin: 0 0 9px;
-
         color: var(--pa-text);
-
-        font-size: 23px;
+        font-size: 19px;
         font-weight: 800;
     }
 
     .pa-empty-state p {
-        max-width: 500px;
-
-        margin: 0 auto 22px;
-
+        max-width: 470px;
+        margin: 0 auto 20px;
         color: var(--pa-text-soft);
-
-        font-size: 14px;
-        line-height: 1.7;
+        font-size: 13px;
+        line-height: 1.8;
     }
 
     .pa-secondary-button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-
-        min-height: 44px;
-
-        padding: 10px 19px;
-
+        gap: 8px;
+        min-height: 43px;
+        padding: 10px 17px;
         border: 1px solid var(--pa-border);
         border-radius: 10px;
-
-        background: #ffffff;
+        background: #fff;
         color: var(--pa-text);
-
-        font-size: 14px;
-        font-weight: 700;
-
         text-decoration: none;
-
-        transition: all 0.2s ease;
+        font-size: 13px;
+        font-weight: 700;
+        transition: .2s ease;
     }
 
     .pa-secondary-button:hover {
         border-color: var(--pa-primary);
-
         background: var(--pa-primary-soft);
         color: var(--pa-primary);
     }
 
-    /* =========================================
-       LARGE LAPTOP
-       3 CARDS
-    ========================================= */
+    /* Responsive */
 
-    @media (max-width: 1100px) {
-
-        .pa-class-grid {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-
-    }
-
-    /* =========================================
-       TABLET
-       2 CARDS
-    ========================================= */
-
-    @media (max-width: 800px) {
-
-        .pa-classes-page {
-            padding: 25px 16px 50px;
-        }
-
+    @media (max-width: 1050px) {
         .pa-class-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 18px;
         }
-
-        .pa-class-card-body {
-            padding: 22px;
-        }
-
     }
 
-    /* =========================================
-       MOBILE
-       1 CARD
-    ========================================= */
-
-    @media (max-width: 560px) {
-
+    @media (max-width: 650px) {
         .pa-classes-page {
-            padding: 21px 13px 42px;
+            padding: 22px 14px 45px;
         }
 
-        .pa-section-header {
-            margin-bottom: 15px;
+        .pa-hero {
+            padding: 27px 21px;
+            margin-bottom: 25px;
         }
 
-        .pa-section-header h2 {
+        .pa-hero::after {
+            right: 10px;
+            font-size: 110px;
+        }
+
+        .pa-hero-description {
+            font-size: 13px;
+        }
+
+        .pa-section-heading h2 {
             font-size: 17px;
+        }
+
+        .pa-level-tab {
+            min-height: 43px;
+            padding: 9px 14px;
+            font-size: 12px;
         }
 
         .pa-class-grid {
             grid-template-columns: 1fr;
-            gap: 16px;
+            gap: 15px;
         }
 
         .pa-class-card-body {
             padding: 21px;
         }
 
-        .pa-class-name {
-            font-size: 23px;
+        .pa-class-description {
+            min-height: 0;
         }
-
     }
 
-    /* =========================================
-       SMALL MOBILE
-    ========================================= */
-
     @media (max-width: 380px) {
-
         .pa-classes-page {
             padding-left: 10px;
             padding-right: 10px;
         }
 
-        .pa-class-card-body {
-            padding: 19px;
+        .pa-hero {
+            padding: 23px 17px;
         }
 
-        .pa-class-icon {
-            width: 54px;
-            height: 54px;
-            font-size: 24px;
+        .pa-class-card-body {
+            padding: 18px;
         }
 
         .pa-class-name {
-            font-size: 21px;
+            font-size: 20px;
         }
-
     }
-
-    /* =========================================
-       REDUCED MOTION
-    ========================================= */
 
     @media (prefers-reduced-motion: reduce) {
-
-        .pa-class-card,
-        .pa-primary-button,
-        .pa-secondary-button,
-        .pa-primary-button i {
-            transition: none;
+        .pa-classes-page *,
+        .pa-classes-page *::before,
+        .pa-classes-page *::after {
+            scroll-behavior: auto !important;
+            animation-duration: .01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: .01ms !important;
         }
-
     }
-
-    .pa-hero {
-    margin-bottom: 35px;
-    padding: 38px;
-    border-radius: var(--pa-radius);
-    background: linear-gradient(135deg, #eef2ff, #f5f3ff);
-    border: 1px solid #e0e7ff;
-}
-
-.pa-hero-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
-    color: var(--pa-primary);
-    font-size: 12px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .7px;
-}
-
-.pa-hero h1 {
-    margin: 0 0 12px;
-    color: var(--pa-text);
-    font-size: clamp(28px, 4vw, 38px);
-    font-weight: 800;
-}
-
-.pa-hero-description {
-    max-width: 650px;
-    margin: 0 0 18px;
-    color: var(--pa-text-soft);
-    font-size: 15px;
-    line-height: 1.7;
-}
-
-.pa-hero-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.pa-hero-meta-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    color: var(--pa-primary);
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.pa-level-section {
-    margin-bottom: 38px;
-}
-
-@media (max-width: 560px) {
-    .pa-hero {
-        padding: 25px 20px;
-        margin-bottom: 28px;
-    }
-}
 </style>
 {% endblock %}
+
 
 {% block content %}
 <div class="pa-classes-page">
@@ -606,7 +638,7 @@
         <!-- Breadcrumb -->
         <nav class="pa-breadcrumb" aria-label="Breadcrumb">
             <a href="{% url 'student_dashboard' %}">
-                <i class="bi bi-arrow-left"></i>
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
                 Back to Dashboard
             </a>
         </nav>
@@ -616,58 +648,135 @@
             <div class="pa-hero-content">
 
                 <div class="pa-hero-label">
-                    <i class="bi bi-mortarboard-fill"></i>
-                    School curriculum
+                    <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
+                    School Curriculum
                 </div>
 
                 <h1>Choose Your Class</h1>
 
                 <p class="pa-hero-description">
-                    Select an education level and class to explore available
-                    subjects, lessons, activities, and assessments.
+                    Select your education level below to see its available
+                    classes. Choose a class to explore subjects, lessons,
+                    activities, and assessments.
                 </p>
 
                 <div class="pa-hero-meta">
                     <span class="pa-hero-meta-item">
-                        <i class="bi bi-check-circle"></i>
-                        No profile completion required
+                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                        Explore your learning path
+                    </span>
+
+                    <span class="pa-hero-meta-item">
+                        <i class="bi bi-book-half" aria-hidden="true"></i>
+                        Access your subjects
                     </span>
                 </div>
 
             </div>
         </header>
 
+
         {% if education_levels %}
 
+            <!-- Section heading -->
+            <div class="pa-section-heading">
+                <div>
+                    <h2>Education Levels</h2>
+                    <p>Choose a level to view its available classes.</p>
+                </div>
+
+                <span class="pa-level-count">
+                    {{ education_levels|length }} levels
+                </span>
+            </div>
+
+
+            <!-- Education level tabs -->
+            <div class="pa-level-tabs-wrapper">
+
+                <div
+                    class="pa-level-tabs"
+                    role="tablist"
+                    aria-label="Education levels"
+                >
+
+                    {% for level in education_levels %}
+
+                        <button
+                            type="button"
+                            class="pa-level-tab {% if forloop.first %}active{% endif %}"
+                            id="class-tab-{{ forloop.counter }}"
+                            role="tab"
+                            aria-controls="class-panel-{{ forloop.counter }}"
+                            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+                            data-class-tab
+                            data-tab-index="{{ forloop.counter0 }}"
+                        >
+                            <i class="bi bi-mortarboard" aria-hidden="true"></i>
+
+                            {{ level.name }}
+
+                            <span class="pa-tab-count">
+                                {{ level.classes.count }}
+                            </span>
+                        </button>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- Education level content panels -->
             {% for level in education_levels %}
 
-                {% if level.classes.all %}
+                <section
+                    class="pa-level-panel {% if forloop.first %}active{% endif %}"
+                    id="class-panel-{{ forloop.counter }}"
+                    role="tabpanel"
+                    aria-labelledby="class-tab-{{ forloop.counter }}"
+                    {% if not forloop.first %}hidden{% endif %}
+                    data-class-panel
+                >
 
-                    <section class="pa-level-section">
+                    <div class="pa-panel-heading">
+                        <h3>{{ level.name }}</h3>
 
-                        <div class="pa-section-header">
-                            <h2>{{ level.name }}</h2>
+                        <span>
+                            {{ level.classes.count }}
+                            {% if level.classes.count == 1 %}
+                                class available
+                            {% else %}
+                                classes available
+                            {% endif %}
+                        </span>
+                    </div>
 
-                            <span>
-                                {{ level.classes.count }}
-                                {% if level.classes.count == 1 %}
-                                    class
-                                {% else %}
-                                    classes
-                                {% endif %}
-                            </span>
-                        </div>
+
+                    {% if level.classes.all %}
 
                         <div class="pa-class-grid">
 
                             {% for school_class in level.classes.all %}
 
                                 <article class="pa-class-card">
+
                                     <div class="pa-class-card-body">
 
-                                        <div class="pa-class-icon">
-                                            <i class="bi bi-mortarboard-fill"></i>
+                                        <div class="pa-class-top">
+
+                                            <div class="pa-class-icon">
+                                                <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
+                                            </div>
+
+                                            <span class="pa-class-badge">
+                                                {{ level.name }}
+                                            </span>
+
                                         </div>
+
 
                                         <div class="pa-education-level">
                                             {{ level.name }}
@@ -682,6 +791,7 @@
                                             lessons, activities, and assessments
                                             available for this class.
                                         </p>
+
 
                                         <div class="pa-learning-path">
 
@@ -707,46 +817,71 @@
 
                                         </div>
 
+
                                         <a
                                             href="{% url 'student_subjects' school_class.id %}"
                                             class="pa-primary-button"
                                         >
                                             Explore Subjects
-                                            <i class="bi bi-arrow-right"></i>
+
+                                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
                                         </a>
 
                                     </div>
+
                                 </article>
 
                             {% endfor %}
 
                         </div>
 
-                    </section>
+                    {% else %}
 
-                {% endif %}
+                        <div class="pa-empty-state">
+
+                            <div class="pa-empty-icon">
+                                <i class="bi bi-journal-x" aria-hidden="true"></i>
+                            </div>
+
+                            <h3>No Classes in This Level</h3>
+
+                            <p>
+                                There are currently no classes available under
+                                {{ level.name }}. Please check again later or
+                                contact the administrator.
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </section>
 
             {% endfor %}
 
+
         {% else %}
 
+            <!-- No education levels -->
             <section class="pa-empty-state">
 
                 <div class="pa-empty-icon">
-                    <i class="bi bi-journal-x"></i>
+                    <i class="bi bi-journal-x" aria-hidden="true"></i>
                 </div>
 
-                <h2>No Classes Available</h2>
+                <h3>No Classes Available</h3>
 
                 <p>
-                    There are currently no school classes available.
-                    Please check again later or contact the administrator.
+                    There are currently no education levels or classes
+                    available. Please check again later or contact the
+                    administrator.
                 </p>
 
                 <a
                     href="{% url 'student_dashboard' %}"
                     class="pa-secondary-button"
                 >
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
                     Back to Dashboard
                 </a>
 
@@ -756,4 +891,92 @@
 
     </div>
 </div>
+
+
+<!-- Education level tab functionality -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    const tabList = document.querySelector(".pa-level-tabs");
+
+    if (!tabList) return;
+
+    const tabs = Array.from(
+        tabList.querySelectorAll("[data-class-tab]")
+    );
+
+    const panels = Array.from(
+        document.querySelectorAll("[data-class-panel]")
+    );
+
+    if (!tabs.length || !panels.length) return;
+
+    function activateTab(selectedTab, moveFocus = false) {
+        const targetId = selectedTab.getAttribute("aria-controls");
+
+        tabs.forEach(function (tab) {
+            const isActive = tab === selectedTab;
+
+            tab.classList.toggle("active", isActive);
+            tab.setAttribute("aria-selected", String(isActive));
+            tab.setAttribute("tabindex", isActive ? "0" : "-1");
+        });
+
+        panels.forEach(function (panel) {
+            const isActive = panel.id === targetId;
+
+            panel.classList.toggle("active", isActive);
+            panel.hidden = !isActive;
+        });
+
+        if (moveFocus) {
+            selectedTab.focus();
+        }
+
+        selectedTab.scrollIntoView({
+            behavior: window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            ).matches ? "auto" : "smooth",
+            block: "nearest",
+            inline: "nearest"
+        });
+    }
+
+    tabs.forEach(function (tab, index) {
+
+        tab.addEventListener("click", function () {
+            activateTab(tab);
+        });
+
+        tab.addEventListener("keydown", function (event) {
+
+            let nextIndex = index;
+
+            if (event.key === "ArrowRight") {
+                nextIndex = (index + 1) % tabs.length;
+            } else if (event.key === "ArrowLeft") {
+                nextIndex = (index - 1 + tabs.length) % tabs.length;
+            } else if (event.key === "Home") {
+                nextIndex = 0;
+            } else if (event.key === "End") {
+                nextIndex = tabs.length - 1;
+            } else {
+                return;
+            }
+
+            event.preventDefault();
+            activateTab(tabs[nextIndex], true);
+        });
+
+    });
+
+    // Ensure the first tab and its corresponding panel are active.
+    const initiallySelected = tabs.find(function (tab) {
+        return tab.getAttribute("aria-selected") === "true";
+    }) || tabs[0];
+
+    activateTab(initiallySelected);
+});
+</script>
 {% endblock %}
