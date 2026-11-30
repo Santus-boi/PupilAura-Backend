@@ -17,20 +17,24 @@
     --tech-white: #ffffff;
     --tech-border: #e5e7eb;
     --tech-radius: 20px;
-    --tech-shadow: 0 12px 35px rgba(15, 23, 42, .07);
+    --tech-shadow: 0 12px 35px rgba(15,23,42,.07);
 }
 
 .tech-home {
     width: 100%;
-    overflow: hidden;
+    overflow: clip;
     color: var(--tech-text);
-    background: var(--tech-white);
+    background: #fff;
 }
 
 .tech-home *,
 .tech-home *::before,
 .tech-home *::after {
     box-sizing: border-box;
+}
+
+.tech-home a {
+    -webkit-tap-highlight-color: transparent;
 }
 
 .tech-container {
@@ -44,7 +48,7 @@
 
 .section-heading {
     max-width: 720px;
-    margin: 0 auto 44px;
+    margin: 0 auto 42px;
     text-align: center;
 }
 
@@ -67,7 +71,7 @@
 .section-title {
     margin: 0 0 15px;
     color: var(--tech-dark);
-    font-size: clamp(28px, 4vw, 43px);
+    font-size: clamp(28px,4vw,43px);
     font-weight: 900;
     letter-spacing: -1.5px;
     line-height: 1.15;
@@ -87,9 +91,9 @@
     overflow: hidden;
     padding: 90px 0 75px;
     background:
-        radial-gradient(circle at 85% 15%, rgba(59,130,246,.15), transparent 30%),
-        radial-gradient(circle at 5% 90%, rgba(14,165,233,.10), transparent 28%),
-        linear-gradient(135deg, #ffffff 0%, #f0f6ff 100%);
+        radial-gradient(circle at 85% 15%,rgba(59,130,246,.15),transparent 30%),
+        radial-gradient(circle at 5% 90%,rgba(14,165,233,.10),transparent 28%),
+        linear-gradient(135deg,#fff 0%,#f0f6ff 100%);
 }
 
 .tech-hero::before {
@@ -135,7 +139,7 @@
     max-width: 650px;
     margin: 0 0 22px;
     color: var(--tech-dark);
-    font-size: clamp(42px, 5.2vw, 66px);
+    font-size: clamp(42px,5.2vw,66px);
     font-weight: 950;
     letter-spacing: -3px;
     line-height: 1.04;
@@ -270,7 +274,7 @@
     gap: 17px;
     margin-bottom: 11px;
     color: #e5e7eb;
-    font-family: Consolas, Monaco, monospace;
+    font-family: Consolas,Monaco,monospace;
     font-size: 13px;
     line-height: 1.8;
     overflow-wrap: anywhere;
@@ -300,7 +304,7 @@
     border-radius: 10px;
     background: rgba(22,163,74,.09);
     color: #86efac;
-    font-family: Consolas, Monaco, monospace;
+    font-family: Consolas,Monaco,monospace;
     font-size: 12px;
 }
 
@@ -311,6 +315,7 @@
     display: flex;
     align-items: center;
     gap: 11px;
+    max-width: calc(100% - 20px);
     padding: 13px 16px;
     border: 1px solid var(--tech-border);
     border-radius: 14px;
@@ -344,7 +349,54 @@
     font-size: 10px;
 }
 
-/* LEARNING PROCESS STRIP */
+/* SLIDER CONTROLS */
+
+.slider-heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.slider-controls {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+.slider-control {
+    display: inline-flex;
+    width: 39px;
+    height: 39px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--tech-border);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--tech-dark);
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.slider-control:hover {
+    border-color: var(--tech-primary);
+    background: var(--tech-primary);
+    color: #fff;
+}
+
+.slider-control:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.slider-control:focus-visible,
+.tech-home a:focus-visible {
+    outline: 3px solid rgba(37,99,235,.35);
+    outline-offset: 3px;
+}
+
+/* LEARNING HIGHLIGHTS SLIDER */
 
 .learning-strip {
     position: relative;
@@ -354,25 +406,29 @@
 }
 
 .learning-strip-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    overflow: hidden;
-    border: 1px solid var(--tech-border);
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: 0 5px 20px rgba(15,23,42,.04);
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    padding: 5px 2px 14px;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+    -webkit-overflow-scrolling: touch;
 }
 
 .learning-strip-item {
     display: flex;
+    min-width: 250px;
+    flex: 0 0 calc(25% - 11px);
     align-items: center;
     gap: 13px;
-    padding: 23px 20px;
-    border-right: 1px solid var(--tech-border);
-}
-
-.learning-strip-item:last-child {
-    border-right: 0;
+    padding: 20px 17px;
+    border: 1px solid var(--tech-border);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(15,23,42,.04);
+    scroll-snap-align: start;
 }
 
 .strip-icon {
@@ -416,29 +472,37 @@
     line-height: 1.5;
 }
 
-/* CATEGORIES */
+/* CATEGORIES SLIDER */
 
 .categories-section {
     background: #fff;
 }
 
-.categories-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0,1fr));
-    gap: 22px;
+.categories-slider {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 5px 2px 18px;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+    -webkit-overflow-scrolling: touch;
 }
 
 .category-card {
     position: relative;
     display: flex;
     min-width: 0;
+    flex: 0 0 calc(33.333% - 14px);
     flex-direction: column;
     padding: 26px;
     border: 1px solid var(--tech-border);
     border-radius: var(--tech-radius);
     background: #fff;
     box-shadow: 0 5px 20px rgba(15,23,42,.035);
-    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    scroll-snap-align: start;
+    transition: transform .22s ease,box-shadow .22s ease,border-color .22s ease;
 }
 
 .category-card:hover {
@@ -545,7 +609,7 @@
 }
 
 .empty-state {
-    grid-column: 1 / -1;
+    width: 100%;
     padding: 55px 25px;
     border: 1px dashed #cbd5e1;
     border-radius: var(--tech-radius);
@@ -589,7 +653,7 @@
 
 .flow-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0,1fr));
+    grid-template-columns: repeat(3,minmax(0,1fr));
     gap: 22px;
 }
 
@@ -615,13 +679,8 @@
     font-weight: 900;
 }
 
-.flow-card:nth-child(2) .flow-number {
-    background: #16a34a;
-}
-
-.flow-card:nth-child(3) .flow-number {
-    background: #9333ea;
-}
+.flow-card:nth-child(2) .flow-number { background: #16a34a; }
+.flow-card:nth-child(3) .flow-number { background: #9333ea; }
 
 .flow-card h3 {
     margin: 0 0 10px;
@@ -645,7 +704,7 @@
 
 .features-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0,1fr));
+    grid-template-columns: repeat(2,minmax(0,1fr));
     gap: 18px;
 }
 
@@ -705,8 +764,8 @@
     padding: 58px 30px;
     border-radius: 24px;
     background:
-        radial-gradient(circle at 90% 0%, rgba(255,255,255,.16), transparent 30%),
-        linear-gradient(120deg, #1e40af 0%, #2563eb 55%, #3b82f6 100%);
+        radial-gradient(circle at 90% 0%,rgba(255,255,255,.16),transparent 30%),
+        linear-gradient(120deg,#1e40af 0%,#2563eb 55%,#3b82f6 100%);
     color: #fff;
     text-align: center;
 }
@@ -784,20 +843,16 @@
         gap: 35px;
     }
 
-    .learning-strip-grid {
-        grid-template-columns: repeat(2,1fr);
+    .learning-strip-item {
+        flex-basis: calc(50% - 7px);
     }
 
-    .learning-strip-item:nth-child(2) {
-        border-right: 0;
+    .category-card {
+        flex-basis: calc(50% - 10px);
     }
 
-    .learning-strip-item:nth-child(-n + 2) {
-        border-bottom: 1px solid var(--tech-border);
-    }
-
-    .categories-grid {
-        grid-template-columns: repeat(2,minmax(0,1fr));
+    .flow-grid {
+        gap: 15px;
     }
 }
 
@@ -840,6 +895,10 @@
 
     .section-heading {
         margin-bottom: 32px;
+    }
+
+    .slider-heading-row {
+        align-items: center;
     }
 }
 
@@ -910,27 +969,14 @@
         font-size: 9px;
     }
 
-    .learning-strip-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .learning-strip-item,
-    .learning-strip-item:nth-child(2) {
-        padding: 17px;
-        border-right: 0;
-        border-bottom: 1px solid var(--tech-border);
-    }
-
-    .learning-strip-item:last-child {
-        border-bottom: 0;
-    }
-
-    .categories-grid {
-        grid-template-columns: 1fr;
-        gap: 15px;
+    .learning-strip-item {
+        min-width: 82%;
+        flex-basis: 82%;
     }
 
     .category-card {
+        min-width: 85%;
+        flex-basis: 85%;
         padding: 21px;
     }
 
@@ -949,6 +995,11 @@
     .cta-card {
         padding: 42px 19px;
         border-radius: 19px;
+    }
+
+    .slider-control {
+        width: 35px;
+        height: 35px;
     }
 }
 
@@ -1019,42 +1070,15 @@
                         </div>
 
                         <div class="code-window-body">
-                            <div class="code-line">
-                                <span class="line-number">1</span>
-                                <span><span class="code-purple">def</span> <span class="code-blue">build_future</span>():</span>
-                            </div>
-                            <div class="code-line">
-                                <span class="line-number">2</span>
-                                <span>&nbsp;&nbsp;&nbsp;&nbsp;skills = [</span>
-                            </div>
-                            <div class="code-line">
-                                <span class="line-number">3</span>
-                                <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-green">"Python"</span>,</span>
-                            </div>
-                            <div class="code-line">
-                                <span class="line-number">4</span>
-                                <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-green">"Web Development"</span>,</span>
-                            </div>
-                            <div class="code-line">
-                                <span class="line-number">5</span>
-                                <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-green">"Creative Projects"</span></span>
-                            </div>
-                            <div class="code-line">
-                                <span class="line-number">6</span>
-                                <span>&nbsp;&nbsp;&nbsp;&nbsp;]</span>
-                            </div>
-                            <div class="code-line">
-                                <span class="line-number">7</span>
-                                <span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-purple">return</span> <span class="code-yellow">"Keep building!"</span></span>
-                            </div>
-                            <div class="code-line">
-                                <span class="line-number">8</span>
-                                <span>&nbsp;</span>
-                            </div>
-                            <div class="code-line">
-                                <span class="line-number">9</span>
-                                <span><span class="code-blue">print</span>(build_future())</span>
-                            </div>
+                            <div class="code-line"><span class="line-number">1</span><span><span class="code-purple">def</span> <span class="code-blue">build_future</span>():</span></div>
+                            <div class="code-line"><span class="line-number">2</span><span>&nbsp;&nbsp;&nbsp;&nbsp;skills = [</span></div>
+                            <div class="code-line"><span class="line-number">3</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-green">"Python"</span>,</span></div>
+                            <div class="code-line"><span class="line-number">4</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-green">"Web Development"</span>,</span></div>
+                            <div class="code-line"><span class="line-number">5</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-green">"Creative Projects"</span></span></div>
+                            <div class="code-line"><span class="line-number">6</span><span>&nbsp;&nbsp;&nbsp;&nbsp;]</span></div>
+                            <div class="code-line"><span class="line-number">7</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-purple">return</span> <span class="code-yellow">"Keep building!"</span></span></div>
+                            <div class="code-line"><span class="line-number">8</span><span>&nbsp;</span></div>
+                            <div class="code-line"><span class="line-number">9</span><span><span class="code-blue">print</span>(build_future())</span></div>
 
                             <div class="code-output">
                                 <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
@@ -1078,56 +1102,73 @@
         </div>
     </section>
 
-    <!-- LEARNING HIGHLIGHTS -->
+    <!-- LEARNING HIGHLIGHTS SLIDER -->
     <section class="learning-strip" aria-label="Learning approach">
         <div class="tech-container">
-            <div class="learning-strip-grid">
 
-                <div class="learning-strip-item">
-                    <div class="strip-icon">
-                        <i class="bi bi-book-half" aria-hidden="true"></i>
-                    </div>
+            <div class="slider-heading-row">
+                <div>
+                    <span class="section-eyebrow">
+                        <i class="bi bi-stars" aria-hidden="true"></i>
+                        Our learning approach
+                    </span>
+                </div>
+
+                <div class="slider-controls">
+                    <button class="slider-control" type="button"
+                            data-slider-target="learningSlider"
+                            data-slider-direction="-1"
+                            aria-label="Scroll learning approach left">
+                        <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button class="slider-control" type="button"
+                            data-slider-target="learningSlider"
+                            data-slider-direction="1"
+                            aria-label="Scroll learning approach right">
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="learning-strip-grid" id="learningSlider">
+
+                <article class="learning-strip-item">
+                    <div class="strip-icon"><i class="bi bi-book-half" aria-hidden="true"></i></div>
                     <div>
                         <div class="strip-title">Learn</div>
                         <div class="strip-description">Understand new concepts</div>
                     </div>
-                </div>
+                </article>
 
-                <div class="learning-strip-item">
-                    <div class="strip-icon">
-                        <i class="bi bi-code-square" aria-hidden="true"></i>
-                    </div>
+                <article class="learning-strip-item">
+                    <div class="strip-icon"><i class="bi bi-code-square" aria-hidden="true"></i></div>
                     <div>
                         <div class="strip-title">Practise</div>
                         <div class="strip-description">Apply what you learn</div>
                     </div>
-                </div>
+                </article>
 
-                <div class="learning-strip-item">
-                    <div class="strip-icon">
-                        <i class="bi bi-lightbulb" aria-hidden="true"></i>
-                    </div>
+                <article class="learning-strip-item">
+                    <div class="strip-icon"><i class="bi bi-lightbulb" aria-hidden="true"></i></div>
                     <div>
                         <div class="strip-title">Create</div>
                         <div class="strip-description">Build practical projects</div>
                     </div>
-                </div>
+                </article>
 
-                <div class="learning-strip-item">
-                    <div class="strip-icon">
-                        <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
-                    </div>
+                <article class="learning-strip-item">
+                    <div class="strip-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></div>
                     <div>
                         <div class="strip-title">Progress</div>
                         <div class="strip-description">Keep improving your skills</div>
                     </div>
-                </div>
+                </article>
 
             </div>
         </div>
     </section>
 
-    <!-- CATEGORIES -->
+    <!-- CATEGORIES SLIDER -->
     <section class="tech-section categories-section" id="tech-categories">
         <div class="tech-container">
 
@@ -1145,7 +1186,26 @@
                 </p>
             </div>
 
-            <div class="categories-grid">
+            <div class="slider-heading-row">
+                <p class="section-description">Explore the available categories.</p>
+
+                <div class="slider-controls">
+                    <button class="slider-control" type="button"
+                            data-slider-target="categoriesSlider"
+                            data-slider-direction="-1"
+                            aria-label="Scroll categories left">
+                        <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button class="slider-control" type="button"
+                            data-slider-target="categoriesSlider"
+                            data-slider-direction="1"
+                            aria-label="Scroll categories right">
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="categories-slider" id="categoriesSlider">
                 {% for category in categories %}
                     <article class="category-card">
 
@@ -1181,11 +1241,9 @@
                                 {% endif %}
                             </span>
 
-                            <a
-                                class="category-link"
-                                href="{% url 'tech:tech_category_detail' category.id %}"
-                                aria-label="Explore {{ category.name }}"
-                            >
+                            <a class="category-link"
+                               href="{% url 'tech:tech_category_detail' category.id %}"
+                               aria-label="Explore {{ category.name }}">
                                 Explore
                                 <i class="bi bi-arrow-right" aria-hidden="true"></i>
                             </a>
@@ -1232,7 +1290,6 @@
             </div>
 
             <div class="flow-grid">
-
                 <article class="flow-card">
                     <div class="flow-number">01</div>
                     <h3>Understand the basics</h3>
@@ -1259,7 +1316,6 @@
                         and build confidence through consistent practice.
                     </p>
                 </article>
-
             </div>
         </div>
     </section>
@@ -1285,54 +1341,34 @@
             <div class="features-grid">
 
                 <article class="feature-card">
-                    <div class="feature-icon">
-                        <i class="bi bi-journal-richtext" aria-hidden="true"></i>
-                    </div>
+                    <div class="feature-icon"><i class="bi bi-journal-richtext" aria-hidden="true"></i></div>
                     <div>
                         <h3>Structured lessons</h3>
-                        <p>
-                            Follow organised courses, modules, and lessons
-                            at a manageable learning pace.
-                        </p>
+                        <p>Follow organised courses, modules, and lessons at a manageable learning pace.</p>
                     </div>
                 </article>
 
                 <article class="feature-card">
-                    <div class="feature-icon">
-                        <i class="bi bi-play-btn" aria-hidden="true"></i>
-                    </div>
+                    <div class="feature-icon"><i class="bi bi-play-btn" aria-hidden="true"></i></div>
                     <div>
                         <h3>Supporting resources</h3>
-                        <p>
-                            Use available lesson videos, images, and
-                            downloadable resources to support your learning.
-                        </p>
+                        <p>Use available lesson videos, images, and downloadable resources to support your learning.</p>
                     </div>
                 </article>
 
                 <article class="feature-card">
-                    <div class="feature-icon">
-                        <i class="bi bi-patch-question" aria-hidden="true"></i>
-                    </div>
+                    <div class="feature-icon"><i class="bi bi-patch-question" aria-hidden="true"></i></div>
                     <div>
                         <h3>Knowledge checks</h3>
-                        <p>
-                            Complete available quizzes and activities to
-                            test your understanding of lesson topics.
-                        </p>
+                        <p>Complete available quizzes and activities to test your understanding of lesson topics.</p>
                     </div>
                 </article>
 
                 <article class="feature-card">
-                    <div class="feature-icon">
-                        <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
-                    </div>
+                    <div class="feature-icon"><i class="bi bi-clipboard2-check" aria-hidden="true"></i></div>
                     <div>
                         <h3>Learning progress</h3>
-                        <p>
-                            Mark lessons as completed and follow your
-                            progress through your learning activities.
-                        </p>
+                        <p>Mark lessons as completed and follow your progress through your learning activities.</p>
                     </div>
                 </article>
 
@@ -1345,7 +1381,6 @@
         <div class="tech-container">
             <div class="cta-card">
                 <div class="cta-content">
-
                     <h2>Your next skill starts with one lesson.</h2>
 
                     <p>
@@ -1358,11 +1393,46 @@
                         Explore categories
                         <i class="bi bi-arrow-right" aria-hidden="true"></i>
                     </a>
-
                 </div>
             </div>
         </div>
     </section>
 
 </main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    "use strict";
+
+    const sliderButtons = document.querySelectorAll(
+        ".tech-home [data-slider-target]"
+    );
+
+    sliderButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            const targetId = button.dataset.sliderTarget;
+            const direction = Number(button.dataset.sliderDirection || 1);
+            const slider = document.getElementById(targetId);
+
+            if (!slider) return;
+
+            const firstCard = slider.firstElementChild;
+            if (!firstCard) return;
+
+            const gap = parseFloat(
+                window.getComputedStyle(slider).columnGap
+            ) || 16;
+
+            const distance = firstCard.getBoundingClientRect().width + gap;
+
+            slider.scrollBy({
+                left: distance * direction,
+                behavior: "smooth"
+            });
+        });
+    });
+});
+</script>
 {% endblock %}
