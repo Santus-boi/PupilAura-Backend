@@ -502,6 +502,69 @@
                         Stories
                     </a>
 
+
+<div class="dropdown">
+    <a
+        href="#"
+        class="nav-link dropdown-toggle"
+        data-bs-toggle="dropdown"
+        aria-expanded="false"
+    >
+        <i class="bi bi-controller me-1"></i>
+        Games
+    </a>
+
+    <ul class="dropdown-menu">
+
+        <li>
+            <h6 class="dropdown-header">Learning Games</h6>
+        </li>
+
+        <li><a class="dropdown-item" href="{% url 'play_learn:alphabet_adventure' %}"><i class="bi bi-alphabet"></i> Alphabet Adventure</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:math_challenge' %}"><i class="bi bi-calculator"></i> Math Challenge</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:word_builder' %}"><i class="bi bi-spellcheck"></i> Word Builder</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:pronunciation_lab' %}"><i class="bi bi-mic"></i> Pronunciation Lab</a></li>
+
+        <li><hr class="dropdown-divider"></li>
+
+        <li>
+            <h6 class="dropdown-header">Fun & Adventure</h6>
+        </li>
+
+        <li><a class="dropdown-item" href="{% url 'play_learn:cartoon_adventure' %}"><i class="bi bi-stars"></i> Cartoon Adventure</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:memory_match' %}"><i class="bi bi-grid-3x3"></i> Memory Match</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:bubble_pop' %}"><i class="bi bi-circle"></i> Bubble Pop</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:whack_a_mole' %}"><i class="bi bi-hammer"></i> Whack-a-Mole</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:number_ninja' %}"><i class="bi bi-123"></i> Number Ninja</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:color_rush' %}"><i class="bi bi-palette"></i> Color Rush</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:simon_says' %}"><i class="bi bi-lightbulb"></i> Simon Says</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:treasure_hunt' %}"><i class="bi bi-gem"></i> Treasure Hunt</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:maze_runner' %}"><i class="bi bi-signpost-split"></i> Maze Runner</a></li>
+
+        <li><hr class="dropdown-divider"></li>
+
+        <li>
+            <h6 class="dropdown-header">Brain & Strategy</h6>
+        </li>
+
+        <li><a class="dropdown-item" href="{% url 'play_learn:chess_master' %}"><i class="bi bi-grid"></i> Chess Master</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:sudoku_challenge' %}"><i class="bi bi-table"></i> Sudoku Challenge</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:detective_case_files' %}"><i class="bi bi-search"></i> Detective Case Files</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:tower_defense' %}"><i class="bi bi-shield"></i> Tower Defense</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:word_master' %}"><i class="bi bi-book"></i> Word Master</a></li>
+
+        <li><hr class="dropdown-divider"></li>
+
+        <li>
+            <h6 class="dropdown-header">Business & Finance</h6>
+        </li>
+
+        <li><a class="dropdown-item" href="{% url 'play_learn:business_tycoon' %}"><i class="bi bi-building"></i> Business Tycoon</a></li>
+        <li><a class="dropdown-item" href="{% url 'play_learn:stock_market_simulator' %}"><i class="bi bi-graph-up-arrow"></i> Stock Market Simulator</a></li>
+
+    </ul>
+</div>
+
                     <a href="{% url 'play_learn:my_story_library' %}">
                         <i class="bi bi-bookmark-heart me-1"></i>
                         My Library
