@@ -1,0 +1,169 @@
+
+{% load static %}
+
+<style>
+/* =========================================
+   PUPILAURA - MOBILE BOTTOM NAVIGATION
+========================================= */
+
+.pa-bottom-nav {
+    display: none;
+}
+
+@media (max-width: 600px) {
+
+    body:has(.pa-bottom-nav) {
+        padding-bottom: calc(75px + env(safe-area-inset-bottom));
+    }
+
+    .pa-bottom-nav {
+        position: fixed;
+        z-index: 99999;
+        right: 0;
+        bottom: 0;
+        left: 0;
+
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+
+        min-height: 65px;
+        padding: 9px 5px calc(9px + env(safe-area-inset-bottom));
+
+        background: rgba(255, 255, 255, .97);
+        border-top: 1px solid #e7eaf2;
+
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+
+    .pa-bottom-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+
+        min-width: 0;
+
+        color: #64748b;
+        font-size: 10px;
+        font-weight: 700;
+
+        text-decoration: none;
+        transition: color .2s ease, transform .2s ease;
+    }
+
+    .pa-bottom-nav a i {
+        font-size: 20px;
+        line-height: 1;
+    }
+
+    .pa-bottom-nav a span {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .pa-bottom-nav a:hover,
+    .pa-bottom-nav a.active {
+        color: #3155d9;
+    }
+
+    .pa-bottom-nav a.active i {
+        transform: translateY(-2px);
+    }
+
+    .pa-bottom-nav a:focus-visible {
+        outline: 2px solid #3155d9;
+        outline-offset: 3px;
+        border-radius: 6px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pa-bottom-nav a {
+        transition: none;
+    }
+}
+</style>
+
+
+{% with current_view=request.resolver_match.view_name|default:'' %}
+
+<nav class="pa-bottom-nav" aria-label="Mobile bottom navigation">
+
+    <!-- HOME -->
+    <a href="{% url 'home' %}"
+       class="{% if current_view == 'home' %}active{% endif %}"
+       {% if current_view == 'home' %}aria-current="page"{% endif %}>
+        <i class="bi bi-house-door"></i>
+        <span>Home</span>
+    </a>
+
+    <!-- LEARNING -->
+    <a href="{% url 'student_classes' %}"
+       class="{% if current_view == 'student_classes' or current_view == 'tech:tech_home' or current_view == 'exam_prep:home' or current_view == 'play_learn:home' %}active{% endif %}"
+       {% if current_view == 'student_classes' or current_view == 'tech:tech_home' or current_view == 'exam_prep:home' or current_view == 'play_learn:home' %}aria-current="page"{% endif %}>
+        <i class="bi bi-book"></i>
+        <span>Learning</span>
+    </a>
+
+    <!-- COMMUNITY -->
+    <a href="{% url 'community:home' %}"
+       class="{% if current_view == 'community:home' %}active{% endif %}"
+       {% if current_view == 'community:home' %}aria-current="page"{% endif %}>
+        <i class="bi bi-people"></i>
+        <span>Community</span>
+    </a>
+
+    <!-- DASHBOARD / LOGIN -->
+    {% if user.is_authenticated %}
+
+        {% if user.is_staff or user.is_superuser %}
+            <a href="{% url 'admin_dashboard:dashboard' %}">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+        {% else %}
+            <a href="{% url 'student_dashboard' %}">
+                <i class="bi bi-grid"></i>
+                <span>Dashboard</span>
+            </a>
+        {% endif %}
+
+    {% else %}
+        <a href="{% url 'accounts:user_login' %}">
+            <i class="bi bi-person"></i>
+            <span>Log In</span>
+        </a>
+    {% endif %}
+
+</nav>
+
+{% endwith %}
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const bottomNav = document.querySelector(".pa-bottom-nav");
+
+    if (!bottomNav) return;
+
+    // Prevent the navigation from covering page content.
+    function updateBottomNavSpacing() {
+        if (window.innerWidth <= 600) {
+            document.body.style.paddingBottom =
+                (bottomNav.offsetHeight + 10) + "px";
+        } else {
+            document.body.style.paddingBottom = "";
+        }
+    }
+
+    updateBottomNavSpacing();
+
+    window.addEventListener("resize", updateBottomNavSpacing);
+
+});
+</script>
