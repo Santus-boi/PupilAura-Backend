@@ -8,20 +8,25 @@
 
     <title>{% block title %}Technology Academy | PupilAura{% endblock %}</title>
 
-    <link
-        rel="stylesheet"
-        href="{% static 'bootstrap-5.3.8-dist/css/bootstrap.min.css' %}"
-    >
+    <meta name="theme-color" content="#ffffff">
 
-    <link
-        rel="stylesheet"
-        href="{% static 'bootstrap-icons-1.13.1/font/bootstrap-icons.min.css' %}"
-    >
+    <!-- Bootstrap -->
+    <link rel="stylesheet"
+          href="{% static 'bootstrap-5.3.8-dist/css/bootstrap.min.css' %}">
 
-    <link
-        rel="stylesheet"
-        href="{% static 'assets/css/style.css' %}"
-    >
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="{% static 'bootstrap-icons-1.13.1/font/bootstrap-icons.min.css' %}">
+
+    <!-- Main PupilAura stylesheet -->
+    <link rel="stylesheet"
+          href="{% static 'assets/css/style.css' %}">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
 
     <style>
         :root {
@@ -35,7 +40,7 @@
             --tech-white: #ffffff;
             --tech-border: #e5e7eb;
             --tech-radius: 16px;
-            --tech-shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
+            --tech-shadow: 0 10px 30px rgba(17, 24, 39, .06);
         }
 
         * {
@@ -50,41 +55,53 @@
         body.tech-academy {
             margin: 0;
             min-height: 100vh;
+            overflow-x: hidden;
             background: var(--tech-background);
             color: var(--tech-text);
-            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
-                Roboto, Arial, sans-serif;
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", Roboto, Arial, sans-serif;
             line-height: 1.6;
         }
 
-        a {
+        body.tech-academy a {
             text-decoration: none;
         }
+
+        button,
+        input,
+        textarea {
+            font: inherit;
+        }
+
+        /* ==========================================
+           TECHNOLOGY ACADEMY NAVIGATION
+        ========================================== */
 
         .tech-navbar {
             position: sticky;
             top: 0;
             z-index: 1030;
             width: 100%;
-            background: rgba(255, 255, 255, 0.97);
+            background: rgba(255, 255, 255, .97);
             border-bottom: 1px solid var(--tech-border);
-            backdrop-filter: blur(12px);
+            backdrop-filter: blur(14px);
         }
 
         .navbar-inner {
+            position: relative;
             width: min(1200px, calc(100% - 40px));
-            min-height: 76px;
+            min-height: 72px;
             margin: 0 auto;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 24px;
+            gap: 20px;
         }
 
         .brand {
             display: inline-flex;
             align-items: center;
-            gap: 11px;
+            gap: 10px;
             flex-shrink: 0;
             color: var(--tech-dark);
         }
@@ -94,32 +111,32 @@
         }
 
         .brand-mark {
-            width: 43px;
-            height: 43px;
+            width: 41px;
+            height: 41px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 13px;
+            border-radius: 12px;
             background: var(--tech-primary);
             color: #fff;
-            font-size: 22px;
+            font-size: 21px;
         }
 
         .brand-name {
             display: flex;
             flex-direction: column;
             line-height: 1.2;
-            font-size: 18px;
+            font-size: 17px;
             font-weight: 800;
-            letter-spacing: -0.4px;
+            letter-spacing: -.4px;
         }
 
         .brand-name small {
             margin-top: 4px;
             color: var(--tech-muted);
-            font-size: 10px;
+            font-size: 9px;
             font-weight: 700;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.2px;
             text-transform: uppercase;
         }
 
@@ -127,19 +144,24 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 3px;
         }
 
         .nav-link-custom {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            padding: 10px 12px;
+            padding: 10px 10px;
             border-radius: 9px;
             color: var(--tech-text);
-            font-size: 14px;
-            font-weight: 600;
-            transition: background 0.2s ease, color 0.2s ease;
+            font-size: 12px;
+            font-weight: 650;
+            white-space: nowrap;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .nav-link-custom i {
+            font-size: 15px;
         }
 
         .nav-link-custom:hover,
@@ -151,7 +173,7 @@
         .nav-actions {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-shrink: 0;
         }
 
@@ -160,14 +182,15 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            min-height: 42px;
-            padding: 10px 15px;
+            gap: 7px;
+            min-height: 40px;
+            padding: 9px 12px;
             border: 1px solid transparent;
-            border-radius: 10px;
-            font-size: 13px;
+            border-radius: 9px;
+            font-size: 12px;
             font-weight: 700;
-            transition: all 0.2s ease;
+            white-space: nowrap;
+            transition: .2s ease;
         }
 
         .dashboard-btn {
@@ -175,8 +198,7 @@
             color: #fff;
         }
 
-        .dashboard-btn:hover,
-        .dashboard-btn:focus {
+        .dashboard-btn:hover {
             background: var(--tech-primary-dark);
             color: #fff;
             transform: translateY(-1px);
@@ -188,15 +210,44 @@
             color: var(--tech-text);
         }
 
-        .logout-btn:hover,
-        .logout-btn:focus {
+        .logout-btn:hover {
             border-color: #fecaca;
             background: #fef2f2;
             color: #b91c1c;
         }
 
+        .nav-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--tech-border);
+            border-radius: 10px;
+            background: #fff;
+            color: var(--tech-dark);
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .nav-toggle:hover {
+            background: var(--tech-primary-soft);
+            color: var(--tech-primary);
+        }
+
+        .nav-toggle:focus-visible {
+            outline: 3px solid #bfdbfe;
+            outline-offset: 3px;
+        }
+
+        /* ==========================================
+           PAGE STRUCTURE
+        ========================================== */
+
         .tech-main {
             min-height: 55vh;
+            width: 100%;
         }
 
         .tech-messages {
@@ -249,8 +300,8 @@
         }
 
         /* ==========================================
-           PUPILAURA AI TUTOR
-           ========================================== */
+           AI TUTOR
+        ========================================== */
 
         .ai-tutor-widget {
             --ai-primary: #4f46e5;
@@ -258,7 +309,6 @@
             --ai-ink: #172033;
             --ai-muted: #64748b;
             --ai-border: #e2e8f0;
-
             position: relative;
             z-index: 2000;
         }
@@ -279,7 +329,6 @@
             background: linear-gradient(135deg, #4f46e5, #2563eb);
             color: #fff;
             box-shadow: 0 12px 35px rgba(79, 70, 229, .32);
-            font: inherit;
             font-size: 14px;
             font-weight: 750;
             cursor: pointer;
@@ -293,7 +342,8 @@
         }
 
         .ai-tutor-launcher:focus-visible,
-        .ai-selection-button:focus-visible,
+        .ai-header-button:focus-visible,
+        .ai-suggestion:focus-visible,
         .ai-send-button:focus-visible {
             outline: 3px solid #93c5fd;
             outline-offset: 3px;
@@ -339,8 +389,6 @@
             border-radius: 22px;
             background: #fff;
             box-shadow: 0 24px 80px rgba(15, 23, 42, .2);
-            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
-                Roboto, Arial, sans-serif;
         }
 
         .ai-tutor-panel[hidden],
@@ -434,7 +482,6 @@
             border-radius: 20px;
             background: #f5f7ff;
             color: #4338ca;
-            font: inherit;
             font-size: 11px;
             font-weight: 650;
             cursor: pointer;
@@ -580,7 +627,6 @@
             border: 1px solid #dbe3ef;
             border-radius: 15px;
             background: #fff;
-            transition: border-color .2s, box-shadow .2s;
         }
 
         .ai-composer-form:focus-within {
@@ -600,7 +646,6 @@
             outline: none;
             background: transparent;
             color: #172033;
-            font: inherit;
             font-size: 13px;
             line-height: 1.6;
         }
@@ -641,8 +686,6 @@
             text-align: center;
         }
 
-        /* Ask AI control for selected text */
-
         .ai-selection-button {
             position: fixed;
             z-index: 2100;
@@ -656,7 +699,6 @@
             background: #fff;
             color: #4338ca;
             box-shadow: 0 8px 28px rgba(15, 23, 42, .18);
-            font: inherit;
             font-size: 12px;
             font-weight: 750;
             cursor: pointer;
@@ -668,67 +710,94 @@
             background: #eef2ff;
         }
 
-        .ai-selection-button i {
-            font-size: 15px;
-        }
+        /* ==========================================
+           RESPONSIVE NAVIGATION
+        ========================================== */
 
-        .ai-tutor-launcher:focus-visible,
-        .ai-header-button:focus-visible,
-        .ai-suggestion:focus-visible {
-            outline: 3px solid #c7d2fe;
-            outline-offset: 2px;
-        }
-
-        @media (max-width: 1000px) {
+        @media (max-width: 1100px) {
             .navbar-inner {
-                width: min(100% - 30px, 1200px);
-                gap: 14px;
-                flex-wrap: wrap;
-                padding: 12px 0;
+                width: calc(100% - 30px);
+                gap: 12px;
+            }
+
+            .nav-toggle {
+                display: inline-flex;
+                margin-left: auto;
             }
 
             .main-nav {
-                order: 3;
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
                 width: 100%;
-                justify-content: flex-start;
-                flex-wrap: wrap;
-                border-top: 1px solid var(--tech-border);
-                padding-top: 10px;
+                padding: 12px 18px 16px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 4px;
+                border-bottom: 1px solid var(--tech-border);
+                background: #fff;
+                box-shadow: 0 15px 25px rgba(15, 23, 42, .09);
+            }
+
+            .main-nav.is-open {
+                display: flex;
             }
 
             .nav-link-custom {
-                padding: 8px 10px;
+                width: 100%;
+                padding: 12px 13px;
+                font-size: 14px;
+            }
+
+            .nav-actions {
+                display: flex;
+                width: 100%;
+                padding-top: 10px;
+                margin-top: 8px;
+                border-top: 1px solid var(--tech-border);
+            }
+        }
+
+        @media (min-width: 1101px) {
+            .main-nav {
+                display: flex !important;
             }
         }
 
         @media (max-width: 600px) {
             .navbar-inner {
                 width: calc(100% - 24px);
+                min-height: 65px;
             }
 
             .brand-mark {
-                width: 38px;
-                height: 38px;
+                width: 37px;
+                height: 37px;
                 font-size: 19px;
             }
 
             .brand-name {
-                font-size: 16px;
+                font-size: 15px;
+            }
+
+            .brand-name small {
+                font-size: 8px;
             }
 
             .nav-actions {
-                gap: 6px;
+                flex-wrap: wrap;
             }
 
             .dashboard-btn,
             .logout-btn {
-                min-height: 38px;
-                padding: 8px 10px;
-                font-size: 12px;
+                flex: 1;
+                min-height: 40px;
             }
 
-            .nav-link-custom {
-                font-size: 12px;
+            .main-nav {
+                padding: 10px 12px 14px;
             }
 
             .tech-messages,
@@ -739,6 +808,10 @@
             .tech-footer-inner {
                 flex-direction: column;
                 align-items: flex-start;
+            }
+
+            .tech-footer-links {
+                gap: 13px;
             }
 
             .ai-tutor-launcher {
@@ -778,12 +851,12 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .ai-tutor-widget *,
-            .ai-tutor-widget *::before,
-            .ai-tutor-widget *::after {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
                 animation-duration: .01ms !important;
                 animation-iteration-count: 1 !important;
-                scroll-behavior: auto !important;
                 transition-duration: .01ms !important;
             }
         }
@@ -793,6 +866,10 @@
 </head>
 
 <body class="tech-academy">
+
+    <!-- ==========================================
+         MAIN NAVIGATION
+    ========================================== -->
 
     <header class="tech-navbar">
         <div class="navbar-inner">
@@ -808,52 +885,71 @@
                 </span>
             </a>
 
-            <nav class="main-nav" aria-label="Main navigation">
-                <a
-                    class="nav-link-custom"
-                    href="{% url 'tech:tech_home' %}"
-                >
-                    <i class="bi bi-house" aria-hidden="true"></i>
+            <button
+                type="button"
+                class="nav-toggle"
+                id="techNavToggle"
+                aria-label="Open navigation menu"
+                aria-controls="techMainNav"
+                aria-expanded="false"
+            >
+                <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+
+            <nav
+                class="main-nav"
+                id="techMainNav"
+                aria-label="Main navigation"
+            >
+                <a class="nav-link-custom" href="{% url 'home' %}">
+                    <i class="bi bi-house"></i>
                     Home
                 </a>
 
-                <a
-                    class="nav-link-custom"
-                    href="{% url 'student_classes' %}"
-                >
-                    <i class="bi bi-collection" aria-hidden="true"></i>
-                    My Classes
+                <a class="nav-link-custom" href="{% url 'student_classes' %}">
+                    <i class="bi bi-book"></i>
+                    School
                 </a>
 
-                <a
-                    class="nav-link-custom"
-                    href="{% url 'exam_prep:home' %}"
-                >
-                    <i class="bi bi-journal-check" aria-hidden="true"></i>
+                <a class="nav-link-custom" href="{% url 'tech:tech_home' %}">
+                    <i class="bi bi-code-slash"></i>
+                    Technology
+                </a>
+
+                <a class="nav-link-custom" href="{% url 'exam_prep:home' %}">
+                    <i class="bi bi-journal-check"></i>
                     Exam Prep
                 </a>
+
+                <a class="nav-link-custom" href="/play-learn/">
+                    <i class="bi bi-controller"></i>
+                    Play & Learn
+                </a>
+
+                <a class="nav-link-custom" href="{% url 'community:home' %}">
+                    <i class="bi bi-people"></i>
+                    Community
+                </a>
+
+                <div class="nav-actions">
+                    <a class="dashboard-btn" href="{% url 'student_dashboard' %}">
+                        <i class="bi bi-grid"></i>
+                        Dashboard
+                    </a>
+
+                    <a class="logout-btn" href="{% url 'accounts:user_logout' %}">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Logout
+                    </a>
+                </div>
             </nav>
-
-            <div class="nav-actions">
-                <a
-                    class="dashboard-btn"
-                    href="{% url 'student_dashboard' %}"
-                >
-                    <i class="bi bi-grid" aria-hidden="true"></i>
-                    <span>Dashboard</span>
-                </a>
-
-                <a
-                    class="logout-btn"
-                    href="{% url 'accounts:user_logout' %}"
-                >
-                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-                    <span>Logout</span>
-                </a>
-            </div>
 
         </div>
     </header>
+
+    <!-- ==========================================
+         DJANGO MESSAGES
+    ========================================== -->
 
     {% if messages %}
         <div class="tech-messages">
@@ -875,9 +971,17 @@
         </div>
     {% endif %}
 
+    <!-- ==========================================
+         MAIN CONTENT
+    ========================================== -->
+
     <main class="tech-main">
         {% block content %}{% endblock %}
     </main>
+
+    <!-- ==========================================
+         FOOTER
+    ========================================== -->
 
     <footer class="tech-footer">
         <div class="tech-footer-inner">
@@ -894,20 +998,20 @@
             </div>
 
             <nav class="tech-footer-links" aria-label="Footer navigation">
-                <a href="{% url 'tech:tech_home' %}">Home</a>
+                <a href="{% url 'home' %}">Main Website</a>
+                <a href="{% url 'tech:tech_home' %}">Technology</a>
                 <a href="{% url 'student_dashboard' %}">Dashboard</a>
                 <a href="{% url 'student_classes' %}">My Classes</a>
                 <a href="{% url 'exam_prep:home' %}">Exam Prep</a>
+                <a href="{% url 'community:home' %}">Community</a>
             </nav>
 
         </div>
     </footer>
 
     <!-- ==========================================
-         PUPILAURA AI TUTOR INTERFACE
-         Configure ai_tutor_endpoint in the Django
-         template context when the backend is ready.
-         ========================================== -->
+         AI TUTOR INTERFACE
+    ========================================== -->
 
     <section
         class="ai-tutor-widget"
@@ -915,6 +1019,7 @@
         data-ai-endpoint="{{ ai_tutor_endpoint|default:'' }}"
         aria-label="PupilAura AI Tutor"
     >
+
         <button
             type="button"
             class="ai-tutor-launcher"
@@ -938,8 +1043,10 @@
             role="dialog"
             aria-label="Chat with AI Tutor"
             aria-modal="false"
-            hidden>
+            hidden
+        >
             <header class="ai-panel-header">
+
                 <div class="ai-header-identity">
                     <div class="ai-header-avatar">
                         <i class="bi bi-stars" aria-hidden="true"></i>
@@ -959,7 +1066,7 @@
                         aria-label="Start a new chat"
                         title="New chat"
                     >
-                        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                        <i class="bi bi-arrow-clockwise"></i>
                     </button>
 
                     <button
@@ -969,21 +1076,34 @@
                         aria-label="Close AI Tutor"
                         title="Close"
                     >
-                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                        <i class="bi bi-x-lg"></i>
                     </button>
                 </div>
+
             </header>
 
             <div class="ai-suggestions" aria-label="Suggested questions">
-                <button type="button" class="ai-suggestion" data-ai-prompt="Explain the current lesson in simple terms.">
+                <button
+                    type="button"
+                    class="ai-suggestion"
+                    data-ai-prompt="Explain the current lesson in simple terms."
+                >
                     Explain simply
                 </button>
 
-                <button type="button" class="ai-suggestion" data-ai-prompt="Give me a practical example related to the current lesson.">
+                <button
+                    type="button"
+                    class="ai-suggestion"
+                    data-ai-prompt="Give me a practical example related to the current lesson."
+                >
                     Give an example
                 </button>
 
-                <button type="button" class="ai-suggestion" data-ai-prompt="Summarize the main points of the current lesson.">
+                <button
+                    type="button"
+                    class="ai-suggestion"
+                    data-ai-prompt="Summarize the main points of the current lesson."
+                >
                     Summarize lesson
                 </button>
             </div>
@@ -998,7 +1118,7 @@
             >
                 <div class="ai-welcome" id="aiTutorWelcome">
                     <strong>
-                        <i class="bi bi-stars" aria-hidden="true"></i>
+                        <i class="bi bi-stars"></i>
                         Let's understand it together.
                     </strong>
 
@@ -1029,12 +1149,13 @@
                         aria-label="Send message"
                         title="Send message"
                     >
-                        <i class="bi bi-send-fill" aria-hidden="true"></i>
+                        <i class="bi bi-send-fill"></i>
                     </button>
                 </form>
 
                 <p class="ai-composer-note">
-                    AI-generated answers may contain mistakes. Verify important information.
+                    AI-generated answers may contain mistakes.
+                    Verify important information.
                 </p>
             </div>
         </section>
@@ -1046,14 +1167,95 @@
             aria-label="Ask AI to explain the selected text"
             hidden
         >
-            <i class="bi bi-stars" aria-hidden="true"></i>
+            <i class="bi bi-stars"></i>
             Ask AI to explain
         </button>
+
     </section>
+
+    <!-- ==========================================
+         JAVASCRIPT
+    ========================================== -->
 
     <script src="{% static 'bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'assets/js/main.js' %}"></script>
 
+    <!-- Responsive navigation -->
+    <script>
+        (() => {
+            "use strict";
+
+            const toggle = document.getElementById("techNavToggle");
+            const navigation = document.getElementById("techMainNav");
+
+            if (!toggle || !navigation) return;
+
+            function closeMenu() {
+                navigation.classList.remove("is-open");
+
+                toggle.setAttribute("aria-expanded", "false");
+                toggle.setAttribute(
+                    "aria-label",
+                    "Open navigation menu"
+                );
+
+                const icon = toggle.querySelector("i");
+
+                if (icon) {
+                    icon.className = "bi bi-list";
+                }
+            }
+
+            toggle.addEventListener("click", () => {
+                const isOpen = navigation.classList.toggle("is-open");
+
+                toggle.setAttribute("aria-expanded", String(isOpen));
+
+                toggle.setAttribute(
+                    "aria-label",
+                    isOpen
+                        ? "Close navigation menu"
+                        : "Open navigation menu"
+                );
+
+                const icon = toggle.querySelector("i");
+
+                if (icon) {
+                    icon.className = isOpen
+                        ? "bi bi-x-lg"
+                        : "bi bi-list";
+                }
+            });
+
+            navigation.querySelectorAll("a").forEach((link) => {
+                link.addEventListener("click", closeMenu);
+            });
+
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") {
+                    closeMenu();
+                }
+            });
+
+            window.addEventListener("resize", () => {
+                if (window.innerWidth > 1100) {
+                    closeMenu();
+                }
+            });
+
+            document.addEventListener("click", (event) => {
+                if (
+                    navigation.classList.contains("is-open") &&
+                    !navigation.contains(event.target) &&
+                    !toggle.contains(event.target)
+                ) {
+                    closeMenu();
+                }
+            });
+        })();
+    </script>
+
+    <!-- AI Tutor functionality -->
     <script>
         (() => {
             "use strict";
@@ -1102,7 +1304,9 @@
                     .find((item) => item.startsWith("csrftoken="));
 
                 return cookie
-                    ? decodeURIComponent(cookie.substring("csrftoken=".length))
+                    ? decodeURIComponent(
+                        cookie.substring("csrftoken=".length)
+                    )
                     : "";
             }
 
@@ -1147,9 +1351,6 @@
 
                 const bubble = document.createElement("div");
                 bubble.className = "ai-message-bubble";
-
-                // Use textContent rather than HTML insertion so that
-                // AI output and user input are not interpreted as HTML.
                 bubble.textContent = text;
 
                 const time = document.createElement("span");
@@ -1176,10 +1377,15 @@
 
                 const indicator = document.createElement("div");
                 indicator.className = "ai-typing";
-                indicator.setAttribute("aria-label", "AI Tutor is responding");
+                indicator.setAttribute(
+                    "aria-label",
+                    "AI Tutor is responding"
+                );
 
                 for (let index = 0; index < 3; index += 1) {
-                    indicator.appendChild(document.createElement("span"));
+                    indicator.appendChild(
+                        document.createElement("span")
+                    );
                 }
 
                 wrapper.appendChild(indicator);
@@ -1191,6 +1397,7 @@
 
             function getPageContext() {
                 const titleElement = document.querySelector("main h1");
+
                 const pageTitle = titleElement
                     ? titleElement.innerText.trim()
                     : document.title;
@@ -1221,15 +1428,11 @@
                     : "Current Technology Academy page";
             }
 
-            function focusComposer() {
-                openTutor();
-                input.focus();
-            }
-
             function setInputValue(value) {
                 input.value = value;
                 input.style.height = "auto";
-                input.style.height = Math.min(input.scrollHeight, 105) + "px";
+                input.style.height =
+                    Math.min(input.scrollHeight, 105) + "px";
                 input.focus();
             }
 
@@ -1249,15 +1452,15 @@
                 const welcomeMessage = document.createElement("div");
                 welcomeMessage.className = "ai-welcome";
 
-                const welcomeHeading = document.createElement("strong");
-                welcomeHeading.textContent = "Let's understand it together.";
+                const heading = document.createElement("strong");
+                heading.textContent = "Let's understand it together.";
 
                 const welcomeText = document.createElement("div");
                 welcomeText.textContent =
                     "Ask a question about your lesson, request an example, " +
                     "or highlight text and choose Ask AI to explain.";
 
-                welcomeMessage.appendChild(welcomeHeading);
+                welcomeMessage.appendChild(heading);
                 welcomeMessage.appendChild(welcomeText);
                 messages.appendChild(welcomeMessage);
 
@@ -1267,18 +1470,15 @@
             async function sendMessage(message) {
                 const prompt = message.trim();
 
-                if (!prompt || isSending) {
-                    return;
-                }
+                if (!prompt || isSending) return;
 
                 if (!endpoint) {
                     addMessage("user", prompt);
 
                     showError(
                         "The AI Tutor interface is ready, but its Django " +
-                        "AI endpoint has not been connected yet. Once the " +
-                        "backend endpoint is configured, this chat can " +
-                        "return real AI-generated explanations."
+                        "AI endpoint has not been connected yet. Configure " +
+                        "the endpoint before expecting AI-generated replies."
                     );
 
                     setInputValue("");
@@ -1296,7 +1496,8 @@
 
                 requestController = new AbortController();
 
-                const previousHistory = conversationHistory.slice(-maxHistoryMessages);
+                const previousHistory =
+                    conversationHistory.slice(-maxHistoryMessages);
 
                 try {
                     const response = await fetch(endpoint, {
@@ -1316,20 +1517,24 @@
                         })
                     });
 
-                    const contentType = response.headers.get("content-type") || "";
+                    const contentType =
+                        response.headers.get("content-type") || "";
 
                     if (!response.ok) {
-                        if (response.status === 401 || response.status === 403) {
+                        if (
+                            response.status === 401 ||
+                            response.status === 403
+                        ) {
                             throw new Error(
-                                "Access was denied. Check your login status " +
-                                "and the AI Tutor endpoint permissions."
+                                "Access was denied. Check your login " +
+                                "status and AI Tutor permissions."
                             );
                         }
 
                         if (response.status === 404) {
                             throw new Error(
-                                "The configured AI Tutor endpoint was not found. " +
-                                "Check the Django URL configuration."
+                                "The configured AI Tutor endpoint was not " +
+                                "found. Check your Django URL configuration."
                             );
                         }
 
@@ -1341,15 +1546,13 @@
 
                     if (!contentType.includes("application/json")) {
                         throw new Error(
-                            "The AI Tutor endpoint must return a JSON response."
+                            "The AI Tutor endpoint must return JSON."
                         );
                     }
 
                     const data = await response.json();
 
-                    if (currentRequest !== requestNumber) {
-                        return;
-                    }
+                    if (currentRequest !== requestNumber) return;
 
                     const reply =
                         data.reply ??
@@ -1357,13 +1560,17 @@
                         data.answer ??
                         data.message;
 
-                    if (typeof reply !== "string" || !reply.trim()) {
+                    if (
+                        typeof reply !== "string" ||
+                        !reply.trim()
+                    ) {
                         throw new Error(
                             "The AI Tutor endpoint returned no usable answer."
                         );
                     }
 
                     typingIndicator.remove();
+
                     addMessage("assistant", reply.trim());
 
                     conversationHistory.push(
@@ -1379,14 +1586,13 @@
                         typingIndicator.remove();
                     }
 
-                    if (error.name === "AbortError") {
-                        return;
-                    }
+                    if (error.name === "AbortError") return;
 
                     showError(
                         error.message ||
                         "The AI Tutor could not respond. Please try again."
                     );
+
                 } finally {
                     if (currentRequest === requestNumber) {
                         isSending = false;
@@ -1425,15 +1631,19 @@
                 const focusNode = selection.focusNode;
 
                 const anchorElement = anchorNode
-                    ? (anchorNode.nodeType === Node.ELEMENT_NODE
-                        ? anchorNode
-                        : anchorNode.parentElement)
+                    ? (
+                        anchorNode.nodeType === Node.ELEMENT_NODE
+                            ? anchorNode
+                            : anchorNode.parentElement
+                    )
                     : null;
 
                 const focusElement = focusNode
-                    ? (focusNode.nodeType === Node.ELEMENT_NODE
-                        ? focusNode
-                        : focusNode.parentElement)
+                    ? (
+                        focusNode.nodeType === Node.ELEMENT_NODE
+                            ? focusNode
+                            : focusNode.parentElement
+                    )
                     : null;
 
                 if (
@@ -1444,23 +1654,13 @@
                     return;
                 }
 
-                if (
-                    anchorElement &&
-                    anchorElement.closest(
-                        "input, textarea, select, button, script, style, " +
-                        "[contenteditable='true']"
-                    )
-                ) {
-                    hideSelectionButton();
-                    return;
-                }
+                const excluded =
+                    "input, textarea, select, button, script, style, " +
+                    "[contenteditable='true']";
 
                 if (
-                    focusElement &&
-                    focusElement.closest(
-                        "input, textarea, select, button, script, style, " +
-                        "[contenteditable='true']"
-                    )
+                    anchorElement?.closest(excluded) ||
+                    focusElement?.closest(excluded)
                 ) {
                     hideSelectionButton();
                     return;
@@ -1475,18 +1675,22 @@
                 }
 
                 selectedText = text.slice(0, maxSelectedTextLength);
-
                 selectionButton.hidden = false;
 
                 const buttonWidth = selectionButton.offsetWidth || 170;
                 const buttonHeight = selectionButton.offsetHeight || 40;
 
-                let left = rect.left + (rect.width / 2) - (buttonWidth / 2);
+                let left =
+                    rect.left + (rect.width / 2) - (buttonWidth / 2);
+
                 let top = rect.top - buttonHeight - 10;
 
                 left = Math.max(
                     12,
-                    Math.min(left, window.innerWidth - buttonWidth - 12)
+                    Math.min(
+                        left,
+                        window.innerWidth - buttonWidth - 12
+                    )
                 );
 
                 if (top < 8) {
@@ -1495,7 +1699,10 @@
 
                 top = Math.max(
                     8,
-                    Math.min(top, window.innerHeight - buttonHeight - 8)
+                    Math.min(
+                        top,
+                        window.innerHeight - buttonHeight - 8
+                    )
                 );
 
                 selectionButton.style.left = left + "px";
@@ -1524,7 +1731,8 @@
 
             input.addEventListener("input", () => {
                 input.style.height = "auto";
-                input.style.height = Math.min(input.scrollHeight, 105) + "px";
+                input.style.height =
+                    Math.min(input.scrollHeight, 105) + "px";
             });
 
             input.addEventListener("keydown", (event) => {
@@ -1540,9 +1748,10 @@
 
             widget.querySelectorAll("[data-ai-prompt]").forEach((button) => {
                 button.addEventListener("click", () => {
-                    const pageDescription = getPageDescription();
-                    const prompt = button.dataset.aiPrompt +
-                        "\n\n" + pageDescription;
+                    const prompt =
+                        button.dataset.aiPrompt +
+                        "\n\n" +
+                        getPageDescription();
 
                     openTutor();
                     setInputValue(prompt);
@@ -1550,7 +1759,6 @@
             });
 
             selectionButton.addEventListener("mousedown", (event) => {
-                // Preserve the browser selection until the click is handled.
                 event.preventDefault();
             });
 
@@ -1575,9 +1783,7 @@
             });
 
             document.addEventListener("mouseup", (event) => {
-                if (isInsideTutor(event.target)) {
-                    return;
-                }
+                if (isInsideTutor(event.target)) return;
 
                 window.setTimeout(updateSelectionButton, 20);
             });
