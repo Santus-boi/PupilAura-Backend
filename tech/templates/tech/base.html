@@ -304,42 +304,53 @@
         ========================================== */
 
         .ai-tutor-widget {
-            --ai-primary: #4f46e5;
-            --ai-primary-dark: #4338ca;
-            --ai-ink: #172033;
-            --ai-muted: #64748b;
-            --ai-border: #e2e8f0;
-            position: relative;
-            z-index: 2000;
-        }
+    --ai-primary: #4f46e5;
+    --ai-primary-dark: #4338ca;
+    --ai-ink: #172033;
+    --ai-muted: #64748b;
+    --ai-border: #e2e8f0;
+
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+}
 
         .ai-tutor-launcher {
-            position: fixed;
-            right: 25px;
-            bottom: 25px;
-            z-index: 2001;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 11px;
-            min-height: 58px;
-            padding: 12px 20px;
-            border: 0;
-            border-radius: 18px;
-            background: linear-gradient(135deg, #4f46e5, #2563eb);
-            color: #fff;
-            box-shadow: 0 12px 35px rgba(79, 70, 229, .32);
-            font-size: 14px;
-            font-weight: 750;
-            cursor: pointer;
-            transition: transform .2s, box-shadow .2s;
-        }
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 10001;
 
-        .ai-tutor-launcher:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 16px 40px rgba(79, 70, 229, .4);
-            color: #fff;
-        }
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+
+    min-height: 58px;
+    padding: 12px 20px;
+
+    border: 0;
+    border-radius: 18px;
+
+    background: linear-gradient(135deg, #4f46e5, #2563eb);
+    color: #fff;
+
+    box-shadow: 0 12px 35px rgba(79, 70, 229, .32);
+
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+
+    pointer-events: auto;
+    transform: none;
+    transition: box-shadow .2s ease;
+}
+
+.ai-tutor-launcher:hover {
+    box-shadow: 0 16px 40px rgba(79, 70, 229, .4);
+    color: #fff;
+}
 
         .ai-tutor-launcher:focus-visible,
         .ai-header-button:focus-visible,
@@ -375,26 +386,36 @@
         }
 
         .ai-tutor-panel {
-            position: fixed;
-            right: 25px;
-            bottom: 98px;
-            z-index: 2002;
-            display: flex;
-            flex-direction: column;
-            width: min(410px, calc(100vw - 30px));
-            height: min(620px, calc(100dvh - 130px));
-            min-height: 360px;
-            overflow: hidden;
-            border: 1px solid #e0e7ff;
-            border-radius: 22px;
-            background: #fff;
-            box-shadow: 0 24px 80px rgba(15, 23, 42, .2);
-        }
+    position: fixed;
+    right: 24px;
+    bottom: 96px;
+    z-index: 10002;
+
+    pointer-events: auto;
+
+    display: flex;
+    flex-direction: column;
+
+    width: min(410px, calc(100vw - 30px));
+    height: min(620px, calc(100dvh - 130px));
+
+    min-height: 360px;
+    overflow: hidden;
+
+    border: 1px solid #e0e7ff;
+    border-radius: 22px;
+    background: #fff;
+
+    box-shadow: 0 24px 80px rgba(15, 23, 42, .2);
+}
 
         .ai-tutor-panel[hidden],
         .ai-selection-button[hidden] {
             display: none !important;
         }
+.ai-selection-button {
+    pointer-events: auto;
+}
 
         .ai-panel-header {
             display: flex;
