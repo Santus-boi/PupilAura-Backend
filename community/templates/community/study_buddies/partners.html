@@ -26,7 +26,7 @@ Community
     width: 100%;
     max-width: 1250px;
     margin: 0 auto;
-    padding-bottom: 35px;
+    padding-bottom: 40px;
     color: var(--sp-text);
 }
 
@@ -39,11 +39,11 @@ Community
 
 .sp-hero {
     position: relative;
-    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
+    overflow: hidden;
     padding: 30px;
     margin-bottom: 22px;
     border-radius: 20px;
@@ -52,14 +52,15 @@ Community
 }
 
 .sp-hero::after {
-    content: "";
     position: absolute;
-    width: 245px;
-    height: 245px;
     top: -120px;
     right: -60px;
+    width: 245px;
+    height: 245px;
     border: 35px solid rgba(255,255,255,.08);
     border-radius: 50%;
+    content: "";
+    pointer-events: none;
 }
 
 .sp-hero-content {
@@ -100,10 +101,10 @@ Community
     position: relative;
     z-index: 1;
     display: flex;
+    flex-shrink: 0;
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    flex-shrink: 0;
 }
 
 .sp-hero-icon {
@@ -120,10 +121,10 @@ Community
 
 .sp-find-btn {
     display: inline-flex;
+    min-height: 42px;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 42px;
     padding: 0 16px;
     border: 1px solid rgba(255,255,255,.3);
     border-radius: 10px;
@@ -153,11 +154,11 @@ Community
 
 .sp-nav a {
     display: inline-flex;
+    min-height: 39px;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    flex-shrink: 0;
-    min-height: 39px;
     padding: 0 15px;
     border: 1px solid #e8edf4;
     border-radius: 10px;
@@ -203,13 +204,15 @@ Community
     margin: 0;
     color: #8993a3;
     font-size: 11px;
+    line-height: 1.6;
 }
 
 .sp-count {
     display: inline-flex;
+    min-height: 34px;
+    flex-shrink: 0;
     align-items: center;
     gap: 7px;
-    min-height: 34px;
     padding: 0 12px;
     border: 1px solid #dbeafe;
     border-radius: 30px;
@@ -224,8 +227,8 @@ Community
 
 .sp-card {
     display: flex;
-    flex-direction: column;
     height: 100%;
+    flex-direction: column;
     overflow: hidden;
     border: 1px solid var(--sp-border);
     border-radius: 17px;
@@ -242,6 +245,7 @@ Community
 
 .sp-card-top {
     height: 5px;
+    flex-shrink: 0;
     background: linear-gradient(90deg, #2563eb, #60a5fa);
 }
 
@@ -256,9 +260,9 @@ Community
 
 .sp-identity {
     display: flex;
+    min-width: 0;
     align-items: center;
     gap: 13px;
-    min-width: 0;
 }
 
 .sp-avatar {
@@ -307,10 +311,11 @@ Community
 
 .sp-date {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 7px;
     color: #8993a3;
     font-size: 11px;
+    line-height: 1.6;
 }
 
 .sp-date i {
@@ -368,11 +373,11 @@ Community
 
 .sp-message-btn {
     display: flex;
+    width: 100%;
+    min-height: 44px;
     align-items: center;
     justify-content: center;
     gap: 9px;
-    width: 100%;
-    min-height: 44px;
     border: 1px solid #2563eb;
     border-radius: 10px;
     background: #2563eb;
@@ -429,10 +434,10 @@ Community
 
 .sp-empty-btn {
     display: inline-flex;
+    min-height: 43px;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 43px;
     padding: 0 19px;
     border-radius: 10px;
     background: #2563eb;
@@ -450,7 +455,7 @@ Community
 
 /* RESPONSIVE */
 
-@media(max-width: 767px) {
+@media (max-width: 767px) {
     .sp-hero {
         padding: 23px 20px;
         border-radius: 16px;
@@ -472,7 +477,7 @@ Community
     }
 }
 
-@media(max-width: 576px) {
+@media (max-width: 576px) {
     .sp-hero {
         align-items: flex-start;
     }
@@ -509,7 +514,7 @@ Community
     }
 }
 
-@media(max-width: 380px) {
+@media (max-width: 380px) {
     .sp-hero {
         flex-direction: column;
     }
@@ -537,7 +542,6 @@ Community
 
     <!-- HERO -->
     <section class="sp-hero">
-
         <div class="sp-hero-content">
 
             <div class="sp-eyebrow">
@@ -567,7 +571,6 @@ Community
             </a>
 
         </div>
-
     </section>
 
 
@@ -594,7 +597,9 @@ Community
             Requests
         </a>
 
-        <a href="{% url 'community:study_buddy_partners' %}" class="active">
+        <a href="{% url 'community:study_buddy_partners' %}"
+           class="active"
+           aria-current="page">
             <i class="bi bi-people"></i>
             Partners
         </a>
@@ -642,13 +647,14 @@ Community
                             <div class="sp-identity">
 
                                 <div class="sp-avatar">
-                                    {{ partner.user.first_name|default:partner.user.username|first|upper }}
+                                    {% firstof partner.user.first_name partner.user.username "S" as avatar_name %}
+                                    {{ avatar_name|slice:":1"|upper }}
                                 </div>
 
                                 <div class="sp-identity-info">
 
                                     <h3 class="sp-name">
-                                        {{ partner.user.get_full_name|default:partner.user.username }}
+                                        {% firstof partner.user.get_full_name partner.user.username "Student" %}
                                     </h3>
 
                                     <span class="sp-connected">
@@ -666,18 +672,17 @@ Community
 
                             <!-- CONNECTION DATE -->
                             <div class="sp-date">
-
                                 <i class="bi bi-calendar-check-fill"></i>
 
                                 <span>
                                     Connected since
+
                                     {% if partner.partnership.responded_at %}
                                         {{ partner.partnership.responded_at|date:"M d, Y" }}
                                     {% else %}
                                         recently
                                     {% endif %}
                                 </span>
-
                             </div>
 
 
@@ -686,7 +691,6 @@ Community
 
                             <!-- BIO -->
                             {% if partner.profile.bio %}
-
                                 <div class="sp-info-block">
 
                                     <div class="sp-label">
@@ -699,13 +703,11 @@ Community
                                     </p>
 
                                 </div>
-
                             {% endif %}
 
 
                             <!-- SUBJECTS -->
                             {% if partner.profile.subjects %}
-
                                 <div class="sp-info-block">
 
                                     <div class="sp-label">
@@ -718,13 +720,11 @@ Community
                                     </p>
 
                                 </div>
-
                             {% endif %}
 
 
                             <!-- STUDY MODE -->
                             {% if partner.profile.study_mode %}
-
                                 <div class="sp-info-block">
 
                                     <div class="sp-label">
@@ -737,13 +737,11 @@ Community
                                     </p>
 
                                 </div>
-
                             {% endif %}
 
 
                             <!-- AVAILABILITY -->
                             {% if partner.profile.availability %}
-
                                 <div class="sp-info-block">
 
                                     <div class="sp-label">
@@ -756,7 +754,6 @@ Community
                                     </p>
 
                                 </div>
-
                             {% endif %}
 
 
@@ -768,7 +765,8 @@ Community
 
                                     {% csrf_token %}
 
-                                    <button type="submit" class="btn sp-message-btn">
+                                    <button type="submit"
+                                            class="btn sp-message-btn">
                                         <i class="bi bi-chat-dots-fill"></i>
                                         Send Message
                                     </button>
