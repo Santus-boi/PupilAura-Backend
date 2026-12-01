@@ -1,20 +1,25 @@
 
-{% extends "base.html" %}
+{% extends "play_learn/base.html" %}
 {% load static %}
 
 {% block title %}Memory Match | PupilAura Play & Learn{% endblock %}
 
-{% block content %}
-
+{% block extra_css %}
 <style>
     .memory-page {
+        --memory-primary: #7047e8;
+        --memory-primary-dark: #512cbd;
+        --memory-soft: #f3efff;
+        --memory-text: #29233f;
+        --memory-muted: #817a96;
+
         min-height: 100vh;
         padding: 35px 0 70px;
         background:
             radial-gradient(circle at 5% 5%, #ffe3ef, transparent 25%),
             radial-gradient(circle at 95% 10%, #dff5ff, transparent 25%),
             #f6f5ff;
-        color: #29233f;
+        color: var(--memory-text);
     }
 
     .memory-container {
@@ -45,10 +50,12 @@
     }
 
     .memory-heading p {
-        color: #817a96;
+        color: var(--memory-muted);
+        margin: 0;
     }
 
-    .memory-section {
+    .memory-section,
+    .game-area {
         background: white;
         border-radius: 24px;
         padding: 25px;
@@ -72,20 +79,23 @@
         border: 2px solid #eee9f8;
         border-radius: 17px;
         padding: 17px 10px;
-        background: #fff;
+        background: white;
         text-align: center;
         cursor: pointer;
         transition: .2s;
+        color: var(--memory-text);
     }
 
-    .age-card:hover {
-        transform: translateY(-4px);
+    .age-card:hover,
+    .level-card:hover {
+        transform: translateY(-3px);
         border-color: #b9a4ff;
     }
 
-    .age-card.active {
-        border-color: #7047e8;
-        background: #f3efff;
+    .age-card.active,
+    .level-card.active {
+        border-color: var(--memory-primary);
+        background: var(--memory-soft);
         box-shadow: 0 0 0 3px #7047e81a;
     }
 
@@ -101,7 +111,8 @@
         font-weight: 900;
     }
 
-    .age-card small {
+    .age-card small,
+    .level-card small {
         color: #8c849f;
         font-size: 11px;
     }
@@ -120,22 +131,13 @@
         cursor: pointer;
         text-align: center;
         transition: .2s;
-    }
-
-    .level-card.active {
-        background: #f3efff;
-        border-color: #7047e8;
+        color: var(--memory-text);
     }
 
     .level-card strong {
         display: block;
         font-size: 14px;
         font-weight: 900;
-    }
-
-    .level-card small {
-        color: #8c849f;
-        font-size: 11px;
     }
 
     .start-game-btn {
@@ -145,14 +147,14 @@
         border: 0;
         border-radius: 15px;
         color: white;
-        background: #7047e8;
+        background: var(--memory-primary);
         font-weight: 1000;
         font-size: 15px;
         transition: .2s;
     }
 
     .start-game-btn:hover {
-        background: #512cbd;
+        background: var(--memory-primary-dark);
         transform: translateY(-2px);
     }
 
@@ -164,10 +166,6 @@
 
     .game-area {
         display: none;
-        background: white;
-        border-radius: 25px;
-        padding: 23px;
-        box-shadow: 0 15px 45px #39236d12;
     }
 
     .game-top {
@@ -211,7 +209,7 @@
     .stat-box span {
         display: block;
         font-size: 11px;
-        color: #817a96;
+        color: var(--memory-muted);
         font-weight: 800;
         text-transform: uppercase;
     }
@@ -227,7 +225,7 @@
 
     .game-instruction {
         text-align: center;
-        color: #817a96;
+        color: var(--memory-muted);
         font-size: 13px;
         margin-bottom: 20px;
     }
@@ -249,6 +247,7 @@
         perspective: 700px;
         cursor: pointer;
         min-width: 0;
+        -webkit-tap-highlight-color: transparent;
     }
 
     .card-inner {
@@ -301,7 +300,17 @@
         cursor: default;
     }
 
-    .game-actions {
+    .memory-card:focus-visible,
+    .age-card:focus-visible,
+    .level-card:focus-visible,
+    .game-actions button:focus-visible,
+    .result-actions button:focus-visible {
+        outline: 3px solid #a78bfa;
+        outline-offset: 3px;
+    }
+
+    .game-actions,
+    .result-actions {
         display: flex;
         justify-content: center;
         gap: 12px;
@@ -309,7 +318,8 @@
         margin-top: 24px;
     }
 
-    .game-actions button {
+    .game-actions button,
+    .result-actions button {
         border: 0;
         border-radius: 13px;
         padding: 11px 17px;
@@ -317,8 +327,12 @@
     }
 
     .restart-btn {
-        background: #7047e8;
+        background: var(--memory-primary);
         color: white;
+    }
+
+    .restart-btn:hover {
+        background: var(--memory-primary-dark);
     }
 
     .quit-btn {
@@ -346,12 +360,12 @@
     }
 
     .result-panel p {
-        color: #817a96;
+        color: var(--memory-muted);
     }
 
     .result-score {
         font-size: 43px;
-        color: #7047e8;
+        color: var(--memory-primary);
         font-weight: 1000;
         margin: 15px;
     }
@@ -373,32 +387,38 @@
 
     .result-detail strong {
         display: block;
-        color: #7047e8;
+        color: var(--memory-primary);
         font-size: 20px;
     }
 
     .result-detail small {
-        color: #817a96;
+        color: var(--memory-muted);
     }
 
     .result-actions {
-        display: flex;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 12px;
+        margin-top: 20px;
     }
 
-    .result-actions button {
-        border: 0;
-        border-radius: 13px;
-        padding: 13px 18px;
-        font-weight: 900;
+    .memory-error {
+        display: none;
+        padding: 13px 16px;
+        margin: 15px 0;
+        border-radius: 12px;
+        background: #fff0f0;
+        color: #b42318;
+        font-size: 13px;
+        font-weight: 700;
     }
 
     @media(max-width: 600px) {
+        .memory-page {
+            padding-top: 25px;
+        }
+
         .memory-section,
         .game-area {
             padding: 17px;
+            border-radius: 19px;
         }
 
         .age-grid {
@@ -421,166 +441,251 @@
         .game-top h2 {
             font-size: 16px;
         }
+
+        .result-panel {
+            padding: 28px 15px;
+        }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+        .card-inner,
+        .age-card,
+        .level-card,
+        .start-game-btn {
+            transition: none;
+        }
     }
 </style>
+{% endblock %}
+
+
+{% block content %}
 
 <div class="memory-page">
-<div class="memory-container">
+    <div class="memory-container">
 
-    <header class="memory-heading">
-        <span class="eyebrow">🎮 PUPILAURA ARCADE</span>
-        <h1>Memory Match 🧠</h1>
-        <p>Flip the cards, find matching pictures and train your memory!</p>
-    </header>
+        <header class="memory-heading">
+            <span class="eyebrow">🎮 PUPILAURA ARCADE</span>
+            <h1>Memory Match 🧠</h1>
+            <p>Flip the cards, find matching pictures and train your memory!</p>
+        </header>
 
-    <section class="memory-section" id="gameSetup">
+        <div class="memory-error" id="memoryError" role="alert"></div>
 
-        <h3 class="section-title">👶 Choose Your Age Group</h3>
+        <!-- GAME SETUP -->
+        <section class="memory-section" id="gameSetup">
 
-        <div class="age-grid">
-            {% for age in age_groups %}
-            <button class="age-card {% if forloop.first %}active{% endif %}"
+            <h3 class="section-title">👶 Choose Your Age Group</h3>
+
+            <div class="age-grid">
+                {% for age in age_groups %}
+                <button
+                    class="age-card {% if forloop.first %}active{% endif %}"
                     type="button"
                     data-min-age="{{ age.min_age }}"
                     data-max-age="{{ age.max_age }}"
-                    onclick="selectAge(this)">
+                    aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                    onclick="selectAge(this)"
+                >
+                    <span class="age-emoji">
+                        {% if age.min_age == 3 %}🧸
+                        {% elif age.min_age == 6 %}🎨
+                        {% elif age.min_age == 9 %}🚀
+                        {% elif age.min_age == 13 %}🎯
+                        {% else %}🧩{% endif %}
+                    </span>
 
-                <span class="age-emoji">
-                    {% if age.min_age == 3 %}🧸
-                    {% elif age.min_age == 6 %}🎨
-                    {% elif age.min_age == 9 %}🚀
-                    {% elif age.min_age == 13 %}🎯
-                    {% else %}🧩{% endif %}
-                </span>
+                    <strong>{{ age.name }}</strong>
 
-                <strong>{{ age.name }}</strong>
-                <small>
-                    {% if age.max_age == 100 %}18+{% else %}{{ age.min_age }}–{{ age.max_age }} years{% endif %}
-                </small>
-            </button>
-            {% endfor %}
-        </div>
-
-        <hr style="border-color:#eee9f8; margin:25px 0;">
-
-        <h3 class="section-title">⭐ Choose Difficulty</h3>
-
-        <div class="level-grid">
-            <button class="level-card active" type="button"
-                    data-level="easy" onclick="selectLevel(this)">
-                <strong>🌱 Easy</strong>
-                <small>6 pairs</small>
-            </button>
-
-            <button class="level-card" type="button"
-                    data-level="medium" onclick="selectLevel(this)">
-                <strong>🔥 Medium</strong>
-                <small>8 pairs</small>
-            </button>
-
-            <button class="level-card" type="button"
-                    data-level="hard" onclick="selectLevel(this)">
-                <strong>🏆 Hard</strong>
-                <small>10 pairs</small>
-            </button>
-        </div>
-
-        <button class="start-game-btn" id="startGameButton"
-                type="button" onclick="startGame()">
-            🚀 Start Memory Match
-        </button>
-    </section>
-
-    <section class="game-area" id="gameArea">
-
-        <div class="game-top">
-            <h2 id="gameTitle">Memory Challenge</h2>
-            <button type="button" onclick="quitGame()">✕ Exit Game</button>
-        </div>
-
-        <div class="stats-grid">
-            <div class="stat-box">
-                <span>⭐ Score</span>
-                <strong id="score">0</strong>
+                    <small>
+                        {% if age.max_age == 100 %}
+                            18+
+                        {% else %}
+                            {{ age.min_age }}–{{ age.max_age }} years
+                        {% endif %}
+                    </small>
+                </button>
+                {% endfor %}
             </div>
 
-            <div class="stat-box">
-                <span>🎯 Matches</span>
-                <strong id="matches">0</strong>
+            <hr style="border-color:#eee9f8; margin:25px 0;">
+
+            <h3 class="section-title">⭐ Choose Difficulty</h3>
+
+            <div class="level-grid">
+                <button
+                    class="level-card active"
+                    type="button"
+                    data-level="easy"
+                    aria-pressed="true"
+                    onclick="selectLevel(this)"
+                >
+                    <strong>🌱 Easy</strong>
+                    <small>6 pairs</small>
+                </button>
+
+                <button
+                    class="level-card"
+                    type="button"
+                    data-level="medium"
+                    aria-pressed="false"
+                    onclick="selectLevel(this)"
+                >
+                    <strong>🔥 Medium</strong>
+                    <small>8 pairs</small>
+                </button>
+
+                <button
+                    class="level-card"
+                    type="button"
+                    data-level="hard"
+                    aria-pressed="false"
+                    onclick="selectLevel(this)"
+                >
+                    <strong>🏆 Hard</strong>
+                    <small>10 pairs</small>
+                </button>
             </div>
 
-            <div class="stat-box">
-                <span>🔄 Attempts</span>
-                <strong id="attempts">0</strong>
-            </div>
-
-            <div class="stat-box">
-                <span>⏱ Time</span>
-                <strong id="timer">00:00</strong>
-            </div>
-        </div>
-
-        <p class="game-instruction">
-            Tap two cards. Find two identical pictures to make a match!
-        </p>
-
-        <div class="cards-grid" id="cardsGrid"></div>
-
-        <div class="game-actions">
-            <button class="restart-btn" type="button" onclick="restartGame()">
-                🔁 Restart
+            <button
+                class="start-game-btn"
+                id="startGameButton"
+                type="button"
+                onclick="startGame()"
+            >
+                🚀 Start Memory Match
             </button>
 
-            <button class="quit-btn" type="button" onclick="quitGame()">
-                Change Settings
-            </button>
-        </div>
-    </section>
+        </section>
 
-    <section class="result-panel" id="resultPanel">
-        <div class="result-emoji" id="resultEmoji">🏆</div>
-        <h2 id="resultTitle">Amazing Work!</h2>
-        <p id="resultMessage"></p>
 
-        <div class="result-score" id="resultScore">120</div>
-        <p>Total Points</p>
+        <!-- GAME AREA -->
+        <section class="game-area" id="gameArea">
 
-        <div class="result-details">
-            <div class="result-detail">
-                <strong id="resultMatches">6</strong>
-                <small>Matches</small>
+            <div class="game-top">
+                <h2 id="gameTitle">Memory Challenge</h2>
+
+                <button type="button" onclick="quitGame()">
+                    ✕ Exit Game
+                </button>
             </div>
 
-            <div class="result-detail">
-                <strong id="resultAttempts">8</strong>
-                <small>Attempts</small>
+            <div class="stats-grid">
+
+                <div class="stat-box">
+                    <span>⭐ Score</span>
+                    <strong id="score">0</strong>
+                </div>
+
+                <div class="stat-box">
+                    <span>🎯 Matches</span>
+                    <strong id="matches">0</strong>
+                </div>
+
+                <div class="stat-box">
+                    <span>🔄 Attempts</span>
+                    <strong id="attempts">0</strong>
+                </div>
+
+                <div class="stat-box">
+                    <span>⏱ Time</span>
+                    <strong id="timer">00:00</strong>
+                </div>
+
             </div>
 
-            <div class="result-detail">
-                <strong id="resultTime">00:30</strong>
-                <small>Time Taken</small>
+            <p class="game-instruction">
+                Tap two cards. Find identical pictures to make a match!
+            </p>
+
+            <div class="cards-grid" id="cardsGrid"></div>
+
+            <div class="game-actions">
+                <button
+                    class="restart-btn"
+                    type="button"
+                    onclick="restartGame()"
+                >
+                    🔁 Restart
+                </button>
+
+                <button
+                    class="quit-btn"
+                    type="button"
+                    onclick="quitGame()"
+                >
+                    Change Settings
+                </button>
             </div>
-        </div>
 
-        <div class="result-actions">
-            <button class="restart-btn" type="button" onclick="restartGame()">
-                🔁 Play Again
-            </button>
+        </section>
 
-            <button class="quit-btn" type="button" onclick="quitGame()">
-                🎮 Change Settings
-            </button>
-        </div>
-    </section>
 
-</div>
+        <!-- RESULT AREA -->
+        <section class="result-panel" id="resultPanel">
+
+            <div class="result-emoji" id="resultEmoji">🏆</div>
+
+            <h2 id="resultTitle">Amazing Work!</h2>
+
+            <p id="resultMessage"></p>
+
+            <div class="result-score" id="resultScore">0</div>
+            <p>Total Points</p>
+
+            <div class="result-details">
+
+                <div class="result-detail">
+                    <strong id="resultMatches">0</strong>
+                    <small>Matches</small>
+                </div>
+
+                <div class="result-detail">
+                    <strong id="resultAttempts">0</strong>
+                    <small>Attempts</small>
+                </div>
+
+                <div class="result-detail">
+                    <strong id="resultTime">00:00</strong>
+                    <small>Time Taken</small>
+                </div>
+
+            </div>
+
+            <div class="result-actions">
+                <button
+                    class="restart-btn"
+                    type="button"
+                    onclick="restartGame()"
+                >
+                    🔁 Play Again
+                </button>
+
+                <button
+                    class="quit-btn"
+                    type="button"
+                    onclick="quitGame()"
+                >
+                    🎮 Change Settings
+                </button>
+            </div>
+
+        </section>
+
+    </div>
 </div>
 
 <form id="csrfForm" hidden>
     {% csrf_token %}
 </form>
 
+{% endblock %}
+
+
+{% block extra_js %}
 <script>
+"use strict";
+
 const START_ATTEMPT_URL = "{% url 'play_learn:attempt_start' %}";
 const FINISH_ATTEMPT_URL_TEMPLATE = "{% url 'play_learn:attempt_finish' 0 %}";
 
@@ -622,24 +727,34 @@ const levelSettings = {
 
 let selectedAge = "3";
 let selectedLevel = "easy";
+
 let deck = [];
 let firstCard = null;
 let secondCard = null;
+
 let locked = false;
 let matches = 0;
 let attempts = 0;
 let score = 0;
+
 let elapsedSeconds = 0;
 let timerInterval = null;
-let gameStarted = false;
 
 let activeAttemptId = null;
 let attemptFinishing = false;
 let gameFinishing = false;
+let gameStarted = false;
+let startInProgress = false;
+let quitInProgress = false;
 
 function $(id) {
     return document.getElementById(id);
 }
+
+
+/* =====================================================
+   CSRF AND SERVER COMMUNICATION
+===================================================== */
 
 function getCsrfToken() {
     const csrfInput = document.querySelector(
@@ -654,6 +769,20 @@ function getFinishAttemptUrl(attemptId) {
         "/0/",
         `/${attemptId}/`
     );
+}
+
+function showError(message) {
+    const errorBox = $("memoryError");
+
+    errorBox.textContent = message;
+    errorBox.style.display = "block";
+}
+
+function clearError() {
+    const errorBox = $("memoryError");
+
+    errorBox.textContent = "";
+    errorBox.style.display = "none";
 }
 
 async function sendTrackingRequest(url, payload = {}) {
@@ -673,72 +802,151 @@ async function sendTrackingRequest(url, payload = {}) {
     try {
         result = await response.json();
     } catch (error) {
-        throw new Error("The server returned an invalid response.");
+        throw new Error(
+            "The server returned an invalid response."
+        );
     }
 
     if (!response.ok || !result.success) {
         throw new Error(
-            result.error || "The tracking request failed."
+            result.error || "The request could not be completed."
         );
     }
 
     return result;
 }
 
+
+/* =====================================================
+   SETUP SELECTIONS
+===================================================== */
+
 function selectAge(button) {
+    if (startInProgress) return;
+
     document.querySelectorAll(".age-card").forEach(card => {
         card.classList.remove("active");
+        card.setAttribute("aria-pressed", "false");
     });
 
     button.classList.add("active");
+    button.setAttribute("aria-pressed", "true");
+
     selectedAge = button.dataset.minAge;
 }
 
 function selectLevel(button) {
+    if (startInProgress) return;
+
     document.querySelectorAll(".level-card").forEach(card => {
         card.classList.remove("active");
+        card.setAttribute("aria-pressed", "false");
     });
 
     button.classList.add("active");
+    button.setAttribute("aria-pressed", "true");
+
     selectedLevel = button.dataset.level;
 }
+
+
+/* =====================================================
+   GAME UTILITIES
+===================================================== */
 
 function shuffle(array) {
     const shuffled = [...array];
 
     for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+
+        [shuffled[i], shuffled[j]] = [
+            shuffled[j],
+            shuffled[i]
+        ];
     }
 
     return shuffled;
 }
 
+function formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    const remaining = seconds % 60;
+
+    return (
+        String(minutes).padStart(2, "0") +
+        ":" +
+        String(remaining).padStart(2, "0")
+    );
+}
+
+function resetGameState() {
+    clearInterval(timerInterval);
+
+    deck = [];
+
+    firstCard = null;
+    secondCard = null;
+
+    locked = false;
+    matches = 0;
+    attempts = 0;
+    score = 0;
+
+    elapsedSeconds = 0;
+
+    gameFinishing = false;
+    gameStarted = false;
+
+    $("timer").textContent = "00:00";
+    updateStats();
+}
+
+function updateStats() {
+    $("score").textContent = score;
+    $("matches").textContent = matches;
+    $("attempts").textContent = attempts;
+}
+
+
+/* =====================================================
+   START GAME
+===================================================== */
+
 async function startGame() {
+    if (startInProgress || quitInProgress) return;
+
     const startButton = $("startGameButton");
 
-    if (startButton.disabled) return;
-
+    startInProgress = true;
     startButton.disabled = true;
     startButton.textContent = "Starting game...";
 
+    clearError();
+
     try {
-        // Do not leave an earlier attempt open when restarting.
+        /*
+         * Close the previous attempt before creating
+         * another one.
+         */
         if (activeAttemptId !== null) {
             await finishAttempt("abandoned");
         }
 
-        // Create a new database attempt.
         const result = await sendTrackingRequest(
             START_ATTEMPT_URL
         );
 
         activeAttemptId = result.attempt_id;
 
+        resetGameState();
+
         const settings = ageSettings[selectedAge];
         const pairCount = levelSettings[selectedLevel];
 
-        resetGameState();
+        if (!settings || !pairCount) {
+            throw new Error("Invalid game configuration.");
+        }
 
         const selectedSymbols = shuffle(cardSymbols).slice(
             0,
@@ -749,12 +957,12 @@ async function startGame() {
             selectedSymbols.flatMap((symbol, index) => [
                 {
                     id: `${index}-a`,
-                    symbol,
+                    symbol: symbol,
                     pair: index
                 },
                 {
                     id: `${index}-b`,
-                    symbol,
+                    symbol: symbol,
                     pair: index
                 }
             ])
@@ -772,41 +980,51 @@ async function startGame() {
 
         renderCards();
         updateStats();
-
-        // Start timing from the same point as the database attempt.
         startTimer();
 
-    } catch (error) {
-        console.error("Could not start game attempt:", error);
+        $("gameArea").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
 
-        alert(
-            "The game could not be started because your attempt could not be recorded. Please try again."
+    } catch (error) {
+        console.error("Game start error:", error);
+
+        showError(
+            error.message ||
+            "The game could not be started. Please try again."
         );
 
+        /*
+         * If the server created an attempt but setup
+         * subsequently failed, try to close that attempt.
+         */
+        if (activeAttemptId !== null) {
+            try {
+                await finishAttempt("abandoned");
+            } catch (finishError) {
+                console.error(
+                    "Could not close failed attempt:",
+                    finishError
+                );
+            }
+        }
+
     } finally {
+        startInProgress = false;
         startButton.disabled = false;
         startButton.textContent = "🚀 Start Memory Match";
     }
 }
 
-function resetGameState() {
-    clearInterval(timerInterval);
 
-    firstCard = null;
-    secondCard = null;
-    locked = false;
-    matches = 0;
-    attempts = 0;
-    score = 0;
-    elapsedSeconds = 0;
-    gameStarted = false;
-    gameFinishing = false;
-
-    $("timer").textContent = "00:00";
-}
+/* =====================================================
+   CARD RENDERING
+===================================================== */
 
 function renderCards() {
     const grid = $("cardsGrid");
+
     grid.innerHTML = "";
 
     deck.forEach(card => {
@@ -814,22 +1032,41 @@ function renderCards() {
 
         button.type = "button";
         button.className = "memory-card";
+
         button.dataset.id = card.id;
         button.dataset.pair = card.pair;
-        button.setAttribute("aria-label", "Hidden memory card");
+
+        button.setAttribute(
+            "aria-label",
+            "Hidden memory card"
+        );
 
         button.innerHTML = `
             <div class="card-inner">
                 <div class="card-front">?</div>
-                <div class="card-back">${card.symbol}</div>
+                <div class="card-back"></div>
             </div>
         `;
 
-        button.addEventListener("click", () => flipCard(button));
+        /*
+         * Use textContent for the card symbol instead
+         * of injecting dynamic text through HTML.
+         */
+        button.querySelector(".card-back").textContent =
+            card.symbol;
+
+        button.addEventListener("click", () => {
+            flipCard(button);
+        });
 
         grid.appendChild(button);
     });
 }
+
+
+/* =====================================================
+   TIMER
+===================================================== */
 
 function startTimer() {
     if (gameStarted) return;
@@ -839,21 +1076,22 @@ function startTimer() {
     timerInterval = setInterval(() => {
         elapsedSeconds++;
 
-        $("timer").textContent = formatTime(elapsedSeconds);
+        $("timer").textContent =
+            formatTime(elapsedSeconds);
+
     }, 1000);
 }
 
-function formatTime(seconds) {
-    const minutes = Math.floor(seconds / 60);
-    const remaining = seconds % 60;
 
-    return `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
-}
+/* =====================================================
+   CARD FLIPPING
+===================================================== */
 
 function flipCard(button) {
     if (
         locked ||
         gameFinishing ||
+        activeAttemptId === null ||
         button.classList.contains("flipped") ||
         button.classList.contains("matched")
     ) {
@@ -861,7 +1099,11 @@ function flipCard(button) {
     }
 
     button.classList.add("flipped");
-    button.setAttribute("aria-label", "Revealed memory card");
+
+    button.setAttribute(
+        "aria-label",
+        "Revealed memory card"
+    );
 
     if (!firstCard) {
         firstCard = button;
@@ -883,6 +1125,11 @@ function flipCard(button) {
     updateStats();
 }
 
+
+/* =====================================================
+   MATCH HANDLING
+===================================================== */
+
 function handleMatch() {
     firstCard.classList.add("matched");
     secondCard.classList.add("matched");
@@ -900,9 +1147,19 @@ function handleMatch() {
 
     if (matches === levelSettings[selectedLevel]) {
         gameFinishing = true;
-        setTimeout(endGame, 500);
+
+        clearInterval(timerInterval);
+
+        setTimeout(() => {
+            endGame();
+        }, 500);
     }
 }
+
+
+/* =====================================================
+   MISMATCH HANDLING
+===================================================== */
 
 function handleMismatch() {
     locked = true;
@@ -913,24 +1170,38 @@ function handleMismatch() {
         firstCard.classList.remove("flipped");
         secondCard.classList.remove("flipped");
 
-        firstCard.setAttribute("aria-label", "Hidden memory card");
-        secondCard.setAttribute("aria-label", "Hidden memory card");
+        firstCard.setAttribute(
+            "aria-label",
+            "Hidden memory card"
+        );
+
+        secondCard.setAttribute(
+            "aria-label",
+            "Hidden memory card"
+        );
 
         firstCard = null;
         secondCard = null;
+
         locked = false;
+
     }, 850);
 }
 
-function updateStats() {
-    $("score").textContent = score;
-    $("matches").textContent = matches;
-    $("attempts").textContent = attempts;
-}
+
+/* =====================================================
+   SAVE GAME ATTEMPT
+===================================================== */
 
 async function finishAttempt(status) {
-    if (activeAttemptId === null || attemptFinishing) {
+    if (activeAttemptId === null) {
         return null;
+    }
+
+    if (attemptFinishing) {
+        throw new Error(
+            "Another game result is currently being saved."
+        );
     }
 
     attemptFinishing = true;
@@ -948,6 +1219,10 @@ async function finishAttempt(status) {
             }
         );
 
+        /*
+         * Only clear the ID belonging to the request
+         * that was successfully completed.
+         */
         if (activeAttemptId === attemptId) {
             activeAttemptId = null;
         }
@@ -959,15 +1234,20 @@ async function finishAttempt(status) {
     }
 }
 
+
+/* =====================================================
+   GAME COMPLETION
+===================================================== */
+
 async function endGame() {
-    if (activeAttemptId === null || !gameFinishing) return;
+    if (
+        activeAttemptId === null ||
+        !gameFinishing
+    ) {
+        return;
+    }
 
     clearInterval(timerInterval);
-
-    const totalPairs = levelSettings[selectedLevel];
-    const accuracy = attempts
-        ? Math.round((matches / attempts) * 100)
-        : 0;
 
     try {
         const result = await finishAttempt("completed");
@@ -978,67 +1258,115 @@ async function endGame() {
         $("resultScore").textContent = result.score;
         $("resultMatches").textContent = matches;
         $("resultAttempts").textContent = attempts;
-        $("resultTime").textContent = formatTime(
-            result.duration_seconds
-        );
+
+        $("resultTime").textContent =
+            formatTime(result.duration_seconds);
+
+        const totalPairs = levelSettings[selectedLevel];
+
+        const accuracy = attempts
+            ? Math.round((matches / attempts) * 100)
+            : 0;
 
         $("resultEmoji").textContent =
             accuracy >= 80 ? "🏆🌟🎉" : "👏⭐";
 
         $("resultTitle").textContent =
-            accuracy >= 80 ? "Memory Master!" : "Well Done!";
+            accuracy >= 80
+                ? "Memory Master!"
+                : "Well Done!";
 
         $("resultMessage").textContent =
             `You found all ${totalPairs} matching pairs with ${accuracy}% matching efficiency!`;
 
-    } catch (error) {
-        console.error("Could not save completed attempt:", error);
+        $("resultPanel").scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
 
-        alert(
-            "Your game is complete, but the result could not be saved. Please check your connection and try again."
-        );
+    } catch (error) {
+        console.error("Game completion error:", error);
 
         gameFinishing = false;
+
+        showError(
+            "Your game is complete, but we could not save your result. Please check your connection and try again."
+        );
+
+        /*
+         * Keep the completed board visible.
+         * The user can retry saving or restart.
+         */
+        $("gameArea").style.display = "block";
     }
 }
 
+
+/* =====================================================
+   RESTART GAME
+===================================================== */
+
 async function restartGame() {
+    if (startInProgress || quitInProgress) return;
+
     await startGame();
 }
 
+
+/* =====================================================
+   EXIT GAME
+===================================================== */
+
 async function quitGame() {
+    if (quitInProgress || startInProgress) return;
+
+    quitInProgress = true;
+
     clearInterval(timerInterval);
 
-    if (activeAttemptId !== null) {
-        try {
+    try {
+        if (activeAttemptId !== null) {
             await finishAttempt("abandoned");
-        } catch (error) {
-            console.error("Could not save abandoned attempt:", error);
-
-            alert(
-                "We could not record that you exited the game. Please check your connection and try again."
-            );
-
-            return;
         }
+
+        stopGameDisplay();
+
+        $("gameSetup").style.display = "block";
+        $("gameArea").style.display = "none";
+        $("resultPanel").style.display = "none";
+
+        clearError();
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+
+    } catch (error) {
+        console.error("Could not exit game:", error);
+
+        showError(
+            "We could not record your exit. Check your connection and try again."
+        );
+
+        if (gameStarted && !gameFinishing) {
+            startTimer();
+        }
+
+    } finally {
+        quitInProgress = false;
     }
-
-    stopGameDisplay();
-
-    $("gameSetup").style.display = "block";
-    $("gameArea").style.display = "none";
-    $("resultPanel").style.display = "none";
-
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
 }
+
+
+/* =====================================================
+   STOP GAME DISPLAY
+===================================================== */
 
 function stopGameDisplay() {
-    deck = [];
     resetGameState();
+
+    $("cardsGrid").innerHTML = "";
 }
 </script>
-
 {% endblock %}
