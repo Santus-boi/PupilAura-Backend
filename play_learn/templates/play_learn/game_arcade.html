@@ -6,15 +6,16 @@
 {% block extra_css %}
 <style>
     .arcade-page {
-        padding-bottom: 50px;
+        padding-bottom: 55px;
+        background: var(--pl-page-bg, #faf9ff);
     }
 
     .arcade-hero {
         position: relative;
         overflow: hidden;
-        padding: 65px 25px;
-        color: white;
-        background: linear-gradient(120deg, #38218e, #7048e8 65%, #9b78ff);
+        padding: 65px 20px 58px;
+        color: #fff;
+        background: linear-gradient(120deg, #302078, #7048e8 65%, #9b78ff);
     }
 
     .arcade-hero::before,
@@ -23,20 +24,21 @@
         position: absolute;
         border-radius: 50%;
         background: rgba(255,255,255,.08);
+        pointer-events: none;
     }
 
     .arcade-hero::before {
-        width: 260px;
-        height: 260px;
-        top: -120px;
-        right: 8%;
+        width: 280px;
+        height: 280px;
+        top: -135px;
+        right: 7%;
     }
 
     .arcade-hero::after {
-        width: 180px;
-        height: 180px;
-        bottom: -110px;
-        left: 10%;
+        width: 190px;
+        height: 190px;
+        bottom: -125px;
+        left: 8%;
     }
 
     .arcade-hero-content {
@@ -50,8 +52,8 @@
     .arcade-label {
         display: inline-flex;
         align-items: center;
-        gap: 7px;
-        padding: 8px 14px;
+        gap: 8px;
+        padding: 8px 15px;
         border: 1px solid rgba(255,255,255,.25);
         border-radius: 30px;
         background: rgba(255,255,255,.12);
@@ -63,8 +65,9 @@
 
     .arcade-hero h1 {
         margin: 20px 0 12px;
-        font-size: clamp(32px, 5vw, 51px);
+        font-size: clamp(32px, 5vw, 52px);
         font-weight: 900;
+        letter-spacing: -1.5px;
     }
 
     .arcade-hero p {
@@ -81,7 +84,7 @@
         margin: 28px auto 0;
         padding: 6px;
         border-radius: 15px;
-        background: white;
+        background: #fff;
         box-shadow: 0 12px 35px rgba(0,0,0,.15);
     }
 
@@ -92,6 +95,7 @@
         border: none;
         outline: none;
         color: #303047;
+        background: transparent;
         font-size: 13px;
     }
 
@@ -99,15 +103,21 @@
         padding: 11px 19px;
         border: none;
         border-radius: 10px;
-        color: white;
+        color: #fff;
         background: #7048e8;
         font-size: 12px;
         font-weight: 800;
+        transition: .2s;
+    }
+
+    .arcade-search button:hover {
+        background: #5935ca;
     }
 
     .arcade-stats {
         display: flex;
         justify-content: center;
+        flex-wrap: wrap;
         gap: 35px;
         margin-top: 28px;
     }
@@ -137,23 +147,27 @@
 
     .arcade-heading h2 {
         margin: 0;
-        color: #20213a;
+        color: var(--pl-heading, #20213a);
         font-size: 23px;
         font-weight: 900;
     }
 
     .arcade-heading p {
         margin: 6px 0 0;
-        color: #777b91;
+        color: var(--pl-muted, #777b91);
         font-size: 12px;
     }
 
+    /* Category filters */
+
     .arcade-categories {
         display: flex;
+        align-items: center;
         gap: 10px;
-        padding-bottom: 5px;
+        padding-bottom: 7px;
         overflow-x: auto;
         scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
     }
 
     .arcade-categories::-webkit-scrollbar {
@@ -166,21 +180,28 @@
         align-items: center;
         gap: 8px;
         padding: 11px 16px;
-        border: 1px solid #eceaf5;
+        border: 1px solid var(--pl-border, #eceaf5);
         border-radius: 12px;
-        color: #55566b;
-        background: white;
+        color: var(--pl-text, #55566b);
+        background: var(--pl-card, #fff);
         font-size: 12px;
         font-weight: 800;
+        text-decoration: none;
         transition: .2s;
     }
 
     .arcade-category:hover,
     .arcade-category.active {
-        color: white;
+        color: #fff;
         border-color: #7048e8;
         background: #7048e8;
     }
+
+    .arcade-category i {
+        font-size: 15px;
+    }
+
+    /* Game collection */
 
     .arcade-grid {
         display: grid;
@@ -189,10 +210,11 @@
     }
 
     .arcade-card {
+        min-width: 0;
         overflow: hidden;
-        border: 1px solid #eceaf5;
+        border: 1px solid var(--pl-border, #eceaf5);
         border-radius: 18px;
-        background: white;
+        background: var(--pl-card, #fff);
         transition: .25s ease;
     }
 
@@ -203,19 +225,32 @@
     }
 
     .arcade-art {
-        min-height: 145px;
+        position: relative;
+        min-height: 155px;
         display: flex;
         align-items: center;
         justify-content: center;
+        overflow: hidden;
         background: var(--game-bg, #eee9ff);
     }
 
-    .arcade-art span {
+    .arcade-art img {
+        width: 100%;
+        height: 175px;
+        object-fit: cover;
+        transition: .35s;
+    }
+
+    .arcade-card:hover .arcade-art img {
+        transform: scale(1.06);
+    }
+
+    .arcade-art-emoji {
         font-size: 65px;
         transition: .25s;
     }
 
-    .arcade-card:hover .arcade-art span {
+    .arcade-card:hover .arcade-art-emoji {
         transform: scale(1.15) rotate(-5deg);
     }
 
@@ -225,7 +260,7 @@
 
     .arcade-card-body h3 {
         margin: 0 0 8px;
-        color: #20213a;
+        color: var(--pl-heading, #20213a);
         font-size: 15px;
         font-weight: 900;
     }
@@ -233,7 +268,7 @@
     .arcade-card-body p {
         min-height: 40px;
         margin: 0 0 14px;
-        color: #777b91;
+        color: var(--pl-muted, #777b91);
         font-size: 11px;
         line-height: 1.7;
     }
@@ -248,10 +283,14 @@
     .arcade-meta span {
         padding: 6px 9px;
         border-radius: 7px;
-        color: #66647b;
-        background: #f6f5fa;
+        color: var(--pl-muted, #66647b);
+        background: var(--pl-soft, #f6f5fa);
         font-size: 10px;
         font-weight: 700;
+    }
+
+    .arcade-meta i {
+        margin-right: 3px;
     }
 
     .arcade-play {
@@ -261,16 +300,18 @@
         gap: 8px;
         width: 100%;
         padding: 11px;
+        border: none;
         border-radius: 10px;
-        color: white;
+        color: #fff;
         background: #7048e8;
         font-size: 12px;
         font-weight: 800;
+        text-decoration: none;
         transition: .2s;
     }
 
     .arcade-play:hover {
-        color: white;
+        color: #fff;
         background: #5935ca;
     }
 
@@ -282,47 +323,63 @@
 
     .arcade-empty {
         padding: 55px 20px;
-        border: 1px dashed #dcd8e9;
+        border: 1px dashed var(--pl-border, #dcd8e9);
         border-radius: 18px;
         text-align: center;
-        background: #faf9ff;
+        background: var(--pl-card, #fff);
     }
 
-    .arcade-empty i {
+    .arcade-empty > i {
         color: #7048e8;
         font-size: 45px;
     }
 
     .arcade-empty h3 {
         margin-top: 15px;
-        color: #20213a;
+        color: var(--pl-heading, #20213a);
         font-size: 19px;
         font-weight: 900;
     }
 
     .arcade-empty p {
-        color: #777b91;
+        color: var(--pl-muted, #777b91);
         font-size: 12px;
     }
 
     .arcade-reset {
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
         margin-top: 8px;
         padding: 10px 16px;
         border-radius: 10px;
-        color: white;
+        color: #fff;
         background: #7048e8;
         font-size: 12px;
         font-weight: 800;
+        text-decoration: none;
     }
 
-    @media(max-width: 991px) {
+    .arcade-reset:hover {
+        color: #fff;
+        background: #5935ca;
+    }
+
+    @media(max-width: 1100px) {
         .arcade-grid {
             grid-template-columns: repeat(3, minmax(0, 1fr));
         }
     }
 
     @media(max-width: 767px) {
+        .arcade-hero {
+            padding: 48px 18px;
+        }
+
+        .arcade-stats {
+            gap: 22px;
+        }
+
         .arcade-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 13px;
@@ -332,7 +389,11 @@
             min-height: 120px;
         }
 
-        .arcade-art span {
+        .arcade-art img {
+            height: 140px;
+        }
+
+        .arcade-art-emoji {
             font-size: 52px;
         }
 
@@ -340,12 +401,16 @@
             padding: 13px;
         }
 
+        .arcade-card-body h3 {
+            font-size: 13px;
+        }
+
         .arcade-heading h2 {
             font-size: 19px;
         }
 
-        .arcade-hero {
-            padding: 48px 18px;
+        .arcade-meta span {
+            font-size: 9px;
         }
     }
 
@@ -356,6 +421,10 @@
 
         .arcade-art {
             min-height: 155px;
+        }
+
+        .arcade-art img {
+            height: 180px;
         }
     }
 </style>
@@ -384,7 +453,9 @@
                 adventures and simulations. Choose a game and start playing.
             </p>
 
-            <form method="GET" class="arcade-search">
+            <form method="GET"
+                  action="{% url 'play_learn:game_arcade' %}"
+                  class="arcade-search">
 
                 <input
                     type="search"
@@ -395,7 +466,11 @@
                 >
 
                 {% if selected_category != "all" %}
-                    <input type="hidden" name="category" value="{{ selected_category }}">
+                    <input
+                        type="hidden"
+                        name="category"
+                        value="{{ selected_category }}"
+                    >
                 {% endif %}
 
                 <button type="submit">
@@ -418,7 +493,7 @@
                 </div>
 
                 <div class="arcade-stat">
-                    <strong>5</strong>
+                    <strong>{{ categories|length }}</strong>
                     <span>Game Categories</span>
                 </div>
 
@@ -431,7 +506,7 @@
 
     <div class="container">
 
-        <!-- CATEGORIES -->
+        <!-- CATEGORY FILTERS -->
 
         <section class="arcade-section">
 
@@ -444,14 +519,33 @@
 
             <div class="arcade-categories">
 
-                {% for category in categories %}
+                <a
+                    href="{% url 'play_learn:game_arcade' %}{% if search_query %}?q={{ search_query|urlencode }}{% endif %}"
+                    class="arcade-category {% if selected_category == 'all' %}active{% endif %}"
+                >
+                    <i class="bi bi-grid-fill"></i>
+                    All Games
+                </a>
+
+                {% for category_value, category_label in categories %}
 
                     <a
-                        href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}category={{ category.slug }}"
-                        class="arcade-category {% if selected_category == category.slug %}active{% endif %}"
+                        href="{% url 'play_learn:game_arcade' %}?category={{ category_value|urlencode }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+                        class="arcade-category {% if selected_category == category_value %}active{% endif %}"
                     >
-                        <i class="bi {{ category.icon }}"></i>
-                        {{ category.name }}
+                        {% if category_value == "arcade" %}
+                            <i class="bi bi-controller"></i>
+                        {% elif category_value == "learn" %}
+                            <i class="bi bi-lightbulb"></i>
+                        {% elif category_value == "speaking" %}
+                            <i class="bi bi-mic"></i>
+                        {% elif category_value == "cartoon" %}
+                            <i class="bi bi-film"></i>
+                        {% else %}
+                            <i class="bi bi-grid"></i>
+                        {% endif %}
+
+                        {{ category_label }}
                     </a>
 
                 {% endfor %}
@@ -477,7 +571,9 @@
                     </h2>
 
                     <p>
-                        {{ games|length }} game{{ games|length|pluralize }} available in this selection.
+                        {{ games|length }}
+                        game{{ games|length|pluralize }}
+                        available in this selection.
                     </p>
                 </div>
 
@@ -494,9 +590,21 @@
 
                             <div
                                 class="arcade-art"
-                                style="--game-bg: {{ game.art_background }};"
+                                style="--game-bg: {{ game.art_background|default:'#eee9ff' }};"
                             >
-                                <span>{{ game.display_icon }}</span>
+
+                                {% if game.thumbnail %}
+                                    <img
+                                        src="{{ game.thumbnail.url }}"
+                                        alt="{{ game.name }}"
+                                        loading="lazy"
+                                    >
+                                {% else %}
+                                    <span class="arcade-art-emoji">
+                                        {{ game.display_icon|default:"🎮" }}
+                                    </span>
+                                {% endif %}
+
                             </div>
 
                             <div class="arcade-card-body">
@@ -509,16 +617,21 @@
 
                                 <div class="arcade-meta">
 
+                                    <span>
+                                        <i class="bi bi-grid"></i>
+                                        {{ game.get_category_display }}
+                                    </span>
+
                                     {% if game.get_difficulty_display %}
                                         <span>
-                                            <i class="bi bi-speedometer2 me-1"></i>
+                                            <i class="bi bi-speedometer2"></i>
                                             {{ game.get_difficulty_display }}
                                         </span>
                                     {% endif %}
 
                                     {% if game.min_age != None and game.max_age != None %}
                                         <span>
-                                            <i class="bi bi-people me-1"></i>
+                                            <i class="bi bi-people"></i>
                                             Ages {{ game.min_age }}–{{ game.max_age }}
                                         </span>
                                     {% endif %}
@@ -528,6 +641,7 @@
                                 {% if game.play_url %}
 
                                     <a href="{{ game.play_url }}" class="arcade-play">
+                                        <i class="bi bi-play-fill"></i>
                                         Play Game
                                         <i class="bi bi-arrow-right"></i>
                                     </a>
@@ -559,10 +673,14 @@
 
                     <p>
                         No published games match your search or selected category.
-                        Try another search.
+                        Try another search or browse all games.
                     </p>
 
-                    <a href="{% url 'play_learn:game_arcade' %}" class="arcade-reset">
+                    <a
+                        href="{% url 'play_learn:game_arcade' %}"
+                        class="arcade-reset"
+                    >
+                        <i class="bi bi-arrow-counterclockwise"></i>
                         View All Games
                     </a>
 
