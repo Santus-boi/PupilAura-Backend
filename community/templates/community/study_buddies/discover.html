@@ -11,10 +11,6 @@ Community
 
 {% block extra_css %}
 <style>
-/* =========================================
-   PUPILAURA - FIND STUDY BUDDIES
-========================================= */
-
 .sb-page {
     --sb-primary: #2563eb;
     --sb-primary-dark: #1d4ed8;
@@ -34,8 +30,6 @@ Community
 .sb-page * {
     box-sizing: border-box;
 }
-
-/* HERO */
 
 .sb-hero {
     position: relative;
@@ -140,8 +134,6 @@ Community
     color: #1d4ed8;
 }
 
-/* STUDY BUDDY NAVIGATION */
-
 .sb-nav {
     display: flex;
     gap: 7px;
@@ -181,8 +173,6 @@ Community
     color: #fff;
     box-shadow: 0 4px 12px rgba(37,99,235,.15);
 }
-
-/* SEARCH PANEL */
 
 .sb-filter {
     padding: 23px;
@@ -282,8 +272,6 @@ Community
     color: #1d4ed8;
 }
 
-/* RESULTS HEADING */
-
 .sb-results-heading {
     display: flex;
     align-items: center;
@@ -318,8 +306,6 @@ Community
     font-weight: 800;
     white-space: nowrap;
 }
-
-/* STUDENT CARDS */
 
 .sb-card {
     position: relative;
@@ -476,8 +462,6 @@ Community
     box-shadow: 0 5px 13px rgba(37,99,235,.17);
 }
 
-/* EMPTY STATE */
-
 .sb-empty {
     padding: 55px 22px;
     border: 1px dashed #cbd5e1;
@@ -554,8 +538,6 @@ Community
     background: #eff6ff;
     color: #1d4ed8;
 }
-
-/* RESPONSIVE */
 
 @media (max-width: 767px) {
     .sb-hero {
@@ -645,9 +627,7 @@ Community
 
 <div class="sb-page">
 
-    <!-- HERO -->
     <section class="sb-hero">
-
         <div class="sb-hero-content">
             <div class="sb-eyebrow">
                 <i class="bi bi-stars"></i>
@@ -673,11 +653,8 @@ Community
                 My Study Profile
             </a>
         </div>
-
     </section>
 
-
-    <!-- STUDY BUDDY NAVIGATION -->
     <nav class="sb-nav" aria-label="Study buddy navigation">
 
         <a href="{% url 'community:dashboard' %}">
@@ -712,8 +689,6 @@ Community
 
     </nav>
 
-
-    <!-- SEARCH AND FILTER -->
     <section class="sb-filter">
 
         <div class="sb-filter-heading">
@@ -778,13 +753,9 @@ Community
             </div>
 
         </form>
-
     </section>
 
-
-    <!-- RESULTS HEADING -->
     <div class="sb-results-heading">
-
         <div>
             <h2>Discover students</h2>
             <p>Explore learners who are ready to connect and collaborate.</p>
@@ -794,11 +765,8 @@ Community
             <i class="bi bi-people-fill"></i>
             {{ profiles|length }} found
         </span>
-
     </div>
 
-
-    <!-- STUDENT RESULTS -->
     <div class="row g-3">
 
         {% for profile in profiles %}
@@ -811,30 +779,28 @@ Community
 
                     <div class="sb-card-body">
 
-                        <!-- STUDENT IDENTITY -->
                         <div class="sb-identity">
 
-                            <div class="sb-avatar">
-                                {{ profile.user.first_name|default:profile.user.username|first|upper }}
+                            <div class="sb-avatar" aria-label="Student avatar">
+                                {% firstof profile.user.first_name profile.user.username "S" as avatar_name %}
+                                {{ avatar_name|slice:":1"|upper }}
                             </div>
 
                             <div class="sb-identity-info">
 
                                 <h3 class="sb-name">
-                                    {{ profile.user.get_full_name|default:profile.user.username }}
+                                    {% firstof profile.user.get_full_name profile.user.username "Student" %}
                                 </h3>
 
                                 <span class="sb-mode">
                                     <i class="bi bi-laptop"></i>
-                                    {{ profile.get_study_mode_display }}
+                                    {{ profile.get_study_mode_display|default:"Study mode not specified" }}
                                 </span>
 
                             </div>
 
                         </div>
 
-
-                        <!-- BIO -->
                         <p class="sb-bio">
                             {% if profile.bio %}
                                 {{ profile.bio|truncatewords:25 }}
@@ -843,45 +809,40 @@ Community
                             {% endif %}
                         </p>
 
-
                         <div class="sb-divider"></div>
 
-
-                        <!-- SUBJECTS -->
                         <div class="sb-detail">
-
                             <div class="sb-section-label">
                                 <i class="bi bi-book-half"></i>
                                 Subjects
                             </div>
 
                             <p class="sb-info">
-                                {{ profile.subjects|default:"Not specified"|truncatewords:15 }}
+                                {% if profile.subjects %}
+                                    {{ profile.subjects|truncatewords:15 }}
+                                {% else %}
+                                    Not specified
+                                {% endif %}
                             </p>
-
                         </div>
 
-
-                        <!-- INTERESTS -->
                         <div class="sb-detail">
-
                             <div class="sb-section-label">
                                 <i class="bi bi-lightbulb-fill"></i>
                                 Interests
                             </div>
 
                             <p class="sb-info">
-                                {{ profile.interests|default:"Not specified"|truncatewords:15 }}
+                                {% if profile.interests %}
+                                    {{ profile.interests|truncatewords:15 }}
+                                {% else %}
+                                    Not specified
+                                {% endif %}
                             </p>
-
                         </div>
 
-
-                        <!-- AVAILABILITY -->
                         {% if profile.availability %}
-
                             <div class="sb-detail">
-
                                 <div class="sb-section-label">
                                     <i class="bi bi-clock-fill"></i>
                                     Availability
@@ -890,16 +851,11 @@ Community
                                 <p class="sb-info">
                                     {{ profile.availability }}
                                 </p>
-
                             </div>
-
                         {% endif %}
-
 
                         <div class="sb-divider"></div>
 
-
-                        <!-- SEND REQUEST -->
                         <div class="sb-card-footer">
 
                             <form method="POST"
@@ -924,9 +880,7 @@ Community
 
         {% empty %}
 
-            <!-- EMPTY STATE -->
             <div class="col-12">
-
                 <section class="sb-empty">
 
                     <div class="sb-empty-icon">
@@ -959,7 +913,6 @@ Community
                     </div>
 
                 </section>
-
             </div>
 
         {% endfor %}
