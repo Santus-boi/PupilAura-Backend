@@ -1,15 +1,19 @@
 
+import hashlib
 import json
+import secrets
 
-from django.db.models import Q
-from django.urls import reverse, NoReverseMatch
-from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import Q
 from django.http import JsonResponse
+from django.shortcuts import render, get_object_or_404, redirect
+from django.urls import reverse, NoReverseMatch
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_POST
 
 from .models import (
     Story,
@@ -122,8 +126,8 @@ def prepare_play_games(games):
     - display_icon
     - art_background
 
-    Used by both the Play & Learn homepage
-    and the Game Arcade.
+    Used by the Play & Learn homepage
+    and Game Arcade.
     """
 
     prepared_games = []
@@ -206,25 +210,37 @@ def home(request):
     play_categories = [
         {
             "name": "Arcade Games",
-            "description": "Play exciting games, beat challenges and unlock achievements.",
+            "description": (
+                "Play exciting games, beat challenges "
+                "and unlock achievements."
+            ),
             "icon": "bi-controller",
             "theme": "arcade",
         },
         {
             "name": "Learn & Play",
-            "description": "Turn mathematics, spelling, science and other subjects into games.",
+            "description": (
+                "Turn mathematics, spelling, science and "
+                "other subjects into games."
+            ),
             "icon": "bi-mortarboard-fill",
             "theme": "learn",
         },
         {
             "name": "Speaking Lab",
-            "description": "Listen to words and practise pronunciation and speaking.",
+            "description": (
+                "Listen to words and practise pronunciation "
+                "and speaking."
+            ),
             "icon": "bi-mic-fill",
             "theme": "speaking",
         },
         {
             "name": "Cartoon World",
-            "description": "Discover animated stories, characters and interactive adventures.",
+            "description": (
+                "Discover animated stories, characters "
+                "and interactive adventures."
+            ),
             "icon": "bi-film",
             "theme": "cartoon",
         },
@@ -269,16 +285,17 @@ def game_arcade(request):
     ).order_by("order", "name")
 
     search_query = request.GET.get("q", "").strip()
-    selected_category = request.GET.get("category", "").strip()
+    selected_category = request.GET.get(
+        "category",
+        "",
+    ).strip()
 
-    # Keyword search
     if search_query:
         games = games.filter(
             Q(name__icontains=search_query)
             | Q(description__icontains=search_query)
         )
 
-    # Validate category against the actual model choices
     valid_categories = [
         value
         for value, label in PlayGame.Category.choices
@@ -291,7 +308,6 @@ def game_arcade(request):
     else:
         selected_category = ""
 
-    # Prepare URLs and presentation information
     games = prepare_play_games(games)
 
     context = {
@@ -308,10 +324,13 @@ def game_arcade(request):
         context,
     )
 
+
+# =========================================================
+# ALPHABET ADVENTURE
+# =========================================================
+
 def alphabet_adventure(request):
-    """
-    Alphabet Adventure game page.
-    """
+    """Alphabet Adventure game page."""
 
     letters = [
         {"letter": "A", "word": "Apple", "emoji": "🍎"},
@@ -342,20 +361,19 @@ def alphabet_adventure(request):
         {"letter": "Z", "word": "Zebra", "emoji": "🦓"},
     ]
 
-    context = {
-        "letters": letters,
-    }
-
     return render(
         request,
         "play_learn/alphabet_adventure.html",
-        context,
+        {"letters": letters},
     )
 
+
+# =========================================================
+# MATH CHALLENGE
+# =========================================================
+
 def math_challenge(request):
-    """
-    Math Challenge game for children aged 6–8.
-    """
+    """Math Challenge game for children aged 6–8."""
 
     difficulty_levels = [
         {
@@ -377,7 +395,9 @@ def math_challenge(request):
         {
             "value": "hard",
             "name": "Hard",
-            "description": "Multiplication, division and tougher calculations.",
+            "description": (
+                "Multiplication, division and tougher calculations."
+            ),
             "icon": "🏆",
             "time_limit": 60,
             "question_count": 10,
@@ -407,21 +427,22 @@ def math_challenge(request):
         },
     ]
 
-    context = {
-        "difficulty_levels": difficulty_levels,
-        "operations": operations,
-    }
-
     return render(
         request,
         "play_learn/math_challenge.html",
-        context,
+        {
+            "difficulty_levels": difficulty_levels,
+            "operations": operations,
+        },
     )
 
+
+# =========================================================
+# WORD BUILDER
+# =========================================================
+
 def word_builder(request):
-    """
-    Word Builder spelling game for children aged 6–8.
-    """
+    """Word Builder spelling game for children aged 6–8."""
 
     words = [
         {
@@ -501,15 +522,16 @@ def word_builder(request):
     return render(
         request,
         "play_learn/word_builder.html",
-        {
-            "words": words,
-        },
+        {"words": words},
     )
 
+
+# =========================================================
+# PRONUNCIATION LAB
+# =========================================================
+
 def pronunciation_lab(request):
-    """
-    Pronunciation Lab for listening and speaking practice.
-    """
+    """Pronunciation Lab for listening and speaking practice."""
 
     pronunciation_words = [
         {
@@ -574,17 +596,20 @@ def pronunciation_lab(request):
         },
     ]
 
-    context = {
-        "pronunciation_words": pronunciation_words,
-    }
-
     return render(
         request,
         "play_learn/pronunciation_lab.html",
-        context,
+        {"pronunciation_words": pronunciation_words},
     )
 
+
+# =========================================================
+# CARTOON ADVENTURE
+# =========================================================
+
 def cartoon_adventure(request):
+    """Interactive cartoon adventure story."""
+
     story = {
         "title": "The Lost Star Crystal",
         "subtitle": "Help Kiko save the magical forest!",
@@ -598,9 +623,9 @@ def cartoon_adventure(request):
                 "emoji": "🦊",
                 "location": "🌳 The Enchanted Forest",
                 "text": (
-                    "Hello, brave explorer! I'm Kiko. The magical Star Crystal "
-                    "has disappeared, and the forest is losing its light. "
-                    "Will you help me find it?"
+                    "Hello, brave explorer! I'm Kiko. The magical Star "
+                    "Crystal has disappeared, and the forest is losing "
+                    "its light. Will you help me find it?"
                 ),
                 "choices": [
                     {
@@ -621,8 +646,9 @@ def cartoon_adventure(request):
                 "emoji": "🦊",
                 "location": "🌿 The Forest Path",
                 "text": (
-                    "We have reached a fork in the road. A wooden sign says "
-                    "the crystal is hidden beyond the river. Which path should we take?"
+                    "We have reached a fork in the road. A wooden sign "
+                    "says the crystal is hidden beyond the river. "
+                    "Which path should we take?"
                 ),
                 "choices": [
                     {
@@ -696,8 +722,8 @@ def cartoon_adventure(request):
                 "location": "💎 The Crystal Cave",
                 "text": (
                     "Amazing! We crossed the river and found the cave. "
-                    "The Star Crystal is right here, but it is protected by "
-                    "one final challenge."
+                    "The Star Crystal is right here, but it is protected "
+                    "by one final challenge."
                 ),
                 "question": "Which planet is known as the Red Planet?",
                 "answers": ["Earth", "Mars", "Jupiter"],
@@ -712,8 +738,9 @@ def cartoon_adventure(request):
                 "location": "🌟 The Magical Forest",
                 "ending": True,
                 "text": (
-                    "WE DID IT! The Star Crystal is back! The forest is shining "
-                    "again. You were brave, clever and helpful. Thank you, explorer!"
+                    "WE DID IT! The Star Crystal is back! The forest is "
+                    "shining again. You were brave, clever and helpful. "
+                    "Thank you, explorer!"
                 ),
             },
         ],
@@ -726,10 +753,13 @@ def cartoon_adventure(request):
     )
 
 
+# =========================================================
+# LEGACY CARTOON STORY DATA
+# =========================================================
+
 def _get_legacy_cartoon_story_data():
     """
     Shared data source for the built-in Cartoon Stories collection.
-    Used by both the cartoon reader and the main story library.
     """
 
     stories = [
@@ -747,49 +777,76 @@ def _get_legacy_cartoon_story_data():
                 {
                     "character": "Narrator",
                     "emoji": "📖",
-                    "text": "Once upon a time, in a beautiful green forest, lived a mighty lion. He was strong, proud and loved sleeping under the big trees."
+                    "text": (
+                        "Once upon a time, in a beautiful green forest, "
+                        "lived a mighty lion. He was strong, proud and "
+                        "loved sleeping under the big trees."
+                    ),
                 },
                 {
                     "character": "Little Mouse",
                     "emoji": "🐭",
-                    "text": "One sunny afternoon, a little mouse ran across the sleeping lion's nose. The lion suddenly woke up!"
+                    "text": (
+                        "One sunny afternoon, a little mouse ran across "
+                        "the sleeping lion's nose. The lion suddenly woke up!"
+                    ),
                 },
                 {
                     "character": "Lion",
                     "emoji": "🦁",
-                    "text": "ROAR! Who disturbed my sleep? You tiny mouse! Why should I not eat you?"
+                    "text": (
+                        "ROAR! Who disturbed my sleep? You tiny mouse! "
+                        "Why should I not eat you?"
+                    ),
                 },
                 {
                     "character": "Little Mouse",
                     "emoji": "🐭",
-                    "text": "Please let me go, mighty lion. One day, I may be able to help you!"
+                    "text": (
+                        "Please let me go, mighty lion. One day, "
+                        "I may be able to help you!"
+                    ),
                 },
                 {
                     "character": "Narrator",
                     "emoji": "📖",
-                    "text": "The lion laughed, but he decided to let the little mouse go. A few days later, the lion got trapped in a hunter's net."
+                    "text": (
+                        "The lion laughed, but he decided to let the "
+                        "little mouse go. A few days later, the lion "
+                        "got trapped in a hunter's net."
+                    ),
                 },
                 {
                     "character": "Lion",
                     "emoji": "🦁",
-                    "text": "HELP! Somebody please help me! I cannot escape this net!"
+                    "text": (
+                        "HELP! Somebody please help me! "
+                        "I cannot escape this net!"
+                    ),
                 },
                 {
                     "character": "Little Mouse",
                     "emoji": "🐭",
-                    "text": "Don't worry, my friend! I will help you. I have sharp little teeth!"
+                    "text": (
+                        "Don't worry, my friend! I will help you. "
+                        "I have sharp little teeth!"
+                    ),
                 },
                 {
                     "character": "Narrator",
                     "emoji": "📖",
-                    "text": "The mouse quickly chewed through the ropes. The lion was free! He thanked the little mouse, and they became the best of friends."
+                    "text": (
+                        "The mouse quickly chewed through the ropes. "
+                        "The lion was free! He thanked the little mouse, "
+                        "and they became the best of friends."
+                    ),
                 },
             ],
             "question": "What lesson does this story teach us?",
             "answers": [
                 "Kindness matters",
                 "Only strong people can help",
-                "Never make friends"
+                "Never make friends",
             ],
             "correct_answer": "Kindness matters",
         },
@@ -799,7 +856,9 @@ def _get_legacy_cartoon_story_data():
             "category": "Honesty",
             "emoji": "👦",
             "cover": "👦💰",
-            "description": "A young boy discovers why telling the truth matters.",
+            "description": (
+                "A young boy discovers why telling the truth matters."
+            ),
             "age": "4–10",
             "duration": "4 min",
             "lesson": "Always tell the truth",
@@ -807,39 +866,62 @@ def _get_legacy_cartoon_story_data():
                 {
                     "character": "Narrator",
                     "emoji": "📖",
-                    "text": "There once lived a boy named Daniel. He loved playing football with his friends after school."
+                    "text": (
+                        "There once lived a boy named Daniel. "
+                        "He loved playing football with his friends "
+                        "after school."
+                    ),
                 },
                 {
                     "character": "Daniel",
                     "emoji": "👦",
-                    "text": "Oh no! I accidentally broke my mother's flower vase while playing indoors!"
+                    "text": (
+                        "Oh no! I accidentally broke my mother's flower "
+                        "vase while playing indoors!"
+                    ),
                 },
                 {
                     "character": "Narrator",
                     "emoji": "📖",
-                    "text": "Daniel became afraid. He wondered whether he should hide the broken vase or tell his mother the truth."
+                    "text": (
+                        "Daniel became afraid. He wondered whether he "
+                        "should hide the broken vase or tell his mother "
+                        "the truth."
+                    ),
                 },
                 {
                     "character": "Daniel",
                     "emoji": "👦",
-                    "text": "Mummy, I am sorry. I broke your vase by mistake. I should not have played football inside."
+                    "text": (
+                        "Mummy, I am sorry. I broke your vase by mistake. "
+                        "I should not have played football inside."
+                    ),
                 },
                 {
                     "character": "Mother",
                     "emoji": "👩",
-                    "text": "Thank you for telling me the truth, Daniel. I am not happy about the broken vase, but I am proud of your honesty."
+                    "text": (
+                        "Thank you for telling me the truth, Daniel. "
+                        "I am not happy about the broken vase, but "
+                        "I am proud of your honesty."
+                    ),
                 },
                 {
                     "character": "Narrator",
                     "emoji": "📖",
-                    "text": "Daniel learned that telling the truth takes courage. From that day, he always tried to be honest."
+                    "text": (
+                        "Daniel learned that telling the truth takes "
+                        "courage. From that day, he always tried to be honest."
+                    ),
                 },
             ],
-            "question": "What should Daniel do when he makes a mistake?",
+            "question": (
+                "What should Daniel do when he makes a mistake?"
+            ),
             "answers": [
                 "Tell the truth",
                 "Blame somebody else",
-                "Hide what happened"
+                "Hide what happened",
             ],
             "correct_answer": "Tell the truth",
         },
@@ -849,7 +931,9 @@ def _get_legacy_cartoon_story_data():
             "category": "Friendship",
             "emoji": "🧒",
             "cover": "🍎👧",
-            "description": "Two friends discover the happiness that comes from sharing.",
+            "description": (
+                "Two friends discover the happiness that comes from sharing."
+            ),
             "age": "3–8",
             "duration": "4 min",
             "lesson": "Sharing and generosity",
@@ -857,34 +941,50 @@ def _get_legacy_cartoon_story_data():
                 {
                     "character": "Narrator",
                     "emoji": "📖",
-                    "text": "Mia and Ben were classmates. One day, Mia brought a delicious lunch to school."
+                    "text": (
+                        "Mia and Ben were classmates. One day, "
+                        "Mia brought a delicious lunch to school."
+                    ),
                 },
                 {
                     "character": "Ben",
                     "emoji": "👦",
-                    "text": "Mia, your apple looks delicious! I forgot my lunch today."
+                    "text": (
+                        "Mia, your apple looks delicious! "
+                        "I forgot my lunch today."
+                    ),
                 },
                 {
                     "character": "Mia",
                     "emoji": "👧",
-                    "text": "You can have half of my apple, Ben. Friends should look after one another!"
+                    "text": (
+                        "You can have half of my apple, Ben. "
+                        "Friends should look after one another!"
+                    ),
                 },
                 {
                     "character": "Ben",
                     "emoji": "👦",
-                    "text": "Thank you, Mia! That is very kind of you. I will remember your kindness."
+                    "text": (
+                        "Thank you, Mia! That is very kind of you. "
+                        "I will remember your kindness."
+                    ),
                 },
                 {
                     "character": "Narrator",
                     "emoji": "📖",
-                    "text": "They shared their lunch, played together and enjoyed the rest of their day. They discovered that sharing can make everyone happy."
+                    "text": (
+                        "They shared their lunch, played together and "
+                        "enjoyed the rest of their day. They discovered "
+                        "that sharing can make everyone happy."
+                    ),
                 },
             ],
             "question": "What did Mia teach Ben?",
             "answers": [
                 "Sharing makes people happy",
                 "Food should never be shared",
-                "Friends should not help each other"
+                "Friends should not help each other",
             ],
             "correct_answer": "Sharing makes people happy",
         },
@@ -892,11 +992,15 @@ def _get_legacy_cartoon_story_data():
 
     return stories
 
+
+# =========================================================
+# DATABASE-DRIVEN CARTOON STORIES
+# =========================================================
+
 def get_cartoon_story_data():
     """
     Retrieve published cartoon stories from the database
-    and convert them into JSON-friendly dictionaries
-    for the cartoon stories frontend.
+    and convert them into JSON-friendly dictionaries.
     """
 
     cartoon_stories = (
@@ -906,14 +1010,17 @@ def get_cartoon_story_data():
             "scenes",
             "questions__answers",
         )
-        .order_by("-is_featured", "order", "-created_at")
+        .order_by(
+            "-is_featured",
+            "order",
+            "-created_at",
+        )
     )
 
     stories = []
 
     for story in cartoon_stories:
 
-        # Cover image
         cover_url = ""
 
         if story.cover:
@@ -922,11 +1029,11 @@ def get_cartoon_story_data():
             except (ValueError, AttributeError):
                 cover_url = ""
 
-        # Published scenes
         scenes = []
 
         for scene in story.scenes.all().order_by(
-            "scene_number", "id"
+            "scene_number",
+            "id",
         ):
             if not scene.is_published:
                 continue
@@ -956,24 +1063,27 @@ def get_cartoon_story_data():
                 "audio_url": audio_url,
             })
 
-        # Published questions and their answers
         questions = []
 
         for question in story.questions.all().order_by(
-            "question_number", "id"
+            "question_number",
+            "id",
         ):
             if not question.is_published:
                 continue
 
             answers = list(
-                question.answers.all()
-                .order_by("order", "id")
+                question.answers.all().order_by(
+                    "order",
+                    "id",
+                )
             )
 
             questions.append({
                 "question": question.question_text,
                 "answers": [
-                    answer.answer_text for answer in answers
+                    answer.answer_text
+                    for answer in answers
                 ],
                 "correct_answer": next(
                     (
@@ -991,7 +1101,11 @@ def get_cartoon_story_data():
             "title": story.title,
             "category": story.category,
             "emoji": story.emoji,
-            "cover": story.cover_emoji or story.emoji or "📖",
+            "cover": (
+                story.cover_emoji
+                or story.emoji
+                or "📖"
+            ),
             "cover_url": cover_url,
             "description": story.description,
             "age": f"{story.min_age}-{story.max_age} years",
@@ -1003,15 +1117,24 @@ def get_cartoon_story_data():
 
     return stories
 
+
+# =========================================================
+# CARTOON STORIES PAGE
+# =========================================================
+
 def cartoon_stories(request):
     """
     Display the database-driven Cartoon Stories collection.
-    Supports opening a selected story using the existing ?story= parameter.
+
+    Supports opening a selected story using ?story=.
     """
 
     stories = get_cartoon_story_data()
 
-    selected_story = request.GET.get("story", "").strip()
+    selected_story = request.GET.get(
+        "story",
+        "",
+    ).strip()
 
     return render(
         request,
@@ -1022,13 +1145,40 @@ def cartoon_stories(request):
         },
     )
 
+
+# =========================================================
+# MEMORY MATCH
+# =========================================================
+
 def memory_match(request):
+    """Memory Match game page."""
+
     age_groups = [
-        {"name": "Little Explorers", "min_age": 3, "max_age": 5},
-        {"name": "Young Learners", "min_age": 6, "max_age": 8},
-        {"name": "Junior Explorers", "min_age": 9, "max_age": 12},
-        {"name": "Teen Innovators", "min_age": 13, "max_age": 17},
-        {"name": "Adult Zone", "min_age": 18, "max_age": 100},
+        {
+            "name": "Little Explorers",
+            "min_age": 3,
+            "max_age": 5,
+        },
+        {
+            "name": "Young Learners",
+            "min_age": 6,
+            "max_age": 8,
+        },
+        {
+            "name": "Junior Explorers",
+            "min_age": 9,
+            "max_age": 12,
+        },
+        {
+            "name": "Teen Innovators",
+            "min_age": 13,
+            "max_age": 17,
+        },
+        {
+            "name": "Adult Zone",
+            "min_age": 18,
+            "max_age": 100,
+        },
     ]
 
     return render(
@@ -1037,84 +1187,172 @@ def memory_match(request):
         {"age_groups": age_groups},
     )
 
+
+# =========================================================
+# OTHER PLAY & LEARN GAMES
+# =========================================================
+
 def bubble_pop(request):
-    return render(request, "play_learn/bubble_pop.html")
+    return render(
+        request,
+        "play_learn/bubble_pop.html",
+    )
+
 
 def whack_a_mole(request):
-    return render(request, "play_learn/whack_a_mole.html")
+    return render(
+        request,
+        "play_learn/whack_a_mole.html",
+    )
+
 
 def number_ninja(request):
-    return render(request, "play_learn/number_ninja.html")
+    return render(
+        request,
+        "play_learn/number_ninja.html",
+    )
+
 
 def color_rush(request):
-    return render(request, "play_learn/color_rush.html")
+    return render(
+        request,
+        "play_learn/color_rush.html",
+    )
+
 
 def simon_says(request):
-    return render(request, "play_learn/simon_says.html")
+    return render(
+        request,
+        "play_learn/simon_says.html",
+    )
+
 
 def treasure_hunt(request):
-    return render(request, "play_learn/treasure_hunt.html")
+    return render(
+        request,
+        "play_learn/treasure_hunt.html",
+    )
+
 
 def maze_runner(request):
-    return render(request, "play_learn/maze_runner.html")
+    return render(
+        request,
+        "play_learn/maze_runner.html",
+    )
+
 
 def chess_master(request):
-    return render(request, "play_learn/chess_master.html")
+    return render(
+        request,
+        "play_learn/chess_master.html",
+    )
+
 
 def sudoku_challenge(request):
-    return render(request, "play_learn/sudoku_challenge.html")
+    return render(
+        request,
+        "play_learn/sudoku_challenge.html",
+    )
+
 
 def detective_case_files(request):
-    return render(request, "play_learn/detective_case_files.html")
+    return render(
+        request,
+        "play_learn/detective_case_files.html",
+    )
+
 
 def tower_defense(request):
-    return render(request, "play_learn/tower_defense.html")
+    return render(
+        request,
+        "play_learn/tower_defense.html",
+    )
+
 
 def word_master(request):
-    return render(request, "play_learn/word_master.html")
+    return render(
+        request,
+        "play_learn/word_master.html",
+    )
+
 
 def business_tycoon(request):
-    return render(request, "play_learn/business_tycoon.html")
+    return render(
+        request,
+        "play_learn/business_tycoon.html",
+    )
+
 
 def stock_market_simulator(request):
-    return render(request, "play_learn/stock_market_simulator.html")
+    return render(
+        request,
+        "play_learn/stock_market_simulator.html",
+    )
+
+
+# =========================================================
+# STORY LIBRARY
+# =========================================================
 
 def story_library(request):
     """
     Display published adult stories and published cartoon stories.
-    Adult novels and children's cartoon stories remain separate systems.
+
+    Adult novels and children's cartoon stories remain separate
+    systems.
     """
 
     stories = Story.objects.filter(
         status=Story.Status.PUBLISHED
-    ).order_by("-is_featured", "-created_at")
+    ).order_by(
+        "-is_featured",
+        "-created_at",
+    )
 
     cartoon_stories = get_cartoon_story_data()
 
-    genre = request.GET.get("genre")
-    audience = request.GET.get("audience")
+    genre = request.GET.get("genre", "").strip()
+    audience = request.GET.get("audience", "").strip()
     search_query = request.GET.get("q", "").strip()
 
-    if genre:
-        stories = stories.filter(genre=genre)
+    valid_genres = [
+        value
+        for value, label in Story.Genre.choices
+    ]
 
-    if audience:
+    valid_audiences = [
+        value
+        for value, label in Story.Audience.choices
+    ]
+
+    if genre in valid_genres:
+        stories = stories.filter(genre=genre)
+    else:
+        genre = ""
+
+    if audience in valid_audiences:
         stories = stories.filter(audience=audience)
+    else:
+        audience = ""
 
     if search_query:
         stories = stories.filter(
             title__icontains=search_query
         )
 
-        search_term = search_query.lower()
+        search_term = search_query.casefold()
 
         cartoon_stories = [
-            story for story in cartoon_stories
+            story
+            for story in cartoon_stories
             if (
-                search_term in story["title"].lower()
-                or search_term in story["description"].lower()
-                or search_term in story["category"].lower()
-                or search_term in story.get("lesson", "").lower()
+                search_term in story["title"].casefold()
+                or search_term in story["description"].casefold()
+                or search_term in story["category"].casefold()
+                or search_term in story.get(
+                    "lesson",
+                    "",
+                ).casefold()
             )
         ]
 
@@ -1123,8 +1361,8 @@ def story_library(request):
         "cartoon_stories": cartoon_stories,
         "genres": Story.Genre.choices,
         "audiences": Story.Audience.choices,
-        "selected_genre": genre or "",
-        "selected_audience": audience or "",
+        "selected_genre": genre,
+        "selected_audience": audience,
         "search_query": search_query,
         "cartoon_stories_url": "play_learn:cartoon_stories",
     }
@@ -1135,7 +1373,14 @@ def story_library(request):
         context,
     )
 
+
+# =========================================================
+# STORY DETAIL
+# =========================================================
+
 def story_detail(request, slug):
+    """Display a published story and its published chapters."""
+
     story = get_object_or_404(
         Story,
         slug=slug,
@@ -1164,7 +1409,14 @@ def story_detail(request, slug):
         },
     )
 
+
+# =========================================================
+# READ STORY CHAPTER
+# =========================================================
+
 def read_story_chapter(request, slug, chapter_number):
+    """Read a published chapter and update reading progress."""
+
     story = get_object_or_404(
         Story,
         slug=slug,
@@ -1220,9 +1472,16 @@ def read_story_chapter(request, slug, chapter_number):
         },
     )
 
+
+# =========================================================
+# TOGGLE STORY BOOKMARK
+# =========================================================
+
 @login_required
 @require_POST
 def toggle_story_bookmark(request, slug):
+    """Add or remove a story from the user's library."""
+
     story = get_object_or_404(
         Story,
         slug=slug,
@@ -1236,13 +1495,22 @@ def toggle_story_bookmark(request, slug):
 
     if bookmark:
         bookmark.delete()
-        messages.success(request, "Story removed from your library.")
+
+        messages.success(
+            request,
+            "Story removed from your library.",
+        )
+
     else:
         StoryBookmark.objects.create(
             user=request.user,
             story=story,
         )
-        messages.success(request, "Story added to your library.")
+
+        messages.success(
+            request,
+            "Story added to your library.",
+        )
 
     return redirect(
         "play_learn:story_detail",
@@ -1250,11 +1518,13 @@ def toggle_story_bookmark(request, slug):
     )
 
 
+# =========================================================
+# MY STORY LIBRARY
+# =========================================================
+
 @login_required
 def my_story_library(request):
-    """
-    Display stories bookmarked by the currently logged-in reader.
-    """
+    """Display stories bookmarked by the logged-in reader."""
 
     bookmarks = (
         StoryBookmark.objects
@@ -1262,24 +1532,35 @@ def my_story_library(request):
             user=request.user,
             story__status=Story.Status.PUBLISHED,
         )
-        .select_related("story", "chapter")
+        .select_related(
+            "story",
+            "chapter",
+        )
         .order_by("-updated_at")
     )
 
     return render(
         request,
         "play_learn/my_story_library.html",
-        {
-            "bookmarks": bookmarks,
-        },
+        {"bookmarks": bookmarks},
     )
+
+
+# =========================================================
+# MEMORY MATCH: START ATTEMPT
+# =========================================================
 
 @require_POST
 @csrf_protect
 def start_game_attempt(request):
     """
-    Create a new Memory Match attempt for an authenticated
-    player or guest.
+    Create a Memory Match attempt.
+
+    Authenticated attempts belong to the logged-in user.
+
+    Guest attempts are linked to a private token stored
+    in the visitor's Django session. Only the token hash
+    is saved in the database.
     """
 
     game = get_object_or_404(
@@ -1288,10 +1569,36 @@ def start_game_attempt(request):
         is_published=True,
     )
 
+    user = (
+        request.user
+        if request.user.is_authenticated
+        else None
+    )
+
+    extra_data = {}
+
+    if user is None:
+
+        guest_token = request.session.get(
+            "play_learn_guest_token"
+        )
+
+        if not guest_token:
+            guest_token = secrets.token_urlsafe(32)
+
+            request.session["play_learn_guest_token"] = (
+                guest_token
+            )
+
+        extra_data["guest_token_hash"] = hashlib.sha256(
+            guest_token.encode("utf-8")
+        ).hexdigest()
+
     attempt = GameAttempt.objects.create(
-        user=request.user if request.user.is_authenticated else None,
+        user=user,
         game=game,
         status=GameAttempt.Status.STARTED,
+        extra_data=extra_data,
     )
 
     return JsonResponse({
@@ -1300,141 +1607,362 @@ def start_game_attempt(request):
     })
 
 
+# =========================================================
+# MEMORY MATCH: FINISH ATTEMPT
+# =========================================================
+
 @require_POST
 @csrf_protect
 def finish_game_attempt(request, attempt_id):
     """
-    Save a completed or abandoned Memory Match attempt.
-    Scores are calculated and validated server-side.
+    Finish a Memory Match attempt.
+
+    Features:
+    - Strict JSON validation.
+    - Authenticated attempt ownership.
+    - Guest session ownership.
+    - Atomic database locking.
+    - Duplicate submission prevention.
+    - Server-calculated score.
+    - Server-calculated duration.
+    - Model validation before saving.
+
+    Security limitation:
+    Match totals are still supplied by the browser.
+    This endpoint validates their range but cannot prove
+    that the actual card matches occurred.
     """
 
+    # -----------------------------------------------------
+    # 1. Parse JSON
+    # -----------------------------------------------------
+
     try:
-        data = json.loads(request.body or "{}")
-    except (json.JSONDecodeError, UnicodeDecodeError):
+        data = json.loads(
+            request.body or "{}"
+        )
+
+    except (
+        json.JSONDecodeError,
+        UnicodeDecodeError,
+    ):
         return JsonResponse(
-            {"success": False, "error": "Invalid request data."},
+            {
+                "success": False,
+                "error": "Invalid request data.",
+            },
             status=400,
         )
 
-    attempt = get_object_or_404(
-        GameAttempt,
-        id=attempt_id,
-        game__slug="memory-match",
-    )
+    if not isinstance(data, dict):
+        return JsonResponse(
+            {
+                "success": False,
+                "error": "Invalid request format.",
+            },
+            status=400,
+        )
 
-    # Prevent one authenticated user from modifying another
-    # authenticated user's attempt.
-    if attempt.user_id:
-        if not request.user.is_authenticated or attempt.user_id != request.user.id:
-            return JsonResponse(
-                {"success": False, "error": "Permission denied."},
-                status=403,
+    # -----------------------------------------------------
+    # 2. Lock the attempt
+    # -----------------------------------------------------
+
+    with transaction.atomic():
+
+        attempt = get_object_or_404(
+            GameAttempt.objects.select_for_update(),
+            id=attempt_id,
+            game__slug="memory-match",
+        )
+
+        # -------------------------------------------------
+        # 3. Verify authenticated ownership
+        # -------------------------------------------------
+
+        if attempt.user_id:
+
+            if (
+                not request.user.is_authenticated
+                or attempt.user_id != request.user.id
+            ):
+                return JsonResponse(
+                    {
+                        "success": False,
+                        "error": "Permission denied.",
+                    },
+                    status=403,
+                )
+
+        # -------------------------------------------------
+        # 4. Verify guest ownership
+        # -------------------------------------------------
+
+        else:
+
+            guest_token = request.session.get(
+                "play_learn_guest_token"
             )
 
-    if attempt.status != GameAttempt.Status.STARTED:
-        return JsonResponse(
-            {"success": False, "error": "This attempt has already ended."},
-            status=400,
+            if not guest_token:
+                return JsonResponse(
+                    {
+                        "success": False,
+                        "error": "Guest session not found.",
+                    },
+                    status=403,
+                )
+
+            stored_hash = (
+                attempt.extra_data or {}
+            ).get("guest_token_hash")
+
+            supplied_hash = hashlib.sha256(
+                guest_token.encode("utf-8")
+            ).hexdigest()
+
+            if (
+                not stored_hash
+                or not secrets.compare_digest(
+                    stored_hash,
+                    supplied_hash,
+                )
+            ):
+                return JsonResponse(
+                    {
+                        "success": False,
+                        "error": "Permission denied.",
+                    },
+                    status=403,
+                )
+
+        # -------------------------------------------------
+        # 5. Prevent duplicate completion
+        # -------------------------------------------------
+
+        if attempt.status != GameAttempt.Status.STARTED:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "This attempt has already ended.",
+                },
+                status=400,
+            )
+
+        # -------------------------------------------------
+        # 6. Validate difficulty
+        # -------------------------------------------------
+
+        level = data.get("level")
+
+        if level not in {
+            "easy",
+            "medium",
+            "hard",
+        }:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "Invalid difficulty level.",
+                },
+                status=400,
+            )
+
+        # -------------------------------------------------
+        # 7. Validate submitted statistics
+        # -------------------------------------------------
+
+        matches_value = data.get("matches")
+        attempts_value = data.get("attempts")
+
+        if (
+            isinstance(matches_value, bool)
+            or isinstance(attempts_value, bool)
+        ):
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "Invalid game statistics.",
+                },
+                status=400,
+            )
+
+        try:
+            matches = int(matches_value)
+            attempts = int(attempts_value)
+
+        except (
+            TypeError,
+            ValueError,
+            OverflowError,
+        ):
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "Invalid game statistics.",
+                },
+                status=400,
+            )
+
+        if (
+            str(matches_value).strip() != str(matches)
+            or str(attempts_value).strip() != str(attempts)
+        ):
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "Statistics must be whole numbers.",
+                },
+                status=400,
+            )
+
+        pair_limits = {
+            "easy": 6,
+            "medium": 8,
+            "hard": 10,
+        }
+
+        total_pairs = pair_limits[level]
+
+        if not 0 <= matches <= total_pairs:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "Invalid match count.",
+                },
+                status=400,
+            )
+
+        if not matches <= attempts <= 1000:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "Invalid attempt count.",
+                },
+                status=400,
+            )
+
+        # -------------------------------------------------
+        # 8. Validate completion status
+        # -------------------------------------------------
+
+        requested_status = data.get(
+            "status",
+            "completed",
         )
 
-    level = data.get("level")
-    matches = data.get("matches")
-    attempts = data.get("attempts")
-    requested_status = data.get("status", "completed")
+        if requested_status not in {
+            "completed",
+            "abandoned",
+        }:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "Invalid completion status.",
+                },
+                status=400,
+            )
 
-    if level not in {"easy", "medium", "hard"}:
-        return JsonResponse(
-            {"success": False, "error": "Invalid difficulty level."},
-            status=400,
-        )
+        if (
+            requested_status == "completed"
+            and matches != total_pairs
+        ):
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "The game is not yet completed.",
+                },
+                status=400,
+            )
 
-    try:
-        matches = int(matches)
-        attempts = int(attempts)
-    except (TypeError, ValueError):
-        return JsonResponse(
-            {"success": False, "error": "Invalid game statistics."},
-            status=400,
-        )
+        # -------------------------------------------------
+        # 9. Calculate duration
+        # -------------------------------------------------
 
-    pair_limits = {
-        "easy": 6,
-        "medium": 8,
-        "hard": 10,
-    }
+        now = timezone.now()
 
-    total_pairs = pair_limits[level]
-
-    if matches < 0 or matches > total_pairs:
-        return JsonResponse(
-            {"success": False, "error": "Invalid match count."},
-            status=400,
-        )
-
-    if attempts < matches:
-        return JsonResponse(
-            {"success": False, "error": "Invalid attempt count."},
-            status=400,
-        )
-
-    if requested_status not in {"completed", "abandoned"}:
-        return JsonResponse(
-            {"success": False, "error": "Invalid completion status."},
-            status=400,
-        )
-
-    if requested_status == "completed" and matches != total_pairs:
-        return JsonResponse(
-            {"success": False, "error": "The game is not yet completed."},
-            status=400,
-        )
-
-    now = timezone.now()
-
-    duration = max(
-        0,
-        int((now - attempt.started_at).total_seconds()),
-    )
-
-    # Memory Match awards 20 points per matched pair and
-    # up to 60 bonus points based on completion time.
-    max_score = (total_pairs * 20) + 60
-
-    if requested_status == "completed":
-        time_bonus = max(0, 60 - duration)
-        final_score = (matches * 20) + time_bonus
-        status = GameAttempt.Status.COMPLETED
-        completed_at = now
-    else:
-        final_score = matches * 20
-        status = GameAttempt.Status.ABANDONED
-        completed_at = None
-
-    attempt.score = final_score
-    attempt.max_score = max_score
-    attempt.duration_seconds = duration
-    attempt.status = status
-    attempt.completed_at = completed_at
-    attempt.extra_data = {
-        "level": level,
-        "matches": matches,
-        "attempts": attempts,
-        "total_pairs": total_pairs,
-        "time_bonus": max(
+        duration = max(
             0,
-            60 - duration,
-        ) if requested_status == "completed" else 0,
-    }
+            int(
+                (now - attempt.started_at).total_seconds()
+            ),
+        )
 
-    attempt.save()
+        # -------------------------------------------------
+        # 10. Calculate score
+        # -------------------------------------------------
 
-    return JsonResponse({
-        "success": True,
-        "score": attempt.score,
-        "max_score": attempt.max_score,
-        "percentage": attempt.percentage,
-        "duration_seconds": attempt.duration_seconds,
-        "status": attempt.status,
-    })
+        max_score = (
+            total_pairs * 20
+        ) + 60
 
+        if requested_status == "completed":
 
+            time_bonus = max(
+                0,
+                60 - duration,
+            )
+
+            final_score = (
+                matches * 20
+            ) + time_bonus
+
+            status = GameAttempt.Status.COMPLETED
+            completed_at = now
+
+        else:
+
+            time_bonus = 0
+            final_score = matches * 20
+
+            status = GameAttempt.Status.ABANDONED
+            completed_at = None
+
+        # -------------------------------------------------
+        # 11. Preserve existing metadata and save
+        # -------------------------------------------------
+
+        previous_data = attempt.extra_data or {}
+
+        attempt.score = final_score
+        attempt.max_score = max_score
+        attempt.duration_seconds = duration
+        attempt.status = status
+        attempt.completed_at = completed_at
+
+        attempt.extra_data = {
+            **previous_data,
+            "level": level,
+            "matches": matches,
+            "attempts": attempts,
+            "total_pairs": total_pairs,
+            "time_bonus": time_bonus,
+        }
+
+        try:
+            attempt.full_clean()
+
+        except ValidationError as error:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": error.message_dict
+                    if hasattr(error, "message_dict")
+                    else error.messages,
+                },
+                status=400,
+            )
+
+        attempt.save()
+
+        # -------------------------------------------------
+        # 12. Return result
+        # -------------------------------------------------
+
+        return JsonResponse({
+            "success": True,
+            "score": attempt.score,
+            "max_score": attempt.max_score,
+            "percentage": attempt.percentage,
+            "duration_seconds": attempt.duration_seconds,
+            "status": attempt.status,
+        })
