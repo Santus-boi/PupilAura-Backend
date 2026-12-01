@@ -1,14 +1,13 @@
 
 from django.utils import timezone
-from django.db.models import Q
+from django.db import transaction
+from django.db.models import Q, Prefetch
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db import transaction
 from django.utils.text import slugify
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
-from django.db.models import Prefetch
 
 from .forms import (
     CommunityGroupForm,
@@ -16,7 +15,6 @@ from .forms import (
     GroupCommentForm,
     StudyBuddyProfileForm,
     StudyBuddyRequestForm,
-    PrivateMessageForm,
 )
 
 from .models import (
@@ -30,7 +28,6 @@ from .models import (
     StudyBuddyRequest,
     PrivateConversation,
     PrivateMessage,
-    StudyBuddyRequest,
 )
 
 
@@ -85,14 +82,24 @@ def get_approved_group(slug):
 
 
 def require_active_group_member(request, group):
-    """
-    Checks whether the current user has active membership
-    in the supplied Community group.
-    """
     if not is_student(request.user):
         return False
 
     return active_membership(group, request.user)
+
+
+def student_required(request):
+    """
+    Shared student-access check.
+    """
+    if not is_student(request.user):
+        messages.error(
+            request,
+            "You must be logged in as a student to access this section.",
+        )
+        return False
+
+    return True
 
 
 # ==========================================================
@@ -101,12 +108,11 @@ def require_active_group_member(request, group):
 
 @login_required
 def community_dashboard(request):
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     user = request.user
 
-    # Active groups the student belongs to.
     active_memberships = (
         GroupMembership.objects
         .filter(
@@ -121,8 +127,6 @@ def community_dashboard(request):
         active_memberships.values_list("group_id", flat=True)
     )
 
-    # Membership requests awaiting action in groups
-    # created or managed by this student.
     managed_group_ids = CommunityGroup.objects.filter(
         created_by=user
     ).values_list("id", flat=True)
@@ -144,7 +148,6 @@ def community_dashboard(request):
         .count()
     )
 
-    # Available approved groups the student has not joined.
     available_groups = (
         CommunityGroup.objects
         .filter(
@@ -166,8 +169,6 @@ def community_dashboard(request):
     available_groups_count = available_groups.count()
     recommended_groups = available_groups[:6]
 
-    # Discussion and chat activity from groups the student
-    # is currently an active member of.
     if joined_group_ids:
         discussions_count = GroupPost.objects.filter(
             group_id__in=joined_group_ids
@@ -202,7 +203,6 @@ def community_dashboard(request):
         recent_posts = []
         recent_messages = []
 
-    # Combine recent discussions and messages.
     recent_activity = []
 
     for post in recent_posts:
@@ -224,7 +224,6 @@ def community_dashboard(request):
 
     recent_activity = recent_activity[:8]
 
-    # Groups created by the current student.
     created_groups = (
         CommunityGroup.objects
         .filter(created_by=user)
@@ -261,13 +260,13 @@ def community_dashboard(request):
 
 @login_required
 def community_home(request):
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     groups = (
         CommunityGroup.objects
         .filter(
-            review_status=CommunityGroup.ReviewStatus.APPROVED
+            review_status=CommunityGroup.ReviewStatus.APPROVED,
         )
         .select_related(
             "created_by",
@@ -305,7 +304,7 @@ def community_home(request):
 
 @login_required
 def create_group(request):
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     if request.method == "POST":
@@ -398,7 +397,7 @@ def create_group(request):
 
 @login_required
 def my_groups(request):
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     memberships = (
@@ -424,7 +423,7 @@ def my_groups(request):
 
 @login_required
 def group_detail(request, slug):
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     group = get_object_or_404(
@@ -490,6 +489,7 @@ def group_detail(request, slug):
                 queryset=GroupComment.objects.select_related("author"),
             )
         )
+        .order_by("-created_at")
         if is_member
         else GroupPost.objects.none()
     )
@@ -519,7 +519,7 @@ def group_detail(request, slug):
 @login_required
 @require_POST
 def request_to_join(request, slug):
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     group = get_approved_group(slug)
@@ -682,7 +682,7 @@ def manage_membership(request, slug, membership_id, action):
 @login_required
 @require_POST
 def create_post(request, slug):
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     group = get_approved_group(slug)
@@ -722,7 +722,7 @@ def create_post(request, slug):
 @login_required
 @require_POST
 def create_comment(request, slug, post_id):
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     group = get_approved_group(slug)
@@ -767,14 +767,7 @@ def create_comment(request, slug, post_id):
 
 @login_required
 def group_chat(request, slug):
-    """
-    Displays the dedicated conversation page for a group.
-
-    Only active student members of approved groups can
-    access the conversation.
-    """
-
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     group = get_object_or_404(
@@ -796,7 +789,6 @@ def group_chat(request, slug):
         )
         return redirect("community:group_detail", slug=slug)
 
-    # Load the latest 100 messages, then restore chronological order.
     latest_messages = list(
         ChatMessage.objects
         .filter(group=group)
@@ -847,14 +839,7 @@ def group_chat(request, slug):
 @login_required
 @require_POST
 def send_chat_message(request, slug):
-    """
-    Saves a new chat message.
-
-    Supports replying to another message through the
-    optional reply_to POST field.
-    """
-
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     group = get_approved_group(slug)
@@ -909,10 +894,7 @@ def send_chat_message(request, slug):
         chat_message.full_clean()
         chat_message.save()
 
-        messages.success(
-            request,
-            "Message sent.",
-        )
+        messages.success(request, "Message sent.")
 
     except ValidationError as error:
         for error_message in error.messages:
@@ -928,14 +910,7 @@ def send_chat_message(request, slug):
 @login_required
 @require_POST
 def toggle_chat_reaction(request, slug, message_id):
-    """
-    Adds or removes an emoji reaction from a chat message.
-
-    A user can have one instance of each emoji reaction
-    on an individual message.
-    """
-
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     group = get_approved_group(slug)
@@ -973,20 +948,21 @@ def toggle_chat_reaction(request, slug, message_id):
         )
         return redirect("community:group_chat", slug=slug)
 
-    reaction = ChatMessageReaction.objects.filter(
-        message=chat_message,
-        user=request.user,
-        emoji=emoji,
-    ).first()
-
-    if reaction:
-        reaction.delete()
-    else:
-        ChatMessageReaction.objects.create(
+    with transaction.atomic():
+        reaction = ChatMessageReaction.objects.filter(
             message=chat_message,
             user=request.user,
             emoji=emoji,
-        )
+        ).first()
+
+        if reaction:
+            reaction.delete()
+        else:
+            ChatMessageReaction.objects.create(
+                message=chat_message,
+                user=request.user,
+                emoji=emoji,
+            )
 
     return redirect("community:group_chat", slug=slug)
 
@@ -997,12 +973,7 @@ def toggle_chat_reaction(request, slug, message_id):
 
 @login_required
 def study_buddy_discover(request):
-    """
-    Allows students to discover other students who want
-    study partners.
-    """
-
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     profiles = (
@@ -1029,15 +1000,14 @@ def study_buddy_discover(request):
         )
 
     valid_modes = {
-        value for value, label in StudyBuddyProfile.StudyMode.choices
+        value
+        for value, label in StudyBuddyProfile.StudyMode.choices
     }
 
     if study_mode in valid_modes:
         profiles = profiles.filter(study_mode=study_mode)
 
-    # Exclude students with whom the current user already
-    # has an accepted partnership or pending request.
-    unavailable_user_ids = StudyBuddyRequest.objects.filter(
+    unavailable_requests = StudyBuddyRequest.objects.filter(
         Q(from_user=request.user) | Q(to_user=request.user),
         status__in=[
             StudyBuddyRequest.Status.PENDING,
@@ -1047,12 +1017,15 @@ def study_buddy_discover(request):
 
     unavailable_ids = set()
 
-    for from_id, to_id in unavailable_user_ids:
-        unavailable_ids.add(
-            to_id if from_id == request.user.id else from_id
-        )
+    for from_id, to_id in unavailable_requests:
+        if from_id == request.user.id:
+            unavailable_ids.add(to_id)
+        else:
+            unavailable_ids.add(from_id)
 
-    profiles = profiles.exclude(user_id__in=unavailable_ids)
+    profiles = profiles.exclude(
+        user_id__in=unavailable_ids
+    )
 
     return render(
         request,
@@ -1073,11 +1046,7 @@ def study_buddy_discover(request):
 
 @login_required
 def study_buddy_profile(request):
-    """
-    Creates or updates the current student's Study Buddy profile.
-    """
-
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     profile, created = StudyBuddyProfile.objects.get_or_create(
@@ -1123,14 +1092,7 @@ def study_buddy_profile(request):
 @login_required
 @require_POST
 def send_study_buddy_request(request, user_id):
-    """
-    Sends a study partnership request to another discoverable
-    student.
-
-    Previous declined or cancelled requests can be sent again.
-    """
-
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     if user_id == request.user.id:
@@ -1140,11 +1102,12 @@ def send_study_buddy_request(request, user_id):
         )
         return redirect("community:study_buddy_discover")
 
-    # Require the sender to create a Study Buddy profile first.
-    if not StudyBuddyProfile.objects.filter(
+    sender_profile = StudyBuddyProfile.objects.filter(
         user=request.user,
         is_discoverable=True,
-    ).exists():
+    ).first()
+
+    if not sender_profile:
         messages.warning(
             request,
             "Create and enable your Study Buddy profile before sending requests.",
@@ -1172,7 +1135,6 @@ def send_study_buddy_request(request, user_id):
     try:
         with transaction.atomic():
 
-            # Lock any active request between these two students.
             existing_active_request = (
                 StudyBuddyRequest.objects
                 .select_for_update()
@@ -1200,8 +1162,6 @@ def send_study_buddy_request(request, user_id):
                 )
                 return redirect("community:study_buddy_discover")
 
-            # Reuse an earlier request in the same direction
-            # instead of violating the unique database constraint.
             buddy_request = (
                 StudyBuddyRequest.objects
                 .filter(
@@ -1252,11 +1212,7 @@ def send_study_buddy_request(request, user_id):
 
 @login_required
 def study_buddy_requests(request):
-    """
-    Displays received and sent Study Buddy requests.
-    """
-
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     received_requests = (
@@ -1299,13 +1255,7 @@ def study_buddy_requests(request):
 @login_required
 @require_POST
 def manage_study_buddy_request(request, request_id, action):
-    """
-    Allows:
-    - Recipient to accept or decline.
-    - Sender to cancel a pending request.
-    """
-
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     with transaction.atomic():
@@ -1321,7 +1271,6 @@ def manage_study_buddy_request(request, request_id, action):
             )
             return redirect("community:study_buddy_requests")
 
-        # Only the recipient can accept or decline.
         if action in ["accept", "decline"]:
 
             if buddy_request.to_user_id != request.user.id:
@@ -1333,15 +1282,24 @@ def manage_study_buddy_request(request, request_id, action):
 
             if action == "accept":
 
-                # Prevent an accepted partnership in the reverse
-                # direction from creating a duplicate partnership.
-                reverse_accepted = StudyBuddyRequest.objects.filter(
-                    from_user=request.user,
-                    to_user=buddy_request.from_user,
-                    status=StudyBuddyRequest.Status.ACCEPTED,
-                ).exclude(pk=buddy_request.pk).exists()
+                existing_partnership = (
+                    StudyBuddyRequest.objects
+                    .filter(
+                        Q(
+                            from_user=buddy_request.from_user,
+                            to_user=buddy_request.to_user,
+                        )
+                        | Q(
+                            from_user=buddy_request.to_user,
+                            to_user=buddy_request.from_user,
+                        ),
+                        status=StudyBuddyRequest.Status.ACCEPTED,
+                    )
+                    .exclude(pk=buddy_request.pk)
+                    .exists()
+                )
 
-                if reverse_accepted:
+                if existing_partnership:
                     messages.warning(
                         request,
                         "An accepted study partnership already exists.",
@@ -1350,7 +1308,11 @@ def manage_study_buddy_request(request, request_id, action):
 
                 buddy_request.status = StudyBuddyRequest.Status.ACCEPTED
                 buddy_request.save(
-                    update_fields=["status", "responded_at", "updated_at"]
+                    update_fields=[
+                        "status",
+                        "responded_at",
+                        "updated_at",
+                    ]
                 )
 
                 messages.success(
@@ -1362,7 +1324,11 @@ def manage_study_buddy_request(request, request_id, action):
 
                 buddy_request.status = StudyBuddyRequest.Status.DECLINED
                 buddy_request.save(
-                    update_fields=["status", "responded_at", "updated_at"]
+                    update_fields=[
+                        "status",
+                        "responded_at",
+                        "updated_at",
+                    ]
                 )
 
                 messages.success(
@@ -1370,7 +1336,6 @@ def manage_study_buddy_request(request, request_id, action):
                     "Study Buddy request declined.",
                 )
 
-        # Only the sender can cancel a pending request.
         elif action == "cancel":
 
             if buddy_request.from_user_id != request.user.id:
@@ -1382,7 +1347,11 @@ def manage_study_buddy_request(request, request_id, action):
 
             buddy_request.status = StudyBuddyRequest.Status.CANCELLED
             buddy_request.save(
-                update_fields=["status", "responded_at", "updated_at"]
+                update_fields=[
+                    "status",
+                    "responded_at",
+                    "updated_at",
+                ]
             )
 
             messages.success(
@@ -1405,11 +1374,7 @@ def manage_study_buddy_request(request, request_id, action):
 
 @login_required
 def study_buddy_partners(request):
-    """
-    Displays all accepted Study Buddy partnerships.
-    """
-
-    if not is_student(request.user):
+    if not student_required(request):
         return redirect("/")
 
     partnerships = (
@@ -1458,8 +1423,7 @@ def study_buddy_partners(request):
 
 @login_required
 def private_message_inbox(request):
-    if not is_student(request.user):
-        messages.error(request, "Only students can access private messages.")
+    if not student_required(request):
         return redirect("community:dashboard")
 
     conversations = (
@@ -1492,7 +1456,9 @@ def private_message_inbox(request):
 
         unread_count = conversation.messages.filter(
             is_read=False
-        ).exclude(sender=request.user).count()
+        ).exclude(
+            sender=request.user
+        ).count()
 
         conversation_items.append({
             "conversation": conversation,
@@ -1511,11 +1477,14 @@ def private_message_inbox(request):
     )
 
 
+# ==========================================================
+# START PRIVATE CONVERSATION
+# ==========================================================
+
 @login_required
 @require_POST
 def start_private_conversation(request, request_id):
-    if not is_student(request.user):
-        messages.error(request, "Only students can start private conversations.")
+    if not student_required(request):
         return redirect("community:dashboard")
 
     buddy_request = get_object_or_404(
@@ -1526,12 +1495,16 @@ def start_private_conversation(request, request_id):
     )
 
     try:
-        conversation, created = PrivateConversation.objects.get_or_create(
-            buddy_request=buddy_request,
-        )
+        with transaction.atomic():
+            conversation, created = (
+                PrivateConversation.objects.get_or_create(
+                    buddy_request=buddy_request,
+                )
+            )
 
-        if created:
-            conversation.full_clean()
+            if created:
+                conversation.full_clean()
+                conversation.save()
 
     except ValidationError:
         messages.error(
@@ -1546,10 +1519,13 @@ def start_private_conversation(request, request_id):
     )
 
 
+# ==========================================================
+# PRIVATE CONVERSATION DETAIL
+# ==========================================================
+
 @login_required
 def private_conversation_detail(request, conversation_id):
-    if not is_student(request.user):
-        messages.error(request, "Only students can access private messages.")
+    if not student_required(request):
         return redirect("community:dashboard")
 
     conversation = get_object_or_404(
@@ -1567,10 +1543,12 @@ def private_conversation_detail(request, conversation_id):
     other_user = conversation.other_participant(request.user)
 
     if not other_user:
-        messages.error(request, "You cannot access this conversation.")
+        messages.error(
+            request,
+            "You cannot access this conversation.",
+        )
         return redirect("community:private_message_inbox")
 
-    # Mark messages from the other participant as read.
     PrivateMessage.objects.filter(
         conversation=conversation,
         is_read=False,
@@ -1581,9 +1559,11 @@ def private_conversation_detail(request, conversation_id):
         read_at=timezone.now(),
     )
 
-    chat_messages = conversation.messages.select_related(
-        "sender"
-    ).all()
+    chat_messages = (
+        conversation.messages
+        .select_related("sender")
+        .order_by("created_at")
+    )
 
     return render(
         request,
@@ -1597,11 +1577,14 @@ def private_conversation_detail(request, conversation_id):
     )
 
 
+# ==========================================================
+# SEND PRIVATE MESSAGE
+# ==========================================================
+
 @login_required
 @require_POST
 def send_private_message(request, conversation_id):
-    if not is_student(request.user):
-        messages.error(request, "Only students can send private messages.")
+    if not student_required(request):
         return redirect("community:dashboard")
 
     conversation = get_object_or_404(
@@ -1615,22 +1598,38 @@ def send_private_message(request, conversation_id):
     content = request.POST.get("content", "").strip()
 
     if not content:
-        messages.error(request, "Message cannot be empty.")
+        messages.error(
+            request,
+            "Message cannot be empty.",
+        )
 
     elif len(content) > 5000:
-        messages.error(request, "Message cannot exceed 5000 characters.")
+        messages.error(
+            request,
+            "Message cannot exceed 5,000 characters.",
+        )
 
     else:
         try:
-            PrivateMessage.objects.create(
+            private_message = PrivateMessage(
                 conversation=conversation,
                 sender=request.user,
                 content=content,
             )
-            messages.success(request, "Message sent.")
+
+            private_message.full_clean()
+            private_message.save()
+
+            messages.success(
+                request,
+                "Message sent.",
+            )
 
         except ValidationError as error:
-            messages.error(request, "; ".join(error.messages))
+            messages.error(
+                request,
+                "; ".join(error.messages),
+            )
 
     return redirect(
         "community:private_conversation_detail",
