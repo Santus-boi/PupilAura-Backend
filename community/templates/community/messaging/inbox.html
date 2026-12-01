@@ -4,7 +4,9 @@
 {% block title %}Messages | PupilAura{% endblock %}
 
 {% block community_breadcrumb %}
-    <a href="{% url 'community:dashboard' %}" class="text-decoration-none">Community</a>
+    <a href="{% url 'community:dashboard' %}" class="text-decoration-none">
+        Community
+    </a>
     <span class="mx-2">/</span>
     <span class="fw-semibold">Messages</span>
 {% endblock %}
@@ -13,7 +15,7 @@
 
 <style>
 /* =====================================================
-   PUPILAURA MESSAGING INBOX
+   PUPILAURA PRIVATE MESSAGING INBOX
 ===================================================== */
 
 .pa-inbox {
@@ -63,7 +65,7 @@
     transform: translateY(-1px);
 }
 
-/* Page Heading */
+/* Header */
 
 .pa-inbox-header {
     display: flex;
@@ -107,6 +109,8 @@
     font-size: 12px;
     line-height: 1.5;
 }
+
+/* New Conversation Button */
 
 .pa-inbox-new-btn {
     display: inline-flex;
@@ -199,7 +203,7 @@
     font-size: 10px;
 }
 
-/* Conversation List */
+/* Conversation */
 
 .pa-conversation {
     display: flex;
@@ -211,7 +215,7 @@
     background: #fff;
     color: inherit;
     text-decoration: none;
-    transition: background .2s ease, padding .2s ease;
+    transition: background .2s ease;
 }
 
 .pa-conversation:last-child {
@@ -252,17 +256,6 @@
 
 .pa-conversation.unread .pa-inbox-avatar {
     border-color: #bfdbfe;
-}
-
-.pa-avatar-indicator {
-    position: absolute;
-    right: -1px;
-    bottom: 1px;
-    width: 12px;
-    height: 12px;
-    border: 2px solid #fff;
-    border-radius: 50%;
-    background: #22c55e;
 }
 
 /* Conversation Content */
@@ -350,7 +343,7 @@
     box-shadow: 0 2px 5px rgba(37,99,235,.15);
 }
 
-/* Conversation Arrow */
+/* Arrow */
 
 .pa-conversation-arrow {
     flex-shrink: 0;
@@ -422,7 +415,7 @@
     transform: translateY(-1px);
 }
 
-/* Privacy Note */
+/* Privacy Notice */
 
 .pa-inbox-privacy {
     display: flex;
@@ -439,9 +432,7 @@
     color: #16a34a;
 }
 
-/* =====================================================
-   RESPONSIVE DESIGN
-===================================================== */
+/* Responsive */
 
 @media (max-width: 768px) {
     .pa-inbox-header {
@@ -724,9 +715,8 @@
                     <!-- Avatar -->
                     <div class="pa-inbox-avatar">
 
-                        {% with name=item.other_user.get_full_name|default:item.other_user.username %}
-                            {{ name|first|upper }}
-                        {% endwith %}
+                        {% firstof item.other_user.first_name item.other_user.username "S" as avatar_name %}
+                        {{ avatar_name|slice:":1"|upper }}
 
                     </div>
 
@@ -736,7 +726,7 @@
                         <div class="pa-conversation-top">
 
                             <h6 class="pa-conversation-name">
-                                {{ item.other_user.get_full_name|default:item.other_user.username }}
+                                {% firstof item.other_user.get_full_name item.other_user.username "Student" %}
                             </h6>
 
                             <span class="pa-conversation-time">
@@ -762,7 +752,7 @@
                                         You:
                                     {% endif %}
 
-                                    {{ item.last_message.content|truncatechars:75 }}
+                                    {{ item.last_message.content|default:"Message"|truncatechars:75 }}
 
                                 {% else %}
 
