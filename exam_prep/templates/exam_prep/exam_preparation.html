@@ -1,0 +1,154 @@
+
+{% extends "exam_prep/base.html" %}
+
+{% block title %}{{ exam.name }} Preparation | PupilAura{% endblock %}
+
+{% block extra_css %}
+<style>
+.preparation-page {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px 0 45px;
+    color: var(--bs-body-color);
+}
+
+.preparation-hero {
+    padding: 32px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+    color: #fff;
+    background: linear-gradient(120deg, #064e3b, #059669);
+}
+
+.preparation-hero h1 {
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.preparation-hero p {
+    margin: 0;
+    line-height: 1.7;
+    opacity: .92;
+}
+
+.preparation-section-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin: 28px 0 15px;
+}
+
+.preparation-subject {
+    height: 100%;
+    padding: 21px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 16px;
+    background: var(--bs-body-bg);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.preparation-subject:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,.07);
+}
+
+.preparation-subject h3 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.preparation-subject p {
+    font-size: .9rem;
+    opacity: .75;
+    line-height: 1.6;
+}
+
+.preparation-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    font-weight: 700;
+    color: var(--bs-success);
+}
+
+.preparation-empty {
+    text-align: center;
+    padding: 35px 20px;
+    border: 1px dashed var(--bs-border-color);
+    border-radius: 16px;
+}
+
+.preparation-empty h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.preparation-back {
+    display: inline-block;
+    margin-bottom: 18px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+@media(max-width: 576px) {
+    .preparation-hero {
+        padding: 23px 19px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container preparation-page">
+
+    <a href="{% url 'exam_prep:exam_detail' exam.id %}" class="preparation-back">
+        ← Back to {{ exam.name }}
+    </a>
+
+    <section class="preparation-hero">
+        <h1>{{ exam.name }} Preparation</h1>
+        <p>
+            Learn systematically with examination syllabuses, structured topics,
+            lessons, examples and learning progress tracking.
+        </p>
+    </section>
+
+    <h2 class="preparation-section-title">Choose a Subject</h2>
+
+    {% if subjects %}
+        <div class="row g-3">
+            {% for subject in subjects %}
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <article class="preparation-subject">
+                        <h3>{{ subject.name }}</h3>
+
+                        {% if subject.code %}
+                            <p>Subject code: {{ subject.code }}</p>
+                        {% else %}
+                            <p>Explore the syllabus and lessons available for this subject.</p>
+                        {% endif %}
+
+                        <a
+                            href="{% url 'exam_prep:preparation_subject' subject.id %}"
+                            class="preparation-link"
+                        >
+                            Start Learning <span aria-hidden="true">→</span>
+                        </a>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="preparation-empty">
+            <h3>No preparation subjects available</h3>
+            <p class="mb-0">
+                Structured preparation content has not been published for this
+                examination yet. Please check again later.
+            </p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
