@@ -1,0 +1,738 @@
+
+{% extends "admin_dashboard/base.html" %}
+{% load static %}
+
+{% block title %}{{ lesson.title }} | PupilAura Admin{% endblock %}
+
+{% block page_title %}Lesson Details{% endblock %}
+{% block page_subtitle %}
+    Review and manage this syllabus lesson and its learning materials.
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.lesson-detail-page {
+    max-width: 1150px;
+    margin: 0 auto;
+    padding-bottom: 45px;
+}
+
+.lesson-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 28px;
+    margin-bottom: 22px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+.lesson-hero::after {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    right: -65px;
+    top: -75px;
+    border-radius: 50%;
+    background: rgba(59,130,246,.07);
+    pointer-events: none;
+}
+
+.hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+}
+
+.lesson-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: rgba(59,130,246,.12);
+    color: var(--primary);
+    font-size: 23px;
+    margin-bottom: 17px;
+}
+
+.lesson-title {
+    color: var(--text);
+    font-size: clamp(21px, 3vw, 29px);
+    font-weight: 850;
+    line-height: 1.3;
+    margin: 0 0 10px;
+}
+
+.lesson-intro {
+    max-width: 760px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 9px 13px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 750;
+    transition: .2s ease;
+}
+
+.action-primary {
+    background: var(--primary);
+    color: #fff;
+}
+
+.action-primary:hover {
+    color: #fff;
+    background: var(--primary-dark);
+}
+
+.action-secondary {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.action-secondary:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.action-danger {
+    background: rgba(220,38,38,.08);
+    border-color: rgba(220,38,38,.2);
+    color: var(--danger);
+}
+
+.action-danger:hover {
+    background: rgba(220,38,38,.14);
+    color: var(--danger);
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.status-published {
+    background: rgba(22,163,74,.12);
+    color: #16a34a;
+}
+
+.status-draft {
+    background: rgba(245,158,11,.13);
+    color: #d97706;
+}
+
+.breadcrumb-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    position: relative;
+    z-index: 1;
+}
+
+.breadcrumb-info a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.breadcrumb-info a:hover {
+    text-decoration: underline;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: rgba(59,130,246,.11);
+    color: var(--primary);
+    font-size: 17px;
+}
+
+.stat-label {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 650;
+    margin-bottom: 5px;
+}
+
+.stat-value {
+    display: block;
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 850;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(260px, .8fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.detail-card {
+    padding: 22px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface);
+    min-width: 0;
+}
+
+.card-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+
+.card-heading h3 {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.card-heading i {
+    color: var(--primary);
+    font-size: 17px;
+}
+
+.content-body {
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.content-body p {
+    margin-bottom: 13px;
+}
+
+.empty-content {
+    padding: 18px;
+    border: 1px dashed var(--border);
+    border-radius: 9px;
+    color: var(--muted);
+    background: var(--surface-soft);
+    font-size: 12px;
+    text-align: center;
+}
+
+.resource-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-soft);
+    margin-bottom: 11px;
+}
+
+.resource-item:last-child {
+    margin-bottom: 0;
+}
+
+.resource-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: rgba(59,130,246,.11);
+    color: var(--primary);
+    font-size: 17px;
+}
+
+.resource-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.resource-info strong {
+    display: block;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 750;
+    margin-bottom: 4px;
+}
+
+.resource-info small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.resource-link {
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.resource-link:hover {
+    text-decoration: underline;
+}
+
+.info-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.info-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.info-label {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.info-value {
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 750;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.video-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-soft);
+    text-decoration: none;
+}
+
+.video-link:hover {
+    border-color: var(--primary);
+}
+
+.video-link i {
+    color: var(--danger);
+    font-size: 23px;
+}
+
+.video-link strong {
+    display: block;
+    color: var(--text);
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.video-link small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.json-content {
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-soft);
+    color: var(--text);
+    font-family: monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-x: auto;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 3px;
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 800px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .lesson-hero,
+    .detail-card {
+        padding: 18px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .hero-actions {
+        width: 100%;
+    }
+
+    .hero-actions .action-btn {
+        flex: 1;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="lesson-detail-page">
+
+    <section class="lesson-hero">
+        <div class="hero-top">
+            <div>
+                <div class="lesson-icon">
+                    <i class="bi bi-journal-richtext"></i>
+                </div>
+
+                <h2 class="lesson-title">{{ lesson.title }}</h2>
+
+                {% if lesson.introduction %}
+                    <p class="lesson-intro">{{ lesson.introduction }}</p>
+                {% else %}
+                    <p class="lesson-intro">
+                        No introduction has been added to this lesson yet.
+                    </p>
+                {% endif %}
+            </div>
+
+            <div class="hero-actions">
+                <a href="{% url 'admin_dashboard:topic_lesson_edit' lesson.id %}"
+                   class="action-btn action-primary">
+                    <i class="bi bi-pencil-square"></i>
+                    Edit Lesson
+                </a>
+
+                <a href="{% url 'admin_dashboard:syllabus_topic_detail' topic.id %}"
+                   class="action-btn action-secondary">
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Topic
+                </a>
+            </div>
+        </div>
+
+        <div class="breadcrumb-info">
+            <a href="{% url 'admin_dashboard:exam_syllabus_detail' syllabus.id %}">
+                {{ syllabus.title }}
+            </a>
+            <i class="bi bi-chevron-right"></i>
+
+            <a href="{% url 'admin_dashboard:syllabus_topic_detail' topic.id %}">
+                {{ topic.title }}
+            </a>
+            <i class="bi bi-chevron-right"></i>
+
+            <span>{{ lesson.title }}</span>
+        </div>
+    </section>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-clock"></i>
+            </div>
+            <div>
+                <span class="stat-label">Estimated Duration</span>
+                <span class="stat-value">
+                    {{ lesson.duration_minutes|default:"0" }} min
+                </span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-sort-numeric-down"></i>
+            </div>
+            <div>
+                <span class="stat-label">Display Order</span>
+                <span class="stat-value">{{ lesson.order }}</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-broadcast"></i>
+            </div>
+            <div>
+                <span class="stat-label">Publication Status</span>
+
+                {% if lesson.published %}
+                    <span class="status-badge status-published">
+                        <i class="bi bi-check-circle-fill"></i>
+                        Published
+                    </span>
+                {% else %}
+                    <span class="status-badge status-draft">
+                        <i class="bi bi-pencil-fill"></i>
+                        Draft
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <div class="detail-grid">
+
+        <main>
+
+            <section class="detail-card">
+                <div class="card-heading">
+                    <h3>Lesson Content</h3>
+                    <i class="bi bi-file-text"></i>
+                </div>
+
+                {% if lesson.content %}
+                    <div class="content-body">
+                        {{ lesson.content|linebreaks }}
+                    </div>
+                {% else %}
+                    <div class="empty-content">
+                        No main lesson content has been added yet.
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="detail-card">
+                <div class="card-heading">
+                    <h3>Structured Lesson Content</h3>
+                    <i class="bi bi-code-square"></i>
+                </div>
+
+                {% if lesson.structured_content %}
+                    <pre class="json-content">{{ lesson.structured_content|pprint }}</pre>
+                {% else %}
+                    <div class="empty-content">
+                        No structured content has been added to this lesson.
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="detail-card">
+                <div class="card-heading">
+                    <h3>Learning Resources</h3>
+                    <i class="bi bi-folder2-open"></i>
+                </div>
+
+                {% if lesson.file %}
+                    <div class="resource-item">
+                        <div class="resource-icon">
+                            <i class="bi bi-file-earmark-arrow-down"></i>
+                        </div>
+
+                        <div class="resource-info">
+                            <strong>Downloadable Lesson File</strong>
+                            <small>{{ lesson.file.name }}</small>
+                        </div>
+
+                        <a href="{{ lesson.file.url }}"
+                           target="_blank"
+                           rel="noopener"
+                           class="resource-link">
+                            Open File
+                        </a>
+                    </div>
+                {% endif %}
+
+                {% if lesson.video_url %}
+                    <a href="{{ lesson.video_url }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="video-link">
+                        <i class="bi bi-play-circle-fill"></i>
+
+                        <div>
+                            <strong>Watch Lesson Video</strong>
+                            <small>{{ lesson.video_url }}</small>
+                        </div>
+                    </a>
+                {% endif %}
+
+                {% if not lesson.file and not lesson.video_url %}
+                    <div class="empty-content">
+                        No supplementary video or downloadable file has been added.
+                    </div>
+                {% endif %}
+            </section>
+
+        </main>
+
+        <aside>
+
+            <section class="detail-card">
+                <div class="card-heading">
+                    <h3>Lesson Information</h3>
+                    <i class="bi bi-info-circle"></i>
+                </div>
+
+                <div class="info-list">
+
+                    <div class="info-row">
+                        <span class="info-label">Lesson</span>
+                        <span class="info-value">{{ lesson.title }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Topic</span>
+                        <span class="info-value">{{ topic.title }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Syllabus</span>
+                        <span class="info-value">{{ syllabus.title }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Duration</span>
+                        <span class="info-value">
+                            {{ lesson.duration_minutes|default:"0" }} minutes
+                        </span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Display Order</span>
+                        <span class="info-value">{{ lesson.order }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Created</span>
+                        <span class="info-value">
+                            {{ lesson.created_at|date:"M d, Y" }}
+                        </span>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Last Updated</span>
+                        <span class="info-value">
+                            {{ lesson.updated_at|date:"M d, Y" }}
+                        </span>
+                    </div>
+
+                </div>
+            </section>
+
+            <section class="detail-card">
+                <div class="card-heading">
+                    <h3>Management</h3>
+                    <i class="bi bi-gear"></i>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a href="{% url 'admin_dashboard:topic_lesson_edit' lesson.id %}"
+                       class="action-btn action-primary">
+                        <i class="bi bi-pencil-square"></i>
+                        Edit Lesson
+                    </a>
+
+                    <a href="{% url 'admin_dashboard:syllabus_topic_detail' topic.id %}"
+                       class="action-btn action-secondary">
+                        <i class="bi bi-diagram-3"></i>
+                        View Parent Topic
+                    </a>
+
+                    <a href="{% url 'admin_dashboard:exam_syllabus_detail' syllabus.id %}"
+                       class="action-btn action-secondary">
+                        <i class="bi bi-journal-bookmark"></i>
+                        View Syllabus
+                    </a>
+                </div>
+            </section>
+
+        </aside>
+    </div>
+
+    <a href="{% url 'admin_dashboard:syllabus_topic_detail' topic.id %}"
+       class="back-link">
+        <i class="bi bi-arrow-left"></i>
+        Return to topic lessons
+    </a>
+
+</div>
+{% endblock %}
