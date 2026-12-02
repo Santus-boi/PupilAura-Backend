@@ -6,119 +6,179 @@
 {% block extra_css %}
 <style>
 .exam-detail {
-    max-width: 1050px;
+    max-width: 1100px;
     margin: 0 auto;
     padding: 25px 0 45px;
 }
 
-.exam-header {
-    padding: 30px;
-    border-radius: 16px;
-    background: linear-gradient(120deg, #312e81, #4f46e5);
-    color: white;
-    margin-bottom: 28px;
+.exam-heading {
+    margin-bottom: 24px;
 }
 
-.exam-header h1 {
-    font-size: clamp(25px, 4vw, 36px);
+.exam-heading h1 {
+    font-size: clamp(25px, 4vw, 34px);
     font-weight: 800;
-    margin-bottom: 10px;
+    margin: 0 0 8px;
+    color: var(--bs-body-color);
 }
 
-.exam-header p {
+.exam-heading p {
     margin: 0;
-    line-height: 1.7;
-    opacity: .9;
+    color: var(--bs-secondary-color);
+    line-height: 1.6;
 }
 
-.path-card {
-    height: 100%;
+.exam-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.exam-status a {
+    color: var(--bs-primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.exam-status a:hover {
+    text-decoration: underline;
+}
+
+.learning-section {
+    margin-top: 30px;
+}
+
+.learning-section h2 {
+    font-size: 19px;
+    font-weight: 800;
+    margin-bottom: 15px;
+    color: var(--bs-body-color);
+}
+
+.learning-slider {
+    overflow: hidden;
+    width: 100%;
+    padding: 5px 0 15px;
+}
+
+.learning-track {
+    display: flex;
+    width: max-content;
+    animation: learningSlide 32s linear infinite;
+}
+
+.learning-slider:hover .learning-track,
+.learning-slider:focus-within .learning-track {
+    animation-play-state: paused;
+}
+
+.learning-group {
+    display: flex;
+    flex-shrink: 0;
+    gap: 16px;
+    padding-right: 16px;
+}
+
+.learning-card {
+    width: clamp(280px, 42vw, 440px);
+    min-height: 205px;
     padding: 25px;
     border: 1px solid var(--bs-border-color);
     border-radius: 15px;
     background: var(--bs-body-bg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
-.path-card h2 {
+.learning-card.practice {
+    border-top: 4px solid #4f46e5;
+}
+
+.learning-card.preparation {
+    border-top: 4px solid #15803d;
+}
+
+.learning-card h3 {
     font-size: 21px;
     font-weight: 800;
-    margin-bottom: 10px;
-}
-
-.path-card p {
-    color: var(--bs-secondary-color);
-    line-height: 1.7;
-}
-
-.path-card ul {
-    padding-left: 20px;
-    margin: 18px 0 22px;
-}
-
-.path-card li {
     margin-bottom: 9px;
+    color: var(--bs-body-color);
 }
 
-.path-card a {
-    display: block;
-    padding: 12px 16px;
-    text-align: center;
+.learning-card p {
+    color: var(--bs-secondary-color);
+    line-height: 1.65;
+    margin-bottom: 20px;
+}
+
+.learning-card a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    padding: 11px 18px;
     border-radius: 9px;
-    text-decoration: none;
+    color: white;
     font-weight: 700;
+    text-decoration: none;
+    transition: opacity .2s ease;
+}
+
+.learning-card a:hover {
+    opacity: .88;
     color: white;
 }
 
-.practice-link {
+.practice-button {
     background: #4f46e5;
 }
 
-.preparation-link {
+.preparation-button {
     background: #15803d;
 }
 
-.access-card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-top: 25px;
-    padding: 20px;
-    border: 1px solid var(--bs-border-color);
-    border-radius: 14px;
-    background: var(--bs-body-bg);
-}
-
-.access-card h3 {
-    font-size: 17px;
-    font-weight: 800;
-    margin-bottom: 5px;
-}
-
-.access-card p {
-    margin: 0;
+.slider-hint {
     color: var(--bs-secondary-color);
+    font-size: 13px;
+    margin-top: 5px;
 }
 
-.access-card a {
-    padding: 11px 17px;
-    border-radius: 8px;
-    background: #172554;
-    color: white;
-    text-decoration: none;
-    font-weight: 700;
+@keyframes learningSlide {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(-50%);
+    }
 }
 
-@media(max-width: 576px) {
-    .exam-header,
-    .path-card {
+@media (max-width: 576px) {
+    .exam-detail {
+        padding-top: 18px;
+    }
+
+    .learning-card {
+        width: 82vw;
+        min-height: 195px;
         padding: 21px;
     }
 
-    .access-card {
-        align-items: flex-start;
-        flex-direction: column;
+    .learning-track {
+        animation-duration: 25s;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .learning-track {
+        animation: none;
+    }
+
+    .learning-slider {
+        overflow-x: auto;
     }
 }
 </style>
@@ -128,103 +188,119 @@
 <div class="container exam-detail">
 
     <a href="{% url 'exam_prep:home' %}"
-       class="text-decoration-none d-inline-block mb-3">
+       class="text-decoration-none d-inline-block mb-4">
         ← All Examinations
     </a>
 
-    <header class="exam-header">
+    <header class="exam-heading">
         <h1>{{ exam.name }}</h1>
 
         {% if exam.description %}
             <p>{{ exam.description }}</p>
         {% else %}
-            <p>Choose how you want to study for this examination.</p>
+            <p>Choose a learning path to continue.</p>
         {% endif %}
+
+        <div class="exam-status">
+            {% if exam_free %}
+                <span class="badge bg-success">Free Access</span>
+
+            {% elif exam_access.has_access %}
+                <span class="badge bg-success">Access Unlocked</span>
+
+            {% else %}
+                <span class="badge bg-warning text-dark">Paid Examination</span>
+
+                <a href="{% url 'payments:checkout' 'exam' exam.id %}">
+                    Unlock access · {{ exam.price }}
+                </a>
+            {% endif %}
+        </div>
     </header>
 
-    <div class="row g-3">
+    <section class="learning-section">
+        <h2>Choose Your Learning Path</h2>
 
-        <div class="col-12 col-md-6">
-            <section class="path-card">
-                <h2>Practice</h2>
+        <div class="learning-slider">
+            <div class="learning-track">
 
-                <p>
-                    Test your knowledge with examination questions
-                    and available practice materials.
-                </p>
+                <div class="learning-group">
 
-                <ul>
-                    <li>Past examination questions</li>
-                    <li>Worked solutions</li>
-                    <li>Computer-based tests</li>
-                    <li>Mock examinations</li>
-                    <li>Results and attempt history</li>
-                </ul>
+                    <article class="learning-card practice">
+                        <div>
+                            <h3>Practice</h3>
+                            <p>
+                                Test your knowledge with past questions,
+                                worked solutions, CBT practice and mock exams.
+                            </p>
+                        </div>
 
-                <a href="{% url 'exam_prep:exam_practice' exam.id %}"
-                   class="practice-link">
-                    Start Practising →
-                </a>
-            </section>
+                        <a href="{% url 'exam_prep:exam_practice' exam.id %}"
+                           class="practice-button">
+                            Start Practising →
+                        </a>
+                    </article>
+
+                    <article class="learning-card preparation">
+                        <div>
+                            <h3>Preparation</h3>
+                            <p>
+                                Study systematically with examination
+                                syllabuses, subjects, topics and lessons.
+                            </p>
+                        </div>
+
+                        <a href="{% url 'exam_prep:exam_preparation' exam.id %}"
+                           class="preparation-button">
+                            Start Preparing →
+                        </a>
+                    </article>
+
+                </div>
+
+                <div class="learning-group" aria-hidden="true">
+
+                    <article class="learning-card practice">
+                        <div>
+                            <h3>Practice</h3>
+                            <p>
+                                Test your knowledge with past questions,
+                                worked solutions, CBT practice and mock exams.
+                            </p>
+                        </div>
+
+                        <a href="{% url 'exam_prep:exam_practice' exam.id %}"
+                           class="practice-button"
+                           tabindex="-1">
+                            Start Practising →
+                        </a>
+                    </article>
+
+                    <article class="learning-card preparation">
+                        <div>
+                            <h3>Preparation</h3>
+                            <p>
+                                Study systematically with examination
+                                syllabuses, subjects, topics and lessons.
+                            </p>
+                        </div>
+
+                        <a href="{% url 'exam_prep:exam_preparation' exam.id %}"
+                           class="preparation-button"
+                           tabindex="-1">
+                            Start Preparing →
+                        </a>
+                    </article>
+
+                </div>
+
+            </div>
         </div>
 
-        <div class="col-12 col-md-6">
-            <section class="path-card">
-                <h2>Preparation</h2>
-
-                <p>
-                    Learn systematically using published syllabuses,
-                    topics and structured lessons.
-                </p>
-
-                <ul>
-                    <li>Subject-by-subject learning</li>
-                    <li>Syllabus topics</li>
-                    <li>Detailed lessons</li>
-                    <li>Learning materials</li>
-                    <li>Lesson progress tracking</li>
-                </ul>
-
-                <a href="{% url 'exam_prep:exam_preparation' exam.id %}"
-                   class="preparation-link">
-                    Start Preparing →
-                </a>
-            </section>
-        </div>
-
-    </div>
-
-    {% if not exam_free and not exam_access.has_access %}
-        <section class="access-card">
-            <div>
-                <h3>Examination Access</h3>
-                <p>Unlock this examination to access paid materials.</p>
-                <strong>{{ exam.price }}</strong>
-            </div>
-
-            <a href="{% url 'payments:checkout' 'exam' exam.id %}">
-                Unlock Examination
-            </a>
-        </section>
-
-    {% elif exam_free %}
-        <section class="access-card">
-            <div>
-                <h3>Free Access</h3>
-                <p>This examination is available at no cost.</p>
-            </div>
-            <span class="badge bg-success">Free</span>
-        </section>
-
-    {% else %}
-        <section class="access-card">
-            <div>
-                <h3>Access Unlocked</h3>
-                <p>You have access to this examination.</p>
-            </div>
-            <span class="badge bg-success">Purchased</span>
-        </section>
-    {% endif %}
+        <p class="slider-hint">
+            The learning paths slide automatically. Hover or focus to pause.
+        </p>
+    </section>
 
 </div>
 {% endblock %}
