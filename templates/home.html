@@ -420,11 +420,11 @@ button, input { font: inherit; }
     overflow: hidden;
     padding: 90px 0 85px;
     background:
-        linear-gradient(110deg,rgba(15,27,66,.96),rgba(32,56,125,.88)),
-        url("{% static 'assets/images/pupilaura-hero.jpg' %}") center/cover;
+        radial-gradient(circle at 80% 20%, rgba(91,133,255,.30), transparent 35%),
+        radial-gradient(circle at 15% 85%, rgba(14,165,164,.22), transparent 35%),
+        linear-gradient(110deg, #0f1b42, #20387d);
     color: #fff;
 }
-
 .pa-hero::before {
     position: absolute;
     content: "";
@@ -518,11 +518,11 @@ button, input { font: inherit; }
     border: 7px solid rgba(255,255,255,.14);
     border-radius: 28px;
     background:
-        linear-gradient(140deg,rgba(14,165,164,.2),rgba(49,85,217,.1)),
-        url("{% static 'assets/images/pupilaura-hero.jpg' %}") center/cover;
+        radial-gradient(circle at 25% 30%, rgba(130,216,227,.45), transparent 30%),
+        radial-gradient(circle at 75% 70%, rgba(255,159,67,.30), transparent 35%),
+        linear-gradient(140deg, #203d91, #0e9d9d);
     box-shadow: 0 25px 70px rgba(0,0,0,.25);
 }
-
 .pa-hero-floating {
     position: absolute;
     display: flex;
