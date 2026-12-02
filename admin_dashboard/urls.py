@@ -1,9 +1,11 @@
 
 from django.urls import path
+
 from . import community_views
 from . import story_views
 from . import views
 from . import ai_views
+from . import exam_views
 
 
 app_name = "admin_dashboard"
@@ -183,24 +185,28 @@ urlpatterns = [
     path("exam-years/<int:year_id>/edit/", views.exam_year_edit, name="exam_year_edit"),
     path("exam-years/<int:year_id>/delete/", views.exam_year_delete, name="exam_year_delete"),
 
-    # EXAM RESOURCES
-    path("exams/<int:exam_id>/resources/", views.exam_resources, name="exam_resources"),
-    path("exams/<int:exam_id>/resources/create/", views.exam_resource_create, name="exam_resource_create"),
-    path("exam-resources/<int:resource_id>/", views.exam_resource_detail, name="exam_resource_detail"),
-    path("exam-resources/<int:resource_id>/edit/", views.exam_resource_edit, name="exam_resource_edit"),
-    path("exam-resources/<int:resource_id>/delete/", views.exam_resource_delete, name="exam_resource_delete"),
+    # =========================================================
+    # EXAM PRACTICE — RESOURCE MANAGEMENT
+    # =========================================================
+
+    path("exams/<int:exam_id>/resources/", exam_views.exam_resources, name="exam_resources"),
+    path("exams/<int:exam_id>/resources/create/", exam_views.exam_resource_create, name="exam_resource_create"),
+    path("exam-resources/<int:resource_id>/", exam_views.exam_resource_detail, name="exam_resource_detail"),
+    path("exam-resources/<int:resource_id>/edit/", exam_views.exam_resource_edit, name="exam_resource_edit"),
+    path("exam-resources/<int:resource_id>/delete/", exam_views.exam_resource_delete, name="exam_resource_delete"),
 
     # =========================================================
-    # EXAM QUESTIONS
+    # EXAM PRACTICE — QUESTIONS
     # =========================================================
 
     path("exam-resources/<int:resource_id>/questions/", views.exam_questions, name="exam_questions"),
     path("exam-resources/<int:resource_id>/questions/create/", views.exam_question_create, name="exam_question_create"),
     path(
-    "exam-resources/<int:resource_id>/questions/bulk-create/",
-    views.exam_question_bulk_create,
-    name="exam_question_bulk_create",),
-    
+        "exam-resources/<int:resource_id>/questions/bulk-create/",
+        views.exam_question_bulk_create,
+        name="exam_question_bulk_create",
+    ),
+
     path("exam-questions/<int:question_id>/", views.exam_question_detail, name="exam_question_detail"),
     path("exam-questions/<int:question_id>/edit/", views.exam_question_edit, name="exam_question_edit"),
     path("exam-questions/<int:question_id>/delete/", views.exam_question_delete, name="exam_question_delete"),
@@ -312,31 +318,30 @@ urlpatterns = [
     # AI STORY GENERATOR
     path("ai/stories/", story_views.ai_story_generator, name="ai_story_generator"),
 
+    # =========================================================
     # COMMUNITY MANAGEMENT
-path(
-    "community/",
-    community_views.community,
-    name="community",
-),
-path(
-    "community/groups/<int:group_id>/",
-    community_views.community_group_detail,
-    name="community_group_detail",
-),
-path(
-    "community/groups/<int:group_id>/<str:action>/",
-    community_views.community_group_action,
-    name="community_group_action",
-),
-path(
-    "community/groups/<int:group_id>/members/<int:membership_id>/<str:action>/",
-    community_views.community_membership_action,
-    name="community_membership_action",
-),
-path(
-    "community/groups/<int:group_id>/caretakers/<int:membership_id>/<str:action>/",
-    community_views.community_caretaker_action,
-    name="community_caretaker_action",
-),
+    # =========================================================
+
+    path("community/", community_views.community, name="community"),
+    path(
+        "community/groups/<int:group_id>/",
+        community_views.community_group_detail,
+        name="community_group_detail",
+    ),
+    path(
+        "community/groups/<int:group_id>/<str:action>/",
+        community_views.community_group_action,
+        name="community_group_action",
+    ),
+    path(
+        "community/groups/<int:group_id>/members/<int:membership_id>/<str:action>/",
+        community_views.community_membership_action,
+        name="community_membership_action",
+    ),
+    path(
+        "community/groups/<int:group_id>/caretakers/<int:membership_id>/<str:action>/",
+        community_views.community_caretaker_action,
+        name="community_caretaker_action",
+    ),
 
 ]
