@@ -53,7 +53,11 @@ def restore_years(modeladmin, request, queryset):
 class ExamChoiceInline(admin.TabularInline):
     model = ExamChoice
     extra = 4
-    fields = ("order", "text", "is_correct")
+    fields = (
+        "order",
+        "text",
+        "is_correct",
+    )
     ordering = ("order", "id")
     show_change_link = True
 
@@ -113,18 +117,21 @@ class ExamRegistrationSubjectInline(admin.TabularInline):
 
 
 # =========================================================
-# EXAMINATION
+# EXAMINATIONS
 # =========================================================
 
 @admin.register(Exam)
 class ExamAdmin(admin.ModelAdmin):
     list_display = (
         "name",
+        "price",
         "published",
         "order",
     )
 
-    list_filter = ("published",)
+    list_filter = (
+        "published",
+    )
 
     search_fields = (
         "name",
@@ -135,8 +142,17 @@ class ExamAdmin(admin.ModelAdmin):
         "slug": ("name",),
     }
 
-    ordering = ("order", "name")
-    actions = (publish_selected, unpublish_selected)
+    ordering = (
+        "order",
+        "name",
+    )
+
+    list_per_page = 50
+
+    actions = (
+        publish_selected,
+        unpublish_selected,
+    )
 
 
 # =========================================================
@@ -149,6 +165,7 @@ class ExamSubjectAdmin(admin.ModelAdmin):
         "name",
         "exam",
         "code",
+        "price",
         "published",
         "order",
     )
@@ -164,9 +181,22 @@ class ExamSubjectAdmin(admin.ModelAdmin):
         "exam__name",
     )
 
-    ordering = ("exam", "order", "name")
-    list_select_related = ("exam",)
-    actions = (publish_selected, unpublish_selected)
+    ordering = (
+        "exam",
+        "order",
+        "name",
+    )
+
+    list_select_related = (
+        "exam",
+    )
+
+    list_per_page = 50
+
+    actions = (
+        publish_selected,
+        unpublish_selected,
+    )
 
 
 # =========================================================
@@ -192,10 +222,20 @@ class ExamYearAdmin(admin.ModelAdmin):
         "subject_selection_required",
     )
 
-    search_fields = ("exam__name", "year")
+    search_fields = (
+        "exam__name",
+    )
 
-    ordering = ("-year",)
-    list_select_related = ("exam",)
+    ordering = (
+        "-year",
+        "exam__name",
+    )
+
+    list_select_related = (
+        "exam",
+    )
+
+    list_per_page = 50
 
     actions = (
         publish_selected,
@@ -233,7 +273,10 @@ class ExamYearSubjectAdmin(admin.ModelAdmin):
         "year__exam__name",
     )
 
-    autocomplete_fields = ("year", "subject")
+    autocomplete_fields = (
+        "year",
+        "subject",
+    )
 
     list_select_related = (
         "year",
@@ -241,12 +284,22 @@ class ExamYearSubjectAdmin(admin.ModelAdmin):
         "subject",
     )
 
-    ordering = ("year__year", "order", "subject__name")
-    actions = (publish_selected, unpublish_selected)
+    ordering = (
+        "year__year",
+        "order",
+        "subject__name",
+    )
+
+    list_per_page = 50
+
+    actions = (
+        publish_selected,
+        unpublish_selected,
+    )
 
 
 # =========================================================
-# SYLLABUSES
+# EXAMINATION SYLLABUSES
 # =========================================================
 
 @admin.register(ExamSyllabus)
@@ -269,16 +322,21 @@ class ExamSyllabusAdmin(admin.ModelAdmin):
         "title",
         "description",
         "year_subject__subject__name",
+        "year_subject__year__exam__name",
     )
 
-    autocomplete_fields = ("year_subject",)
+    autocomplete_fields = (
+        "year_subject",
+    )
 
     readonly_fields = (
         "created_at",
         "updated_at",
     )
 
-    inlines = (SyllabusTopicInline,)
+    inlines = (
+        SyllabusTopicInline,
+    )
 
     list_select_related = (
         "year_subject",
@@ -286,7 +344,14 @@ class ExamSyllabusAdmin(admin.ModelAdmin):
         "year_subject__subject",
     )
 
-    actions = (publish_selected, unpublish_selected)
+    ordering = (
+        "year_subject__subject__name",
+    )
+
+    actions = (
+        publish_selected,
+        unpublish_selected,
+    )
 
 
 # =========================================================
@@ -300,6 +365,7 @@ class SyllabusTopicAdmin(admin.ModelAdmin):
         "syllabus",
         "order",
         "published",
+        "updated_at",
     )
 
     list_filter = (
@@ -312,20 +378,40 @@ class SyllabusTopicAdmin(admin.ModelAdmin):
     search_fields = (
         "title",
         "description",
+        "learning_objectives",
         "syllabus__title",
     )
 
-    autocomplete_fields = ("syllabus",)
+    autocomplete_fields = (
+        "syllabus",
+    )
 
-    inlines = (TopicLessonInline,)
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+    )
+
+    inlines = (
+        TopicLessonInline,
+    )
 
     list_select_related = (
         "syllabus",
         "syllabus__year_subject",
+        "syllabus__year_subject__year",
+        "syllabus__year_subject__subject",
     )
 
-    ordering = ("syllabus", "order", "title")
-    actions = (publish_selected, unpublish_selected)
+    ordering = (
+        "syllabus",
+        "order",
+        "title",
+    )
+
+    actions = (
+        publish_selected,
+        unpublish_selected,
+    )
 
 
 # =========================================================
@@ -355,26 +441,82 @@ class TopicLessonAdmin(admin.ModelAdmin):
         "introduction",
         "content",
         "topic__title",
+        "topic__syllabus__title",
     )
 
-    autocomplete_fields = ("topic",)
+    autocomplete_fields = (
+        "topic",
+    )
 
     readonly_fields = (
         "created_at",
         "updated_at",
     )
 
+    fieldsets = (
+        (
+            "Lesson Information",
+            {
+                "fields": (
+                    "topic",
+                    "title",
+                    "duration_minutes",
+                    "order",
+                    "published",
+                )
+            },
+        ),
+        (
+            "Lesson Content",
+            {
+                "fields": (
+                    "introduction",
+                    "content",
+                    "structured_content",
+                )
+            },
+        ),
+        (
+            "Additional Learning Materials",
+            {
+                "fields": (
+                    "video_url",
+                    "file",
+                )
+            },
+        ),
+        (
+            "Timestamps",
+            {
+                "fields": (
+                    "created_at",
+                    "updated_at",
+                ),
+                "classes": ("collapse",),
+            },
+        ),
+    )
+
     list_select_related = (
         "topic",
         "topic__syllabus",
+        "topic__syllabus__year_subject",
     )
 
-    ordering = ("topic", "order", "title")
-    actions = (publish_selected, unpublish_selected)
+    ordering = (
+        "topic",
+        "order",
+        "title",
+    )
+
+    actions = (
+        publish_selected,
+        unpublish_selected,
+    )
 
 
 # =========================================================
-# EXAM RESOURCES
+# EXAMINATION RESOURCES
 # =========================================================
 
 @admin.register(ExamResource)
@@ -384,8 +526,8 @@ class ExamResourceAdmin(admin.ModelAdmin):
         "exam",
         "subject",
         "year",
-        "year_subject",
         "resource_type",
+        "price",
         "published",
         "order",
     )
@@ -404,6 +546,8 @@ class ExamResourceAdmin(admin.ModelAdmin):
         "content",
         "exam__name",
         "subject__name",
+        "year_subject__subject__name",
+        "topic__title",
     )
 
     autocomplete_fields = (
@@ -414,25 +558,83 @@ class ExamResourceAdmin(admin.ModelAdmin):
         "topic",
     )
 
-    ordering = ("order", "title")
+    fieldsets = (
+        (
+            "Resource Classification",
+            {
+                "fields": (
+                    "exam",
+                    "year",
+                    "subject",
+                    "year_subject",
+                    "topic",
+                    "resource_type",
+                )
+            },
+        ),
+        (
+            "Resource Information",
+            {
+                "fields": (
+                    "title",
+                    "description",
+                    "price",
+                    "published",
+                    "order",
+                )
+            },
+        ),
+        (
+            "Resource Content",
+            {
+                "fields": (
+                    "content",
+                    "structured_content",
+                )
+            },
+        ),
+        (
+            "Additional Materials",
+            {
+                "fields": (
+                    "file",
+                    "video_url",
+                )
+            },
+        ),
+    )
+
+    ordering = (
+        "exam",
+        "year",
+        "subject",
+        "order",
+        "title",
+    )
 
     list_select_related = (
         "exam",
         "subject",
         "year",
         "year_subject",
+        "topic",
     )
+
+    list_per_page = 50
 
     inlines = (
         ExamTestSettingsInline,
         ExamQuestionInline,
     )
 
-    actions = (publish_selected, unpublish_selected)
+    actions = (
+        publish_selected,
+        unpublish_selected,
+    )
 
 
 # =========================================================
-# EXAM TEST SETTINGS
+# CBT TEST SETTINGS
 # =========================================================
 
 @admin.register(ExamTestSettings)
@@ -443,7 +645,9 @@ class ExamTestSettingsAdmin(admin.ModelAdmin):
         "question_limit",
         "pass_mark",
         "randomize_questions",
+        "randomize_choices",
         "negative_marking",
+        "allow_review",
     )
 
     list_filter = (
@@ -451,14 +655,23 @@ class ExamTestSettingsAdmin(admin.ModelAdmin):
         "randomize_choices",
         "negative_marking",
         "allow_review",
+        "show_answers_after_submit",
     )
 
     search_fields = (
         "resource__title",
         "resource__exam__name",
+        "resource__subject__name",
     )
 
-    autocomplete_fields = ("resource",)
+    autocomplete_fields = (
+        "resource",
+    )
+
+    list_select_related = (
+        "resource",
+        "resource__exam",
+    )
 
 
 # =========================================================
@@ -470,6 +683,7 @@ class ExamQuestionAdmin(admin.ModelAdmin):
     list_display = (
         "question_number",
         "resource",
+        "source_question",
         "topic",
         "question_type",
         "difficulty",
@@ -485,10 +699,14 @@ class ExamQuestionAdmin(admin.ModelAdmin):
         "resource__exam",
         "resource__year",
         "resource__subject",
+        "resource__resource_type",
     )
 
     search_fields = (
         "question_text",
+        "correct_answer",
+        "explanation",
+        "solution",
         "resource__title",
         "topic__title",
     )
@@ -499,6 +717,44 @@ class ExamQuestionAdmin(admin.ModelAdmin):
         "topic",
     )
 
+    fieldsets = (
+        (
+            "Question Classification",
+            {
+                "fields": (
+                    "resource",
+                    "source_question",
+                    "topic",
+                    "question_number",
+                    "question_type",
+                    "difficulty",
+                    "marks",
+                    "order",
+                    "published",
+                )
+            },
+        ),
+        (
+            "Question Content",
+            {
+                "fields": (
+                    "question_text",
+                    "image",
+                )
+            },
+        ),
+        (
+            "Answer and Explanation",
+            {
+                "fields": (
+                    "correct_answer",
+                    "explanation",
+                    "solution",
+                )
+            },
+        ),
+    )
+
     ordering = (
         "resource",
         "order",
@@ -507,16 +763,27 @@ class ExamQuestionAdmin(admin.ModelAdmin):
 
     list_select_related = (
         "resource",
+        "resource__exam",
+        "resource__subject",
+        "resource__year",
+        "source_question",
         "topic",
     )
 
-    inlines = (ExamChoiceInline,)
+    list_per_page = 50
 
-    actions = (publish_selected, unpublish_selected)
+    inlines = (
+        ExamChoiceInline,
+    )
+
+    actions = (
+        publish_selected,
+        unpublish_selected,
+    )
 
 
 # =========================================================
-# EXAM CHOICES
+# EXAM QUESTION CHOICES
 # =========================================================
 
 @admin.register(ExamChoice)
@@ -528,20 +795,35 @@ class ExamChoiceAdmin(admin.ModelAdmin):
         "order",
     )
 
-    list_filter = ("is_correct",)
+    list_filter = (
+        "is_correct",
+        "question__question_type",
+        "question__resource__exam",
+    )
 
     search_fields = (
         "text",
         "question__question_text",
+        "question__resource__title",
     )
 
-    autocomplete_fields = ("question",)
+    autocomplete_fields = (
+        "question",
+    )
 
-    ordering = ("question", "order")
+    list_select_related = (
+        "question",
+        "question__resource",
+    )
+
+    ordering = (
+        "question",
+        "order",
+    )
 
 
 # =========================================================
-# STUDENT REGISTRATIONS
+# STUDENT EXAM REGISTRATIONS
 # =========================================================
 
 @admin.register(ExamRegistration)
@@ -570,9 +852,13 @@ class ExamRegistrationAdmin(admin.ModelAdmin):
         "year",
     )
 
-    readonly_fields = ("registered_at",)
+    readonly_fields = (
+        "registered_at",
+    )
 
-    inlines = (ExamRegistrationSubjectInline,)
+    inlines = (
+        ExamRegistrationSubjectInline,
+    )
 
     list_select_related = (
         "student",
@@ -580,7 +866,9 @@ class ExamRegistrationAdmin(admin.ModelAdmin):
         "year__exam",
     )
 
-    ordering = ("-registered_at",)
+    ordering = (
+        "-registered_at",
+    )
 
 
 @admin.register(ExamRegistrationSubject)
@@ -598,6 +886,7 @@ class ExamRegistrationSubjectAdmin(admin.ModelAdmin):
 
     search_fields = (
         "registration__student__username",
+        "registration__student__email",
         "year_subject__subject__name",
     )
 
@@ -606,7 +895,15 @@ class ExamRegistrationSubjectAdmin(admin.ModelAdmin):
         "year_subject",
     )
 
-    readonly_fields = ("selected_at",)
+    readonly_fields = (
+        "selected_at",
+    )
+
+    list_select_related = (
+        "registration",
+        "year_subject",
+        "year_subject__subject",
+    )
 
 
 # =========================================================
@@ -652,10 +949,14 @@ class ExamAttemptAdmin(admin.ModelAdmin):
     list_select_related = (
         "student",
         "resource",
+        "resource__exam",
     )
 
     date_hierarchy = "started_at"
-    ordering = ("-started_at",)
+
+    ordering = (
+        "-started_at",
+    )
 
 
 # =========================================================
@@ -680,6 +981,7 @@ class ExamAnswerAdmin(admin.ModelAdmin):
     search_fields = (
         "attempt__student__username",
         "question__question_text",
+        "question__resource__title",
     )
 
     autocomplete_fields = (
@@ -691,6 +993,7 @@ class ExamAnswerAdmin(admin.ModelAdmin):
     list_select_related = (
         "attempt",
         "question",
+        "selected_choice",
     )
 
 
@@ -705,6 +1008,7 @@ class LessonProgressAdmin(admin.ModelAdmin):
         "lesson",
         "completed",
         "started_at",
+        "completed_at",
         "last_accessed",
     )
 
@@ -733,6 +1037,7 @@ class LessonProgressAdmin(admin.ModelAdmin):
     list_select_related = (
         "student",
         "lesson",
+        "lesson__topic",
     )
 
 
@@ -747,6 +1052,7 @@ class TopicProgressAdmin(admin.ModelAdmin):
         "topic",
         "status",
         "started_at",
+        "completed_at",
         "last_accessed",
     )
 
@@ -775,4 +1081,5 @@ class TopicProgressAdmin(admin.ModelAdmin):
     list_select_related = (
         "student",
         "topic",
+        "topic__syllabus",
     )
