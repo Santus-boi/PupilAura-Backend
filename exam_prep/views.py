@@ -18,7 +18,6 @@ from .models import (
     SyllabusTopic,
     TopicLesson,
     ExamResource,
-    ExamTestSettings,
     ExamAttempt,
     ExamAnswer,
     LessonProgress,
@@ -69,10 +68,6 @@ def _exam_is_free(exam):
 
 
 def _attach_resource_access(request, resources, exam_access):
-    """
-    Annotate resources with their access information.
-    """
-
     for resource in resources:
         resource.is_free = _resource_is_free(resource)
 
@@ -98,11 +93,6 @@ def _attach_resource_access(request, resources, exam_access):
 
 
 def _can_access_resource(request, resource, exam_access=None):
-    """
-    Exam purchase, free resources and individual resource purchases
-    are supported.
-    """
-
     if exam_access is None:
         exam_access = _has_exam_access(
             request,
@@ -133,12 +123,54 @@ def _get_published_resource_questions(resource):
 
 
 def _get_published_lessons(topic):
+    return TopicLesson.objects.filter(
+        topic=topic,
+        published=True,
+    ).order_by("order", "title")
+
+
+def _get_published_preparation_years(subject):
+    """
+    Return only years that have a published year-subject
+    registration and a published syllabus for this subject.
+    """
+
+    year_ids = ExamYearSubject.objects.filter(
+        subject=subject,
+        published=True,
+        year__published=True,
+        syllabus__published=True,
+    ).values_list(
+        "year_id",
+        flat=True,
+    )
+
     return (
-        TopicLesson.objects.filter(
-            topic=topic,
+        ExamYear.objects.filter(
+            id__in=year_ids,
+            exam=subject.exam,
             published=True,
         )
-        .order_by("order", "title")
+        .order_by("-year")
+    )
+
+
+def _get_published_preparation_topic(topic_id):
+    return get_object_or_404(
+        SyllabusTopic.objects.select_related(
+            "syllabus",
+            "syllabus__year_subject",
+            "syllabus__year_subject__year",
+            "syllabus__year_subject__subject",
+            "syllabus__year_subject__subject__exam",
+        ),
+        id=topic_id,
+        published=True,
+        syllabus__published=True,
+        syllabus__year_subject__published=True,
+        syllabus__year_subject__year__published=True,
+        syllabus__year_subject__subject__published=True,
+        syllabus__year_subject__subject__exam__published=True,
     )
 
 
@@ -155,7 +187,10 @@ def exam_home(request):
 
     exams = Exam.objects.filter(
         published=True,
-    ).order_by("order", "name")
+    ).order_by(
+        "order",
+        "name",
+    )
 
     return render(
         request,
@@ -189,12 +224,13 @@ def exam_detail(request, exam_id):
         exam,
     )
 
-    exam_free = _exam_is_free(exam)
-
     subjects = ExamSubject.objects.filter(
         exam=exam,
         published=True,
-    ).order_by("order", "name")
+    ).order_by(
+        "order",
+        "name",
+    )
 
     return render(
         request,
@@ -204,7 +240,7 @@ def exam_detail(request, exam_id):
             "exam": exam,
             "subjects": subjects,
             "exam_access": exam_access,
-            "exam_free": exam_free,
+            "exam_free": _exam_is_free(exam),
         },
     )
 
@@ -229,7 +265,10 @@ def exam_practice(request, exam_id):
     subjects = ExamSubject.objects.filter(
         exam=exam,
         published=True,
-    ).order_by("order", "name")
+    ).order_by(
+        "order",
+        "name",
+    )
 
     exam_access = _has_exam_access(
         request,
@@ -269,7 +308,10 @@ def exam_preparation(request, exam_id):
     subjects = ExamSubject.objects.filter(
         exam=exam,
         published=True,
-    ).order_by("order", "name")
+    ).order_by(
+        "order",
+        "name",
+    )
 
     return render(
         request,
@@ -359,7 +401,10 @@ def year_detail(request, subject_id, year_id):
             subject=subject,
             year=year,
             published=True,
-        ).order_by("order", "title")
+        ).order_by(
+            "order",
+            "title",
+        )
     )
 
     _attach_resource_access(
@@ -400,10 +445,7 @@ def preparation_subject(request, subject_id):
         exam__published=True,
     )
 
-    years = ExamYear.objects.filter(
-        exam=subject.exam,
-        published=True,
-    ).order_by("-year")
+    years = _get_published_preparation_years(subject)
 
     return render(
         request,
@@ -463,12 +505,15 @@ def preparation_year(request, subject_id, year_id):
             SyllabusTopic.objects.filter(
                 syllabus=syllabus,
                 published=True,
-            ).order_by("order", "title")
+            ).order_by(
+                "order",
+                "title",
+            )
         )
 
         progress_records = {
-            progress.topic_id: progress
-            for progress in TopicProgress.objects.filter(
+            item.topic_id: item
+            for item in TopicProgress.objects.filter(
                 student=student,
                 topic__in=topics,
             )
@@ -508,22 +553,7 @@ def preparation_topic(request, topic_id):
     if student is None:
         return redirect("/")
 
-    topic = get_object_or_404(
-        SyllabusTopic.objects.select_related(
-            "syllabus",
-            "syllabus__year_subject",
-            "syllabus__year_subject__year",
-            "syllabus__year_subject__subject",
-            "syllabus__year_subject__subject__exam",
-        ),
-        id=topic_id,
-        published=True,
-        syllabus__published=True,
-        syllabus__year_subject__published=True,
-        syllabus__year_subject__year__published=True,
-        syllabus__year_subject__subject__published=True,
-        syllabus__year_subject__subject__exam__published=True,
-    )
+    topic = _get_published_preparation_topic(topic_id)
 
     progress, created = TopicProgress.objects.get_or_create(
         student=student,
@@ -616,19 +646,25 @@ def preparation_lesson(request, lesson_id):
         lesson=lesson,
     )
 
-    progress.last_accessed = timezone.now()
-
-    if not progress.started_at:
-        progress.started_at = timezone.now()
-
     if request.method == "POST":
         action = request.POST.get("action")
+
+        if action not in ["complete", "incomplete"]:
+            return redirect(
+                "exam_prep:preparation_lesson",
+                lesson_id=lesson.id,
+            )
+
+        progress.last_accessed = timezone.now()
+
+        if not progress.started_at:
+            progress.started_at = timezone.now()
 
         if action == "complete":
             progress.completed = True
             progress.completed_at = timezone.now()
 
-        elif action == "incomplete":
+        else:
             progress.completed = False
             progress.completed_at = None
 
@@ -653,9 +689,10 @@ def preparation_lesson(request, lesson_id):
             topic=topic,
         )
 
-        if total_lessons > 0 and completed_count >= total_lessons:
+        if total_lessons > 0 and completed_count == total_lessons:
             topic_progress.status = "completed"
             topic_progress.completed_at = timezone.now()
+
         else:
             topic_progress.status = "in_progress"
             topic_progress.completed_at = None
@@ -671,6 +708,11 @@ def preparation_lesson(request, lesson_id):
             "exam_prep:preparation_lesson",
             lesson_id=lesson.id,
         )
+
+    progress.last_accessed = timezone.now()
+
+    if not progress.started_at:
+        progress.started_at = timezone.now()
 
     progress.save(
         update_fields=[
@@ -744,13 +786,12 @@ def resource_detail(request, resource_id):
         resource.exam,
     )
 
-    resource_is_free = _resource_is_free(
-        resource
-    )
+    resource_is_free = _resource_is_free(resource)
 
     if exam_access.has_access or resource_is_free:
         allowed = True
         resource_access = None
+
     else:
         resource_access = _has_resource_access(
             request,
@@ -770,7 +811,10 @@ def resource_detail(request, resource_id):
         subject=resource.subject,
         year=resource.year,
         published=True,
-    ).order_by("order", "title")
+    ).order_by(
+        "order",
+        "title",
+    )
 
     current_view = request.GET.get(
         "view",
@@ -794,25 +838,18 @@ def resource_detail(request, resource_id):
 
     display_resource = resource
 
-    if current_view == "questions":
+    resource_type_by_view = {
+        "questions": "past_questions",
+        "solutions": "solutions",
+        "lesson": "lesson",
+        "practical": "practical",
+        "revision": "revision",
+        "mock_exam": "mock_exam",
+    }
+
+    if current_view in resource_type_by_view:
         selected_resource = related_resources.filter(
-            resource_type="past_questions",
-        ).first()
-
-        if selected_resource:
-            display_resource = selected_resource
-
-    elif current_view == "solutions":
-        selected_resource = related_resources.filter(
-            resource_type="solutions",
-        ).first()
-
-        if selected_resource:
-            display_resource = selected_resource
-
-    elif current_view == "lesson":
-        selected_resource = related_resources.filter(
-            resource_type="lesson",
+            resource_type=resource_type_by_view[current_view],
         ).first()
 
         if selected_resource:
@@ -834,30 +871,6 @@ def resource_detail(request, resource_id):
             .filter(file__isnull=False)
             .first()
         )
-
-        if selected_resource:
-            display_resource = selected_resource
-
-    elif current_view == "practical":
-        selected_resource = related_resources.filter(
-            resource_type="practical",
-        ).first()
-
-        if selected_resource:
-            display_resource = selected_resource
-
-    elif current_view == "revision":
-        selected_resource = related_resources.filter(
-            resource_type="revision",
-        ).first()
-
-        if selected_resource:
-            display_resource = selected_resource
-
-    elif current_view == "mock_exam":
-        selected_resource = related_resources.filter(
-            resource_type="mock_exam",
-        ).first()
 
         if selected_resource:
             display_resource = selected_resource
@@ -889,7 +902,10 @@ def resource_detail(request, resource_id):
             published=True,
         )
         .prefetch_related("choices")
-        .order_by("order", "question_number")
+        .order_by(
+            "order",
+            "question_number",
+        )
     )
 
     display_questions_exist = questions.exists()
@@ -1021,7 +1037,7 @@ def start_test(request, resource_id):
             resource_id=resource.id,
         )
 
-    settings = getattr(
+    test_settings = getattr(
         resource,
         "test_settings",
         None,
@@ -1031,8 +1047,8 @@ def start_test(request, resource_id):
         resource,
     )
 
-    if settings and settings.question_limit > 0:
-        questions = questions[:settings.question_limit]
+    if test_settings and test_settings.question_limit > 0:
+        questions = questions[:test_settings.question_limit]
 
     questions = list(questions)
 
@@ -1070,7 +1086,7 @@ def start_test(request, resource_id):
             "resource": resource,
             "attempt": attempt,
             "questions": questions,
-            "test_settings": settings,
+            "test_settings": test_settings,
         },
     )
 
@@ -1126,7 +1142,7 @@ def submit_test(request, attempt_id):
             resource_id=attempt.resource.id,
         )
 
-    settings = getattr(
+    test_settings = getattr(
         attempt.resource,
         "test_settings",
         None,
@@ -1136,8 +1152,8 @@ def submit_test(request, attempt_id):
         attempt.resource,
     )
 
-    if settings and settings.question_limit > 0:
-        questions = questions[:settings.question_limit]
+    if test_settings and test_settings.question_limit > 0:
+        questions = questions[:test_settings.question_limit]
 
     score = Decimal("0")
     total_marks = Decimal("0")
@@ -1167,11 +1183,9 @@ def submit_test(request, attempt_id):
             else Decimal("0")
         )
 
-        # Negative marking is deliberately not applied here.
-        # ExamAnswer.marks_awarded and ExamAttempt.score are
-        # PositiveIntegerFields in the current models.py.
-        # Supporting negative or fractional marks requires
-        # a separate model-field migration.
+        # Negative marking is not applied here.
+        # The current score and marks_awarded model fields
+        # are PositiveIntegerFields.
 
         score += marks_awarded
 
@@ -1185,20 +1199,19 @@ def submit_test(request, attempt_id):
             },
         )
 
-    if total_marks > 0:
-        percentage = (
-            score / total_marks
-        ) * Decimal("100")
-    else:
-        percentage = Decimal("0")
+    percentage = (
+        (score / total_marks) * Decimal("100")
+        if total_marks > 0
+        else Decimal("0")
+    )
 
     percentage = percentage.quantize(
         Decimal("0.01"),
     )
 
     pass_mark = (
-        settings.pass_mark
-        if settings
+        test_settings.pass_mark
+        if test_settings
         else Decimal("50")
     )
 
@@ -1259,7 +1272,9 @@ def result(request, attempt_id):
             "question",
             "selected_choice",
         )
-        .prefetch_related("question__choices")
+        .prefetch_related(
+            "question__choices",
+        )
         .order_by(
             "question__order",
             "question__question_number",
