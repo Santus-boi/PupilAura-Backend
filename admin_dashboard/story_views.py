@@ -7,7 +7,6 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.forms import BaseInlineFormSet, inlineformset_factory
-from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
@@ -27,7 +26,7 @@ from play_learn.models import (
     CartoonStoryAnswer,
 )
 
-from .views import admin_required
+from .admin_access import admin_required
 
 
 logger = logging.getLogger(__name__)
