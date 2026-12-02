@@ -1,0 +1,233 @@
+
+{% extends "exam_prep/base.html" %}
+
+{% block title %}{{ topic.title }} | PupilAura{% endblock %}
+
+{% block extra_css %}
+<style>
+.topic-page {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px 0 45px;
+    color: var(--bs-body-color);
+}
+
+.topic-hero {
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+    color: #fff;
+    background: linear-gradient(120deg, #064e3b, #059669);
+}
+
+.topic-hero h1 {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.topic-hero p {
+    margin: 0;
+    line-height: 1.7;
+    opacity: .92;
+}
+
+.topic-back {
+    display: inline-block;
+    margin-bottom: 18px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.topic-info {
+    padding: 21px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 16px;
+    background: var(--bs-body-bg);
+    margin-bottom: 25px;
+}
+
+.topic-info h2 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.topic-info p {
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+.lesson-section-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin: 28px 0 15px;
+}
+
+.lesson-card {
+    height: 100%;
+    padding: 21px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 16px;
+    background: var(--bs-body-bg);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.lesson-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,.07);
+}
+
+.lesson-card h3 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin-bottom: 9px;
+}
+
+.lesson-card p {
+    font-size: .9rem;
+    line-height: 1.6;
+    opacity: .75;
+}
+
+.lesson-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.status-completed {
+    background: rgba(5, 150, 105, .13);
+    color: #059669;
+}
+
+.status-pending {
+    background: rgba(100, 116, 139, .13);
+    color: var(--bs-secondary-color);
+}
+
+.lesson-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    color: var(--bs-success);
+    font-weight: 700;
+}
+
+.empty-state {
+    padding: 35px 20px;
+    text-align: center;
+    border: 1px dashed var(--bs-border-color);
+    border-radius: 16px;
+}
+
+.empty-state h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+@media(max-width: 576px) {
+    .topic-hero {
+        padding: 23px 19px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container topic-page">
+
+    <a
+        href="{% url 'exam_prep:preparation_year' topic.syllabus.year_subject.subject_id topic.syllabus.year_subject.year_id %}"
+        class="topic-back"
+    >
+        ← Back to Syllabus
+    </a>
+
+    <section class="topic-hero">
+        <h1>{{ topic.title }}</h1>
+        <p>
+            Study this topic carefully and complete its lessons
+            to build your understanding.
+        </p>
+    </section>
+
+    {% if topic.description or topic.learning_objectives %}
+        <section class="topic-info">
+            {% if topic.description %}
+                <h2>Topic Overview</h2>
+                <p>{{ topic.description }}</p>
+            {% endif %}
+
+            {% if topic.learning_objectives %}
+                <h2 class="{% if topic.description %}mt-4{% endif %}">
+                    Learning Objectives
+                </h2>
+                <p>{{ topic.learning_objectives|linebreaksbr }}</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <h2 class="lesson-section-title">Lessons in This Topic</h2>
+
+    {% if lessons %}
+        <div class="row g-3">
+            {% for lesson in lessons %}
+                <div class="col-12 col-md-6">
+                    <article class="lesson-card">
+
+                        {% if lesson.is_completed %}
+                            <span class="lesson-status status-completed">
+                                ✓ Completed
+                            </span>
+                        {% else %}
+                            <span class="lesson-status status-pending">
+                                Not completed
+                            </span>
+                        {% endif %}
+
+                        <h3>{{ forloop.counter }}. {{ lesson.title }}</h3>
+
+                        {% if lesson.introduction %}
+                            <p>{{ lesson.introduction|truncatewords:25 }}</p>
+                        {% else %}
+                            <p>
+                                Open this lesson to read its content
+                                and study the learning materials.
+                            </p>
+                        {% endif %}
+
+                        {% if lesson.duration_minutes %}
+                            <p>
+                                <strong>Duration:</strong>
+                                {{ lesson.duration_minutes }} minutes
+                            </p>
+                        {% endif %}
+
+                        <a
+                            href="{% url 'exam_prep:preparation_lesson' lesson.id %}"
+                            class="lesson-link"
+                        >
+                            Open Lesson <span aria-hidden="true">→</span>
+                        </a>
+
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No published lessons yet</h3>
+            <p class="mb-0">
+                Lessons for this topic have not been published yet.
+                Please check again later.
+            </p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
