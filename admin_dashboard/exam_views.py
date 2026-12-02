@@ -1,48 +1,13 @@
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 
-from accounts.models import User
 from exam_prep.models import Exam, ExamResource
 
+from .admin_access import admin_required
 from .forms import ExamResourceForm
-
-
-# ============================================================
-# ADMIN ACCESS
-# ============================================================
-
-def admin_required(view_func):
-    """
-    Allow authenticated administrators, staff and superusers.
-    """
-
-    @login_required
-    def wrapped_view(request, *args, **kwargs):
-        user = request.user
-
-        if (
-            getattr(user, "role", None) == User.Role.ADMIN
-            or user.is_staff
-            or user.is_superuser
-        ):
-            return view_func(request, *args, **kwargs)
-
-        messages.error(
-            request,
-            "You do not have permission to access the PupilAura Admin Dashboard.",
-        )
-
-        return render(
-            request,
-            "admin_dashboard/access_denied.html",
-            status=403,
-        )
-
-    return wrapped_view
 
 
 # ============================================================
@@ -65,7 +30,6 @@ def configure_resource_classification_form(form, exam):
     form.fields["exam"].disabled = True
 
     # These fields belong to dedicated content-management workflows.
-    # Removing them prevents accidental overwriting during classification.
     form.fields.pop("content", None)
     form.fields.pop("file", None)
     form.fields.pop("video_url", None)
