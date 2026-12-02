@@ -1,19 +1,15 @@
 
 {% extends "exam_prep/base.html" %}
 
-{% block title %}{{ display_resource.title }} | Exam Preparation{% endblock %}
+{% block title %}{{ display_resource.title }} | Exam Resources{% endblock %}
 
-{% block meta_description %}
-{{ display_resource.description|default:display_resource.title }}
-{% endblock %}
-
-{% block extra_css %}
+{% block content %}
 <style>
 .resource-page {
     max-width: 1150px;
     margin: 0 auto;
-    padding: 24px 15px 50px;
-    color: #172033;
+    padding: 24px 16px 50px;
+    color: #1f2937;
 }
 
 .resource-breadcrumb {
@@ -21,9 +17,9 @@
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
+    color: #6b7280;
     font-size: 13px;
-    color: #64748b;
 }
 
 .resource-breadcrumb a {
@@ -31,28 +27,23 @@
     text-decoration: none;
 }
 
-.resource-breadcrumb a:hover {
-    text-decoration: underline;
-}
-
 .resource-header {
     padding: 28px;
-    margin-bottom: 22px;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
     border-radius: 16px;
+    background: linear-gradient(135deg, #172554, #1d4ed8);
+    color: white;
+    margin-bottom: 24px;
 }
 
 .resource-header h1 {
-    margin: 0 0 10px;
-    font-size: clamp(24px, 4vw, 34px);
+    font-size: clamp(23px, 4vw, 32px);
     font-weight: 800;
-    color: #111827;
+    margin: 0 0 12px;
 }
 
-.resource-description {
-    margin: 0;
-    color: #64748b;
+.resource-header p {
+    color: #dbeafe;
+    margin: 0 0 15px;
     line-height: 1.7;
 }
 
@@ -60,238 +51,292 @@
     display: flex;
     flex-wrap: wrap;
     gap: 9px;
-    margin-top: 17px;
 }
 
 .resource-meta span {
+    display: inline-block;
     padding: 6px 11px;
-    border-radius: 20px;
-    background: #eff6ff;
-    color: #1d4ed8;
+    border-radius: 30px;
+    background: rgba(255,255,255,.15);
+    color: white;
     font-size: 12px;
-    font-weight: 600;
 }
 
 .resource-tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    padding: 13px;
     margin-bottom: 22px;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 13px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e5e7eb;
 }
 
 .resource-tabs a {
     display: inline-block;
-    padding: 9px 14px;
+    padding: 10px 15px;
     border-radius: 8px;
-    color: #475569;
-    text-decoration: none;
+    background: #f3f4f6;
+    color: #374151;
     font-size: 13px;
     font-weight: 600;
-    background: #f8fafc;
+    text-decoration: none;
+    transition: .2s;
 }
 
 .resource-tabs a:hover,
 .resource-tabs a.active {
-    color: #ffffff;
     background: #2563eb;
+    color: white;
 }
 
 .resource-card {
     padding: 24px;
     margin-bottom: 20px;
-    background: #ffffff;
+    background: white;
     border: 1px solid #e5e7eb;
-    border-radius: 14px;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.035);
 }
 
 .resource-card h2 {
-    margin: 0 0 16px;
     font-size: 21px;
-    font-weight: 750;
+    font-weight: 800;
+    margin: 0 0 18px;
     color: #111827;
 }
 
+.resource-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 20px 0 10px;
+    color: #1f2937;
+}
+
 .resource-content {
-    color: #374151;
-    line-height: 1.8;
+    line-height: 1.85;
     overflow-wrap: anywhere;
 }
 
 .resource-content img {
     max-width: 100%;
     height: auto;
-    border-radius: 10px;
 }
 
 .resource-content table {
     width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 15px 0;
 }
 
-.question-summary {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 18px;
-    color: #64748b;
-    font-size: 13px;
+.resource-content th,
+.resource-content td {
+    border: 1px solid #e5e7eb;
+    padding: 9px;
+    text-align: left;
+}
+
+.resource-content pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #f9fafb;
+    padding: 14px;
+    border-radius: 8px;
 }
 
 .question-card {
     padding: 20px;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
-    background: #ffffff;
+    background: #fff;
 }
 
 .question-heading {
-    margin-bottom: 12px;
-    color: #2563eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 13px;
+}
+
+.question-number {
     font-size: 13px;
     font-weight: 800;
+    color: #2563eb;
+}
+
+.question-type {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #1d4ed8;
 }
 
 .question-text {
+    line-height: 1.8;
+    font-size: 15px;
+    color: #111827;
     margin-bottom: 15px;
-    color: #1f2937;
-    line-height: 1.75;
-    font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
-.question-image {
-    display: block;
+.question-text img,
+.question-image img {
     max-width: 100%;
-    max-height: 350px;
-    margin: 12px 0;
-    border-radius: 10px;
+    height: auto;
+    border-radius: 8px;
 }
 
 .question-choices {
     display: grid;
     gap: 9px;
-    margin-top: 14px;
+    margin: 15px 0;
 }
 
-.question-choice {
+.choice-item {
     padding: 11px 13px;
-    background: #f8fafc;
     border: 1px solid #e5e7eb;
     border-radius: 8px;
-    color: #374151;
-    line-height: 1.5;
+    background: #f9fafb;
+    line-height: 1.6;
 }
 
-.pagination-container {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    margin-top: 24px;
-    padding-top: 20px;
-    border-top: 1px solid #e5e7eb;
+.answer-box {
+    margin-top: 16px;
+    padding: 15px;
+    border-radius: 9px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
 }
 
-.pagination-info {
-    color: #64748b;
+.answer-box strong {
+    display: block;
+    color: #166534;
+    margin-bottom: 6px;
+}
+
+.explanation-box {
+    margin-top: 12px;
+    padding: 15px;
+    border-radius: 9px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+}
+
+.explanation-box strong {
+    display: block;
+    color: #1d4ed8;
+    margin-bottom: 6px;
+}
+
+.solution-box {
+    margin-top: 12px;
+    padding: 15px;
+    border-radius: 9px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+}
+
+.solution-box strong {
+    display: block;
+    color: #92400e;
+    margin-bottom: 6px;
+}
+
+.question-answer-content {
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.question-answer-content img {
+    max-width: 100%;
+    height: auto;
+}
+
+.empty-state {
+    padding: 25px;
+    text-align: center;
+    background: #f9fafb;
+    border: 1px dashed #d1d5db;
+    border-radius: 10px;
+    color: #6b7280;
+}
+
+.resource-action {
+    display: inline-block;
+    padding: 11px 17px;
+    margin-top: 12px;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    text-decoration: none;
+    font-weight: 700;
     font-size: 13px;
 }
 
-.pagination-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+.resource-action:hover {
+    background: #1d4ed8;
+    color: white;
 }
 
-.pagination-links a,
-.pagination-links span {
-    display: inline-flex;
-    min-width: 36px;
-    min-height: 36px;
+.resource-action.secondary {
+    background: #374151;
+}
+
+.pagination {
+    display: flex;
     justify-content: center;
     align-items: center;
-    padding: 7px 11px;
-    border: 1px solid #e2e8f0;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+}
+
+.pagination a {
+    padding: 9px 14px;
     border-radius: 7px;
-    color: #334155;
+    background: #2563eb;
+    color: white;
     text-decoration: none;
     font-size: 13px;
     font-weight: 600;
 }
 
-.pagination-links a:hover,
-.pagination-links .current {
-    color: #ffffff;
-    background: #2563eb;
+.pagination span {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.related-resources {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+}
+
+.related-resource {
+    padding: 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    text-decoration: none;
+    color: #1f2937;
+    background: #fff;
+}
+
+.related-resource:hover {
     border-color: #2563eb;
-}
-
-.pagination-links .disabled {
-    opacity: .45;
-    cursor: not-allowed;
-}
-
-.resource-button {
-    display: inline-block;
-    padding: 11px 17px;
-    border: none;
-    border-radius: 8px;
-    background: #2563eb;
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.resource-button:hover {
-    background: #1d4ed8;
-    color: #ffffff;
-}
-
-.resource-button.secondary {
-    background: #e2e8f0;
-    color: #1e293b;
-}
-
-.resource-button.secondary:hover {
-    background: #cbd5e1;
-}
-
-.resource-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-.resource-empty {
-    padding: 30px 15px;
-    text-align: center;
-    color: #64748b;
-    background: #f8fafc;
-    border: 1px dashed #cbd5e1;
-    border-radius: 10px;
-}
-
-.resource-footer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 25px;
-}
-
-.resource-footer a {
     color: #2563eb;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 650;
+}
+
+.related-resource strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.related-resource small {
+    color: #6b7280;
 }
 
 @media (max-width: 600px) {
@@ -299,79 +344,83 @@
         padding: 15px 10px 35px;
     }
 
-    .resource-header,
+    .resource-header {
+        padding: 21px;
+    }
+
     .resource-card {
-        padding: 18px;
+        padding: 17px;
     }
 
     .resource-tabs {
-        gap: 6px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 12px;
     }
 
     .resource-tabs a {
-        padding: 8px 10px;
-        font-size: 12px;
+        flex-shrink: 0;
     }
 
-    .pagination-container {
-        align-items: flex-start;
-        flex-direction: column;
+    .question-card {
+        padding: 15px;
     }
 }
 </style>
-{% endblock %}
-
-
-{% block content %}
 
 <div class="resource-page">
 
     <!-- BREADCRUMB -->
-    <div class="resource-breadcrumb">
-        <a href="{% url 'exam_prep:home' %}">Dashboard</a>
+    <nav class="resource-breadcrumb">
+        <a href="{% url 'exam_prep:home' %}">Exams</a>
         <span>/</span>
 
-        <a href="{% url 'exam_prep:exam_detail' resource.exam.id %}">
-            {{ resource.exam.name }}
-        </a>
-        <span>/</span>
+        {% if resource.exam %}
+            <a href="{% url 'exam_prep:exam_detail' resource.exam.id %}">
+                {{ resource.exam.name }}
+            </a>
+            <span>/</span>
+        {% endif %}
 
-        <a href="{% url 'exam_prep:subject_detail' resource.subject.id %}">
-            {{ resource.subject.name }}
-        </a>
-        <span>/</span>
+        {% if resource.subject %}
+            <span>{{ resource.subject.name }}</span>
+            <span>/</span>
+        {% endif %}
 
-        <a href="{% url 'exam_prep:year_detail' resource.subject.id resource.year.id %}">
-            {{ resource.year.year }}
-        </a>
-        <span>/</span>
+        {% if resource.year %}
+            <span>{{ resource.year.year }}</span>
+            <span>/</span>
+        {% endif %}
 
-        <strong>{{ display_resource.title }}</strong>
-    </div>
-
+        <strong>{{ resource.title }}</strong>
+    </nav>
 
     <!-- RESOURCE HEADER -->
-    <section class="resource-header">
-
+    <header class="resource-header">
         <h1>{{ display_resource.title }}</h1>
 
         {% if display_resource.description %}
-            <p class="resource-description">
-                {{ display_resource.description }}
-            </p>
+            <p>{{ display_resource.description }}</p>
         {% endif %}
 
         <div class="resource-meta">
-            <span>{{ resource.exam.name }}</span>
-            <span>{{ resource.subject.name }}</span>
-            <span>{{ resource.year.year }}</span>
             <span>
-                {{ display_resource.get_resource_type_display }}
+                {{ display_resource.get_resource_type_display|default:display_resource.resource_type }}
             </span>
+
+            {% if display_resource.subject %}
+                <span>{{ display_resource.subject.name }}</span>
+            {% endif %}
+
+            {% if display_resource.year %}
+                <span>{{ display_resource.year.year }}</span>
+            {% endif %}
+
+            {% if display_resource.topic %}
+                <span>{{ display_resource.topic.title }}</span>
+            {% endif %}
         </div>
-
-    </section>
-
+    </header>
 
     <!-- RESOURCE NAVIGATION -->
     <nav class="resource-tabs">
@@ -402,17 +451,10 @@
             </a>
         {% endif %}
 
-        {% if has_video %}
-            <a href="?view=video"
-               class="{% if current_view == 'video' %}active{% endif %}">
-                Video
-            </a>
-        {% endif %}
-
-        {% if has_material %}
-            <a href="?view=material"
-               class="{% if current_view == 'material' %}active{% endif %}">
-                Materials
+        {% if has_topic_exercise %}
+            <a href="?view=topic_exercise"
+               class="{% if current_view == 'topic_exercise' %}active{% endif %}">
+                Topic Exercises
             </a>
         {% endif %}
 
@@ -437,383 +479,529 @@
             </a>
         {% endif %}
 
-    </nav>
+        {% if has_video %}
+            <a href="?view=video"
+               class="{% if current_view == 'video' %}active{% endif %}">
+                Videos
+            </a>
+        {% endif %}
 
+        {% if has_material %}
+            <a href="?view=material"
+               class="{% if current_view == 'material' %}active{% endif %}">
+                Materials
+            </a>
+        {% endif %}
+
+    </nav>
 
     <!-- OVERVIEW -->
     {% if current_view == "overview" %}
 
         <section class="resource-card">
+            <h2>Resource Overview</h2>
 
-            <h2>About this resource</h2>
-
-            <div class="resource-content">
-                {% if display_resource.content %}
+            {% if display_resource.content %}
+                <div class="resource-content">
                     {{ display_resource.content|safe }}
-                {% elif display_resource.description %}
-                    {{ display_resource.description }}
-                {% else %}
-                    <div class="resource-empty">
-                        No additional information is available yet.
-                    </div>
-                {% endif %}
-            </div>
-
-            {% if testable %}
-                <div class="resource-actions">
-                    <a class="resource-button"
-                       href="{% url 'exam_prep:start_test' display_resource.id %}">
-                        Start Practice Test
-                    </a>
+                </div>
+            {% elif display_resource.description %}
+                <div class="resource-content">
+                    {{ display_resource.description|linebreaks }}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    No overview content has been added to this resource yet.
                 </div>
             {% endif %}
 
+            {% if display_resource.structured_content %}
+                <h3>Additional Resource Data</h3>
+                <div class="resource-content">
+                    <pre>{{ display_resource.structured_content|pprint }}</pre>
+                </div>
+            {% endif %}
         </section>
 
+        {% if related_resources %}
+            <section class="resource-card">
+                <h2>Related Resources</h2>
+
+                <div class="related-resources">
+                    {% for related in related_resources %}
+                        <a class="related-resource"
+                           href="{% url 'exam_prep:resource_detail' related.id %}">
+                            <strong>{{ related.title }}</strong>
+                            <small>
+                                {{ related.get_resource_type_display|default:related.resource_type }}
+                            </small>
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
 
     <!-- QUESTIONS -->
     {% elif current_view == "questions" %}
 
         <section class="resource-card">
-
             <h2>Practice Questions</h2>
 
-            {% if display_questions_exist %}
+            <p>
+                Study each question carefully. Where available, the correct
+                answer, explanation and worked solution are displayed below it.
+            </p>
 
-                <div class="question-summary">
-                    <span>
-                        {{ paginator.count }} question{{ paginator.count|pluralize }}
-                        available
-                    </span>
+            {% for question in questions %}
+                <article class="question-card">
 
-                    <span>
-                        Page {{ page_obj.number }} of {{ paginator.num_pages }}
-                    </span>
-                </div>
-
-                {% for question in questions %}
-
-                    <article class="question-card">
-
-                        <div class="question-heading">
+                    <div class="question-heading">
+                        <span class="question-number">
                             Question {{ question.question_number|default:forloop.counter }}
+                        </span>
+
+                        <span class="question-type">
+                            {{ question.get_question_type_display|default:question.question_type }}
+                        </span>
+                    </div>
+
+                    <div class="question-text">
+                        {{ question.question_text|safe }}
+                    </div>
+
+                    {% if question.image %}
+                        <div class="question-image">
+                            <img src="{{ question.image.url }}"
+                                 alt="Question image">
                         </div>
+                    {% endif %}
 
-                        <div class="question-text">
-                            {{ question.question_text|safe }}
-                        </div>
-
-                        {% if question.image %}
-                            <img
-                                src="{{ question.image.url }}"
-                                alt="Question image"
-                                class="question-image"
-                                loading="lazy"
-                            >
-                        {% endif %}
-
-                        {% with choices=question.choices.all %}
-                            {% if choices %}
-                                <div class="question-choices">
-
-                                    {% for choice in choices %}
-                                        <div class="question-choice">
-                                            <strong>
-                                                {{ forloop.counter|add:64|floatformat:0|stringformat:"s" }}.
-                                            </strong>
-                                            {{ choice.text }}
-                                        </div>
-                                    {% endfor %}
-
+                    {% if question.choices.all %}
+                        <div class="question-choices">
+                            {% for choice in question.choices.all %}
+                                <div class="choice-item">
+                                    <strong>Option {{ forloop.counter }}.</strong>
+                                    {{ choice.text|safe }}
                                 </div>
-                            {% endif %}
-                        {% endwith %}
-
-                    </article>
-
-                {% endfor %}
-
-
-                <!-- PAGINATION -->
-                {% if paginator.num_pages > 1 %}
-
-                    <div class="pagination-container">
-
-                        <div class="pagination-info">
-                            Showing
-                            {{ page_obj.start_index }}–{{ page_obj.end_index }}
-                            of {{ paginator.count }} questions
-                        </div>
-
-                        <div class="pagination-links">
-
-                            {% if page_obj.has_previous %}
-                                <a href="?view=questions&page=1">
-                                    First
-                                </a>
-
-                                <a href="?view=questions&page={{ page_obj.previous_page_number }}">
-                                    Previous
-                                </a>
-                            {% else %}
-                                <span class="disabled">First</span>
-                                <span class="disabled">Previous</span>
-                            {% endif %}
-
-
-                            {% for page_number in paginator.page_range %}
-
-                                {% if page_number == page_obj.number %}
-
-                                    <span class="current">
-                                        {{ page_number }}
-                                    </span>
-
-                                {% elif page_number >= page_obj.number|add:"-2" and page_number <= page_obj.number|add:"2" %}
-
-                                    <a href="?view=questions&page={{ page_number }}">
-                                        {{ page_number }}
-                                    </a>
-
-                                {% endif %}
-
                             {% endfor %}
-
-
-                            {% if page_obj.has_next %}
-
-                                <a href="?view=questions&page={{ page_obj.next_page_number }}">
-                                    Next
-                                </a>
-
-                                <a href="?view=questions&page={{ paginator.num_pages }}">
-                                    Last
-                                </a>
-
-                            {% else %}
-
-                                <span class="disabled">Next</span>
-                                <span class="disabled">Last</span>
-
-                            {% endif %}
-
                         </div>
+                    {% endif %}
 
-                    </div>
+                    {% if question.correct_answer %}
+                        <div class="answer-box">
+                            <strong>Correct Answer</strong>
+                            <div class="question-answer-content">
+                                {{ question.correct_answer|safe }}
+                            </div>
+                        </div>
+                    {% endif %}
 
-                {% endif %}
+                    {% if question.explanation %}
+                        <div class="explanation-box">
+                            <strong>Explanation</strong>
+                            <div class="question-answer-content">
+                                {{ question.explanation|safe }}
+                            </div>
+                        </div>
+                    {% endif %}
 
+                    {% if question.solution %}
+                        <div class="solution-box">
+                            <strong>Step-by-Step Solution</strong>
+                            <div class="question-answer-content">
+                                {{ question.solution|safe }}
+                            </div>
+                        </div>
+                    {% endif %}
 
-                {% if testable %}
-                    <div class="resource-actions">
-                        <a class="resource-button"
-                           href="{% url 'exam_prep:start_test' display_resource.id %}">
-                            Start CBT Test
-                        </a>
-                    </div>
-                {% endif %}
+                    {% if question.source_question %}
+                        <p class="text-muted small mt-3 mb-0">
+                            This question is linked to another question.
+                        </p>
+                    {% endif %}
 
-            {% else %}
+                </article>
 
-                <div class="resource-empty">
-                    No published questions are available for this resource yet.
+            {% empty %}
+                <div class="empty-state">
+                    No published questions are available in this resource yet.
                 </div>
+            {% endfor %}
 
+            {% if questions.has_other_pages %}
+                <div class="pagination">
+
+                    {% if questions.has_previous %}
+                        <a href="?view=questions&page={{ questions.previous_page_number }}">
+                            Previous
+                        </a>
+                    {% endif %}
+
+                    <span>
+                        Page {{ questions.number }} of {{ questions.paginator.num_pages }}
+                    </span>
+
+                    {% if questions.has_next %}
+                        <a href="?view=questions&page={{ questions.next_page_number }}">
+                            Next
+                        </a>
+                    {% endif %}
+
+                </div>
             {% endif %}
 
+            {% if testable %}
+                <a href="{% url 'exam_prep:start_test' display_resource.id %}"
+                   class="resource-action">
+                    Start CBT Practice
+                </a>
+            {% endif %}
         </section>
-
 
     <!-- SOLUTIONS -->
     {% elif current_view == "solutions" %}
 
         <section class="resource-card">
+            <h2>Solutions and Answers</h2>
 
-            <h2>Solutions and Explanations</h2>
-
-            <div class="resource-content">
-                {% if display_resource.content %}
+            {% if display_resource.content %}
+                <div class="resource-content">
                     {{ display_resource.content|safe }}
-                {% else %}
-                    <div class="resource-empty">
-                        No solutions have been added yet.
+                </div>
+            {% endif %}
+
+            {% if display_resource.structured_content %}
+                <h3>Additional Solution Data</h3>
+                <div class="resource-content">
+                    <pre>{{ display_resource.structured_content|pprint }}</pre>
+                </div>
+            {% endif %}
+
+            {% for question in solution_questions %}
+                <article class="question-card">
+
+                    <div class="question-heading">
+                        <span class="question-number">
+                            Solution {{ question.question_number|default:forloop.counter }}
+                        </span>
+                    </div>
+
+                    {% if question.source_question %}
+                        <h3>Original Question</h3>
+                        <div class="question-text">
+                            {{ question.source_question.question_text|safe }}
+                        </div>
+                    {% else %}
+                        <div class="question-text">
+                            {{ question.question_text|safe }}
+                        </div>
+                    {% endif %}
+
+                    {% if question.correct_answer %}
+                        <div class="answer-box">
+                            <strong>Correct Answer</strong>
+                            <div class="question-answer-content">
+                                {{ question.correct_answer|safe }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if question.explanation %}
+                        <div class="explanation-box">
+                            <strong>Explanation</strong>
+                            <div class="question-answer-content">
+                                {{ question.explanation|safe }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if question.solution %}
+                        <div class="solution-box">
+                            <strong>Step-by-Step Solution</strong>
+                            <div class="question-answer-content">
+                                {{ question.solution|safe }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                </article>
+            {% empty %}
+                {% if not display_resource.content and not display_resource.structured_content %}
+                    <div class="empty-state">
+                        No solution content has been added to this resource yet.
                     </div>
                 {% endif %}
-            </div>
+            {% endfor %}
 
         </section>
-
 
     <!-- LESSON -->
     {% elif current_view == "lesson" %}
 
         <section class="resource-card">
-
             <h2>Lesson Content</h2>
 
-            <div class="resource-content">
-                {% if display_resource.content %}
+            {% if display_resource.content %}
+                <div class="resource-content">
                     {{ display_resource.content|safe }}
-                {% else %}
-                    <div class="resource-empty">
-                        No lesson content is available yet.
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    No lesson content has been added yet.
+                </div>
+            {% endif %}
+
+            {% if display_resource.structured_content %}
+                <h3>Additional Lesson Data</h3>
+                <div class="resource-content">
+                    <pre>{{ display_resource.structured_content|pprint }}</pre>
+                </div>
+            {% endif %}
+        </section>
+
+    <!-- TOPIC EXERCISE -->
+    {% elif current_view == "topic_exercise" %}
+
+        <section class="resource-card">
+            <h2>Topic Exercises</h2>
+
+            {% if display_resource.content %}
+                <div class="resource-content">
+                    {{ display_resource.content|safe }}
+                </div>
+            {% endif %}
+
+            {% if display_resource.structured_content %}
+                <h3>Exercise Instructions and Additional Data</h3>
+                <div class="resource-content">
+                    <pre>{{ display_resource.structured_content|pprint }}</pre>
+                </div>
+            {% endif %}
+
+            {% for question in questions %}
+                <article class="question-card">
+
+                    <div class="question-heading">
+                        <span class="question-number">
+                            Exercise {{ question.question_number|default:forloop.counter }}
+                        </span>
+                    </div>
+
+                    <div class="question-text">
+                        {{ question.question_text|safe }}
+                    </div>
+
+                    {% if question.image %}
+                        <div class="question-image">
+                            <img src="{{ question.image.url }}"
+                                 alt="Exercise image">
+                        </div>
+                    {% endif %}
+
+                    {% if question.choices.all %}
+                        <div class="question-choices">
+                            {% for choice in question.choices.all %}
+                                <div class="choice-item">
+                                    <strong>Option {{ forloop.counter }}.</strong>
+                                    {{ choice.text|safe }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    {% if question.correct_answer %}
+                        <div class="answer-box">
+                            <strong>Answer</strong>
+                            {{ question.correct_answer|safe }}
+                        </div>
+                    {% endif %}
+
+                    {% if question.explanation %}
+                        <div class="explanation-box">
+                            <strong>Explanation</strong>
+                            {{ question.explanation|safe }}
+                        </div>
+                    {% endif %}
+
+                    {% if question.solution %}
+                        <div class="solution-box">
+                            <strong>Worked Solution</strong>
+                            {{ question.solution|safe }}
+                        </div>
+                    {% endif %}
+
+                </article>
+            {% empty %}
+                {% if not display_resource.content and not display_resource.structured_content %}
+                    <div class="empty-state">
+                        No exercises have been added to this topic yet.
                     </div>
                 {% endif %}
-            </div>
-
+            {% endfor %}
         </section>
-
-
-    <!-- VIDEO -->
-    {% elif current_view == "video" %}
-
-        <section class="resource-card">
-
-            <h2>Video Lesson</h2>
-
-            {% if display_resource.video_url %}
-
-                <p>
-                    Watch the video lesson using the link below.
-                </p>
-
-                <div class="resource-actions">
-                    <a href="{{ display_resource.video_url }}"
-                       class="resource-button"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        Watch Video
-                    </a>
-                </div>
-
-            {% else %}
-
-                <div class="resource-empty">
-                    No video has been uploaded yet.
-                </div>
-
-            {% endif %}
-
-        </section>
-
-
-    <!-- MATERIAL -->
-    {% elif current_view == "material" %}
-
-        <section class="resource-card">
-
-            <h2>Downloadable Material</h2>
-
-            {% if display_resource.file %}
-
-                <p>
-                    Download the learning material below.
-                </p>
-
-                <div class="resource-actions">
-                    <a href="{{ display_resource.file.url }}"
-                       class="resource-button"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        Download Material
-                    </a>
-                </div>
-
-            {% else %}
-
-                <div class="resource-empty">
-                    No downloadable material is available yet.
-                </div>
-
-            {% endif %}
-
-        </section>
-
 
     <!-- PRACTICAL -->
     {% elif current_view == "practical" %}
 
         <section class="resource-card">
+            <h2>Practical Work</h2>
 
-            <h2>Practical Exercises</h2>
-
-            <div class="resource-content">
-                {% if display_resource.content %}
+            {% if display_resource.content %}
+                <div class="resource-content">
                     {{ display_resource.content|safe }}
-                {% else %}
-                    <div class="resource-empty">
-                        No practical exercises have been added yet.
-                    </div>
-                {% endif %}
-            </div>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    No practical content has been added yet.
+                </div>
+            {% endif %}
 
+            {% if display_resource.structured_content %}
+                <h3>Practical Instructions</h3>
+                <div class="resource-content">
+                    <pre>{{ display_resource.structured_content|pprint }}</pre>
+                </div>
+            {% endif %}
         </section>
-
 
     <!-- REVISION -->
     {% elif current_view == "revision" %}
 
         <section class="resource-card">
-
             <h2>Revision Materials</h2>
 
-            <div class="resource-content">
-                {% if display_resource.content %}
+            {% if display_resource.content %}
+                <div class="resource-content">
                     {{ display_resource.content|safe }}
-                {% else %}
-                    <div class="resource-empty">
-                        No revision materials are available yet.
-                    </div>
-                {% endif %}
-            </div>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    No revision materials have been added yet.
+                </div>
+            {% endif %}
 
+            {% if display_resource.structured_content %}
+                <h3>Additional Revision Data</h3>
+                <div class="resource-content">
+                    <pre>{{ display_resource.structured_content|pprint }}</pre>
+                </div>
+            {% endif %}
         </section>
-
 
     <!-- MOCK EXAM -->
     {% elif current_view == "mock_exam" %}
 
         <section class="resource-card">
-
             <h2>Mock Examination</h2>
 
-            <div class="resource-content">
-                {% if display_resource.content %}
-                    {{ display_resource.content|safe }}
-                {% else %}
-                    <div class="resource-empty">
-                        Prepare yourself with this mock examination.
-                    </div>
-                {% endif %}
-            </div>
+            {% if display_resource.description %}
+                <p>{{ display_resource.description }}</p>
+            {% endif %}
 
-            {% if testable %}
-                <div class="resource-actions">
-                    <a class="resource-button"
-                       href="{% url 'exam_prep:start_test' display_resource.id %}">
-                        Start Mock Examination
-                    </a>
+            {% if display_resource.content %}
+                <div class="resource-content">
+                    {{ display_resource.content|safe }}
                 </div>
             {% endif %}
 
+            {% if display_resource.structured_content %}
+                <h3>Examination Instructions</h3>
+                <div class="resource-content">
+                    <pre>{{ display_resource.structured_content|pprint }}</pre>
+                </div>
+            {% endif %}
+
+            {% if testable %}
+                <a href="{% url 'exam_prep:start_test' display_resource.id %}"
+                   class="resource-action">
+                    Start Mock Examination
+                </a>
+            {% else %}
+                <div class="empty-state">
+                    This mock examination does not have published multiple-choice
+                    questions available for CBT yet.
+                </div>
+            {% endif %}
+        </section>
+
+    <!-- VIDEO -->
+    {% elif current_view == "video" %}
+
+        <section class="resource-card">
+            <h2>Video Lessons</h2>
+
+            {% if display_resource.video_url %}
+                <p>Watch the video lesson using the link below.</p>
+
+                <a href="{{ display_resource.video_url }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="resource-action">
+                    Watch Video Lesson
+                </a>
+
+                <p class="mt-3">
+                    <a href="{{ display_resource.video_url }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        {{ display_resource.video_url }}
+                    </a>
+                </p>
+            {% else %}
+                <div class="empty-state">
+                    No video link has been added to this resource yet.
+                </div>
+            {% endif %}
+
+            {% if display_resource.content %}
+                <h3>Video Description</h3>
+                <div class="resource-content">
+                    {{ display_resource.content|safe }}
+                </div>
+            {% endif %}
+        </section>
+
+    <!-- MATERIAL -->
+    {% elif current_view == "material" %}
+
+        <section class="resource-card">
+            <h2>Learning Materials</h2>
+
+            {% if display_resource.file %}
+                <p>
+                    A learning material is available for this resource.
+                </p>
+
+                <a href="{{ display_resource.file.url }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="resource-action">
+                    Download / Open Material
+                </a>
+            {% else %}
+                <div class="empty-state">
+                    No downloadable file has been added to this resource yet.
+                </div>
+            {% endif %}
+
+            {% if display_resource.content %}
+                <h3>Material Description</h3>
+                <div class="resource-content">
+                    {{ display_resource.content|safe }}
+                </div>
+            {% endif %}
+        </section>
+
+    {% else %}
+
+        <section class="resource-card">
+            <div class="empty-state">
+                The requested resource section could not be found.
+                <a href="?view=overview">Return to overview</a>.
+            </div>
         </section>
 
     {% endif %}
 
-
-    <!-- BACK NAVIGATION -->
-    <div class="resource-footer">
-
-        <a href="{% url 'exam_prep:year_detail' resource.subject.id resource.year.id %}">
-            ← Back to {{ resource.year.year }} Resources
-        </a>
-
-        <a href="{% url 'exam_prep:subject_detail' resource.subject.id %}">
-            Back to {{ resource.subject.name }}
-        </a>
-
-    </div>
-
 </div>
-
 {% endblock %}
