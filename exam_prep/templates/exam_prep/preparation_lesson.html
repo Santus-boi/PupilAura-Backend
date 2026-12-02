@@ -1,0 +1,285 @@
+
+{% extends "exam_prep/base.html" %}
+
+{% block title %}{{ lesson.title }} | PupilAura{% endblock %}
+
+{% block extra_css %}
+<style>
+.lesson-page {
+    max-width: 1000px;
+    margin: auto;
+    padding: 20px 0 50px;
+    color: var(--bs-body-color);
+}
+
+.lesson-back {
+    display: inline-block;
+    margin-bottom: 20px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.lesson-header {
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+    color: #fff;
+    background: linear-gradient(120deg, #064e3b, #059669);
+}
+
+.lesson-header h1 {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.lesson-header p {
+    margin: 0;
+    line-height: 1.7;
+    opacity: .92;
+}
+
+.lesson-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 17px;
+}
+
+.lesson-meta span {
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.16);
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+.lesson-content-card {
+    padding: 25px;
+    margin-bottom: 22px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 16px;
+    background: var(--bs-body-bg);
+}
+
+.lesson-content-card h2 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-bottom: 17px;
+}
+
+.lesson-introduction,
+.lesson-main-content {
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.lesson-main-content img,
+.lesson-main-content video,
+.lesson-main-content iframe {
+    max-width: 100%;
+}
+
+.lesson-main-content pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.lesson-resource {
+    padding: 20px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 15px;
+    margin-bottom: 15px;
+    background: var(--bs-body-bg);
+}
+
+.lesson-resource h3 {
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.lesson-resource a {
+    overflow-wrap: anywhere;
+}
+
+.lesson-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 22px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 16px;
+    background: var(--bs-body-bg);
+}
+
+.lesson-actions form {
+    margin: 0;
+}
+
+.lesson-complete {
+    padding: 11px 20px;
+    border: 0;
+    border-radius: 10px;
+    background: #059669;
+    color: #fff;
+    font-weight: 800;
+}
+
+.lesson-incomplete {
+    padding: 11px 20px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--bs-body-color);
+    font-weight: 800;
+}
+
+.lesson-navigation {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.lesson-navigation a {
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.structured-data {
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--bs-tertiary-bg);
+    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: .85rem;
+}
+
+@media(max-width: 576px) {
+    .lesson-header {
+        padding: 23px 19px;
+    }
+
+    .lesson-content-card {
+        padding: 19px;
+    }
+
+    .lesson-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .lesson-actions form,
+    .lesson-actions button {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container lesson-page">
+
+    <a
+        href="{% url 'exam_prep:preparation_topic' lesson.topic_id %}"
+        class="lesson-back"
+    >
+        ← Back to Topic
+    </a>
+
+    <header class="lesson-header">
+        <h1>{{ lesson.title }}</h1>
+        <p>{{ lesson.topic.title }}</p>
+
+        <div class="lesson-meta">
+            {% if lesson.duration_minutes %}
+                <span>{{ lesson.duration_minutes }} minutes</span>
+            {% endif %}
+
+            {% if progress.completed %}
+                <span>✓ Completed</span>
+            {% else %}
+                <span>In Progress</span>
+            {% endif %}
+        </div>
+    </header>
+
+    {% if lesson.introduction %}
+        <section class="lesson-content-card">
+            <h2>Introduction</h2>
+            <div class="lesson-introduction">
+                {{ lesson.introduction|linebreaks }}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if lesson.content %}
+        <section class="lesson-content-card">
+            <h2>Lesson Content</h2>
+            <div class="lesson-main-content">
+                {{ lesson.content|linebreaks }}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if lesson.structured_content %}
+        <section class="lesson-content-card">
+            <h2>Additional Learning Materials</h2>
+            <pre class="structured-data">{{ lesson.structured_content|pprint }}</pre>
+        </section>
+    {% endif %}
+
+    {% if lesson.video_url %}
+        <section class="lesson-resource">
+            <h3>Lesson Video</h3>
+            <a href="{{ lesson.video_url }}" target="_blank" rel="noopener noreferrer">
+                Watch lesson video ↗
+            </a>
+        </section>
+    {% endif %}
+
+    {% if lesson.file %}
+        <section class="lesson-resource">
+            <h3>Download Lesson Material</h3>
+            <a href="{{ lesson.file.url }}" target="_blank" rel="noopener noreferrer">
+                Download lesson file ↗
+            </a>
+        </section>
+    {% endif %}
+
+    <section class="lesson-actions">
+        {% if progress.completed %}
+            <span class="text-success fw-bold">
+                ✓ You have completed this lesson.
+            </span>
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="incomplete">
+                <button type="submit" class="lesson-incomplete">
+                    Mark as Incomplete
+                </button>
+            </form>
+        {% else %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="complete">
+                <button type="submit" class="lesson-complete">
+                    Mark Lesson as Complete
+                </button>
+            </form>
+        {% endif %}
+    </section>
+
+    <nav class="lesson-navigation">
+        <a href="{% url 'exam_prep:preparation_topic' lesson.topic_id %}">
+            ← All Topic Lessons
+        </a>
+    </nav>
+
+</div>
+{% endblock %}
