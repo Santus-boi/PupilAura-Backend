@@ -1,0 +1,732 @@
+
+{% extends "admin_dashboard/base.html" %}
+{% load static %}
+
+{% block title %}Syllabus Topics | PupilAura Admin{% endblock %}
+
+{% block page_title %}Syllabus Topics{% endblock %}
+{% block page_subtitle %}
+    Organize and manage the topics that make up this examination syllabus.
+{% endblock %}
+
+{% block breadcrumb %}
+<div class="breadcrumb">
+    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
+    <span>/</span>
+    <a href="{% url 'admin_dashboard:exams' %}">Exam Preparation</a>
+    <span>/</span>
+    <a href="{% url 'admin_dashboard:exam_syllabi' %}">Exam Syllabi</a>
+    <span>/</span>
+    <a href="{% url 'admin_dashboard:exam_syllabus_detail' syllabus.id %}">
+        {{ syllabus.title }}
+    </a>
+    <span>/</span>
+    <span>Topics</span>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.topic-page {
+    max-width: 1150px;
+    margin: 0 auto;
+    padding-bottom: 45px;
+}
+
+.syllabus-banner {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 23px;
+    margin-bottom: 22px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.syllabus-info {
+    min-width: 0;
+}
+
+.syllabus-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    margin-bottom: 9px;
+}
+
+.syllabus-info h2 {
+    color: var(--text);
+    font-size: 21px;
+    font-weight: 850;
+    margin: 0 0 10px;
+    overflow-wrap: anywhere;
+}
+
+.syllabus-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px 16px;
+}
+
+.syllabus-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.syllabus-meta i {
+    color: var(--primary);
+}
+
+.banner-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 9px 13px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 750;
+    transition: .2s ease;
+}
+
+.action-primary {
+    background: var(--primary);
+    color: #fff;
+    border: 1px solid var(--primary);
+}
+
+.action-primary:hover {
+    background: var(--primary-dark);
+    color: #fff;
+}
+
+.action-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.action-secondary:hover {
+    background: var(--surface-soft);
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 23px;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: rgba(59,130,246,.11);
+    color: var(--primary);
+    font-size: 18px;
+}
+
+.stat-icon.green {
+    background: rgba(16,185,129,.11);
+    color: var(--success);
+}
+
+.stat-icon.purple {
+    background: rgba(139,92,246,.11);
+    color: var(--purple);
+}
+
+.stat-value {
+    display: block;
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 850;
+    line-height: 1.2;
+}
+
+.stat-label {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.topics-card {
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: var(--shadow-sm);
+}
+
+.topics-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 19px 21px;
+    border-bottom: 1px solid var(--border);
+}
+
+.header-title h3 {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.header-title p {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 0;
+}
+
+.search-box {
+    position: relative;
+    width: 260px;
+    max-width: 100%;
+}
+
+.search-box i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.search-box input {
+    width: 100%;
+    min-height: 39px;
+    padding: 9px 12px 9px 35px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(59,130,246,.1);
+}
+
+.topic-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.topic-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.topic-table th {
+    padding: 13px 17px;
+    background: var(--surface-soft);
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.topic-table td {
+    padding: 15px 17px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.topic-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.topic-table tbody tr:hover {
+    background: var(--surface-soft);
+}
+
+.topic-name {
+    display: block;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    margin-bottom: 5px;
+}
+
+.topic-name:hover {
+    color: var(--primary);
+}
+
+.topic-description {
+    display: block;
+    max-width: 340px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.order-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 29px;
+    height: 29px;
+    padding: 0 7px;
+    border-radius: 8px;
+    background: var(--surface-soft);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.lesson-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.lesson-count i {
+    color: var(--primary);
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.status-published {
+    background: rgba(16,185,129,.12);
+    color: var(--success);
+}
+
+.status-draft {
+    background: rgba(148,163,184,.15);
+    color: var(--muted);
+}
+
+.row-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.row-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--muted);
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.row-action:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.empty-state {
+    padding: 48px 20px;
+    text-align: center;
+}
+
+.empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 15px;
+    border-radius: 17px;
+    background: var(--surface-soft);
+    color: var(--primary);
+    font-size: 25px;
+}
+
+.empty-state h4 {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.empty-state p {
+    max-width: 430px;
+    margin: 0 auto 17px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.empty-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.empty-action:hover {
+    background: var(--primary-dark);
+    color: #fff;
+}
+
+.no-search-results {
+    display: none;
+    padding: 28px 15px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media (max-width: 750px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .topics-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+}
+
+@media (max-width: 500px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .syllabus-banner {
+        padding: 17px;
+    }
+
+    .banner-actions {
+        width: 100%;
+    }
+
+    .banner-actions .action-btn {
+        flex: 1;
+    }
+
+    .topics-header {
+        padding: 16px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="topic-page">
+
+    <section class="syllabus-banner">
+        <div class="syllabus-info">
+            <div class="syllabus-label">
+                <i class="bi bi-journal-bookmark"></i>
+                Current Syllabus
+            </div>
+
+            <h2>{{ syllabus.title }}</h2>
+
+            <div class="syllabus-meta">
+                <span>
+                    <i class="bi bi-mortarboard"></i>
+                    {{ syllabus.year_subject.year.exam.name }}
+                </span>
+
+                <span>
+                    <i class="bi bi-calendar3"></i>
+                    {{ syllabus.year_subject.year.year }}
+                </span>
+
+                <span>
+                    <i class="bi bi-book"></i>
+                    {{ syllabus.year_subject.subject.name }}
+                </span>
+            </div>
+        </div>
+
+        <div class="banner-actions">
+            <a href="{% url 'admin_dashboard:exam_syllabus_detail' syllabus.id %}"
+               class="action-btn action-secondary">
+                <i class="bi bi-arrow-left"></i>
+                Syllabus Details
+            </a>
+
+            <a href="{% url 'admin_dashboard:syllabus_topic_create' syllabus.id %}"
+               class="action-btn action-primary">
+                <i class="bi bi-plus-lg"></i>
+                Add Topic
+            </a>
+        </div>
+    </section>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-list-ul"></i>
+            </div>
+            <div>
+                <span class="stat-value">{{ total_topics }}</span>
+                <span class="stat-label">Total Topics</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="bi bi-journal-text"></i>
+            </div>
+            <div>
+                <span class="stat-value">
+                    {% with lesson_total=0 %}
+                        {{ syllabus.topics.all|length }}
+                    {% endwith %}
+                </span>
+                <span class="stat-label">Topics in Syllabus</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div>
+                {% if syllabus.published %}
+                    <span class="stat-value">Published</span>
+                    <span class="stat-label">Syllabus Status</span>
+                {% else %}
+                    <span class="stat-value">Draft</span>
+                    <span class="stat-label">Syllabus Status</span>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="topics-card">
+        <div class="topics-header">
+            <div class="header-title">
+                <h3><i class="bi bi-diagram-3 me-2"></i>Topic Directory</h3>
+                <p>Manage the topics and their learning content.</p>
+            </div>
+
+            {% if topics %}
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="search"
+                           id="topicSearch"
+                           placeholder="Search topics..."
+                           aria-label="Search topics">
+                </div>
+            {% endif %}
+        </div>
+
+        {% if topics %}
+            <div class="topic-table-wrap">
+                <table class="topic-table">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Topic</th>
+                            <th>Lessons</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="topicTableBody">
+                        {% for topic in topics %}
+                            <tr class="topic-row"
+                                data-search="{{ topic.title|lower }} {{ topic.description|default:''|lower }}">
+
+                                <td>
+                                    <span class="order-number">
+                                        {{ topic.order }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a href="{% url 'admin_dashboard:syllabus_topic_detail' topic.id %}"
+                                       class="topic-name">
+                                        {{ topic.title }}
+                                    </a>
+
+                                    <span class="topic-description">
+                                        {% if topic.description %}
+                                            {{ topic.description|truncatechars:130 }}
+                                        {% else %}
+                                            No description provided.
+                                        {% endif %}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="lesson-count">
+                                        <i class="bi bi-journal-text"></i>
+                                        {{ topic.lessons.all|length }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if topic.published %}
+                                        <span class="status-badge status-published">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            Published
+                                        </span>
+                                    {% else %}
+                                        <span class="status-badge status-draft">
+                                            <i class="bi bi-file-earmark"></i>
+                                            Draft
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <div class="row-actions">
+                                        <a href="{% url 'admin_dashboard:syllabus_topic_detail' topic.id %}"
+                                           class="row-action"
+                                           title="View topic">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+
+                                        <a href="{% url 'admin_dashboard:syllabus_topic_edit' topic.id %}"
+                                           class="row-action"
+                                           title="Edit topic">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="no-search-results" id="noSearchResults">
+                <i class="bi bi-search me-1"></i>
+                No topics match your search.
+            </div>
+
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="bi bi-journal-plus"></i>
+                </div>
+
+                <h4>No Topics Created Yet</h4>
+
+                <p>
+                    This syllabus does not have any topics yet.
+                    Create the first topic to begin organizing the learning
+                    content. You can add lessons under each topic afterward.
+                </p>
+
+                <a href="{% url 'admin_dashboard:syllabus_topic_create' syllabus.id %}"
+                   class="empty-action">
+                    <i class="bi bi-plus-lg"></i>
+                    Create First Topic
+                </a>
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+
+{% if topics %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("topicSearch");
+    const topicRows = document.querySelectorAll(".topic-row");
+    const noResults = document.getElementById("noSearchResults");
+
+    if (!searchInput) return;
+
+    searchInput.addEventListener("input", function () {
+        const query = this.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        topicRows.forEach(function (row) {
+            const searchableText = row.dataset.search || "";
+            const matches = searchableText.includes(query);
+
+            row.style.display = matches ? "" : "none";
+
+            if (matches) {
+                visibleCount++;
+            }
+        });
+
+        noResults.style.display = visibleCount === 0 ? "block" : "none";
+    });
+});
+</script>
+{% endif %}
+{% endblock %}
