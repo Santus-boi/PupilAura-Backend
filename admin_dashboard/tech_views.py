@@ -26,19 +26,18 @@ from .forms import (
 )
 
 
+# ============================================================
+# TECH CATEGORIES
+# ============================================================
+
+@admin_required
 def tech_categories(request):
     category_list = (
         TechCategory.objects
         .annotate(
-            course_count=Count(
-                "courses",
-                distinct=True,
-            ),
+            course_count=Count("courses", distinct=True),
         )
-        .order_by(
-            "order",
-            "name",
-        )
+        .order_by("order", "name")
     )
 
     context = {
@@ -56,6 +55,7 @@ def tech_categories(request):
     )
 
 
+@admin_required
 def tech_category_create(request):
     if request.method == "POST":
         form = TechCategoryForm(request.POST)
@@ -72,7 +72,6 @@ def tech_category_create(request):
                 "admin_dashboard:tech_category_detail",
                 category_id=category.id,
             )
-
     else:
         form = TechCategoryForm()
 
@@ -88,6 +87,7 @@ def tech_category_create(request):
     )
 
 
+@admin_required
 def tech_category_detail(request, category_id):
     category = get_object_or_404(
         TechCategory,
@@ -97,10 +97,7 @@ def tech_category_detail(request, category_id):
     courses = (
         category.courses
         .all()
-        .order_by(
-            "-created_at",
-            "title",
-        )
+        .order_by("-created_at", "title")
     )
 
     return render(
@@ -114,6 +111,7 @@ def tech_category_detail(request, category_id):
     )
 
 
+@admin_required
 def tech_category_edit(request, category_id):
     category = get_object_or_404(
         TechCategory,
@@ -138,11 +136,8 @@ def tech_category_edit(request, category_id):
                 "admin_dashboard:tech_category_detail",
                 category_id=category.id,
             )
-
     else:
-        form = TechCategoryForm(
-            instance=category,
-        )
+        form = TechCategoryForm(instance=category)
 
     return render(
         request,
@@ -157,6 +152,7 @@ def tech_category_edit(request, category_id):
     )
 
 
+@admin_required
 def tech_category_delete(request, category_id):
     category = get_object_or_404(
         TechCategory,
@@ -195,11 +191,14 @@ def tech_category_delete(request, category_id):
                 "This tech category cannot be deleted because it is still in use.",
             )
 
-    return redirect(
-        "admin_dashboard:tech_categories"
-    )
+    return redirect("admin_dashboard:tech_categories")
 
 
+# ============================================================
+# TECH COURSES
+# ============================================================
+
+@admin_required
 def tech_courses(request):
     courses = (
         TechCourse.objects
@@ -215,17 +214,9 @@ def tech_courses(request):
     )
 
     total_tech_courses = courses.count()
-
-    published_tech_courses = courses.filter(
-        published=True
-    ).count()
-
-    draft_tech_courses = courses.filter(
-        published=False
-    ).count()
-
+    published_tech_courses = courses.filter(published=True).count()
+    draft_tech_courses = courses.filter(published=False).count()
     total_tech_modules = TechModule.objects.count()
-
     total_tech_lessons = TechLesson.objects.count()
 
     return render(
@@ -242,6 +233,7 @@ def tech_courses(request):
     )
 
 
+@admin_required
 def tech_course_create(request):
     if request.method == "POST":
         form = TechCourseForm(
@@ -261,7 +253,6 @@ def tech_course_create(request):
                 "admin_dashboard:tech_course_detail",
                 course_id=course.id,
             )
-
     else:
         form = TechCourseForm()
 
@@ -277,16 +268,14 @@ def tech_course_create(request):
     )
 
 
+@admin_required
 def tech_course_detail(request, course_id):
     course = get_object_or_404(
         TechCourse.objects.select_related("category"),
         id=course_id,
     )
 
-    modules = course.modules.all().order_by(
-        "order",
-        "id",
-    )
+    modules = course.modules.all().order_by("order", "id")
 
     return render(
         request,
@@ -298,6 +287,7 @@ def tech_course_detail(request, course_id):
     )
 
 
+@admin_required
 def tech_course_edit(request, course_id):
     course = get_object_or_404(
         TechCourse,
@@ -323,11 +313,8 @@ def tech_course_edit(request, course_id):
                 "admin_dashboard:tech_course_detail",
                 course_id=course.id,
             )
-
     else:
-        form = TechCourseForm(
-            instance=course,
-        )
+        form = TechCourseForm(instance=course)
 
     return render(
         request,
@@ -342,6 +329,7 @@ def tech_course_edit(request, course_id):
     )
 
 
+@admin_required
 def tech_course_delete(request, course_id):
     course = get_object_or_404(
         TechCourse,
@@ -350,7 +338,6 @@ def tech_course_delete(request, course_id):
 
     if request.method == "POST":
         course_title = course.title
-
         course.delete()
 
         messages.success(
@@ -358,14 +345,9 @@ def tech_course_delete(request, course_id):
             f'Tech course "{course_title}" was deleted successfully.',
         )
 
-        return redirect(
-            "admin_dashboard:tech_courses"
-        )
+        return redirect("admin_dashboard:tech_courses")
 
-    modules = course.modules.all().order_by(
-        "order",
-        "id",
-    )
+    modules = course.modules.all().order_by("order", "id")
 
     return render(
         request,
@@ -378,14 +360,16 @@ def tech_course_delete(request, course_id):
     )
 
 
+# ============================================================
+# TECH MODULES
+# ============================================================
+
+@admin_required
 def tech_modules(request):
-    modules = TechModule.objects.select_related(
-        "course",
-        "course__category",
-    ).order_by(
-        "course",
-        "order",
-        "id",
+    modules = (
+        TechModule.objects
+        .select_related("course", "course__category")
+        .order_by("course", "order", "id")
     )
 
     return render(
@@ -395,6 +379,7 @@ def tech_modules(request):
     )
 
 
+@admin_required
 def tech_module_create(request):
     course_id = request.GET.get("course")
 
@@ -413,7 +398,6 @@ def tech_module_create(request):
                 "admin_dashboard:tech_module_detail",
                 module_id=module.id,
             )
-
     else:
         initial = {}
 
@@ -434,6 +418,7 @@ def tech_module_create(request):
     )
 
 
+@admin_required
 def tech_module_detail(request, module_id):
     module = get_object_or_404(
         TechModule.objects.select_related(
@@ -443,10 +428,7 @@ def tech_module_detail(request, module_id):
         id=module_id,
     )
 
-    lessons = module.lessons.all().order_by(
-        "order",
-        "id",
-    )
+    lessons = module.lessons.all().order_by("order", "id")
 
     return render(
         request,
@@ -458,6 +440,7 @@ def tech_module_detail(request, module_id):
     )
 
 
+@admin_required
 def tech_module_edit(request, module_id):
     module = get_object_or_404(
         TechModule,
@@ -482,11 +465,8 @@ def tech_module_edit(request, module_id):
                 "admin_dashboard:tech_module_detail",
                 module_id=module.id,
             )
-
     else:
-        form = TechModuleForm(
-            instance=module,
-        )
+        form = TechModuleForm(instance=module)
 
     return render(
         request,
@@ -501,6 +481,7 @@ def tech_module_edit(request, module_id):
     )
 
 
+@admin_required
 def tech_module_delete(request, module_id):
     module = get_object_or_404(
         TechModule,
@@ -523,10 +504,7 @@ def tech_module_delete(request, module_id):
             course_id=course_id,
         )
 
-    lessons = module.lessons.all().order_by(
-        "order",
-        "id",
-    )
+    lessons = module.lessons.all().order_by("order", "id")
 
     return render(
         request,
@@ -539,6 +517,11 @@ def tech_module_delete(request, module_id):
     )
 
 
+# ============================================================
+# TECH LESSONS
+# ============================================================
+
+@admin_required
 def tech_lessons(request):
     tech_lessons = (
         TechLesson.objects
@@ -556,11 +539,9 @@ def tech_lessons(request):
     )
 
     total_tech_lessons = TechLesson.objects.count()
-
     published_tech_lessons = TechLesson.objects.filter(
         published=True
     ).count()
-
     draft_tech_lessons = TechLesson.objects.filter(
         published=False
     ).count()
@@ -584,6 +565,7 @@ def tech_lessons(request):
     )
 
 
+@admin_required
 def tech_lesson_create(request):
     module_id = request.GET.get("module")
 
@@ -602,7 +584,6 @@ def tech_lesson_create(request):
                 "admin_dashboard:tech_lesson_detail",
                 lesson_id=lesson.id,
             )
-
     else:
         initial = {}
 
@@ -623,6 +604,7 @@ def tech_lesson_create(request):
     )
 
 
+@admin_required
 def tech_lesson_detail(request, lesson_id):
     lesson = get_object_or_404(
         TechLesson.objects.select_related(
@@ -636,7 +618,6 @@ def tech_lesson_detail(request, lesson_id):
     videos = lesson.videos.all().order_by("order", "id")
     images = lesson.images.all().order_by("order", "id")
     resources = lesson.resources.all().order_by("order", "id")
-
     quiz = getattr(lesson, "quiz", None)
 
     return render(
@@ -652,6 +633,7 @@ def tech_lesson_detail(request, lesson_id):
     )
 
 
+@admin_required
 def tech_lesson_edit(request, lesson_id):
     lesson = get_object_or_404(
         TechLesson,
@@ -676,11 +658,8 @@ def tech_lesson_edit(request, lesson_id):
                 "admin_dashboard:tech_lesson_detail",
                 lesson_id=lesson.id,
             )
-
     else:
-        form = TechLessonForm(
-            instance=lesson,
-        )
+        form = TechLessonForm(instance=lesson)
 
     return render(
         request,
@@ -695,6 +674,7 @@ def tech_lesson_edit(request, lesson_id):
     )
 
 
+@admin_required
 def tech_lesson_delete(request, lesson_id):
     lesson = get_object_or_404(
         TechLesson,
@@ -736,6 +716,11 @@ def tech_lesson_delete(request, lesson_id):
     )
 
 
+# ============================================================
+# TECH LESSON VIDEOS
+# ============================================================
+
+@admin_required
 def tech_lesson_video_create(request, lesson_id):
     lesson = get_object_or_404(
         TechLesson.objects.select_related(
@@ -762,7 +747,6 @@ def tech_lesson_video_create(request, lesson_id):
                 "admin_dashboard:tech_lesson_detail",
                 lesson_id=lesson.id,
             )
-
     else:
         form = TechLessonVideoForm()
 
@@ -779,6 +763,7 @@ def tech_lesson_video_create(request, lesson_id):
     )
 
 
+@admin_required
 def tech_lesson_video_edit(request, video_id):
     video = get_object_or_404(
         TechLessonVideo.objects.select_related(
@@ -807,7 +792,6 @@ def tech_lesson_video_edit(request, video_id):
                 "admin_dashboard:tech_lesson_detail",
                 lesson_id=video.lesson_id,
             )
-
     else:
         form = TechLessonVideoForm(instance=video)
 
@@ -825,6 +809,7 @@ def tech_lesson_video_edit(request, video_id):
     )
 
 
+@admin_required
 def tech_lesson_video_delete(request, video_id):
     video = get_object_or_404(
         TechLessonVideo.objects.select_related(
@@ -851,30 +836,28 @@ def tech_lesson_video_delete(request, video_id):
             lesson_id=lesson_id,
         )
 
+    lesson = video.lesson
+
     return render(
         request,
         "admin_dashboard/tech_lesson_detail.html",
         {
-            "lesson": video.lesson,
-            "videos": video.lesson.videos.all().order_by(
-                "order",
-                "id",
-            ),
-            "images": video.lesson.images.all().order_by(
-                "order",
-                "id",
-            ),
-            "resources": video.lesson.resources.all().order_by(
-                "order",
-                "id",
-            ),
-            "quiz": getattr(video.lesson, "quiz", None),
+            "lesson": lesson,
+            "videos": lesson.videos.all().order_by("order", "id"),
+            "images": lesson.images.all().order_by("order", "id"),
+            "resources": lesson.resources.all().order_by("order", "id"),
+            "quiz": getattr(lesson, "quiz", None),
             "video_delete_confirmation": True,
             "video_to_delete": video,
         },
     )
 
 
+# ============================================================
+# TECH LESSON IMAGES
+# ============================================================
+
+@admin_required
 def tech_lesson_image_create(request, lesson_id):
     lesson = get_object_or_404(
         TechLesson.objects.select_related(
@@ -921,6 +904,7 @@ def tech_lesson_image_create(request, lesson_id):
     )
 
 
+@admin_required
 def tech_lesson_image_edit(request, image_id):
     image = get_object_or_404(
         TechLessonImage.objects.select_related(
@@ -970,6 +954,7 @@ def tech_lesson_image_edit(request, image_id):
     )
 
 
+@admin_required
 def tech_lesson_image_delete(request, image_id):
     image = get_object_or_404(
         TechLessonImage.objects.select_related(
@@ -1015,196 +1000,143 @@ def tech_lesson_image_delete(request, image_id):
     )
 
 
+# ============================================================
+# TECH LESSON RESOURCES
+# ============================================================
+
+@admin_required
 def tech_lesson_resource_create(request, lesson_id):
-
     lesson = get_object_or_404(
-
         TechLesson.objects.select_related(
-
             "module",
-
             "module__course",
-
         ),
-
         id=lesson_id,
-
     )
 
     if request.method == "POST":
-
         form = TechLessonResourceForm(
-
             request.POST,
-
             request.FILES,
-
         )
 
         if form.is_valid():
-
             resource = form.save(commit=False)
-
             resource.lesson = lesson
-
             resource.save()
 
             messages.success(
-
                 request,
-
                 "Resource added successfully.",
-
             )
 
             return redirect(
-
                 "admin_dashboard:tech_lesson_detail",
-
                 lesson_id=lesson.id,
-
             )
-
     else:
-
         form = TechLessonResourceForm()
 
     return render(
-
         request,
-
         "admin_dashboard/tech_lesson_resource_form.html",
-
         {
-
             "form": form,
-
             "lesson": lesson,
-
             "resource": None,
-
             "title": "Add Resource",
-
         },
-
     )
 
 
+@admin_required
 def tech_lesson_resource_edit(request, resource_id):
-
     resource = get_object_or_404(
-
         TechLessonResource.objects.select_related(
-
             "lesson",
-
             "lesson__module",
-
             "lesson__module__course",
-
         ),
-
         id=resource_id,
-
     )
 
     if request.method == "POST":
-
         form = TechLessonResourceForm(
-
             request.POST,
-
             request.FILES,
-
             instance=resource,
-
         )
 
         if form.is_valid():
-
             form.save()
 
             messages.success(
-
                 request,
-
                 "Resource updated successfully.",
-
             )
 
             return redirect(
-
                 "admin_dashboard:tech_lesson_detail",
-
                 lesson_id=resource.lesson.id,
-
             )
-
     else:
-
-        form = TechLessonResourceForm(
-
-            instance=resource,
-
-        )
+        form = TechLessonResourceForm(instance=resource)
 
     return render(
-
         request,
-
         "admin_dashboard/tech_lesson_resource_form.html",
-
         {
-
             "form": form,
-
             "lesson": resource.lesson,
-
             "resource": resource,
-
             "title": "Edit Resource",
-
         },
-
     )
 
 
+@admin_required
 def tech_lesson_resource_delete(request, resource_id):
-
     resource = get_object_or_404(
-
-        TechLessonResource,
-
+        TechLessonResource.objects.select_related(
+            "lesson",
+            "lesson__module",
+            "lesson__module__course",
+        ),
         id=resource_id,
-
     )
 
-    lesson_id = resource.lesson_id
+    lesson = resource.lesson
+    lesson_id = lesson.id
 
     if request.method == "POST":
-
+        resource_title = resource.title
         resource.delete()
 
         messages.success(
-
             request,
-
-            "Resource deleted successfully.",
-
+            f'Resource "{resource_title}" was deleted successfully.',
         )
 
         return redirect(
-
             "admin_dashboard:tech_lesson_detail",
-
             lesson_id=lesson_id,
-
         )
 
-    return redirect(
+    videos = lesson.videos.all().order_by("order", "id")
+    images = lesson.images.all().order_by("order", "id")
+    resources = lesson.resources.all().order_by("order", "id")
+    quiz = getattr(lesson, "quiz", None)
 
-        "admin_dashboard:tech_lesson_detail",
-
-        lesson_id=lesson_id,
-
+    return render(
+        request,
+        "admin_dashboard/tech_lesson_detail.html",
+        {
+            "lesson": lesson,
+            "videos": videos,
+            "images": images,
+            "resources": resources,
+            "quiz": quiz,
+            "resource_delete_confirmation": True,
+            "resource_to_delete": resource,
+        },
     )
