@@ -108,6 +108,46 @@
     font-weight: 700;
 }
 
+.topic-progress {
+    margin-top: 13px;
+}
+
+.topic-progress .progress {
+    height: 7px;
+    border-radius: 20px;
+    background: var(--bs-tertiary-bg);
+}
+
+.topic-progress-label {
+    font-size: .78rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.topic-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 700;
+    margin-top: 9px;
+}
+
+.status-not-started {
+    background: var(--bs-tertiary-bg);
+    color: var(--bs-secondary-color);
+}
+
+.status-in-progress {
+    background: rgba(13, 110, 253, .12);
+    color: var(--bs-primary);
+}
+
+.status-completed {
+    background: rgba(25, 135, 84, .12);
+    color: var(--bs-success);
+}
+
 .empty-state {
     padding: 35px 20px;
     text-align: center;
@@ -176,7 +216,7 @@
                 {% for topic in topics %}
                     <div class="col-12 col-lg-6">
                         <article class="topic-card">
-                            <div>
+                            <div class="flex-grow-1">
                                 <h3>{{ topic.title }}</h3>
 
                                 {% if topic.description %}
@@ -187,6 +227,69 @@
                                         and learning materials.
                                     </p>
                                 {% endif %}
+
+                                <div class="topic-progress">
+                                    <div class="d-flex justify-content-between align-items-center topic-progress-label">
+                                        <span>Learning Progress</span>
+                                        <span>
+                                            {% if topic.progress_record %}
+                                                {% if topic.progress_record.status == "completed" %}
+                                                    100%
+                                                {% elif topic.progress_record.status == "in_progress" %}
+                                                    In progress
+                                                {% else %}
+                                                    0%
+                                                {% endif %}
+                                            {% else %}
+                                                0%
+                                            {% endif %}
+                                        </span>
+                                    </div>
+
+                                    <div class="progress">
+                                        <div
+                                            class="progress-bar
+                                            {% if topic.progress_record and topic.progress_record.status == 'completed' %}
+                                                bg-success
+                                            {% elif topic.progress_record and topic.progress_record.status == 'in_progress' %}
+                                                bg-primary
+                                            {% endif %}"
+                                            role="progressbar"
+                                            style="
+                                                width:
+                                                {% if topic.progress_record and topic.progress_record.status == 'completed' %}
+                                                    100%
+                                                {% elif topic.progress_record and topic.progress_record.status == 'in_progress' %}
+                                                    50%
+                                                {% else %}
+                                                    0%
+                                                {% endif %};
+                                            "
+                                            aria-valuemin="0"
+                                            aria-valuemax="100"
+                                        ></div>
+                                    </div>
+
+                                    {% if topic.progress_record %}
+                                        {% if topic.progress_record.status == "completed" %}
+                                            <span class="topic-status status-completed">
+                                                Completed
+                                            </span>
+                                        {% elif topic.progress_record.status == "in_progress" %}
+                                            <span class="topic-status status-in-progress">
+                                                In Progress
+                                            </span>
+                                        {% else %}
+                                            <span class="topic-status status-not-started">
+                                                Not Started
+                                            </span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="topic-status status-not-started">
+                                            Not Started
+                                        </span>
+                                    {% endif %}
+                                </div>
 
                                 <a
                                     href="{% url 'exam_prep:preparation_topic' topic.id %}"
