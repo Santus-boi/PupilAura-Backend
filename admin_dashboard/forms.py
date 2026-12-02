@@ -1,5 +1,6 @@
 
 from django import forms
+from django.db.models import Q
 
 from tech.models import (
     TechCategory,
@@ -15,6 +16,10 @@ from exam_prep.models import (
     Exam,
     ExamSubject,
     ExamYear,
+    ExamYearSubject,
+    ExamSyllabus,
+    SyllabusTopic,
+    TopicLesson,
     ExamResource,
     ExamQuestion,
     ExamChoice,
@@ -447,6 +452,216 @@ class ExamYearForm(forms.ModelForm):
 
 
 # =============================================================
+# EXAM SYLLABUS — SYLLABUS FORM
+# =============================================================
+
+class ExamSyllabusForm(forms.ModelForm):
+    class Meta:
+        model = ExamSyllabus
+        fields = [
+            "year_subject",
+            "title",
+            "description",
+            "version",
+            "published",
+        ]
+        widgets = {
+            "year_subject": forms.Select(attrs={"class": "form-select"}),
+            "title": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "e.g. JAMB Mathematics Syllabus",
+            }),
+            "description": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 5,
+                "placeholder": "Describe the scope of this syllabus...",
+            }),
+            "version": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "e.g. 2025/2026",
+            }),
+            "published": forms.CheckboxInput(attrs={
+                "class": "form-check-input",
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        current_year_subject_id = (
+            self.instance.year_subject_id
+            if self.instance and self.instance.pk
+            else None
+        )
+
+        available_year_subjects = ExamYearSubject.objects.filter(
+            Q(syllabus__isnull=True)
+            | Q(pk=current_year_subject_id)
+        ).select_related(
+            "year",
+            "year__exam",
+            "subject",
+        ).order_by(
+            "year__exam__order",
+            "year__exam__name",
+            "-year__year",
+            "subject__order",
+            "subject__name",
+        )
+
+        self.fields["year_subject"].queryset = available_year_subjects
+
+        self.fields["year_subject"].label_from_instance = (
+            lambda obj: (
+                f"{obj.year.exam.name} → "
+                f"{obj.year.year} → "
+                f"{obj.subject.name}"
+            )
+        )
+
+
+# =============================================================
+# EXAM SYLLABUS — TOPIC FORM
+# =============================================================
+
+class SyllabusTopicForm(forms.ModelForm):
+    class Meta:
+        model = SyllabusTopic
+        fields = [
+            "title",
+            "description",
+            "learning_objectives",
+            "order",
+            "published",
+        ]
+        widgets = {
+            "title": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Enter syllabus topic title",
+            }),
+            "description": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 5,
+                "placeholder": "Describe what this topic covers...",
+            }),
+            "learning_objectives": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 6,
+                "placeholder": "Enter the learning objectives for this topic...",
+            }),
+            "order": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+            }),
+            "published": forms.CheckboxInput(attrs={
+                "class": "form-check-input",
+            }),
+        }
+
+
+# =============================================================
+# EXAM SYLLABUS — TOPIC LESSON FORM
+# =============================================================
+
+class TopicLessonForm(forms.ModelForm):
+    structured_content = forms.JSONField(
+        required=False,
+        initial=dict,
+        label="Structured Lesson Content (JSON)",
+        widget=forms.Textarea(attrs={
+            "class": "form-control",
+            "rows": 12,
+            "placeholder": (
+                '{\n'
+                '  "sections": [\n'
+                '    {\n'
+                '      "heading": "Introduction",\n'
+                '      "content": "Write lesson content here."\n'
+                '    }\n'
+                '  ]\n'
+                '}'
+            ),
+        }),
+        help_text=(
+            "Enter valid JSON. Use this field for structured lesson sections. "
+            "Leave it empty if you are using the normal lesson content field."
+        ),
+    )
+
+    class Meta:
+        model = TopicLesson
+        fields = [
+            "title",
+            "introduction",
+            "content",
+            "structured_content",
+            "video_url",
+            "file",
+            "duration_minutes",
+            "order",
+            "published",
+        ]
+        widgets = {
+            "title": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Enter lesson title",
+            }),
+            "introduction": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 4,
+                "placeholder": "Write a short introduction to this lesson...",
+            }),
+            "content": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 12,
+                "placeholder": "Write the complete lesson content...",
+            }),
+            "video_url": forms.URLInput(attrs={
+                "class": "form-control",
+                "placeholder": "https://...",
+            }),
+            "file": forms.ClearableFileInput(attrs={
+                "class": "form-control",
+            }),
+            "duration_minutes": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+                "placeholder": "Estimated lesson duration in minutes",
+            }),
+            "order": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+            }),
+            "published": forms.CheckboxInput(attrs={
+                "class": "form-check-input",
+            }),
+        }
+
+    def clean_structured_content(self):
+        structured_content = self.cleaned_data.get("structured_content")
+
+        if structured_content in (None, ""):
+            return {}
+
+        if not isinstance(structured_content, dict):
+            raise forms.ValidationError(
+                "Structured content must be a valid JSON object."
+            )
+
+        return structured_content
+
+    def clean_duration_minutes(self):
+        duration = self.cleaned_data.get("duration_minutes")
+
+        if duration is not None and duration < 0:
+            raise forms.ValidationError(
+                "Duration cannot be negative."
+            )
+
+        return duration
+
+
+# =============================================================
 # EXAM RESOURCE — COMMON INFORMATION
 # =============================================================
 
@@ -627,8 +842,6 @@ class ExamQuestionForm(forms.ModelForm):
         self.fields["source_question"].required = False
         self.fields["source_question"].empty_label = "No linked Past Question (independent question)"
 
-        # Determine the selected resource from the submitted form,
-        # initial values, or existing question instance.
         resource_id = None
 
         if self.is_bound:
@@ -650,7 +863,6 @@ class ExamQuestionForm(forms.ModelForm):
             except (ExamResource.DoesNotExist, TypeError, ValueError):
                 resource = None
 
-        # Never offer Lesson resources as question containers.
         self.fields["resource"].queryset = ExamResource.objects.filter(
             resource_type__in=self.QUESTION_RESOURCE_TYPES
         ).select_related("exam", "subject", "year").order_by(
