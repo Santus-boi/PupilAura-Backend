@@ -1,3 +1,4 @@
+
 {% load static %}
 
 <!DOCTYPE html>
@@ -880,7 +881,7 @@
         .badge-red { background: #fee2e2; color: #b91c1c; }
 
         /* =========================================================
-           ACTION BUTTONS (row actions in tables)
+           ACTION BUTTONS
            ========================================================= */
 
         .action-group {
@@ -1094,7 +1095,7 @@
         }
 
         /* =========================================================
-           INFO SIDEBAR (right column)
+           INFO SIDEBAR
            ========================================================= */
 
         .info-list {
@@ -1159,7 +1160,7 @@
         }
 
         /* =========================================================
-           ACTIONS BAR (detail page)
+           ACTIONS BAR
            ========================================================= */
 
         .actions {
@@ -1583,11 +1584,13 @@
             <i class="bi bi-people-fill"></i>
             <span>Students</span>
         </a>
+
         <a href="{% url 'admin_dashboard:community' %}"
-            class="sidebar-link {% if nav_active == 'community' %}   active{% endif %}">
-                <i class="bi bi-people"></i>
-                <span>Community Management</span>
+           class="sidebar-link {% if nav_active == 'community' %}active{% endif %}">
+            <i class="bi bi-people"></i>
+            <span>Community Management</span>
         </a>
+
         <a href="{% url 'admin_dashboard:curriculum' %}"
            class="sidebar-link {% if nav_active == 'curriculum' %}active{% endif %}">
             <i class="bi bi-journal-bookmark-fill"></i>
@@ -1617,6 +1620,13 @@
             <span>Exam Preparation</span>
         </a>
 
+        <!-- EXAM SYLLABUS MANAGEMENT -->
+        <a href="{% url 'admin_dashboard:exam_syllabi' %}"
+           class="sidebar-link {% if nav_active == 'exam_syllabi' or 'exam_syllabus' in request.resolver_match.url_name or 'syllabus_topic' in request.resolver_match.url_name or 'topic_lesson' in request.resolver_match.url_name %}active{% endif %}">
+            <i class="bi bi-journal-richtext"></i>
+            <span>Exam Syllabi</span>
+        </a>
+
         <a href="{% url 'admin_dashboard:resource_generator' %}"
            class="sidebar-link {% if nav_active == 'resource_generator' %}active{% endif %}">
             <i class="bi bi-upload"></i>
@@ -1635,50 +1645,46 @@
             <span>Play & Learn Games</span>
         </a>
 
+        <!-- PLAY & LEARN -->
+        <div class="nav-section-title">Play & Learn</div>
 
+        <a href="{% url 'admin_dashboard:stories' %}"
+           class="sidebar-link {% if nav_active == 'stories' %}active{% endif %}">
+            <i class="bi bi-book-half"></i>
+            <span>Story Library</span>
+        </a>
 
-<!-- PLAY & LEARN -->
-<div class="nav-section-title">Play & Learn</div>
-
-<a href="{% url 'admin_dashboard:stories' %}"
-   class="sidebar-link {% if nav_active == 'stories' %}active{% endif %}">
-    <i class="bi bi-book-half"></i>
-    <span>Story Library</span>
-</a>
-
-<a href="{% url 'admin_dashboard:cartoon_stories' %}"
-   class="sidebar-link {% if nav_active == 'cartoon_stories' %}active{% endif %}">
-    <i class="bi bi-film"></i>
-    <span>Interactive Cartoon Stories</span>
-</a>
-
-
+        <a href="{% url 'admin_dashboard:cartoon_stories' %}"
+           class="sidebar-link {% if nav_active == 'cartoon_stories' %}active{% endif %}">
+            <i class="bi bi-film"></i>
+            <span>Interactive Cartoon Stories</span>
+        </a>
 
         <div class="nav-section-title">AI Tools</div>
 
-<a href="{% url 'admin_dashboard:ai_index' %}"
-   class="sidebar-link {% if nav_active == 'ai_tools' %}active{% endif %}">
-    <i class="bi bi-stars"></i>
-    <span>AI Studio</span>
-</a>
+        <a href="{% url 'admin_dashboard:ai_index' %}"
+           class="sidebar-link {% if nav_active == 'ai_tools' %}active{% endif %}">
+            <i class="bi bi-stars"></i>
+            <span>AI Studio</span>
+        </a>
 
-<a href="{% url 'admin_dashboard:ai_lesson_generator' %}"
-   class="sidebar-link">
-    <i class="bi bi-journal-text"></i>
-    <span>AI Lesson Generator</span>
-</a>
+        <a href="{% url 'admin_dashboard:ai_lesson_generator' %}"
+           class="sidebar-link">
+            <i class="bi bi-journal-text"></i>
+            <span>AI Lesson Generator</span>
+        </a>
 
-<a href="{% url 'admin_dashboard:ai_quiz_generator_from_lesson' %}"
-   class="sidebar-link">
-    <i class="bi bi-clipboard-plus-fill"></i>
-    <span>AI Quiz Generator</span>
-</a>
+        <a href="{% url 'admin_dashboard:ai_quiz_generator_from_lesson' %}"
+           class="sidebar-link">
+            <i class="bi bi-clipboard-plus-fill"></i>
+            <span>AI Quiz Generator</span>
+        </a>
 
-<a href="{% url 'admin_dashboard:ai_story_generator' %}"
-   class="sidebar-link {% if nav_active == 'ai_story_generator' %}active{% endif %}">
-    <i class="bi bi-book-half"></i>
-    <span>AI Stories Generator</span>
-</a>
+        <a href="{% url 'admin_dashboard:ai_story_generator' %}"
+           class="sidebar-link {% if nav_active == 'ai_story_generator' %}active{% endif %}">
+            <i class="bi bi-book-half"></i>
+            <span>AI Stories Generator</span>
+        </a>
 
         <div class="nav-section-title">System</div>
 
@@ -1711,15 +1717,15 @@
         <div class="topbar-left">
 
             <button
-    type="button"
-    class="mobile-menu"
-    id="mobileMenu"
-    aria-label="Open navigation"
-    aria-controls="sidebar"
-    aria-expanded="false"
->
-    <i class="bi bi-list"></i>
-</button>
+                type="button"
+                class="mobile-menu"
+                id="mobileMenu"
+                aria-label="Open navigation"
+                aria-controls="sidebar"
+                aria-expanded="false"
+            >
+                <i class="bi bi-list"></i>
+            </button>
 
             <div class="topbar-title">
                 <h2>{% block page_title %}Admin{% endblock %}</h2>
@@ -1758,6 +1764,7 @@
                         {{ request.user.email|first|upper }}
                     {% endif %}
                 </div>
+
                 <div class="profile-info">
                     <strong>Administrator</strong>
                     <span>{{ request.user.email }}</span>
@@ -1801,9 +1808,15 @@
 
     function openSidebar() {
         if (!sidebar) return;
+
         sidebar.classList.add("open");
-        if (sidebarOverlay) sidebarOverlay.classList.add("show");
+
+        if (sidebarOverlay) {
+            sidebarOverlay.classList.add("show");
+        }
+
         document.body.classList.add("sidebar-open");
+
         if (mobileMenu) {
             mobileMenu.setAttribute("aria-expanded", "true");
             mobileMenu.setAttribute("aria-label", "Close navigation");
@@ -1812,9 +1825,15 @@
 
     function closeSidebar() {
         if (!sidebar) return;
+
         sidebar.classList.remove("open");
-        if (sidebarOverlay) sidebarOverlay.classList.remove("show");
+
+        if (sidebarOverlay) {
+            sidebarOverlay.classList.remove("show");
+        }
+
         document.body.classList.remove("sidebar-open");
+
         if (mobileMenu) {
             mobileMenu.setAttribute("aria-expanded", "false");
             mobileMenu.setAttribute("aria-label", "Open navigation");
@@ -1823,6 +1842,7 @@
 
     function toggleSidebar() {
         if (!sidebar) return;
+
         if (sidebar.classList.contains("open")) {
             closeSidebar();
         } else {
