@@ -26,6 +26,7 @@ class PriceUpdateForm(forms.Form):
         ),
     )
 
+@admin_required
 def pricing_overview(request):
     """Review prices and edit individual prices from the admin dashboard."""
 
