@@ -2,7 +2,6 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
-from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 
 from assessments.models import Quiz
