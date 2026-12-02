@@ -527,7 +527,10 @@ def preparation_year(request, subject_id, year_id):
         }
 
         for topic in topics:
-            topic.student_progress = progress_records.get(
+            # Do not assign to topic.student_progress.
+            # That name is a reverse relationship manager
+            # defined by TopicProgress.topic.
+            topic.progress_record = progress_records.get(
                 topic.id
             )
 
@@ -938,13 +941,6 @@ def resource_detail(request, resource_id):
 
     # ----------------------------------------------------------
     # RETRIEVE QUESTIONS AND LINKED SOURCE QUESTIONS
-    #
-    # This supports:
-    # - Past question display
-    # - Solution question display
-    # - Correct answers
-    # - Explanations
-    # - Worked solutions
     # ----------------------------------------------------------
 
     questions_queryset = (
@@ -979,8 +975,6 @@ def resource_detail(request, resource_id):
         question_paginator.count > 0
     )
 
-    # Keep a separate context name for templates that want
-    # to render solution questions explicitly.
     solution_questions = questions
 
     # ----------------------------------------------------------
@@ -1050,10 +1044,6 @@ def resource_detail(request, resource_id):
         .exists()
     )
 
-    # ----------------------------------------------------------
-    # RESOURCE TYPE AVAILABILITY SUMMARY
-    # ----------------------------------------------------------
-
     resource_type_availability = {
         "past_questions": has_questions,
         "solutions": has_solutions,
@@ -1086,21 +1076,16 @@ def resource_detail(request, resource_id):
         {
             "student": student,
             "avatar_letter": avatar_letter,
-
             "resource": resource,
             "display_resource": display_resource,
             "related_resources": related_resources,
-
             "current_view": current_view,
-
             "questions": questions,
             "solution_questions": solution_questions,
             "page_obj": page_obj,
             "paginator": question_paginator,
             "display_questions_exist": display_questions_exist,
-
             "testable": testable,
-
             "has_questions": has_questions,
             "has_solutions": has_solutions,
             "has_lesson": has_lesson,
@@ -1110,9 +1095,7 @@ def resource_detail(request, resource_id):
             "has_mock_exam": has_mock_exam,
             "has_video": has_video,
             "has_material": has_material,
-
             "resource_type_availability": resource_type_availability,
-
             "exam_access": exam_access,
             "resource_access": resource_access,
             "display_resource_access": display_resource_access,
@@ -1311,10 +1294,6 @@ def submit_test(request, attempt_id):
             if is_correct
             else Decimal("0")
         )
-
-        # Negative marking is not applied here.
-        # The current score and marks_awarded model fields
-        # are PositiveIntegerFields.
 
         score += marks_awarded
 
