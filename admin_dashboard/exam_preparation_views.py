@@ -1,3 +1,4 @@
+
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -8,6 +9,11 @@ from .admin_access import admin_required
 from .forms import ExamForm, ExamSubjectForm, ExamYearForm
 
 
+# ============================================================
+# EXAMS
+# ============================================================
+
+@admin_required
 def exams(request):
     exams = Exam.objects.all().order_by("order", "name")
 
@@ -24,9 +30,9 @@ def exams(request):
         context,
     )
 
+
 @admin_required
 def exam_create(request):
-
     if request.method == "POST":
         form = ExamForm(request.POST)
 
@@ -38,10 +44,7 @@ def exam_create(request):
                 f'Exam "{exam.name}" was created successfully.',
             )
 
-            return redirect(
-                "admin_dashboard:exams"
-            )
-
+            return redirect("admin_dashboard:exams")
     else:
         form = ExamForm()
 
@@ -51,15 +54,17 @@ def exam_create(request):
         {
             "form": form,
             "page_title": "Create Examination",
-            "page_subtitle": "Add a new examination to PupilAura Exam Preparation.",
+            "page_subtitle": (
+                "Add a new examination to PupilAura Exam Preparation."
+            ),
             "form_action": "Create Examination",
             "is_edit": False,
         },
     )
 
+
 @admin_required
 def exam_detail(request, exam_id):
-
     exam = get_object_or_404(
         Exam,
         id=exam_id,
@@ -99,9 +104,9 @@ def exam_detail(request, exam_id):
         context,
     )
 
+
 @admin_required
 def exam_edit(request, exam_id):
-
     exam = get_object_or_404(
         Exam,
         id=exam_id,
@@ -125,11 +130,8 @@ def exam_edit(request, exam_id):
                 "admin_dashboard:exam_detail",
                 exam_id=exam.id,
             )
-
     else:
-        form = ExamForm(
-            instance=exam,
-        )
+        form = ExamForm(instance=exam)
 
     return render(
         request,
@@ -144,16 +146,15 @@ def exam_edit(request, exam_id):
         },
     )
 
+
 @admin_required
 def exam_delete(request, exam_id):
-
     exam = get_object_or_404(
         Exam,
         id=exam_id,
     )
 
     if request.method == "POST":
-
         exam_name = exam.name
 
         exam.delete()
@@ -163,22 +164,24 @@ def exam_delete(request, exam_id):
             f'Exam "{exam_name}" was deleted successfully.',
         )
 
-        return redirect(
-            "admin_dashboard:exams"
-        )
+        return redirect("admin_dashboard:exams")
 
     return redirect(
         "admin_dashboard:exam_detail",
         exam_id=exam.id,
     )
 
-# =========================================================
+
+# ============================================================
 # EXAM SUBJECTS
-# =========================================================
+# ============================================================
 
 @admin_required
 def exam_subjects(request, exam_id):
-    exam = get_object_or_404(Exam, id=exam_id)
+    exam = get_object_or_404(
+        Exam,
+        id=exam_id,
+    )
 
     subjects = (
         ExamSubject.objects
@@ -190,8 +193,12 @@ def exam_subjects(request, exam_id):
         "exam": exam,
         "subjects": subjects,
         "subject_count": subjects.count(),
-        "published_subjects": subjects.filter(published=True).count(),
-        "unpublished_subjects": subjects.filter(published=False).count(),
+        "published_subjects": subjects.filter(
+            published=True,
+        ).count(),
+        "unpublished_subjects": subjects.filter(
+            published=False,
+        ).count(),
         "nav_active": "exams",
         "pending_reviews": (
             Answer.objects
@@ -201,28 +208,25 @@ def exam_subjects(request, exam_id):
         ),
     }
 
-    return render(request, "admin_dashboard/exam_subjects.html", context)
+    return render(
+        request,
+        "admin_dashboard/exam_subjects.html",
+        context,
+    )
+
 
 @admin_required
 def exam_subject_create(request, exam_id):
-
     exam = get_object_or_404(
         Exam,
         id=exam_id,
     )
 
     if request.method == "POST":
-
-        form = ExamSubjectForm(
-            request.POST,
-        )
+        form = ExamSubjectForm(request.POST)
 
         if form.is_valid():
-
-            subject = form.save(
-                commit=False
-            )
-
+            subject = form.save(commit=False)
             subject.exam = exam
             subject.save()
 
@@ -235,9 +239,7 @@ def exam_subject_create(request, exam_id):
                 "admin_dashboard:exam_subjects",
                 exam_id=exam.id,
             )
-
     else:
-
         form = ExamSubjectForm(
             initial={
                 "exam": exam,
@@ -257,9 +259,9 @@ def exam_subject_create(request, exam_id):
         },
     )
 
+
 @admin_required
 def exam_subject_detail(request, subject_id):
-
     subject = get_object_or_404(
         ExamSubject.objects.select_related("exam"),
         id=subject_id,
@@ -289,21 +291,18 @@ def exam_subject_detail(request, subject_id):
 
 @admin_required
 def exam_subject_edit(request, subject_id):
-
     subject = get_object_or_404(
         ExamSubject.objects.select_related("exam"),
         id=subject_id,
     )
 
     if request.method == "POST":
-
         form = ExamSubjectForm(
             request.POST,
             instance=subject,
         )
 
         if form.is_valid():
-
             subject = form.save()
 
             messages.success(
@@ -315,12 +314,8 @@ def exam_subject_edit(request, subject_id):
                 "admin_dashboard:exam_subject_detail",
                 subject_id=subject.id,
             )
-
     else:
-
-        form = ExamSubjectForm(
-            instance=subject,
-        )
+        form = ExamSubjectForm(instance=subject)
 
     return render(
         request,
@@ -339,7 +334,6 @@ def exam_subject_edit(request, subject_id):
 
 @admin_required
 def exam_subject_delete(request, subject_id):
-
     subject = get_object_or_404(
         ExamSubject.objects.select_related("exam"),
         id=subject_id,
@@ -349,7 +343,6 @@ def exam_subject_delete(request, subject_id):
     subject_name = subject.name
 
     if request.method == "POST":
-
         subject.delete()
 
         messages.success(
@@ -367,17 +360,33 @@ def exam_subject_delete(request, subject_id):
         subject_id=subject.id,
     )
 
+
+# ============================================================
+# EXAM YEARS
+# ============================================================
+
 @admin_required
 def exam_years(request, exam_id):
-    exam = get_object_or_404(Exam, id=exam_id)
-    years = exam.years.all().order_by("-year", "order")
+    exam = get_object_or_404(
+        Exam,
+        id=exam_id,
+    )
+
+    years = exam.years.all().order_by(
+        "-year",
+        "order",
+    )
 
     context = {
         "exam": exam,
         "years": years,
         "year_count": years.count(),
-        "published_years": years.filter(published=True).count(),
-        "unpublished_years": years.filter(published=False).count(),
+        "published_years": years.filter(
+            published=True,
+        ).count(),
+        "unpublished_years": years.filter(
+            published=False,
+        ).count(),
     }
 
     return render(
@@ -389,7 +398,10 @@ def exam_years(request, exam_id):
 
 @admin_required
 def exam_year_create(request, exam_id):
-    exam = get_object_or_404(Exam, id=exam_id)
+    exam = get_object_or_404(
+        Exam,
+        id=exam_id,
+    )
 
     if request.method == "POST":
         form = ExamYearForm(request.POST)
@@ -409,7 +421,9 @@ def exam_year_create(request, exam_id):
                 exam_id=exam.id,
             )
     else:
-        form = ExamYearForm(initial={"exam": exam})
+        form = ExamYearForm(
+            initial={"exam": exam},
+        )
 
     return render(
         request,
@@ -435,7 +449,10 @@ def exam_year_detail(request, year_id):
     resources = exam_year.resources.select_related(
         "exam",
         "subject",
-    ).order_by("order", "title")
+    ).order_by(
+        "order",
+        "title",
+    )
 
     context = {
         "exam_year": exam_year,
@@ -443,7 +460,7 @@ def exam_year_detail(request, year_id):
         "resources": resources,
         "resource_count": resources.count(),
         "published_resource_count": resources.filter(
-            published=True
+            published=True,
         ).count(),
     }
 
