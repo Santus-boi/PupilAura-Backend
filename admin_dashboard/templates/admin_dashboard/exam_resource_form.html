@@ -1,55 +1,28 @@
 
 {% extends "admin_dashboard/base.html" %}
-{% load static %}
 
 {% block title %}
-    {% if resource %}Edit Resource{% else %}Add Exam Resource{% endif %} | PupilAura Admin
+    {% if resource %}Edit Resource{% else %}Create Exam Resource{% endif %} | PupilAura Admin
 {% endblock %}
 
 {% block page_title %}
-    {% if resource %}Edit Resource{% else %}Add Exam Resource{% endif %}
+    {% if resource %}Edit Exam Resource{% else %}Create Exam Resource{% endif %}
 {% endblock %}
 
 {% block page_subtitle %}
-    {% if resource %}
-        Update the resource classification and information.
-    {% else %}
-        Create an examination resource and then manage its specific content.
-    {% endif %}
+    Set up the examination resource before adding its questions, solutions or learning materials.
 {% endblock %}
 
 {% block extra_css %}
 <style>
-    .page-header {
-        display:flex;
-        align-items:flex-start;
-        justify-content:space-between;
-        gap:20px;
-        flex-wrap:wrap;
-        margin-bottom:25px;
-    }
-
-    .page-title h1 {
-        font-size:27px;
-        line-height:1.3;
-        font-weight:800;
-        margin-bottom:7px;
-    }
-
-    .page-title p {
-        color:var(--muted);
-        font-size:13px;
-        line-height:1.65;
-    }
-
-    .form-layout {
+    .resource-layout {
         display:grid;
         grid-template-columns:minmax(0,1fr) 300px;
         gap:22px;
         align-items:start;
     }
 
-    .form-grid {
+    .resource-grid {
         display:grid;
         grid-template-columns:repeat(2,minmax(0,1fr));
         gap:20px;
@@ -61,17 +34,6 @@
 
     .form-group.full-width {
         grid-column:1/-1;
-    }
-
-    .form-group input[type="file"] {
-        display:block;
-        width:100%;
-        padding:10px;
-        border:1px dashed var(--border);
-        border-radius:9px;
-        background:var(--surface-soft);
-        color:var(--muted);
-        font-size:12px;
     }
 
     .checkbox-group {
@@ -95,6 +57,45 @@
         font-size:13px;
         font-weight:600;
         cursor:pointer;
+    }
+
+    .workflow-notice {
+        margin-top:22px;
+        padding:18px;
+        border:1px solid var(--border);
+        border-radius:11px;
+        background:var(--surface-soft);
+    }
+
+    .workflow-notice h3 {
+        font-size:15px;
+        font-weight:800;
+        margin-bottom:8px;
+    }
+
+    .workflow-notice p {
+        color:var(--muted);
+        font-size:12px;
+        line-height:1.7;
+        margin:0;
+    }
+
+    .workflow-notice ul {
+        margin:10px 0 0;
+        padding-left:19px;
+        color:var(--muted);
+        font-size:12px;
+        line-height:1.9;
+    }
+
+    .workflow-next {
+        margin-top:13px;
+        padding:12px;
+        border:1px solid var(--border);
+        border-radius:8px;
+        background:var(--surface);
+        font-size:12px;
+        line-height:1.7;
     }
 
     .side-card-body {
@@ -136,110 +137,7 @@
         color:var(--muted);
         font-size:12px;
         line-height:1.6;
-    }
-
-    .resource-content-section {
-        display:none;
-        margin-top:25px;
-        padding:22px;
-        border:1px solid var(--border);
-        border-radius:12px;
-        background:var(--surface);
-    }
-
-    .resource-content-section.active {
-        display:block;
-    }
-
-    .content-section-heading {
-        margin-bottom:20px;
-        padding-bottom:15px;
-        border-bottom:1px solid var(--border);
-    }
-
-    .content-section-heading h3 {
-        font-size:17px;
-        font-weight:800;
-        margin-bottom:6px;
-    }
-
-    .content-section-heading p {
-        color:var(--muted);
-        font-size:12px;
-        line-height:1.6;
         margin:0;
-    }
-
-    .resource-content-section textarea {
-        min-height:110px;
-        resize:vertical;
-    }
-
-    .resource-content-section .form-grid {
-        gap:18px;
-    }
-
-    .resource-content-section .help-text {
-        display:block;
-        margin-top:6px;
-    }
-
-    .resource-type-notice {
-        display:none;
-        margin-top:20px;
-        padding:18px;
-        border:1px solid var(--border);
-        border-radius:10px;
-        background:var(--surface-soft);
-    }
-
-    .resource-type-notice.active {
-        display:block;
-    }
-
-    .resource-type-notice strong {
-        display:block;
-        margin-bottom:7px;
-        font-size:14px;
-    }
-
-    .resource-type-notice p {
-        color:var(--muted);
-        font-size:12px;
-        line-height:1.7;
-        margin:0;
-    }
-
-    .resource-type-notice ul {
-        margin:10px 0 0;
-        padding-left:19px;
-        color:var(--muted);
-        font-size:12px;
-        line-height:1.9;
-    }
-
-    .workflow-note {
-        margin-top:13px;
-        padding:12px;
-        border-radius:8px;
-        background:var(--surface);
-        border:1px solid var(--border);
-        font-size:12px;
-        line-height:1.7;
-    }
-
-    .workflow-note strong {
-        display:inline;
-    }
-
-    .content-form-errors {
-        margin-bottom:15px;
-        padding:12px 15px;
-        border:1px solid #fecaca;
-        border-radius:8px;
-        background:#fef2f2;
-        color:#991b1b;
-        font-size:12px;
     }
 
     .form-actions {
@@ -253,35 +151,20 @@
         border-top:1px solid var(--border);
     }
 
-    @media(max-width:1100px) {
-        .form-layout {
-            grid-template-columns:minmax(0,1fr) 260px;
-            gap:16px;
-        }
-    }
-
     @media(max-width:900px) {
-        .form-layout {
+        .resource-layout {
             grid-template-columns:1fr;
         }
     }
 
     @media(max-width:550px) {
-        .page-title h1 {
-            font-size:23px;
-        }
-
-        .form-grid {
+        .resource-grid {
             grid-template-columns:1fr;
             gap:17px;
         }
 
         .form-group.full-width {
             grid-column:auto;
-        }
-
-        .resource-content-section {
-            padding:15px;
         }
 
         .form-actions {
@@ -300,12 +183,6 @@
             background:#172554;
             color:#93c5fd;
         }
-
-        .content-form-errors {
-            background:#450a0a;
-            color:#fecaca;
-            border-color:#7f1d1d;
-        }
     }
 </style>
 {% endblock %}
@@ -318,10 +195,10 @@
     <span class="breadcrumb-separator">›</span>
     <a href="{% url 'admin_dashboard:exam_detail' exam.id %}">{{ exam.name }}</a>
     <span class="breadcrumb-separator">›</span>
-    <a href="{% url 'admin_dashboard:exam_resources' exam.id %}">Resources</a>
+    <a href="{% url 'admin_dashboard:exam_resources' exam.id %}">Exam Practice Resources</a>
     <span class="breadcrumb-separator">›</span>
     <span class="breadcrumb-current">
-        {% if resource %}Edit Resource{% else %}Add Resource{% endif %}
+        {% if resource %}Edit Resource{% else %}Create Resource{% endif %}
     </span>
 </nav>
 {% endblock %}
@@ -332,7 +209,7 @@
         <div class="hero-top">
             <div class="hero-title">
                 <div class="hero-icon" aria-hidden="true">
-                    <i class="bi bi-{% if resource %}pencil-square{% else %}plus-square{% endif %}"></i>
+                    <i class="bi bi-journal-bookmark"></i>
                 </div>
 
                 <div>
@@ -340,8 +217,8 @@
                         {% if resource %}Edit Exam Resource{% else %}Create Exam Resource{% endif %}
                     </h1>
                     <p>
-                        Set up the resource first. Its questions, solutions or
-                        learning content will be managed separately.
+                        Define the resource classification and basic information.
+                        Content will be added through its dedicated management page.
                     </p>
                 </div>
             </div>
@@ -349,20 +226,21 @@
             <div class="hero-actions">
                 <a href="{% url 'admin_dashboard:exam_resources' exam.id %}"
                    class="btn btn-light">
-                    <i class="bi bi-arrow-left"></i> Back to Resources
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Resources
                 </a>
             </div>
         </div>
 
         <div class="hero-meta">
             <span class="meta-badge">
-                <i class="bi bi-journal-bookmark-fill" style="margin-right:6px;"></i>
+                <i class="bi bi-journal-text"></i>
                 {{ exam.name }}
             </span>
 
             {% if resource %}
                 <span class="meta-badge">
-                    {% if resource.published %}● Published{% else %}● Unpublished{% endif %}
+                    {% if resource.published %}Published{% else %}Unpublished{% endif %}
                 </span>
             {% endif %}
         </div>
@@ -371,13 +249,13 @@
 {% endblock %}
 
 {% block content %}
-<div class="form-layout">
+<div class="resource-layout">
 
     <div class="card">
         <div class="card-header">
             <h2>Resource Information</h2>
             <p>
-                Enter the resource details and choose the correct resource type.
+                Complete the resource details. Fields marked with an asterisk are required.
             </p>
         </div>
 
@@ -391,16 +269,17 @@
                     </div>
                 {% endif %}
 
-                <div class="form-grid">
+                <div class="resource-grid">
                     {% for field in form %}
-                        {% if field.name != "content" %}
+                        {% if field.name != "content" and field.name != "file" and field.name != "video_url" %}
                             <div class="form-group
-                                {% if field.name == 'description' or field.name == 'file' or field.name == 'video_url' %}
+                                {% if field.name == 'description' %}
                                     full-width
                                 {% endif %}">
 
                                 {% if field.field.widget.input_type == "checkbox" %}
                                     <label class="form-label">{{ field.label }}</label>
+
                                     <div class="checkbox-group">
                                         {{ field }}
                                         <label for="{{ field.id_for_label }}">
@@ -414,6 +293,7 @@
                                             <span class="required">*</span>
                                         {% endif %}
                                     </label>
+
                                     {{ field }}
                                 {% endif %}
 
@@ -433,258 +313,28 @@
                     {% endfor %}
                 </div>
 
-                <!-- PAST QUESTIONS -->
-                <div class="resource-type-notice"
-                     data-resource-notice="past_questions">
-                    <strong><i class="bi bi-journal-text"></i> Past Questions</strong>
-                    <p>
-                        This resource is a collection of genuine examination
-                        questions. The questions and answer options will be
-                        added after this resource has been created.
+                <div class="workflow-notice" id="workflowNotice">
+                    <h3 id="workflowTitle">
+                        <i class="bi bi-info-circle"></i>
+                        Resource workflow
+                    </h3>
+
+                    <p id="workflowDescription">
+                        Select a resource type to see what you will manage after creating it.
                     </p>
-                    <ul>
-                        <li>Use the correct examination, subject and year.</li>
-                        <li>Add questions individually or use bulk question entry.</li>
-                        <li>Add answer choices and identify the correct answer.</li>
-                        <li>Include explanations where appropriate.</li>
-                        <li>Only identify questions as past questions when their origin is verified.</li>
+
+                    <ul id="workflowList">
+                        <li>Save the resource information.</li>
+                        <li>Open the resource management page.</li>
+                        <li>Add the appropriate content.</li>
                     </ul>
-                    <div class="workflow-note">
-                        <strong>Next step:</strong> Create this resource, open its
-                        management page, and select Manage Questions or Bulk Add Questions.
+
+                    <div class="workflow-next">
+                        <strong>Important:</strong>
+                        Creating a resource does not automatically create its questions,
+                        answers, lessons or other learning materials.
                     </div>
                 </div>
-
-                <!-- SOLUTIONS -->
-                <div class="resource-type-notice"
-                     data-resource-notice="solutions">
-                    <strong><i class="bi bi-check2-circle"></i> Solutions and Explanations</strong>
-                    <p>
-                        This resource stores answers and worked explanations
-                        for examination questions.
-                    </p>
-                    <ul>
-                        <li>Select the corresponding original Past Questions question when adding a solution.</li>
-                        <li>Provide the correct answer.</li>
-                        <li>Write a clear explanation.</li>
-                        <li>Include a step-by-step solution where necessary.</li>
-                    </ul>
-                    <div class="workflow-note">
-                        <strong>Next step:</strong> Create this resource, then use
-                        its question management page to add solutions and link
-                        them to their original questions.
-                    </div>
-                </div>
-
-                <!-- TOPIC EXERCISES -->
-                <div class="resource-type-notice"
-                     data-resource-notice="topic_exercise">
-                    <strong><i class="bi bi-pencil-square"></i> Topic Exercises</strong>
-                    <p>
-                        Use this resource for practice questions grouped around
-                        a particular subject topic.
-                    </p>
-                    <ul>
-                        <li>Choose the correct examination and subject.</li>
-                        <li>Associate the resource with the appropriate topic when applicable.</li>
-                        <li>Add exercise questions and answer choices.</li>
-                        <li>Provide correct answers and explanations where applicable.</li>
-                        <li>Keep exercises focused on the selected topic.</li>
-                    </ul>
-                    <div class="workflow-note">
-                        <strong>Next step:</strong> Create this resource, then
-                        manage its exercise questions from the resource management page.
-                    </div>
-                </div>
-
-                <!-- LESSON -->
-                <section class="resource-content-section"
-                         data-resource-content="lesson">
-                    <div class="content-section-heading">
-                        <h3><i class="bi bi-book"></i> Lesson Content</h3>
-                        <p>
-                            Structure the lesson into objectives, definitions,
-                            teaching content, examples, key points and activities.
-                        </p>
-                    </div>
-
-                    {% with content_form=content_forms.lesson %}
-                        {% if content_form.non_field_errors %}
-                            <div class="content-form-errors">
-                                {{ content_form.non_field_errors }}
-                            </div>
-                        {% endif %}
-
-                        <div class="form-grid">
-                            {% for field in content_form %}
-                                <div class="form-group full-width">
-                                    <label class="form-label" for="{{ field.id_for_label }}">
-                                        {{ field.label }}
-                                        {% if field.field.required %}
-                                            <span class="required">*</span>
-                                        {% endif %}
-                                    </label>
-
-                                    {{ field }}
-
-                                    {% if field.help_text %}
-                                        <span class="help-text">{{ field.help_text }}</span>
-                                    {% endif %}
-
-                                    {% if field.errors %}
-                                        <ul class="error-list">
-                                            {% for error in field.errors %}
-                                                <li>{{ error }}</li>
-                                            {% endfor %}
-                                        </ul>
-                                    {% endif %}
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% endwith %}
-                </section>
-
-                <!-- PRACTICAL -->
-                <section class="resource-content-section"
-                         data-resource-content="practical">
-                    <div class="content-section-heading">
-                        <h3><i class="bi bi-tools"></i> Practical Content</h3>
-                        <p>
-                            Provide objectives, materials, procedures,
-                            activities, expected results and safety information.
-                        </p>
-                    </div>
-
-                    {% with content_form=content_forms.practical %}
-                        {% if content_form.non_field_errors %}
-                            <div class="content-form-errors">
-                                {{ content_form.non_field_errors }}
-                            </div>
-                        {% endif %}
-
-                        <div class="form-grid">
-                            {% for field in content_form %}
-                                <div class="form-group full-width">
-                                    <label class="form-label" for="{{ field.id_for_label }}">
-                                        {{ field.label }}
-                                        {% if field.field.required %}
-                                            <span class="required">*</span>
-                                        {% endif %}
-                                    </label>
-
-                                    {{ field }}
-
-                                    {% if field.help_text %}
-                                        <span class="help-text">{{ field.help_text }}</span>
-                                    {% endif %}
-
-                                    {% if field.errors %}
-                                        <ul class="error-list">
-                                            {% for error in field.errors %}
-                                                <li>{{ error }}</li>
-                                            {% endfor %}
-                                        </ul>
-                                    {% endif %}
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% endwith %}
-                </section>
-
-                <!-- REVISION -->
-                <section class="resource-content-section"
-                         data-resource-content="revision">
-                    <div class="content-section-heading">
-                        <h3><i class="bi bi-journal-check"></i> Revision Materials</h3>
-                        <p>
-                            Prepare concise revision materials to help students
-                            review important examination topics.
-                        </p>
-                    </div>
-
-                    {% with content_form=content_forms.revision %}
-                        {% if content_form.non_field_errors %}
-                            <div class="content-form-errors">
-                                {{ content_form.non_field_errors }}
-                            </div>
-                        {% endif %}
-
-                        <div class="form-grid">
-                            {% for field in content_form %}
-                                <div class="form-group full-width">
-                                    <label class="form-label" for="{{ field.id_for_label }}">
-                                        {{ field.label }}
-                                        {% if field.field.required %}
-                                            <span class="required">*</span>
-                                        {% endif %}
-                                    </label>
-
-                                    {{ field }}
-
-                                    {% if field.help_text %}
-                                        <span class="help-text">{{ field.help_text }}</span>
-                                    {% endif %}
-
-                                    {% if field.errors %}
-                                        <ul class="error-list">
-                                            {% for error in field.errors %}
-                                                <li>{{ error }}</li>
-                                            {% endfor %}
-                                        </ul>
-                                    {% endif %}
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% endwith %}
-                </section>
-
-                <!-- MOCK EXAM -->
-                <section class="resource-content-section"
-                         data-resource-content="mock_exam">
-                    <div class="content-section-heading">
-                        <h3><i class="bi bi-clipboard-check"></i> Mock Examination Settings</h3>
-                        <p>
-                            Configure examination instructions, duration and
-                            total marks. Actual questions are added separately.
-                        </p>
-                    </div>
-
-                    {% with content_form=content_forms.mock_exam %}
-                        {% if content_form.non_field_errors %}
-                            <div class="content-form-errors">
-                                {{ content_form.non_field_errors }}
-                            </div>
-                        {% endif %}
-
-                        <div class="form-grid">
-                            {% for field in content_form %}
-                                <div class="form-group
-                                    {% if field.name == 'instructions' %}full-width{% endif %}">
-                                    <label class="form-label" for="{{ field.id_for_label }}">
-                                        {{ field.label }}
-                                        {% if field.field.required %}
-                                            <span class="required">*</span>
-                                        {% endif %}
-                                    </label>
-
-                                    {{ field }}
-
-                                    {% if field.help_text %}
-                                        <span class="help-text">{{ field.help_text }}</span>
-                                    {% endif %}
-
-                                    {% if field.errors %}
-                                        <ul class="error-list">
-                                            {% for error in field.errors %}
-                                                <li>{{ error }}</li>
-                                            {% endfor %}
-                                        </ul>
-                                    {% endif %}
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% endwith %}
-                </section>
 
                 <div class="form-actions">
                     <a href="{% url 'admin_dashboard:exam_resources' exam.id %}"
@@ -694,9 +344,11 @@
 
                     <button type="submit" class="btn btn-primary">
                         {% if resource %}
-                            <i class="bi bi-check2"></i> Save Changes
+                            <i class="bi bi-check2"></i>
+                            Save Changes
                         {% else %}
-                            <i class="bi bi-plus-lg"></i> Create Resource
+                            <i class="bi bi-plus-lg"></i>
+                            Create Resource
                         {% endif %}
                     </button>
                 </div>
@@ -704,65 +356,55 @@
         </div>
     </div>
 
-    <!-- SIDEBAR -->
     <aside>
         <div class="card">
             <div class="card-header">
-                <h2>Resource Guidelines</h2>
-                <p>
-                    Keep examination materials organized and easy for students to find.
-                </p>
+                <h2>Management Guidelines</h2>
+                <p>Follow these steps to keep examination content organized.</p>
             </div>
 
             <div class="side-card-body">
+
                 <div class="side-info-item">
                     <div class="side-info-icon">1</div>
                     <div>
-                        <strong>Select the correct subject</strong>
-                        <p>Choose a subject that belongs to {{ exam.name }}.</p>
+                        <strong>Select the subject</strong>
+                        <p>Choose a subject belonging to {{ exam.name }}.</p>
                     </div>
                 </div>
 
                 <div class="side-info-item">
                     <div class="side-info-icon">2</div>
                     <div>
-                        <strong>Choose the examination year</strong>
-                        <p>Associate the resource with the correct examination year.</p>
+                        <strong>Select the year</strong>
+                        <p>Associate the resource with its examination year where applicable.</p>
                     </div>
                 </div>
 
                 <div class="side-info-item">
                     <div class="side-info-icon">3</div>
                     <div>
-                        <strong>Select the resource type</strong>
-                        <p>
-                            The selected type determines the management workflow
-                            and content fields.
-                        </p>
+                        <strong>Choose the resource type</strong>
+                        <p>The type determines which content-management workflow is used.</p>
                     </div>
                 </div>
 
                 <div class="side-info-item">
                     <div class="side-info-icon">4</div>
                     <div>
-                        <strong>Attach supporting materials</strong>
-                        <p>
-                            Upload a document or provide a video link when
-                            relevant to the resource.
-                        </p>
+                        <strong>Complete the basic information</strong>
+                        <p>Give the resource a clear title and description.</p>
                     </div>
                 </div>
 
                 <div class="side-info-item">
                     <div class="side-info-icon">5</div>
                     <div>
-                        <strong>Check publication status</strong>
-                        <p>
-                            Publish only after the resource and its content
-                            have been reviewed.
-                        </p>
+                        <strong>Manage the actual content</strong>
+                        <p>After saving, open the resource and add its questions, solutions or materials.</p>
                     </div>
                 </div>
+
             </div>
         </div>
     </aside>
@@ -775,44 +417,117 @@
 document.addEventListener("DOMContentLoaded", function () {
     const resourceTypeSelect = document.getElementById("id_resource_type");
 
-    const contentSections = document.querySelectorAll(
-        "[data-resource-content]"
-    );
+    const title = document.getElementById("workflowTitle");
+    const description = document.getElementById("workflowDescription");
+    const list = document.getElementById("workflowList");
 
-    const resourceNotices = document.querySelectorAll(
-        "[data-resource-notice]"
-    );
+    if (!resourceTypeSelect) {
+        return;
+    }
 
-    function updateResourceTypeSections() {
-        if (!resourceTypeSelect) {
+    const workflows = {
+        past_questions: {
+            title: "Past Questions Management",
+            description: "Manage verified examination questions and their answer choices.",
+            items: [
+                "Add questions individually or in bulk.",
+                "Set question type, marks and question order.",
+                "Add MCQ options and identify the correct answer.",
+                "Include explanations and supporting images."
+            ]
+        },
+
+        solutions: {
+            title: "Solutions Management",
+            description: "Create independent solved questions or connect solutions to existing Past Questions.",
+            items: [
+                "Add an independent question or select an existing Past Question.",
+                "Enter the correct answer.",
+                "Provide a clear explanation.",
+                "Add a step-by-step worked solution."
+            ]
+        },
+
+        topic_exercise: {
+            title: "Topic Exercise Management",
+            description: "Build practice exercises around specific examination topics.",
+            items: [
+                "Add exercise questions.",
+                "Create answer choices where applicable.",
+                "Set correct answers and marks.",
+                "Provide explanations and feedback."
+            ]
+        },
+
+        mock_exam: {
+            title: "Mock Examination Management",
+            description: "Configure a practice examination and build its question collection.",
+            items: [
+                "Configure instructions and examination duration.",
+                "Set the total examination marks.",
+                "Add questions and answer choices.",
+                "Prepare the resource for CBT practice."
+            ]
+        },
+
+        practical: {
+            title: "Practical Management",
+            description: "Organize practical questions, procedures and supporting materials.",
+            items: [
+                "Add practical questions and instructions.",
+                "Provide materials and procedures.",
+                "Include expected results and safety notes.",
+                "Attach relevant supporting materials."
+            ]
+        },
+
+        revision: {
+            title: "Revision Management",
+            description: "Prepare revision notes and examination-focused practice materials.",
+            items: [
+                "Add revision questions.",
+                "Provide summaries and key points.",
+                "Include formulas and explanations.",
+                "Add practice exercises."
+            ]
+        },
+
+        lesson: {
+            title: "Lesson Management",
+            description: "Create structured examination lessons and supporting learning materials.",
+            items: [
+                "Add lesson introduction and objectives.",
+                "Write the lesson content and examples.",
+                "Upload lesson videos and supporting files.",
+                "Organize learning activities and key points."
+            ]
+        }
+    };
+
+    function updateWorkflow() {
+        const selected = workflows[resourceTypeSelect.value];
+
+        if (!selected) {
+            title.innerHTML = '<i class="bi bi-info-circle"></i> Resource workflow';
+            description.textContent = "Select a resource type to see what you will manage after creating it.";
+            list.replaceChildren();
             return;
         }
 
-        const selectedType = resourceTypeSelect.value;
+        title.textContent = selected.title;
+        description.textContent = selected.description;
 
-        contentSections.forEach(function (section) {
-            section.classList.toggle(
-                "active",
-                section.dataset.resourceContent === selectedType
-            );
-        });
+        list.replaceChildren();
 
-        resourceNotices.forEach(function (notice) {
-            notice.classList.toggle(
-                "active",
-                notice.dataset.resourceNotice === selectedType
-            );
+        selected.items.forEach(function (item) {
+            const li = document.createElement("li");
+            li.textContent = item;
+            list.appendChild(li);
         });
     }
 
-    if (resourceTypeSelect) {
-        resourceTypeSelect.addEventListener(
-            "change",
-            updateResourceTypeSections
-        );
-
-        updateResourceTypeSections();
-    }
+    resourceTypeSelect.addEventListener("change", updateWorkflow);
+    updateWorkflow();
 });
 </script>
 {% endblock %}
