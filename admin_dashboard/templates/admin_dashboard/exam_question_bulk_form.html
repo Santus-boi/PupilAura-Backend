@@ -698,28 +698,53 @@ document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("bulk-question-form");
 
     let nextQuestionNumber = Number("{{ next_question_number|default:1 }}");
-    let nextIndex = Number(countInput.value || 0);
 
     function cards() {
         return Array.from(container.querySelectorAll(".question-card"));
     }
 
-    function updateCount() {
-        const total = cards().length;
-        countInput.value = total;
-        totalDisplay.textContent = total + " question(s)";
+    /*
+     * Reindex every question after adding or removing cards.
+     * The backend receives sequential indexes: 0, 1, 2, 3...
+     */
+    function reindexQuestions() {
+        const allCards = cards();
+
+        allCards.forEach(function (card, index) {
+            const heading = card.querySelector(".question-heading");
+
+            if (heading) {
+                heading.textContent = "Question " + (index + 1);
+            }
+
+            card.querySelectorAll("[name]").forEach(function (field) {
+                field.name = field.name.replace(
+                    /^question_\d+_/,
+                    "question_" + index + "_"
+                );
+            });
+        });
+
+        countInput.value = allCards.length;
+        totalDisplay.textContent = allCards.length + " question(s)";
     }
 
     function updateQuestionType(card) {
         const typeSelect = card.querySelector(".question-type");
         const mcqFields = card.querySelectorAll(".mcq-fields");
 
-        if (!typeSelect) return;
+        if (!typeSelect) {
+            return;
+        }
 
         const isMCQ = typeSelect.value === "mcq";
 
         mcqFields.forEach(function (field) {
             field.style.display = isMCQ ? "" : "none";
+
+            field.querySelectorAll("input").forEach(function (input) {
+                input.disabled = !isMCQ;
+            });
         });
     }
 
@@ -729,29 +754,21 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
+        const currentIndex = cards().length;
+
         const html = template.innerHTML
-            .replaceAll("__INDEX__", nextIndex)
+            .replaceAll("__INDEX__", currentIndex)
             .replaceAll("__NUMBER__", nextQuestionNumber)
             .replaceAll("__ORDER__", nextQuestionNumber);
 
         container.insertAdjacentHTML("beforeend", html);
 
         const newCard = cards()[cards().length - 1];
+
         updateQuestionType(newCard);
+        reindexQuestions();
 
-        nextIndex++;
         nextQuestionNumber++;
-        updateCount();
-        updateHeadings();
-    }
-
-    function updateHeadings() {
-        cards().forEach(function (card, index) {
-            const heading = card.querySelector(".question-heading");
-            if (heading) {
-                heading.textContent = "Question " + (index + 1);
-            }
-        });
     }
 
     addTop.addEventListener("click", addQuestion);
@@ -759,7 +776,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     container.addEventListener("click", function (event) {
         const removeButton = event.target.closest(".remove-question");
-        if (!removeButton) return;
+
+        if (!removeButton) {
+            return;
+        }
 
         if (cards().length <= 1) {
             alert("At least one question is required.");
@@ -768,8 +788,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         removeButton.closest(".question-card").remove();
 
-        updateCount();
-        updateHeadings();
+        reindexQuestions();
     });
 
     container.addEventListener("change", function (event) {
@@ -781,6 +800,8 @@ document.addEventListener("DOMContentLoaded", function () {
     form.addEventListener("submit", function (event) {
         const allCards = cards();
 
+        reindexQuestions();
+
         if (allCards.length < 1) {
             event.preventDefault();
             alert("Add at least one question.");
@@ -790,12 +811,48 @@ document.addEventListener("DOMContentLoaded", function () {
         if (allCards.length > 50) {
             event.preventDefault();
             alert("A maximum of 50 questions can be submitted at once.");
+            return;
+        }
+
+        let invalidMCQ = false;
+
+        allCards.forEach(function (card) {
+            const typeSelect = card.querySelector(".question-type");
+
+            if (!typeSelect || typeSelect.value !== "mcq") {
+                return;
+            }
+
+            const optionInputs = Array.from(
+                card.querySelectorAll(".mcq-fields input[type='text']")
+            );
+
+            const correctAnswer = card.querySelector(
+                ".mcq-fields input[type='radio']:checked"
+            );
+
+            const filledOptions = optionInputs.filter(function (input) {
+                return input.value.trim() !== "";
+            });
+
+            if (filledOptions.length !== 4 || !correctAnswer) {
+                invalidMCQ = true;
+            }
+        });
+
+        if (invalidMCQ) {
+            event.preventDefault();
+            alert(
+                "Every Multiple Choice question must have four options and exactly one selected correct answer."
+            );
         }
     });
 
-    cards().forEach(updateQuestionType);
-    updateCount();
-    updateHeadings();
+    cards().forEach(function (card) {
+        updateQuestionType(card);
+    });
+
+    reindexQuestions();
 });
 </script>
 {% endblock %}
