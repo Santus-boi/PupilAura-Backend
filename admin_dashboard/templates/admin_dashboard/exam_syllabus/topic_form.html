@@ -1,0 +1,566 @@
+
+{% extends "admin_dashboard/base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | PupilAura Admin{% endblock %}
+
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block page_subtitle %}
+    Create and organize a topic within the selected examination syllabus.
+{% endblock %}
+
+{% block breadcrumb %}
+<div class="breadcrumb">
+    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
+    <span>/</span>
+    <a href="{% url 'admin_dashboard:exams' %}">Exam Preparation</a>
+    <span>/</span>
+    <a href="{% url 'admin_dashboard:exam_syllabi' %}">Exam Syllabi</a>
+    <span>/</span>
+    <a href="{% url 'admin_dashboard:exam_syllabus_detail' syllabus.id %}">
+        {{ syllabus.title }}
+    </a>
+    <span>/</span>
+    <a href="{% url 'admin_dashboard:syllabus_topics' syllabus.id %}">Topics</a>
+    <span>/</span>
+    <span>{{ page_title }}</span>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.topic-form-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding-bottom: 45px;
+}
+
+.form-intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px;
+    margin-bottom: 22px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--surface-soft);
+}
+
+.intro-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: rgba(59,130,246,.12);
+    color: var(--primary);
+    font-size: 19px;
+}
+
+.intro-text h3 {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 6px;
+}
+
+.intro-text p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.parent-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px 18px;
+    padding: 14px 17px;
+    margin-bottom: 22px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface);
+}
+
+.parent-summary span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.parent-summary i {
+    color: var(--primary);
+}
+
+.form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 26px;
+    box-shadow: var(--shadow-sm);
+}
+
+.form-section {
+    margin-bottom: 28px;
+}
+
+.section-heading {
+    padding-bottom: 13px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.section-heading h4 {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 0;
+}
+
+.form-group {
+    margin-bottom: 19px;
+}
+
+.form-group:last-child {
+    margin-bottom: 0;
+}
+
+.form-label {
+    display: block;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.required-mark {
+    color: var(--danger);
+    margin-left: 3px;
+}
+
+.form-control,
+.form-select {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+textarea.form-control {
+    min-height: 115px;
+    resize: vertical;
+    line-height: 1.65;
+}
+
+#id_learning_objectives {
+    min-height: 155px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+}
+
+.form-control::placeholder {
+    color: var(--muted);
+    opacity: .7;
+}
+
+.form-help {
+    display: block;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.field-errors {
+    margin-top: 7px;
+    color: var(--danger);
+    font-size: 11px;
+}
+
+.field-errors ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.non-field-errors {
+    padding: 13px 15px;
+    margin-bottom: 21px;
+    border: 1px solid var(--danger);
+    border-radius: 9px;
+    background: rgba(220,38,38,.07);
+    color: var(--danger);
+    font-size: 12px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.order-note {
+    padding: 12px 14px;
+    margin-top: 5px;
+    border-radius: 9px;
+    background: var(--surface-soft);
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.order-note i {
+    color: var(--primary);
+    margin-right: 5px;
+}
+
+.publish-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-soft);
+}
+
+.publish-option input {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    accent-color: var(--primary);
+}
+
+.publish-option label {
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.publish-option small {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 21px;
+    margin-top: 27px;
+    border-top: 1px solid var(--border);
+}
+
+.action-right {
+    display: flex;
+    gap: 9px;
+}
+
+.btn-form {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.btn-primary-form {
+    background: var(--primary);
+    color: #fff;
+}
+
+.btn-primary-form:hover {
+    background: var(--primary-dark);
+    color: #fff;
+}
+
+.btn-secondary-form {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+.btn-secondary-form:hover {
+    background: var(--surface-soft);
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+@media (max-width: 650px) {
+    .form-card {
+        padding: 19px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .full-width {
+        grid-column: auto;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .action-right {
+        width: 100%;
+    }
+
+    .btn-form {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="topic-form-page">
+
+    <div class="form-intro">
+        <div class="intro-icon">
+            <i class="bi bi-diagram-3"></i>
+        </div>
+
+        <div class="intro-text">
+            <h3>Build Your Syllabus Structure</h3>
+            <p>
+                Each topic represents a major area of study within the syllabus.
+                After creating a topic, you can add multiple lessons containing
+                explanations, structured learning content, videos and downloadable files.
+            </p>
+        </div>
+    </div>
+
+    <div class="parent-summary">
+        <span>
+            <i class="bi bi-mortarboard"></i>
+            {{ syllabus.year_subject.year.exam.name }}
+        </span>
+
+        <span>
+            <i class="bi bi-calendar3"></i>
+            {{ syllabus.year_subject.year.year }}
+        </span>
+
+        <span>
+            <i class="bi bi-book"></i>
+            {{ syllabus.year_subject.subject.name }}
+        </span>
+    </div>
+
+    <div class="form-card">
+
+        <form method="POST" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="non-field-errors">
+                    {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="form-section">
+                <div class="section-heading">
+                    <h4>1. Topic Information</h4>
+                    <p>Define the topic students will study.</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.title.id_for_label }}">
+                        Topic Title
+                        <span class="required-mark">*</span>
+                    </label>
+
+                    {{ form.title }}
+
+                    {% if form.title.help_text %}
+                        <small class="form-help">{{ form.title.help_text }}</small>
+                    {% else %}
+                        <small class="form-help">
+                            Use a clear title that identifies the subject area.
+                        </small>
+                    {% endif %}
+
+                    {% if form.title.errors %}
+                        <div class="field-errors">{{ form.title.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.description.id_for_label }}">
+                        Topic Description
+                    </label>
+
+                    {{ form.description }}
+
+                    {% if form.description.help_text %}
+                        <small class="form-help">{{ form.description.help_text }}</small>
+                    {% else %}
+                        <small class="form-help">
+                            Briefly explain what this topic covers.
+                        </small>
+                    {% endif %}
+
+                    {% if form.description.errors %}
+                        <div class="field-errors">{{ form.description.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-heading">
+                    <h4>2. Learning Objectives</h4>
+                    <p>Define the knowledge and skills students should gain.</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.learning_objectives.id_for_label }}">
+                        Learning Objectives
+                    </label>
+
+                    {{ form.learning_objectives }}
+
+                    {% if form.learning_objectives.help_text %}
+                        <small class="form-help">
+                            {{ form.learning_objectives.help_text }}
+                        </small>
+                    {% else %}
+                        <small class="form-help">
+                            List the expected learning outcomes. You can use separate
+                            lines for individual objectives.
+                        </small>
+                    {% endif %}
+
+                    {% if form.learning_objectives.errors %}
+                        <div class="field-errors">
+                            {{ form.learning_objectives.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-heading">
+                    <h4>3. Display Order</h4>
+                    <p>Control where this topic appears in the syllabus.</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.order.id_for_label }}">
+                            Topic Order
+                        </label>
+
+                        {{ form.order }}
+
+                        {% if form.order.help_text %}
+                            <small class="form-help">{{ form.order.help_text }}</small>
+                        {% else %}
+                            <small class="form-help">
+                                Lower numbers appear before higher numbers.
+                            </small>
+                        {% endif %}
+
+                        {% if form.order.errors %}
+                            <div class="field-errors">{{ form.order.errors }}</div>
+                        {% endif %}
+
+                        <div class="order-note">
+                            <i class="bi bi-info-circle"></i>
+                            Example: 1, 2, 3, 4. Use this to arrange topics in the
+                            intended learning sequence.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-heading">
+                    <h4>4. Publication Settings</h4>
+                    <p>Control the publication status of this topic.</p>
+                </div>
+
+                <div class="publish-option">
+                    {{ form.published }}
+
+                    <div>
+                        <label for="{{ form.published.id_for_label }}">
+                            Publish this topic
+                            <small>
+                                Enable this when the topic is ready for students.
+                                Disable it to keep the topic as a draft.
+                            </small>
+                        </label>
+
+                        {% if form.published.errors %}
+                            <div class="field-errors">{{ form.published.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'admin_dashboard:syllabus_topics' syllabus.id %}"
+                   class="btn-form btn-secondary-form">
+                    <i class="bi bi-arrow-left"></i>
+                    Back to Topics
+                </a>
+
+                <div class="action-right">
+                    <button type="submit" class="btn-form btn-primary-form">
+                        <i class="bi bi-check-circle"></i>
+                        {{ submit_label|default:"Save Topic" }}
+                    </button>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}
