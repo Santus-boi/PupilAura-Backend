@@ -16,6 +16,7 @@
 .btn-primary:hover{background:var(--primary-dark);color:#fff}
 .btn-secondary{background:var(--surface);color:var(--text);border-color:var(--border)}
 .btn-secondary:hover{background:var(--surface-soft);color:var(--text)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .context-banner{display:flex;gap:14px;padding:17px 20px;margin-bottom:24px;background:var(--surface-soft);border:1px solid var(--border);border-radius:12px}
 .context-icon{width:40px;height:40px;display:grid;place-items:center;flex-shrink:0;border-radius:10px;background:var(--surface);color:var(--primary);font-size:19px}
 .context-banner h3{font-size:14px;color:var(--text);margin-bottom:5px}
@@ -73,6 +74,8 @@
 .tip-item h4{color:var(--text);font-size:13px;margin:2px 0 5px}
 .tip-item p{color:var(--muted);font-size:12px;line-height:1.6}
 .status-note{background:var(--surface-soft);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:13px;font-size:12px;line-height:1.65}
+.dynamic-guidance{padding:12px 14px;margin-bottom:18px;background:var(--surface-soft);border:1px solid var(--border);border-radius:9px;color:var(--muted);font-size:12px;line-height:1.6}
+[hidden]{display:none!important}
 @media(max-width:1050px){.form-layout{grid-template-columns:minmax(0,1fr) 260px;gap:16px}}
 @media(max-width:900px){.form-layout{grid-template-columns:1fr}.side-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.side-card{margin-bottom:0}}
 @media(max-width:650px){.page-heading{flex-direction:column}.page-heading h1{font-size:23px}.card-header,.card-body{padding:17px}.form-grid{grid-template-columns:1fr;gap:16px}.form-group.full-width{grid-column:auto}.choice-section{padding:13px}.choice-row{grid-template-columns:34px minmax(0,1fr) 34px;gap:7px}.choice-row .correct-toggle{grid-column:2;grid-row:2}.choice-row .remove-choice{grid-column:3;grid-row:1}.form-actions{flex-direction:column;align-items:stretch;padding:16px}.form-actions-left,.form-actions-right{width:100%}.form-actions .btn{flex:1}.side-column{grid-template-columns:1fr}}
@@ -134,10 +137,10 @@
 <div class="workflow-note">
     {% if resource_type == "past_questions" %}
         <h3>Past Questions Entry</h3>
-        <p>Enter the question as it appeared in the examination. For multiple-choice questions, add the answer options and mark the correct option. Add an explanation where available.</p>
+        <p>For MCQs, add the answer options and mark the correct option. For theory and practical questions, enter the expected answer in the Correct Answer field. Add an explanation where useful. Past Questions do not require a separate Worked Solution field.</p>
     {% elif resource_type == "solutions" %}
         <h3>Solutions Entry</h3>
-        <p>You may write a completely independent question here. Linking to an existing Past Question is optional. Add the correct answer and a clear explanation or step-by-step solution.</p>
+        <p>You may write a completely independent question here. Linking to an existing Past Question is optional. For MCQs, mark the correct option. For theory and practical questions, enter the correct answer. Use Worked Solution to show the steps.</p>
     {% elif resource_type == "topic_exercise" %}
         <h3>Topic Exercise Entry</h3>
         <p>Write an exercise question that tests the learner's understanding. Include options for MCQs or an expected answer for theory questions.</p>
@@ -160,7 +163,12 @@
             <p>Complete the fields relevant to this resource.</p>
         </div>
 
-        <form method="post" enctype="multipart/form-data" novalidate id="examQuestionForm">
+        <form method="post"
+              enctype="multipart/form-data"
+              novalidate
+              id="examQuestionForm"
+              data-resource-type="{{ resource_type }}">
+
             {% csrf_token %}
 
             <div class="card-body">
@@ -175,7 +183,8 @@
                 <div class="form-grid">
                     {% for field in form %}
                         {% if field.name == "resource" or field.name == "question_number" or field.name == "question_type" or field.name == "marks" or field.name == "order" %}
-                            <div class="form-group {% if field.name == 'resource' %}full-width{% endif %}">
+                            <div class="form-group {% if field.name == 'resource' %}full-width{% endif %}"
+                                 data-field-wrapper="{{ field.name }}">
                                 <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{% endif %}</label>
                                 {{ field }}
                                 {% if field.help_text %}<p class="help-text">{{ field.help_text }}</p>{% endif %}
@@ -190,7 +199,7 @@
                     <p class="section-description">Leave this empty if this is an independent solution question. If you select a source, it must be a compatible Past Question.</p>
                     {% for field in form %}
                         {% if field.name == "source_question" %}
-                            <div class="form-group full-width">
+                            <div class="form-group full-width" data-field-wrapper="source_question">
                                 <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                                 {{ field }}
                                 {% if field.help_text %}<p class="help-text">{{ field.help_text }}</p>{% endif %}
@@ -209,10 +218,13 @@
                     {% else %}Past Examination Question{% endif %}
                 </h3>
 
+                <div class="dynamic-guidance" id="questionFormatGuidance" aria-live="polite"></div>
+
                 <div class="form-grid">
                     {% for field in form %}
                         {% if field.name == "question_text" or field.name == "image" or field.name == "correct_answer" or field.name == "solution" or field.name == "explanation" %}
-                            <div class="form-group full-width">
+                            <div class="form-group full-width"
+                                 data-field-wrapper="{{ field.name }}">
                                 <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{% endif %}</label>
                                 {{ field }}
                                 {% if field.help_text %}<p class="help-text">{{ field.help_text }}</p>{% endif %}
@@ -220,7 +232,7 @@
                                 {% if field.name == "question_text" %}
                                     <p class="help-text">Write the complete question. Include all necessary instructions.</p>
                                 {% elif field.name == "correct_answer" %}
-                                    <p class="help-text">Enter the correct answer or expected response.</p>
+                                    <p class="help-text" data-default-help="Enter the correct answer or expected response.">Enter the correct answer or expected response.</p>
                                 {% elif field.name == "solution" %}
                                     <p class="help-text">Provide the full working, procedure or step-by-step solution where applicable.</p>
                                 {% elif field.name == "explanation" %}
@@ -289,7 +301,7 @@
                 <h3 class="section-title" style="margin-top:30px;">Publishing</h3>
                 {% for field in form %}
                     {% if field.name == "published" %}
-                        <div class="checkbox-row">
+                        <div class="checkbox-row" data-field-wrapper="published">
                             {{ field }}
                             <label for="{{ field.id_for_label }}">
                                 <strong>Publish this question</strong>
@@ -322,7 +334,7 @@
             <div class="side-card-body">
                 {% if resource_type == "past_questions" %}
                     <div class="tip-item"><div class="tip-icon">01</div><div><h4>Preserve the original</h4><p>Enter the question as it appeared in the examination.</p></div></div>
-                    <div class="tip-item"><div class="tip-icon">02</div><div><h4>Check the answer</h4><p>Verify the correct option before publishing.</p></div></div>
+                    <div class="tip-item"><div class="tip-icon">02</div><div><h4>Check the answer</h4><p>For MCQs, mark the correct option. For theory questions, enter the expected answer.</p></div></div>
                     <div class="tip-item"><div class="tip-icon">03</div><div><h4>Add explanations</h4><p>Explanations help learners understand the answer.</p></div></div>
                 {% elif resource_type == "solutions" %}
                     <div class="tip-item"><div class="tip-icon">01</div><div><h4>Independent questions are allowed</h4><p>You can create a solution question without linking it to a Past Question.</p></div></div>
@@ -347,7 +359,7 @@
         <section class="side-card">
             <div class="side-card-header"><h3>Before You Save</h3></div>
             <div class="side-card-body">
-                <div class="status-note">
+                <div class="status-note" id="saveGuidance">
                     Check the question text, question type, marks and answer before publishing. For MCQs, provide at least four options and mark one correct answer.
                 </div>
                 <div style="margin-top:16px;">
@@ -363,41 +375,125 @@
 {% block extra_js %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("examQuestionForm");
+
+    if (!form) return;
+
+    const resourceType = form.dataset.resourceType || "";
     const questionType = document.getElementById("id_question_type");
+
     const choicesSection = document.getElementById("choicesSection");
     const choiceList = document.getElementById("choiceList");
     const addChoiceBtn = document.getElementById("addChoiceBtn");
     const emptyTemplate = document.getElementById("emptyChoiceTemplate");
     const totalForms = document.getElementById("id_choices-TOTAL_FORMS");
 
+    const correctAnswerWrapper = form.querySelector('[data-field-wrapper="correct_answer"]');
+    const solutionWrapper = form.querySelector('[data-field-wrapper="solution"]');
+    const guidance = document.getElementById("questionFormatGuidance");
+    const saveGuidance = document.getElementById("saveGuidance");
+
     function updateChoiceNumbers() {
         if (!choiceList) return;
 
         let visibleIndex = 0;
+
         choiceList.querySelectorAll("[data-choice-row]").forEach(function (row) {
             if (row.classList.contains("deleted")) return;
 
             const letter = row.querySelector("[data-choice-letter]");
+
             if (letter) {
                 letter.textContent = String.fromCharCode(65 + visibleIndex);
             }
+
             visibleIndex++;
         });
     }
 
-    function updateChoiceVisibility() {
-        if (!questionType || !choicesSection || !choiceList) return;
+    function updateQuestionFields() {
+        if (!questionType) return;
 
         const isMCQ = questionType.value === "mcq";
-        choicesSection.style.display = isMCQ ? "" : "none";
+        const isPastQuestions = resourceType === "past_questions";
+        const isSolutions = resourceType === "solutions";
 
-        choiceList.querySelectorAll("[data-choice-row] input").forEach(function (input) {
-            if (input.name.includes("-DELETE")) return;
-            input.disabled = !isMCQ;
-        });
+        /*
+         * MCQ:
+         * The selected choice is the authoritative correct answer.
+         * Do not show the separate correct_answer field.
+         *
+         * Theory/practical:
+         * Use the correct_answer text field.
+         */
+        if (correctAnswerWrapper) {
+            correctAnswerWrapper.hidden = isMCQ;
+        }
+
+        /*
+         * Past Questions do not need a separate Worked Solution.
+         * Other resource types retain their solution field.
+         */
+        if (solutionWrapper) {
+            solutionWrapper.hidden = isPastQuestions;
+        }
+
+        /*
+         * Choices are displayed only for multiple-choice questions.
+         * The management form remains in the document so Django
+         * still receives its required formset management values.
+         */
+        if (choicesSection) {
+            choicesSection.hidden = !isMCQ;
+        }
+
+        if (choiceList) {
+            choiceList.querySelectorAll("[data-choice-row] input").forEach(function (input) {
+                if (input.name.includes("-DELETE")) return;
+                input.disabled = !isMCQ;
+            });
+        }
 
         if (addChoiceBtn) {
             addChoiceBtn.disabled = !isMCQ;
+        }
+
+        if (guidance) {
+            if (isPastQuestions && isMCQ) {
+                guidance.textContent =
+                    "Past Questions MCQ: enter the question, add at least four options, and mark exactly one correct option. The separate Correct Answer and Worked Solution fields are not needed. You may add an explanation.";
+            } else if (isPastQuestions) {
+                guidance.textContent =
+                    "Past Questions theory/practical: enter the question and write the expected answer in Correct Answer. Answer choices and Worked Solution are not needed. You may add an explanation.";
+            } else if (isSolutions && isMCQ) {
+                guidance.textContent =
+                    "Solutions MCQ: add the options and mark exactly one correct option. Use Worked Solution to show the steps and Explanation to clarify the answer.";
+            } else if (isSolutions) {
+                guidance.textContent =
+                    "Solutions theory/practical: enter the expected response in Correct Answer. Use Worked Solution for the steps and Explanation for additional clarification.";
+            } else if (isMCQ) {
+                guidance.textContent =
+                    "Multiple-choice question: add at least four options and mark exactly one correct option. The selected option is the correct answer. Use the solution and explanation fields where applicable.";
+            } else {
+                guidance.textContent =
+                    "Theory/practical question: enter the expected response in Correct Answer. Answer choices are only used for multiple-choice questions.";
+            }
+        }
+
+        if (saveGuidance) {
+            if (isPastQuestions && isMCQ) {
+                saveGuidance.textContent =
+                    "For this Past Questions MCQ, provide at least four non-empty options and mark exactly one correct option. An explanation is optional.";
+            } else if (isPastQuestions) {
+                saveGuidance.textContent =
+                    "For this Past Questions theory/practical question, enter the expected response in Correct Answer. An explanation is optional.";
+            } else if (isMCQ) {
+                saveGuidance.textContent =
+                    "For MCQs, provide at least four non-empty options and mark exactly one correct option. Add a solution or explanation where relevant.";
+            } else {
+                saveGuidance.textContent =
+                    "For theory/practical questions, provide the expected response in Correct Answer. Add a solution or explanation where relevant.";
+            }
         }
     }
 
@@ -406,25 +502,30 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const index = parseInt(totalForms.value, 10);
         const html = emptyTemplate.innerHTML.replace(/__prefix__/g, index);
+
         const wrapper = document.createElement("div");
         wrapper.innerHTML = html.trim();
 
         const row = wrapper.firstElementChild;
+
         if (!row) return;
 
         choiceList.appendChild(row);
         totalForms.value = index + 1;
+
         updateChoiceNumbers();
-        updateChoiceVisibility();
+        updateQuestionFields();
     }
 
     addChoiceBtn?.addEventListener("click", addChoice);
 
     choiceList?.addEventListener("click", function (event) {
         const removeButton = event.target.closest("[data-remove-choice]");
+
         if (!removeButton) return;
 
         const row = removeButton.closest("[data-choice-row]");
+
         if (!row) return;
 
         const deleteInput = row.querySelector('input[name$="-DELETE"]');
@@ -441,19 +542,25 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     choiceList?.addEventListener("change", function (event) {
-        if (!event.target.matches('input[type="checkbox"][name$="-is_correct"]')) return;
+        if (!event.target.matches('input[type="checkbox"][name$="-is_correct"]')) {
+            return;
+        }
 
         if (event.target.checked) {
             choiceList.querySelectorAll('input[type="checkbox"][name$="-is_correct"]').forEach(function (checkbox) {
-                if (checkbox !== event.target) checkbox.checked = false;
+                if (checkbox !== event.target) {
+                    checkbox.checked = false;
+                }
             });
         }
     });
 
-    questionType?.addEventListener("change", updateChoiceVisibility);
+    questionType?.addEventListener("change", function () {
+        updateQuestionFields();
+    });
 
     updateChoiceNumbers();
-    updateChoiceVisibility();
+    updateQuestionFields();
 });
 </script>
 {% endblock %}
