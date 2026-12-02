@@ -12,313 +12,299 @@
 
 {% block page_subtitle %}
     {% if resource %}
-        Update the resource details and save your changes.
+        Update the resource classification and information.
     {% else %}
-        Add past questions, solutions, lessons, practicals, or revision materials.
+        Create an examination resource and then manage its specific content.
     {% endif %}
 {% endblock %}
 
 {% block extra_css %}
 <style>
-    /* =========================================================
-       EXAM RESOURCE FORM
-       ========================================================= */
-
     .page-header {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 20px;
-        flex-wrap: wrap;
-        margin-bottom: 25px;
+        display:flex;
+        align-items:flex-start;
+        justify-content:space-between;
+        gap:20px;
+        flex-wrap:wrap;
+        margin-bottom:25px;
     }
 
     .page-title h1 {
-        font-size: 27px;
-        line-height: 1.3;
-        font-weight: 800;
-        margin-bottom: 7px;
+        font-size:27px;
+        line-height:1.3;
+        font-weight:800;
+        margin-bottom:7px;
     }
 
     .page-title p {
-        color: var(--muted);
-        font-size: 13px;
-        line-height: 1.65;
-    }
-
-    .exam-label {
-        display: inline-flex;
-        padding: 6px 11px;
-        margin-top: 12px;
-        border-radius: 999px;
-        background: #eff6ff;
-        color: var(--primary);
-        font-size: 11px;
-        font-weight: 700;
+        color:var(--muted);
+        font-size:13px;
+        line-height:1.65;
     }
 
     .form-layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 300px;
-        gap: 22px;
-        align-items: start;
+        display:grid;
+        grid-template-columns:minmax(0,1fr) 300px;
+        gap:22px;
+        align-items:start;
     }
 
     .form-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px;
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:20px;
     }
 
     .form-group {
-        min-width: 0;
+        min-width:0;
     }
 
     .form-group.full-width {
-        grid-column: 1 / -1;
+        grid-column:1/-1;
     }
 
     .form-group input[type="file"] {
-        display: block;
-        width: 100%;
-        padding: 10px;
-        border: 1px dashed var(--border);
-        border-radius: 9px;
-        background: var(--surface-soft);
-        color: var(--muted);
-        font-size: 12px;
+        display:block;
+        width:100%;
+        padding:10px;
+        border:1px dashed var(--border);
+        border-radius:9px;
+        background:var(--surface-soft);
+        color:var(--muted);
+        font-size:12px;
     }
 
     .checkbox-group {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-height: 43px;
-        padding: 10px 12px;
-        background: var(--surface-soft);
-        border: 1px solid var(--border);
-        border-radius: 9px;
+        display:flex;
+        align-items:center;
+        gap:10px;
+        min-height:43px;
+        padding:10px 12px;
+        background:var(--surface-soft);
+        border:1px solid var(--border);
+        border-radius:9px;
     }
 
-    .checkbox-group input[type="checkbox"] {
-        width: 17px;
-        height: 17px;
-        accent-color: var(--primary);
+    .checkbox-group input {
+        width:17px;
+        height:17px;
+        accent-color:var(--primary);
     }
 
     .checkbox-group label {
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
+        font-size:13px;
+        font-weight:600;
+        cursor:pointer;
     }
 
     .side-card-body {
-        padding: 20px;
+        padding:20px;
     }
 
     .side-info-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        margin-bottom: 18px;
+        display:flex;
+        align-items:flex-start;
+        gap:12px;
+        margin-bottom:18px;
     }
 
     .side-info-item:last-child {
-        margin-bottom: 0;
+        margin-bottom:0;
     }
 
     .side-info-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 36px;
-        height: 36px;
-        flex-shrink: 0;
-        border-radius: 10px;
-        background: #eff6ff;
-        color: var(--primary);
-        font-weight: 800;
-        font-size: 13px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        width:36px;
+        height:36px;
+        flex-shrink:0;
+        border-radius:10px;
+        background:#eff6ff;
+        color:var(--primary);
+        font-weight:800;
+        font-size:13px;
     }
 
     .side-info-item strong {
-        display: block;
-        margin-bottom: 4px;
-        font-size: 12px;
+        display:block;
+        margin-bottom:4px;
+        font-size:12px;
     }
 
     .side-info-item p {
-        color: var(--muted);
-        font-size: 12px;
-        line-height: 1.6;
+        color:var(--muted);
+        font-size:12px;
+        line-height:1.6;
     }
 
-    /* =========================================================
-       RESOURCE CONTENT SECTIONS
-       ========================================================= */
-
     .resource-content-section {
-        display: none;
-        margin-top: 25px;
-        padding: 22px;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        background: var(--surface);
+        display:none;
+        margin-top:25px;
+        padding:22px;
+        border:1px solid var(--border);
+        border-radius:12px;
+        background:var(--surface);
     }
 
     .resource-content-section.active {
-        display: block;
+        display:block;
     }
 
     .content-section-heading {
-        margin-bottom: 20px;
-        padding-bottom: 15px;
-        border-bottom: 1px solid var(--border);
+        margin-bottom:20px;
+        padding-bottom:15px;
+        border-bottom:1px solid var(--border);
     }
 
     .content-section-heading h3 {
-        font-size: 17px;
-        font-weight: 800;
-        margin-bottom: 6px;
+        font-size:17px;
+        font-weight:800;
+        margin-bottom:6px;
     }
 
     .content-section-heading p {
-        color: var(--muted);
-        font-size: 12px;
-        line-height: 1.6;
-        margin: 0;
-    }
-
-    .resource-content-section .form-grid {
-        gap: 18px;
+        color:var(--muted);
+        font-size:12px;
+        line-height:1.6;
+        margin:0;
     }
 
     .resource-content-section textarea {
-        min-height: 110px;
-        resize: vertical;
+        min-height:110px;
+        resize:vertical;
     }
 
-    .resource-content-section .form-group {
-        min-width: 0;
+    .resource-content-section .form-grid {
+        gap:18px;
     }
 
     .resource-content-section .help-text {
-        display: block;
-        margin-top: 6px;
+        display:block;
+        margin-top:6px;
     }
 
     .resource-type-notice {
-        display: none;
-        margin-top: 20px;
-        padding: 16px;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        background: var(--surface-soft);
+        display:none;
+        margin-top:20px;
+        padding:18px;
+        border:1px solid var(--border);
+        border-radius:10px;
+        background:var(--surface-soft);
     }
 
     .resource-type-notice.active {
-        display: block;
+        display:block;
     }
 
     .resource-type-notice strong {
-        display: block;
-        margin-bottom: 6px;
-        font-size: 13px;
+        display:block;
+        margin-bottom:7px;
+        font-size:14px;
     }
 
     .resource-type-notice p {
-        color: var(--muted);
-        font-size: 12px;
-        line-height: 1.7;
-        margin: 0;
+        color:var(--muted);
+        font-size:12px;
+        line-height:1.7;
+        margin:0;
     }
 
     .resource-type-notice ul {
-        margin: 9px 0 0;
-        padding-left: 19px;
-        color: var(--muted);
-        font-size: 12px;
-        line-height: 1.8;
+        margin:10px 0 0;
+        padding-left:19px;
+        color:var(--muted);
+        font-size:12px;
+        line-height:1.9;
+    }
+
+    .workflow-note {
+        margin-top:13px;
+        padding:12px;
+        border-radius:8px;
+        background:var(--surface);
+        border:1px solid var(--border);
+        font-size:12px;
+        line-height:1.7;
+    }
+
+    .workflow-note strong {
+        display:inline;
     }
 
     .content-form-errors {
-        margin-bottom: 15px;
-        padding: 12px 15px;
-        border: 1px solid #fecaca;
-        border-radius: 8px;
-        background: #fef2f2;
-        color: #991b1b;
-        font-size: 12px;
+        margin-bottom:15px;
+        padding:12px 15px;
+        border:1px solid #fecaca;
+        border-radius:8px;
+        background:#fef2f2;
+        color:#991b1b;
+        font-size:12px;
     }
 
     .form-actions {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-top: 25px;
-        padding-top: 20px;
-        border-top: 1px solid var(--border);
+        display:flex;
+        justify-content:flex-end;
+        align-items:center;
+        gap:10px;
+        flex-wrap:wrap;
+        margin-top:25px;
+        padding-top:20px;
+        border-top:1px solid var(--border);
     }
 
-    @media (max-width: 1100px) {
+    @media(max-width:1100px) {
         .form-layout {
-            grid-template-columns: minmax(0, 1fr) 260px;
-            gap: 16px;
+            grid-template-columns:minmax(0,1fr) 260px;
+            gap:16px;
         }
     }
 
-    @media (max-width: 900px) {
+    @media(max-width:900px) {
         .form-layout {
-            grid-template-columns: 1fr;
-        }
-
-        .page-header > .btn {
-            width: 100%;
+            grid-template-columns:1fr;
         }
     }
 
-    @media (max-width: 550px) {
+    @media(max-width:550px) {
         .page-title h1 {
-            font-size: 23px;
+            font-size:23px;
         }
 
         .form-grid {
-            grid-template-columns: 1fr;
-            gap: 17px;
+            grid-template-columns:1fr;
+            gap:17px;
         }
 
         .form-group.full-width {
-            grid-column: auto;
+            grid-column:auto;
         }
 
         .resource-content-section {
-            padding: 15px;
+            padding:15px;
         }
 
         .form-actions {
-            flex-direction: column-reverse;
-            align-items: stretch;
+            flex-direction:column-reverse;
+            align-items:stretch;
         }
 
         .form-actions .btn {
-            width: 100%;
-            justify-content: center;
+            width:100%;
+            justify-content:center;
         }
     }
 
-    @media (prefers-color-scheme: dark) {
-        .exam-label,
+    @media(prefers-color-scheme:dark) {
         .side-info-icon {
-            background: #172554;
-            color: #93c5fd;
+            background:#172554;
+            color:#93c5fd;
         }
 
         .content-form-errors {
-            background: #450a0a;
-            color: #fecaca;
-            border-color: #7f1d1d;
+            background:#450a0a;
+            color:#fecaca;
+            border-color:#7f1d1d;
         }
     }
 </style>
@@ -351,24 +337,18 @@
 
                 <div>
                     <h1>
-                        {% if resource %}Edit Exam Resource{% else %}Add Exam Resource{% endif %}
+                        {% if resource %}Edit Exam Resource{% else %}Create Exam Resource{% endif %}
                     </h1>
-
                     <p>
-                        {% if resource %}
-                            Update the resource details and save your changes.
-                        {% else %}
-                            Add past questions, solutions, lessons, practicals, or revision materials.
-                        {% endif %}
+                        Set up the resource first. Its questions, solutions or
+                        learning content will be managed separately.
                     </p>
                 </div>
             </div>
 
             <div class="hero-actions">
-                <a
-                    href="{% url 'admin_dashboard:exam_resources' exam.id %}"
-                    class="btn btn-light"
-                >
+                <a href="{% url 'admin_dashboard:exam_resources' exam.id %}"
+                   class="btn btn-light">
                     <i class="bi bi-arrow-left"></i> Back to Resources
                 </a>
             </div>
@@ -391,25 +371,17 @@
 {% endblock %}
 
 {% block content %}
-
 <div class="form-layout">
 
-    <!-- =====================================================
-         MAIN FORM
-         ===================================================== -->
-
     <div class="card">
-
         <div class="card-header">
             <h2>Resource Information</h2>
             <p>
-                Complete the common resource details first.
-                The additional fields depend on the resource type.
+                Enter the resource details and choose the correct resource type.
             </p>
         </div>
 
         <div class="card-body">
-
             <form method="post" enctype="multipart/form-data">
                 {% csrf_token %}
 
@@ -419,49 +391,34 @@
                     </div>
                 {% endif %}
 
-                <!-- COMMON RESOURCE FIELDS -->
-
                 <div class="form-grid">
-
                     {% for field in form %}
-
                         {% if field.name != "content" %}
-
                             <div class="form-group
                                 {% if field.name == 'description' or field.name == 'file' or field.name == 'video_url' %}
                                     full-width
                                 {% endif %}">
 
                                 {% if field.field.widget.input_type == "checkbox" %}
-
-                                    <label class="form-label">
-                                        {{ field.label }}
-                                    </label>
-
+                                    <label class="form-label">{{ field.label }}</label>
                                     <div class="checkbox-group">
                                         {{ field }}
                                         <label for="{{ field.id_for_label }}">
                                             {{ field.label }}
                                         </label>
                                     </div>
-
                                 {% else %}
-
                                     <label class="form-label" for="{{ field.id_for_label }}">
                                         {{ field.label }}
                                         {% if field.field.required %}
                                             <span class="required">*</span>
                                         {% endif %}
                                     </label>
-
                                     {{ field }}
-
                                 {% endif %}
 
                                 {% if field.help_text %}
-                                    <span class="help-text">
-                                        {{ field.help_text }}
-                                    </span>
+                                    <span class="help-text">{{ field.help_text }}</span>
                                 {% endif %}
 
                                 {% if field.errors %}
@@ -471,118 +428,80 @@
                                         {% endfor %}
                                     </ul>
                                 {% endif %}
-
                             </div>
-
                         {% endif %}
-
                     {% endfor %}
-
                 </div>
 
-                <!-- =================================================
-                     GENERAL CONTENT FOR PAST QUESTIONS / SOLUTIONS
-                     ================================================= -->
-
-                <div
-                    class="form-group full-width"
-                    id="general-content-field"
-                    style="margin-top:20px;"
-                >
-                    {% with field=form.content %}
-
-                        <label class="form-label" for="{{ field.id_for_label }}">
-                            Additional Resource Notes
-                        </label>
-
-                        {{ field }}
-
-                        <span class="help-text">
-                            Optional introductory notes or general instructions.
-                            Individual questions, answers and solutions should be
-                            entered separately in their question records.
-                        </span>
-
-                        {% if field.errors %}
-                            <ul class="error-list">
-                                {% for error in field.errors %}
-                                    <li>{{ error }}</li>
-                                {% endfor %}
-                            </ul>
-                        {% endif %}
-
-                    {% endwith %}
-                </div>
-
-                <!-- =================================================
-                     PAST QUESTIONS NOTICE
-                     ================================================= -->
-
-                <div
-                    class="resource-type-notice"
-                    data-resource-notice="past_questions"
-                >
-                    <strong>
-                        <i class="bi bi-journal-text"></i>
-                        Past Questions Entry
-                    </strong>
-
+                <!-- PAST QUESTIONS -->
+                <div class="resource-type-notice"
+                     data-resource-notice="past_questions">
+                    <strong><i class="bi bi-journal-text"></i> Past Questions</strong>
                     <p>
-                        This resource represents a collection of examination
-                        questions. Create the resource first, then add the
-                        questions individually or use the bulk question-entry page.
+                        This resource is a collection of genuine examination
+                        questions. The questions and answer options will be
+                        added after this resource has been created.
                     </p>
-
                     <ul>
-                        <li>Add the examination year and subject correctly.</li>
-                        <li>Enter each question and its answer choices separately.</li>
-                        <li>Upload the original examination paper where available.</li>
-                        <li>Do not label generated questions as historical examination questions without verification.</li>
+                        <li>Use the correct examination, subject and year.</li>
+                        <li>Add questions individually or use bulk question entry.</li>
+                        <li>Add answer choices and identify the correct answer.</li>
+                        <li>Include explanations where appropriate.</li>
+                        <li>Only identify questions as past questions when their origin is verified.</li>
                     </ul>
+                    <div class="workflow-note">
+                        <strong>Next step:</strong> Create this resource, open its
+                        management page, and select Manage Questions or Bulk Add Questions.
+                    </div>
                 </div>
 
-                <!-- =================================================
-                     SOLUTIONS NOTICE
-                     ================================================= -->
-
-                <div
-                    class="resource-type-notice"
-                    data-resource-notice="solutions"
-                >
-                    <strong>
-                        <i class="bi bi-check2-circle"></i>
-                        Solutions and Answers Entry
-                    </strong>
-
+                <!-- SOLUTIONS -->
+                <div class="resource-type-notice"
+                     data-resource-notice="solutions">
+                    <strong><i class="bi bi-check2-circle"></i> Solutions and Explanations</strong>
                     <p>
-                        This is a separate resource for answers and explanations.
-                        After creating it, add questions through the question
-                        management page.
+                        This resource stores answers and worked explanations
+                        for examination questions.
                     </p>
-
                     <ul>
-                        <li>Enter the question text.</li>
-                        <li>Enter the correct answer in the Correct Answer field.</li>
-                        <li>Enter the detailed explanation in the Solution field.</li>
-                        <li>Optionally link the solution to its corresponding Past Questions question.</li>
+                        <li>Select the corresponding original Past Questions question when adding a solution.</li>
+                        <li>Provide the correct answer.</li>
+                        <li>Write a clear explanation.</li>
+                        <li>Include a step-by-step solution where necessary.</li>
                     </ul>
+                    <div class="workflow-note">
+                        <strong>Next step:</strong> Create this resource, then use
+                        its question management page to add solutions and link
+                        them to their original questions.
+                    </div>
                 </div>
 
-                <!-- =================================================
-                     LESSON CONTENT
-                     ================================================= -->
+                <!-- TOPIC EXERCISES -->
+                <div class="resource-type-notice"
+                     data-resource-notice="topic_exercise">
+                    <strong><i class="bi bi-pencil-square"></i> Topic Exercises</strong>
+                    <p>
+                        Use this resource for practice questions grouped around
+                        a particular subject topic.
+                    </p>
+                    <ul>
+                        <li>Choose the correct examination and subject.</li>
+                        <li>Associate the resource with the appropriate topic when applicable.</li>
+                        <li>Add exercise questions and answer choices.</li>
+                        <li>Provide correct answers and explanations where applicable.</li>
+                        <li>Keep exercises focused on the selected topic.</li>
+                    </ul>
+                    <div class="workflow-note">
+                        <strong>Next step:</strong> Create this resource, then
+                        manage its exercise questions from the resource management page.
+                    </div>
+                </div>
 
-                <section
-                    class="resource-content-section"
-                    data-resource-content="lesson"
-                >
-
+                <!-- LESSON -->
+                <section class="resource-content-section"
+                         data-resource-content="lesson">
                     <div class="content-section-heading">
-                        <h3>
-                            <i class="bi bi-book"></i>
-                            Lesson Content
-                        </h3>
-
+                        <h3><i class="bi bi-book"></i> Lesson Content</h3>
                         <p>
                             Structure the lesson into objectives, definitions,
                             teaching content, examples, key points and activities.
@@ -590,7 +509,6 @@
                     </div>
 
                     {% with content_form=content_forms.lesson %}
-
                         {% if content_form.non_field_errors %}
                             <div class="content-form-errors">
                                 {{ content_form.non_field_errors }}
@@ -598,14 +516,8 @@
                         {% endif %}
 
                         <div class="form-grid">
-
                             {% for field in content_form %}
-
-                                <div class="form-group
-                                    {% if field.name == 'objectives' or field.name == 'definitions' or field.name == 'content' or field.name == 'examples' or field.name == 'key_points' or field.name == 'activity' %}
-                                        full-width
-                                    {% endif %}">
-
+                                <div class="form-group full-width">
                                     <label class="form-label" for="{{ field.id_for_label }}">
                                         {{ field.label }}
                                         {% if field.field.required %}
@@ -626,40 +538,24 @@
                                             {% endfor %}
                                         </ul>
                                     {% endif %}
-
                                 </div>
-
                             {% endfor %}
-
                         </div>
-
                     {% endwith %}
-
                 </section>
 
-                <!-- =================================================
-                     PRACTICAL CONTENT
-                     ================================================= -->
-
-                <section
-                    class="resource-content-section"
-                    data-resource-content="practical"
-                >
-
+                <!-- PRACTICAL -->
+                <section class="resource-content-section"
+                         data-resource-content="practical">
                     <div class="content-section-heading">
-                        <h3>
-                            <i class="bi bi-tools"></i>
-                            Practical Content
-                        </h3>
-
+                        <h3><i class="bi bi-tools"></i> Practical Content</h3>
                         <p>
-                            Provide the objectives, materials, procedures,
+                            Provide objectives, materials, procedures,
                             activities, expected results and safety information.
                         </p>
                     </div>
 
                     {% with content_form=content_forms.practical %}
-
                         {% if content_form.non_field_errors %}
                             <div class="content-form-errors">
                                 {{ content_form.non_field_errors }}
@@ -667,11 +563,8 @@
                         {% endif %}
 
                         <div class="form-grid">
-
                             {% for field in content_form %}
-
                                 <div class="form-group full-width">
-
                                     <label class="form-label" for="{{ field.id_for_label }}">
                                         {{ field.label }}
                                         {% if field.field.required %}
@@ -692,40 +585,24 @@
                                             {% endfor %}
                                         </ul>
                                     {% endif %}
-
                                 </div>
-
                             {% endfor %}
-
                         </div>
-
                     {% endwith %}
-
                 </section>
 
-                <!-- =================================================
-                     REVISION CONTENT
-                     ================================================= -->
-
-                <section
-                    class="resource-content-section"
-                    data-resource-content="revision"
-                >
-
+                <!-- REVISION -->
+                <section class="resource-content-section"
+                         data-resource-content="revision">
                     <div class="content-section-heading">
-                        <h3>
-                            <i class="bi bi-journal-check"></i>
-                            Revision Materials
-                        </h3>
-
+                        <h3><i class="bi bi-journal-check"></i> Revision Materials</h3>
                         <p>
-                            Prepare concise revision materials that help
-                            students review important examination topics.
+                            Prepare concise revision materials to help students
+                            review important examination topics.
                         </p>
                     </div>
 
                     {% with content_form=content_forms.revision %}
-
                         {% if content_form.non_field_errors %}
                             <div class="content-form-errors">
                                 {{ content_form.non_field_errors }}
@@ -733,11 +610,8 @@
                         {% endif %}
 
                         <div class="form-grid">
-
                             {% for field in content_form %}
-
                                 <div class="form-group full-width">
-
                                     <label class="form-label" for="{{ field.id_for_label }}">
                                         {{ field.label }}
                                         {% if field.field.required %}
@@ -758,40 +632,24 @@
                                             {% endfor %}
                                         </ul>
                                     {% endif %}
-
                                 </div>
-
                             {% endfor %}
-
                         </div>
-
                     {% endwith %}
-
                 </section>
 
-                <!-- =================================================
-                     MOCK EXAM CONTENT
-                     ================================================= -->
-
-                <section
-                    class="resource-content-section"
-                    data-resource-content="mock_exam"
-                >
-
+                <!-- MOCK EXAM -->
+                <section class="resource-content-section"
+                         data-resource-content="mock_exam">
                     <div class="content-section-heading">
-                        <h3>
-                            <i class="bi bi-clipboard-check"></i>
-                            Mock Examination Settings
-                        </h3>
-
+                        <h3><i class="bi bi-clipboard-check"></i> Mock Examination Settings</h3>
                         <p>
-                            Configure the examination instructions, duration
-                            and total marks. Add the actual questions separately.
+                            Configure examination instructions, duration and
+                            total marks. Actual questions are added separately.
                         </p>
                     </div>
 
                     {% with content_form=content_forms.mock_exam %}
-
                         {% if content_form.non_field_errors %}
                             <div class="content-form-errors">
                                 {{ content_form.non_field_errors }}
@@ -799,14 +657,9 @@
                         {% endif %}
 
                         <div class="form-grid">
-
                             {% for field in content_form %}
-
                                 <div class="form-group
-                                    {% if field.name == 'instructions' %}
-                                        full-width
-                                    {% endif %}">
-
+                                    {% if field.name == 'instructions' %}full-width{% endif %}">
                                     <label class="form-label" for="{{ field.id_for_label }}">
                                         {{ field.label }}
                                         {% if field.field.required %}
@@ -827,25 +680,15 @@
                                             {% endfor %}
                                         </ul>
                                     {% endif %}
-
                                 </div>
-
                             {% endfor %}
-
                         </div>
-
                     {% endwith %}
-
                 </section>
 
-                <!-- FORM ACTIONS -->
-
                 <div class="form-actions">
-
-                    <a
-                        href="{% url 'admin_dashboard:exam_resources' exam.id %}"
-                        class="btn btn-secondary"
-                    >
+                    <a href="{% url 'admin_dashboard:exam_resources' exam.id %}"
+                       class="btn btn-secondary">
                         Cancel
                     </a>
 
@@ -856,39 +699,27 @@
                             <i class="bi bi-plus-lg"></i> Create Resource
                         {% endif %}
                     </button>
-
                 </div>
-
             </form>
-
         </div>
     </div>
 
-    <!-- =====================================================
-         SIDEBAR GUIDELINES
-         ===================================================== -->
-
+    <!-- SIDEBAR -->
     <aside>
-
         <div class="card">
-
             <div class="card-header">
                 <h2>Resource Guidelines</h2>
                 <p>
-                    Keep examination materials organized and easy
-                    for students to find.
+                    Keep examination materials organized and easy for students to find.
                 </p>
             </div>
 
             <div class="side-card-body">
-
                 <div class="side-info-item">
                     <div class="side-info-icon">1</div>
                     <div>
                         <strong>Select the correct subject</strong>
-                        <p>
-                            Choose a subject that belongs to {{ exam.name }}.
-                        </p>
+                        <p>Choose a subject that belongs to {{ exam.name }}.</p>
                     </div>
                 </div>
 
@@ -896,20 +727,17 @@
                     <div class="side-info-icon">2</div>
                     <div>
                         <strong>Choose the examination year</strong>
-                        <p>
-                            Associate the resource with the correct
-                            examination year.
-                        </p>
+                        <p>Associate the resource with the correct examination year.</p>
                     </div>
                 </div>
 
                 <div class="side-info-item">
                     <div class="side-info-icon">3</div>
                     <div>
-                        <strong>Choose the resource type</strong>
+                        <strong>Select the resource type</strong>
                         <p>
-                            Different resource types have different
-                            content fields and question-entry workflows.
+                            The selected type determines the management workflow
+                            and content fields.
                         </p>
                     </div>
                 </div>
@@ -917,28 +745,34 @@
                 <div class="side-info-item">
                     <div class="side-info-icon">4</div>
                     <div>
-                        <strong>Check publication status</strong>
+                        <strong>Attach supporting materials</strong>
                         <p>
-                            Only publish resources when they are ready
-                            to be made available to students.
+                            Upload a document or provide a video link when
+                            relevant to the resource.
                         </p>
                     </div>
                 </div>
 
+                <div class="side-info-item">
+                    <div class="side-info-icon">5</div>
+                    <div>
+                        <strong>Check publication status</strong>
+                        <p>
+                            Publish only after the resource and its content
+                            have been reviewed.
+                        </p>
+                    </div>
+                </div>
             </div>
-
         </div>
-
     </aside>
 
 </div>
-
 {% endblock %}
 
 {% block extra_js %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-
     const resourceTypeSelect = document.getElementById("id_resource_type");
 
     const contentSections = document.querySelectorAll(
@@ -949,68 +783,36 @@ document.addEventListener("DOMContentLoaded", function () {
         "[data-resource-notice]"
     );
 
-    const generalContentField = document.getElementById(
-        "general-content-field"
-    );
-
     function updateResourceTypeSections() {
-
         if (!resourceTypeSelect) {
             return;
         }
 
         const selectedType = resourceTypeSelect.value;
 
-        // Show only the content section matching the resource type.
         contentSections.forEach(function (section) {
-
-            const sectionType = section.dataset.resourceContent;
-
-            const isActive = sectionType === selectedType;
-
-            section.classList.toggle("active", isActive);
-
+            section.classList.toggle(
+                "active",
+                section.dataset.resourceContent === selectedType
+            );
         });
 
-        // Show the relevant guidance notice.
         resourceNotices.forEach(function (notice) {
-
-            const noticeType = notice.dataset.resourceNotice;
-
-            const isActive = noticeType === selectedType;
-
-            notice.classList.toggle("active", isActive);
-
+            notice.classList.toggle(
+                "active",
+                notice.dataset.resourceNotice === selectedType
+            );
         });
-
-        // General notes are useful for Past Questions and Solutions.
-        // Structured resource types have their own content fields.
-        if (generalContentField) {
-
-            const showGeneralContent = (
-                selectedType === "past_questions" ||
-                selectedType === "solutions"
-            );
-
-            generalContentField.style.display = (
-                showGeneralContent ? "block" : "none"
-            );
-
-        }
-
     }
 
     if (resourceTypeSelect) {
-
         resourceTypeSelect.addEventListener(
             "change",
             updateResourceTypeSections
         );
 
         updateResourceTypeSections();
-
     }
-
 });
 </script>
 {% endblock %}
