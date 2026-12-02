@@ -1,0 +1,884 @@
+
+{% extends "admin_dashboard/base.html" %}
+{% load static %}
+
+{% block title %}{{ syllabus.title }} | PupilAura Admin{% endblock %}
+
+{% block page_title %}Syllabus Details{% endblock %}
+{% block page_subtitle %}
+    Manage this syllabus, its topics and the lessons under each topic.
+{% endblock %}
+
+{% block breadcrumb %}
+<div class="breadcrumb">
+    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
+    <span>/</span>
+    <a href="{% url 'admin_dashboard:exams' %}">Exam Preparation</a>
+    <span>/</span>
+    <a href="{% url 'admin_dashboard:exam_syllabi' %}">Exam Syllabi</a>
+    <span>/</span>
+    <span>{{ syllabus.title }}</span>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.syllabus-detail-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-bottom: 45px;
+}
+
+.syllabus-hero {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    border-radius: 16px;
+    padding: 27px;
+    margin-bottom: 23px;
+    position: relative;
+    overflow: hidden;
+}
+
+.syllabus-hero::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 35px solid rgba(255,255,255,.08);
+    border-radius: 50%;
+    right: -65px;
+    top: -95px;
+    pointer-events: none;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.hero-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    color: rgba(255,255,255,.8);
+    margin-bottom: 11px;
+}
+
+.hero-title {
+    font-size: clamp(22px, 4vw, 30px);
+    font-weight: 850;
+    line-height: 1.25;
+    margin: 0 0 12px;
+    overflow-wrap: anywhere;
+}
+
+.hero-description {
+    color: rgba(255,255,255,.84);
+    font-size: 13px;
+    line-height: 1.7;
+    max-width: 720px;
+    margin: 0;
+    white-space: pre-line;
+}
+
+.hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 19px;
+}
+
+.hero-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border: 1px solid rgba(255,255,255,.22);
+    background: rgba(255,255,255,.1);
+    border-radius: 30px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    position: relative;
+    z-index: 2;
+}
+
+.hero-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 9px 13px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 750;
+    transition: .2s ease;
+}
+
+.hero-btn-light {
+    color: var(--primary-dark);
+    background: #fff;
+}
+
+.hero-btn-light:hover {
+    color: var(--primary-dark);
+    background: #eef2ff;
+}
+
+.hero-btn-outline {
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.45);
+    background: rgba(255,255,255,.1);
+}
+
+.hero-btn-outline:hover {
+    color: #fff;
+    background: rgba(255,255,255,.2);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    box-shadow: var(--shadow-sm);
+}
+
+.stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: rgba(59,130,246,.11);
+    color: var(--primary);
+    font-size: 19px;
+}
+
+.stat-icon.purple {
+    background: rgba(139,92,246,.11);
+    color: var(--purple);
+}
+
+.stat-icon.green {
+    background: rgba(16,185,129,.11);
+    color: var(--success);
+}
+
+.stat-info strong {
+    display: block;
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 850;
+    line-height: 1.2;
+}
+
+.stat-info span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.content-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 23px;
+}
+
+.card-header-custom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 13px;
+    padding: 19px 22px;
+    border-bottom: 1px solid var(--border);
+}
+
+.card-heading h3 {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 5px;
+}
+
+.card-heading p {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 0;
+}
+
+.card-body-custom {
+    padding: 22px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.info-item {
+    min-width: 0;
+}
+
+.info-label {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 650;
+    margin-bottom: 7px;
+}
+
+.info-value {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.status-published {
+    background: rgba(16,185,129,.12);
+    color: var(--success);
+}
+
+.status-draft {
+    background: rgba(148,163,184,.15);
+    color: var(--muted);
+}
+
+.topic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.topic-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color .2s ease;
+}
+
+.topic-item:hover {
+    border-color: var(--primary);
+}
+
+.topic-main {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px;
+}
+
+.topic-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    min-width: 0;
+}
+
+.topic-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 37px;
+    height: 37px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.topic-information {
+    min-width: 0;
+}
+
+.topic-title {
+    display: inline-block;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    margin-bottom: 6px;
+    overflow-wrap: anywhere;
+}
+
+.topic-title:hover {
+    color: var(--primary);
+}
+
+.topic-description {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+    white-space: pre-line;
+}
+
+.topic-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.topic-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.topic-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 7px;
+}
+
+.topic-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    text-decoration: none;
+    background: var(--surface);
+    transition: .2s ease;
+}
+
+.topic-action:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.topic-lessons {
+    padding: 12px 17px 14px 67px;
+    background: var(--surface-soft);
+    border-top: 1px solid var(--border);
+}
+
+.lesson-heading {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 9px;
+}
+
+.lesson-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.lesson-row:last-child {
+    border-bottom: 0;
+}
+
+.lesson-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 650;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.lesson-name:hover {
+    color: var(--primary);
+}
+
+.lesson-name i {
+    color: var(--primary);
+    flex-shrink: 0;
+}
+
+.lesson-status {
+    flex-shrink: 0;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 43px 20px;
+}
+
+.empty-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    border-radius: 16px;
+    background: var(--surface-soft);
+    color: var(--primary);
+    font-size: 25px;
+}
+
+.empty-state h4 {
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.empty-state p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    max-width: 430px;
+    margin: 0 auto 17px;
+}
+
+.empty-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.empty-action:hover {
+    background: var(--primary-dark);
+    color: #fff;
+}
+
+@media (max-width: 800px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hero-top {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 600px) {
+    .syllabus-hero {
+        padding: 21px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .card-header-custom,
+    .card-body-custom {
+        padding: 16px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .topic-main {
+        flex-direction: column;
+    }
+
+    .topic-actions {
+        align-self: flex-end;
+    }
+
+    .topic-lessons {
+        padding-left: 17px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="syllabus-detail-page">
+
+    <section class="syllabus-hero">
+        <div class="hero-content">
+            <div class="hero-top">
+                <div>
+                    <div class="hero-label">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                        Exam Syllabus
+                    </div>
+
+                    <h2 class="hero-title">{{ syllabus.title }}</h2>
+
+                    {% if syllabus.description %}
+                        <p class="hero-description">{{ syllabus.description }}</p>
+                    {% else %}
+                        <p class="hero-description">
+                            No syllabus description has been added yet.
+                        </p>
+                    {% endif %}
+
+                    <div class="hero-meta">
+                        <span>
+                            <i class="bi bi-mortarboard"></i>
+                            {{ syllabus.year_subject.year.exam.name }}
+                        </span>
+
+                        <span>
+                            <i class="bi bi-calendar3"></i>
+                            {{ syllabus.year_subject.year.year }}
+                        </span>
+
+                        <span>
+                            <i class="bi bi-book"></i>
+                            {{ syllabus.year_subject.subject.name }}
+                        </span>
+
+                        <span>
+                            <i class="bi bi-tag"></i>
+                            Version {{ syllabus.version }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="hero-actions">
+                    <a href="{% url 'admin_dashboard:exam_syllabus_edit' syllabus.id %}"
+                       class="hero-btn hero-btn-light">
+                        <i class="bi bi-pencil-square"></i>
+                        Edit Syllabus
+                    </a>
+
+                    <a href="{% url 'admin_dashboard:syllabus_topics' syllabus.id %}"
+                       class="hero-btn hero-btn-outline">
+                        <i class="bi bi-list-ul"></i>
+                        Manage Topics
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-list-ul"></i>
+            </div>
+            <div class="stat-info">
+                <strong>{{ total_topics }}</strong>
+                <span>Total Topics</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="bi bi-journal-text"></i>
+            </div>
+            <div class="stat-info">
+                <strong>{{ total_lessons }}</strong>
+                <span>Total Lessons</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-info">
+                {% if syllabus.published %}
+                    <strong>Published</strong>
+                    <span>Publication Status</span>
+                {% else %}
+                    <strong>Draft</strong>
+                    <span>Publication Status</span>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="content-card">
+        <div class="card-header-custom">
+            <div class="card-heading">
+                <h3><i class="bi bi-info-circle me-2"></i>Syllabus Information</h3>
+                <p>Examination assignment and publication details.</p>
+            </div>
+
+            {% if syllabus.published %}
+                <span class="status-badge status-published">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Published
+                </span>
+            {% else %}
+                <span class="status-badge status-draft">
+                    <i class="bi bi-file-earmark"></i>
+                    Draft
+                </span>
+            {% endif %}
+        </div>
+
+        <div class="card-body-custom">
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">Examination</span>
+                    <div class="info-value">
+                        {{ syllabus.year_subject.year.exam.name }}
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Examination Year</span>
+                    <div class="info-value">
+                        {{ syllabus.year_subject.year.year }}
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Subject</span>
+                    <div class="info-value">
+                        {{ syllabus.year_subject.subject.name }}
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Syllabus Version</span>
+                    <div class="info-value">
+                        {{ syllabus.version }}
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Created</span>
+                    <div class="info-value">
+                        {{ syllabus.created_at|date:"M d, Y" }}
+                    </div>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Last Updated</span>
+                    <div class="info-value">
+                        {{ syllabus.updated_at|date:"M d, Y" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-card">
+        <div class="card-header-custom">
+            <div class="card-heading">
+                <h3><i class="bi bi-diagram-3 me-2"></i>Syllabus Topics</h3>
+                <p>Organize the syllabus into topics and their corresponding lessons.</p>
+            </div>
+
+            <a href="{% url 'admin_dashboard:syllabus_topic_create' syllabus.id %}"
+               class="empty-action">
+                <i class="bi bi-plus-lg"></i>
+                Add Topic
+            </a>
+        </div>
+
+        <div class="card-body-custom">
+
+            {% if topics %}
+                <div class="topic-list">
+
+                    {% for topic in topics %}
+                        <article class="topic-item">
+
+                            <div class="topic-main">
+                                <div class="topic-left">
+                                    <div class="topic-number">
+                                        {{ forloop.counter }}
+                                    </div>
+
+                                    <div class="topic-information">
+                                        <a href="{% url 'admin_dashboard:syllabus_topic_detail' topic.id %}"
+                                           class="topic-title">
+                                            {{ topic.title }}
+                                        </a>
+
+                                        {% if topic.description %}
+                                            <p class="topic-description">
+                                                {{ topic.description|truncatechars:180 }}
+                                            </p>
+                                        {% else %}
+                                            <p class="topic-description">
+                                                No topic description provided.
+                                            </p>
+                                        {% endif %}
+
+                                        <div class="topic-meta">
+                                            <span>
+                                                <i class="bi bi-journal-text"></i>
+                                                {{ topic.lessons.all|length }}
+                                                lesson{{ topic.lessons.all|length|pluralize }}
+                                            </span>
+
+                                            <span>
+                                                <i class="bi bi-sort-numeric-down"></i>
+                                                Order: {{ topic.order }}
+                                            </span>
+
+                                            {% if topic.published %}
+                                                <span class="status-published">
+                                                    <i class="bi bi-check-circle"></i>
+                                                    Published
+                                                </span>
+                                            {% else %}
+                                                <span class="status-draft">
+                                                    <i class="bi bi-file-earmark"></i>
+                                                    Draft
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="topic-actions">
+                                    <a href="{% url 'admin_dashboard:syllabus_topic_detail' topic.id %}"
+                                       class="topic-action"
+                                       title="View topic">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+
+                                    <a href="{% url 'admin_dashboard:syllabus_topic_edit' topic.id %}"
+                                       class="topic-action"
+                                       title="Edit topic">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="topic-lessons">
+                                <div class="lesson-heading">Lessons in this topic</div>
+
+                                {% for lesson in topic.lessons.all %}
+                                    <div class="lesson-row">
+                                        <a href="{% url 'admin_dashboard:topic_lesson_detail' lesson.id %}"
+                                           class="lesson-name">
+                                            <i class="bi bi-play-circle"></i>
+                                            {{ lesson.title }}
+                                        </a>
+
+                                        <span class="lesson-status">
+                                            {% if lesson.published %}
+                                                Published
+                                            {% else %}
+                                                Draft
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                {% empty %}
+                                    <div class="lesson-status">
+                                        No lessons have been added to this topic yet.
+                                    </div>
+                                {% endfor %}
+                            </div>
+
+                        </article>
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="bi bi-journal-plus"></i>
+                    </div>
+
+                    <h4>No Topics Added Yet</h4>
+
+                    <p>
+                        This syllabus has been created, but it does not contain
+                        any topics. Start by adding the first topic. You can
+                        then add lessons under that topic.
+                    </p>
+
+                    <a href="{% url 'admin_dashboard:syllabus_topic_create' syllabus.id %}"
+                       class="empty-action">
+                        <i class="bi bi-plus-lg"></i>
+                        Create First Topic
+                    </a>
+                </div>
+            {% endif %}
+
+        </div>
+    </section>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <a href="{% url 'admin_dashboard:exam_syllabi' %}"
+           class="hero-btn hero-btn-outline"
+           style="background:var(--surface);color:var(--text);border:1px solid var(--border);">
+            <i class="bi bi-arrow-left"></i>
+            Back to Syllabi
+        </a>
+
+        <a href="{% url 'admin_dashboard:syllabus_topics' syllabus.id %}"
+           class="empty-action">
+            <i class="bi bi-list-ul"></i>
+            Open Topic Management
+        </a>
+    </div>
+
+</div>
+{% endblock %}
