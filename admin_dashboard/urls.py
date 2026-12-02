@@ -12,6 +12,7 @@ from . import (
     dashboard_views,
     exam_preparation_views,
     exam_practice_views,
+    exam_syllabus_views,
     exam_views,
     game_views,
     lesson_views,
@@ -202,6 +203,28 @@ urlpatterns = [
     path("exam-years/<int:year_id>/", exam_preparation_views.exam_year_detail, name="exam_year_detail"),
     path("exam-years/<int:year_id>/edit/", exam_preparation_views.exam_year_edit, name="exam_year_edit"),
     path("exam-years/<int:year_id>/delete/", exam_preparation_views.exam_year_delete, name="exam_year_delete"),
+
+    # =========================================================
+    # EXAM SYLLABUS — SYLLABI, TOPICS AND LESSONS
+    # =========================================================
+
+    path("exam-syllabi/", exam_syllabus_views.exam_syllabi, name="exam_syllabi"),
+    path("exam-syllabi/create/", exam_syllabus_views.exam_syllabus_create, name="exam_syllabus_create"),
+    path("exam-syllabi/<int:syllabus_id>/", exam_syllabus_views.exam_syllabus_detail, name="exam_syllabus_detail"),
+    path("exam-syllabi/<int:syllabus_id>/edit/", exam_syllabus_views.exam_syllabus_edit, name="exam_syllabus_edit"),
+    path("exam-syllabi/<int:syllabus_id>/delete/", exam_syllabus_views.exam_syllabus_delete, name="exam_syllabus_delete"),
+
+    path("exam-syllabi/<int:syllabus_id>/topics/", exam_syllabus_views.syllabus_topics, name="syllabus_topics"),
+    path("exam-syllabi/<int:syllabus_id>/topics/create/", exam_syllabus_views.syllabus_topic_create, name="syllabus_topic_create"),
+
+    path("syllabus-topics/<int:topic_id>/", exam_syllabus_views.syllabus_topic_detail, name="syllabus_topic_detail"),
+    path("syllabus-topics/<int:topic_id>/edit/", exam_syllabus_views.syllabus_topic_edit, name="syllabus_topic_edit"),
+    path("syllabus-topics/<int:topic_id>/delete/", exam_syllabus_views.syllabus_topic_delete, name="syllabus_topic_delete"),
+
+    path("syllabus-topics/<int:topic_id>/lessons/create/", exam_syllabus_views.topic_lesson_create, name="topic_lesson_create"),
+    path("syllabus-lessons/<int:lesson_id>/", exam_syllabus_views.topic_lesson_detail, name="topic_lesson_detail"),
+    path("syllabus-lessons/<int:lesson_id>/edit/", exam_syllabus_views.topic_lesson_edit, name="topic_lesson_edit"),
+    path("syllabus-lessons/<int:lesson_id>/delete/", exam_syllabus_views.topic_lesson_delete, name="topic_lesson_delete"),
 
     # =========================================================
     # EXAM PRACTICE — RESOURCE MANAGEMENT
