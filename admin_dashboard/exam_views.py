@@ -46,12 +46,63 @@ def admin_required(view_func):
 
 
 # ============================================================
+# RESOURCE FORM CONFIGURATION
+# ============================================================
+
+def configure_resource_classification_form(form, exam):
+    """
+    Restrict the form to resource classification and metadata.
+
+    Actual learning content, questions, files and videos are
+    managed through their dedicated resource workflows.
+    """
+
+    # Keep the resource attached to its original examination.
+    form.fields["exam"].queryset = Exam.objects.filter(
+        id=exam.id,
+    )
+    form.fields["exam"].initial = exam
+    form.fields["exam"].disabled = True
+
+    # These fields belong to dedicated content-management workflows.
+    # Removing them prevents accidental overwriting during classification.
+    form.fields.pop("content", None)
+    form.fields.pop("file", None)
+    form.fields.pop("video_url", None)
+
+    # Only subjects and years belonging to this examination are allowed.
+    form.fields["subject"].queryset = exam.subjects.all()
+    form.fields["year"].queryset = exam.years.all()
+
+    return form
+
+
+def add_model_validation_errors(form, exception):
+    """
+    Attach model validation errors to their corresponding form fields.
+    """
+
+    if hasattr(exception, "message_dict"):
+        for field, errors in exception.message_dict.items():
+            for error in errors:
+                if field in form.fields:
+                    form.add_error(field, error)
+                else:
+                    form.add_error(None, error)
+    else:
+        form.add_error(None, exception)
+
+
+# ============================================================
 # EXAM RESOURCE LIST
 # ============================================================
 
 @admin_required
 def exam_resources(request, exam_id):
-    exam = get_object_or_404(Exam, id=exam_id)
+    exam = get_object_or_404(
+        Exam,
+        id=exam_id,
+    )
 
     resources = exam.resources.select_related(
         "subject",
@@ -86,7 +137,10 @@ def exam_resources(request, exam_id):
 
 @admin_required
 def exam_resource_create(request, exam_id):
-    exam = get_object_or_404(Exam, id=exam_id)
+    exam = get_object_or_404(
+        Exam,
+        id=exam_id,
+    )
 
     if request.method == "POST":
         form = ExamResourceForm(
@@ -98,19 +152,10 @@ def exam_resource_create(request, exam_id):
             initial={"exam": exam},
         )
 
-    # Lock this resource to the examination in the URL.
-    form.fields["exam"].queryset = Exam.objects.filter(
-        id=exam.id,
+    configure_resource_classification_form(
+        form,
+        exam,
     )
-    form.fields["exam"].initial = exam
-    form.fields["exam"].disabled = True
-
-    # Resource classification only.
-    # Content is managed separately after resource creation.
-    form.fields.pop("content", None)
-
-    form.fields["subject"].queryset = exam.subjects.all()
-    form.fields["year"].queryset = exam.years.all()
 
     if request.method == "POST" and form.is_valid():
         resource = form.save(commit=False)
@@ -122,21 +167,16 @@ def exam_resource_create(request, exam_id):
                 resource.save()
 
         except ValidationError as exc:
-            if hasattr(exc, "message_dict"):
-                for field, errors in exc.message_dict.items():
-                    for error in errors:
-                        if field in form.fields:
-                            form.add_error(field, error)
-                        else:
-                            form.add_error(None, error)
-            else:
-                form.add_error(None, exc)
+            add_model_validation_errors(
+                form,
+                exc,
+            )
 
         else:
             messages.success(
                 request,
                 f'Resource "{resource.title}" was created successfully. '
-                "You can now add its questions or learning content.",
+                "You can now manage its questions or learning content.",
             )
 
             return redirect(
@@ -179,7 +219,9 @@ def exam_resource_detail(request, resource_id):
             "exam",
             "subject",
             "year",
-        ).prefetch_related("questions"),
+        ).prefetch_related(
+            "questions",
+        ),
         id=resource_id,
     )
 
@@ -233,19 +275,10 @@ def exam_resource_edit(request, resource_id):
             instance=resource,
         )
 
-    # Keep the resource attached to its original examination.
-    form.fields["exam"].queryset = Exam.objects.filter(
-        id=exam.id,
+    configure_resource_classification_form(
+        form,
+        exam,
     )
-    form.fields["exam"].initial = exam
-    form.fields["exam"].disabled = True
-
-    # Content and structured content must not be overwritten
-    # when editing resource classification.
-    form.fields.pop("content", None)
-
-    form.fields["subject"].queryset = exam.subjects.all()
-    form.fields["year"].queryset = exam.years.all()
 
     if request.method == "POST" and form.is_valid():
         updated_resource = form.save(commit=False)
@@ -257,15 +290,10 @@ def exam_resource_edit(request, resource_id):
                 updated_resource.save()
 
         except ValidationError as exc:
-            if hasattr(exc, "message_dict"):
-                for field, errors in exc.message_dict.items():
-                    for error in errors:
-                        if field in form.fields:
-                            form.add_error(field, error)
-                        else:
-                            form.add_error(None, error)
-            else:
-                form.add_error(None, exc)
+            add_model_validation_errors(
+                form,
+                exc,
+            )
 
         else:
             messages.success(
@@ -305,7 +333,9 @@ def exam_resource_edit(request, resource_id):
 @admin_required
 def exam_resource_delete(request, resource_id):
     resource = get_object_or_404(
-        ExamResource.objects.select_related("exam"),
+        ExamResource.objects.select_related(
+            "exam",
+        ),
         id=resource_id,
     )
 
