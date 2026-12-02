@@ -92,6 +92,9 @@
 
 {% block content %}
 
+{% with resource_type=resource.resource_type %}
+{% with is_mcq=question.question_type|yesno:"yes,no" %}
+
 <div class="page-header">
     <div class="page-title">
         <h1>Question {{ question.question_number }}</h1>
@@ -129,8 +132,6 @@
         </div>
     </div>
 </div>
-
-<!-- QUESTION INFORMATION -->
 
 <div class="card">
     <div class="card-header">
@@ -187,8 +188,6 @@
     </div>
 </div>
 
-<!-- OPTIONAL LINKED PAST QUESTION -->
-
 {% if question.source_question %}
 <div class="card">
     <div class="card-header">
@@ -201,7 +200,6 @@
     <div class="card-body">
         <div class="content-panel source-panel" style="margin-top:0;">
             <h3>Original Question {{ question.source_question.question_number }}</h3>
-
             <p>{{ question.source_question.question_text|linebreaksbr }}</p>
 
             <div style="margin-top:12px;">
@@ -216,8 +214,6 @@
     </div>
 </div>
 {% endif %}
-
-<!-- QUESTION TEXT -->
 
 <div class="card">
     <div class="card-header">
@@ -234,20 +230,14 @@
             <div style="margin-top:22px;">
                 <span class="detail-label">Question Image</span>
                 <a href="{{ question.image.url }}" target="_blank" rel="noopener">
-                    <img
-                        src="{{ question.image.url }}"
-                        alt="Question image"
-                        class="question-image"
-                    >
+                    <img src="{{ question.image.url }}" alt="Question image" class="question-image">
                 </a>
             </div>
         {% endif %}
     </div>
 </div>
 
-<!-- ANSWER CHOICES -->
-
-{% if choices %}
+{% if question.question_type == "mcq" %}
 <div class="card">
     <div class="card-header">
         <div>
@@ -261,46 +251,34 @@
     </div>
 
     <div class="card-body">
-        <div class="choice-list">
-            {% for choice in choices %}
-                <div class="choice-item {% if choice.is_correct %}correct{% endif %}">
-                    <div class="choice-marker">{{ forloop.counter }}</div>
-
-                    <div class="choice-text">
-                        {{ choice.text|linebreaksbr }}
-
-                        {% if choice.is_correct %}
-                            <span class="correct-label">✓ Correct answer</span>
-                        {% endif %}
+        {% if choices %}
+            <div class="choice-list">
+                {% for choice in choices %}
+                    <div class="choice-item {% if choice.is_correct %}correct{% endif %}">
+                        <div class="choice-marker">{{ forloop.counter }}</div>
+                        <div class="choice-text">
+                            {{ choice.text|linebreaksbr }}
+                            {% if choice.is_correct %}
+                                <span class="correct-label">✓ Correct answer</span>
+                            {% endif %}
+                        </div>
                     </div>
-                </div>
-            {% endfor %}
-        </div>
-    </div>
-</div>
-{% elif question.question_type == "mcq" %}
-<div class="card">
-    <div class="card-header">
-        <div>
-            <h2>Answer Choices</h2>
-            <p>Multiple-choice options for this question.</p>
-        </div>
-    </div>
-
-    <div class="empty-state">
-        <h3>No answer choices added</h3>
-        <p>This MCQ does not have saved answer choices. Add at least four options and mark exactly one as correct.</p>
-
-        <a href="{% url 'admin_dashboard:exam_question_edit' question.id %}" class="btn btn-primary">
-            Edit Question
-        </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No answer choices added</h3>
+                <p>This MCQ does not have saved answer choices. Add at least four options and mark exactly one as correct.</p>
+                <a href="{% url 'admin_dashboard:exam_question_edit' question.id %}" class="btn btn-primary">
+                    Edit Question
+                </a>
+            </div>
+        {% endif %}
     </div>
 </div>
 {% endif %}
 
-<!-- CORRECT ANSWER -->
-
-{% if question.correct_answer %}
+{% if question.question_type != "mcq" and question.correct_answer %}
 <div class="card">
     <div class="card-header">
         <div>
@@ -318,9 +296,7 @@
 </div>
 {% endif %}
 
-<!-- WORKED SOLUTION -->
-
-{% if question.solution %}
+{% if resource_type != "past_questions" and question.solution %}
 <div class="card">
     <div class="card-header">
         <div>
@@ -337,8 +313,6 @@
     </div>
 </div>
 {% endif %}
-
-<!-- EXPLANATION -->
 
 {% if question.explanation %}
 <div class="card">
@@ -358,21 +332,31 @@
 </div>
 {% endif %}
 
-<!-- MISSING ANSWER INFORMATION -->
-
-{% if not question.correct_answer and not question.solution and not question.explanation %}
-<div class="card">
-    <div class="empty-state">
-        <h3>No answer or explanation has been added</h3>
-        <p>This question currently has no saved correct answer, worked solution or explanation.</p>
-        <a href="{% url 'admin_dashboard:exam_question_edit' question.id %}" class="btn btn-primary">
-            Add Answer Information
-        </a>
-    </div>
-</div>
+{% if question.question_type == "mcq" %}
+    {% if not choices and not question.explanation and not question.solution %}
+        <div class="card">
+            <div class="empty-state">
+                <h3>Answer information is incomplete</h3>
+                <p>This question has no saved choices or explanation. Add the missing information.</p>
+                <a href="{% url 'admin_dashboard:exam_question_edit' question.id %}" class="btn btn-primary">
+                    Edit Question
+                </a>
+            </div>
+        </div>
+    {% endif %}
+{% else %}
+    {% if not question.correct_answer and not question.explanation and not question.solution %}
+        <div class="card">
+            <div class="empty-state">
+                <h3>No answer or explanation has been added</h3>
+                <p>This question currently has no saved correct answer, worked solution or explanation.</p>
+                <a href="{% url 'admin_dashboard:exam_question_edit' question.id %}" class="btn btn-primary">
+                    Add Answer Information
+                </a>
+            </div>
+        </div>
+    {% endif %}
 {% endif %}
-
-<!-- ACTIONS -->
 
 <div class="footer-actions">
     <a href="{% url 'admin_dashboard:exam_questions' resource.id %}" class="btn btn-secondary">
@@ -383,15 +367,16 @@
         Edit Question
     </a>
 
-    <form
-        method="post"
-        action="{% url 'admin_dashboard:exam_question_delete' question.id %}"
-        onsubmit="return confirm('Delete this question permanently? This action cannot be undone.');"
-        style="display:inline;"
-    >
+    <form method="post"
+          action="{% url 'admin_dashboard:exam_question_delete' question.id %}"
+          onsubmit="return confirm('Delete this question permanently? This action cannot be undone.');"
+          style="display:inline;">
         {% csrf_token %}
         <button type="submit" class="btn btn-danger">Delete Question</button>
     </form>
 </div>
+
+{% endwith %}
+{% endwith %}
 
 {% endblock %}
