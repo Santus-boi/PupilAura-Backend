@@ -1,0 +1,154 @@
+
+{% extends "exam_prep/base.html" %}
+
+{% block title %}{{ exam.name }} Practice | PupilAura{% endblock %}
+
+{% block extra_css %}
+<style>
+.practice-page {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px 0 45px;
+    color: var(--bs-body-color);
+}
+
+.practice-hero {
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+    color: #fff;
+    background: linear-gradient(120deg, #123c69, #2563eb);
+}
+
+.practice-hero h1 {
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.practice-hero p {
+    margin: 0;
+    opacity: .9;
+    line-height: 1.7;
+}
+
+.practice-section-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin: 28px 0 15px;
+}
+
+.practice-subject {
+    height: 100%;
+    padding: 20px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 16px;
+    background: var(--bs-body-bg);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.practice-subject:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,.07);
+}
+
+.practice-subject h3 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.practice-subject p {
+    font-size: .9rem;
+    opacity: .75;
+    line-height: 1.6;
+}
+
+.practice-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    font-weight: 700;
+    color: var(--bs-primary);
+}
+
+.practice-empty {
+    text-align: center;
+    padding: 35px 20px;
+    border: 1px dashed var(--bs-border-color);
+    border-radius: 16px;
+}
+
+.practice-empty h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.practice-back {
+    display: inline-block;
+    margin-bottom: 18px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+@media(max-width: 576px) {
+    .practice-hero {
+        padding: 23px 19px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container practice-page">
+
+    <a href="{% url 'exam_prep:exam_detail' exam.id %}" class="practice-back">
+        ← Back to {{ exam.name }}
+    </a>
+
+    <section class="practice-hero">
+        <h1>{{ exam.name }} Practice</h1>
+        <p>
+            Choose a subject to access available practice resources,
+            past questions, worked solutions, CBT tests and revision materials.
+        </p>
+    </section>
+
+    <h2 class="practice-section-title">Choose a Subject</h2>
+
+    {% if subjects %}
+        <div class="row g-3">
+            {% for subject in subjects %}
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <article class="practice-subject">
+                        <h3>{{ subject.name }}</h3>
+
+                        {% if subject.code %}
+                            <p>Subject code: {{ subject.code }}</p>
+                        {% else %}
+                            <p>Explore available practice materials for this subject.</p>
+                        {% endif %}
+
+                        <a
+                            href="{% url 'exam_prep:subject_detail' subject.id %}"
+                            class="practice-link"
+                        >
+                            Explore Practice <span aria-hidden="true">→</span>
+                        </a>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="practice-empty">
+            <h3>No subjects available yet</h3>
+            <p class="mb-0">
+                Practice subjects for this examination have not been published yet.
+                Please check again later.
+            </p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
