@@ -1,0 +1,226 @@
+
+{% extends "exam_prep/base.html" %}
+
+{% block title %}{{ subject.name }} {{ year.year }} Syllabus | PupilAura{% endblock %}
+
+{% block extra_css %}
+<style>
+.preparation-page {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px 0 45px;
+    color: var(--bs-body-color);
+}
+
+.syllabus-hero {
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+    color: #fff;
+    background: linear-gradient(120deg, #064e3b, #059669);
+}
+
+.syllabus-hero h1 {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.syllabus-hero p {
+    line-height: 1.7;
+    margin: 0;
+    opacity: .92;
+}
+
+.preparation-back {
+    display: inline-block;
+    margin-bottom: 18px;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.syllabus-description {
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 16px;
+    background: var(--bs-body-bg);
+    line-height: 1.7;
+}
+
+.section-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin: 25px 0 15px;
+}
+
+.topic-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    height: 100%;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 16px;
+    background: var(--bs-body-bg);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.topic-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,.07);
+}
+
+.topic-card h3 {
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.topic-card p {
+    font-size: .9rem;
+    line-height: 1.6;
+    opacity: .75;
+    margin: 0;
+}
+
+.topic-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(5, 150, 105, .12);
+    color: var(--bs-success);
+    font-weight: 800;
+}
+
+.topic-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 13px;
+    text-decoration: none;
+    color: var(--bs-success);
+    font-weight: 700;
+}
+
+.empty-state {
+    padding: 35px 20px;
+    text-align: center;
+    border: 1px dashed var(--bs-border-color);
+    border-radius: 16px;
+}
+
+.empty-state h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+@media(max-width: 576px) {
+    .syllabus-hero {
+        padding: 23px 19px;
+    }
+
+    .topic-card {
+        align-items: flex-start;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container preparation-page">
+
+    <a
+        href="{% url 'exam_prep:preparation_subject' subject.id %}"
+        class="preparation-back"
+    >
+        ← Back to {{ subject.name }}
+    </a>
+
+    <section class="syllabus-hero">
+        <h1>{{ subject.name }} — {{ year.year }}</h1>
+        <p>
+            Follow the syllabus topic by topic. Open each topic to study
+            its published lessons and learning materials.
+        </p>
+    </section>
+
+    {% if syllabus %}
+        <section class="syllabus-description">
+            <h2 class="h5 fw-bold">{{ syllabus.title }}</h2>
+
+            {% if syllabus.description %}
+                <p class="mb-0">{{ syllabus.description }}</p>
+            {% else %}
+                <p class="mb-0">
+                    Work through the topics below to complete this syllabus.
+                </p>
+            {% endif %}
+
+            {% if syllabus.version %}
+                <small class="d-block mt-2 text-secondary">
+                    Syllabus version: {{ syllabus.version }}
+                </small>
+            {% endif %}
+        </section>
+
+        <h2 class="section-title">Syllabus Topics</h2>
+
+        {% if topics %}
+            <div class="row g-3">
+                {% for topic in topics %}
+                    <div class="col-12 col-lg-6">
+                        <article class="topic-card">
+                            <div>
+                                <h3>{{ topic.title }}</h3>
+
+                                {% if topic.description %}
+                                    <p>{{ topic.description }}</p>
+                                {% else %}
+                                    <p>
+                                        Open this topic to access its lessons
+                                        and learning materials.
+                                    </p>
+                                {% endif %}
+
+                                <a
+                                    href="{% url 'exam_prep:preparation_topic' topic.id %}"
+                                    class="topic-link"
+                                >
+                                    Study Topic <span aria-hidden="true">→</span>
+                                </a>
+                            </div>
+
+                            <span class="topic-number">
+                                {{ forloop.counter }}
+                            </span>
+                        </article>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h3>No published topics yet</h3>
+                <p class="mb-0">
+                    The syllabus exists, but its topics have not been
+                    published yet.
+                </p>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="empty-state">
+            <h3>Syllabus not available</h3>
+            <p class="mb-0">
+                A published syllabus has not been added for this subject
+                and examination year.
+            </p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
