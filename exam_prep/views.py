@@ -2,6 +2,7 @@
 from decimal import Decimal
 
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -897,7 +898,12 @@ def resource_detail(request, resource_id):
                 content_id=display_resource.id,
             )
 
-    questions = (
+    # ----------------------------------------------------------
+    # QUESTION PAGINATION
+    # Display a maximum of 10 questions on each page.
+    # ----------------------------------------------------------
+
+    questions_queryset = (
         display_resource.questions.filter(
             published=True,
         )
@@ -908,7 +914,22 @@ def resource_detail(request, resource_id):
         )
     )
 
-    display_questions_exist = questions.exists()
+    question_paginator = Paginator(
+        questions_queryset,
+        10,
+    )
+
+    page_obj = question_paginator.get_page(
+        request.GET.get("page", 1)
+    )
+
+    questions = page_obj.object_list
+
+    display_questions_exist = question_paginator.count > 0
+
+    # ----------------------------------------------------------
+    # CBT AVAILABILITY
+    # ----------------------------------------------------------
 
     testable = (
         display_resource.resource_type in [
@@ -920,6 +941,10 @@ def resource_detail(request, resource_id):
             question_type="mcq",
         ).exists()
     )
+
+    # ----------------------------------------------------------
+    # AVAILABLE RESOURCE TYPES
+    # ----------------------------------------------------------
 
     has_questions = related_resources.filter(
         resource_type="past_questions",
@@ -972,6 +997,8 @@ def resource_detail(request, resource_id):
             "resource": resource,
             "display_resource": display_resource,
             "questions": questions,
+            "page_obj": page_obj,
+            "paginator": question_paginator,
             "display_questions_exist": display_questions_exist,
             "testable": testable,
             "related_resources": related_resources,
