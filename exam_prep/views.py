@@ -119,7 +119,10 @@ def _get_published_resource_questions(resource):
             question_type="mcq",
         )
         .prefetch_related("choices")
-        .order_by("order", "question_number")
+        .order_by(
+            "order",
+            "question_number",
+        )
     )
 
 
@@ -127,7 +130,10 @@ def _get_published_lessons(topic):
     return TopicLesson.objects.filter(
         topic=topic,
         published=True,
-    ).order_by("order", "title")
+    ).order_by(
+        "order",
+        "title",
+    )
 
 
 def _get_published_preparation_years(subject):
@@ -782,16 +788,19 @@ def resource_detail(request, resource_id):
         published=True,
     )
 
+    # ----------------------------------------------------------
+    # CHECK ACCESS TO THE REQUESTED RESOURCE
+    # ----------------------------------------------------------
+
     exam_access = _has_exam_access(
         request,
         resource.exam,
     )
 
-    resource_is_free = _resource_is_free(resource)
+    resource_access = None
 
-    if exam_access.has_access or resource_is_free:
+    if exam_access.has_access or _resource_is_free(resource):
         allowed = True
-        resource_access = None
 
     else:
         resource_access = _has_resource_access(
@@ -807,15 +816,30 @@ def resource_detail(request, resource_id):
             content_id=resource.id,
         )
 
+    # ----------------------------------------------------------
+    # RETRIEVE ALL PUBLISHED RESOURCES FOR THIS EXAM,
+    # SUBJECT AND YEAR
+    # ----------------------------------------------------------
+
     related_resources = ExamResource.objects.filter(
         exam=resource.exam,
         subject=resource.subject,
         year=resource.year,
         published=True,
+    ).select_related(
+        "exam",
+        "subject",
+        "year",
+        "year_subject",
+        "topic",
     ).order_by(
         "order",
         "title",
     )
+
+    # ----------------------------------------------------------
+    # RESOURCE VIEW SELECTION
+    # ----------------------------------------------------------
 
     current_view = request.GET.get(
         "view",
@@ -827,6 +851,7 @@ def resource_detail(request, resource_id):
         "questions",
         "solutions",
         "lesson",
+        "topic_exercise",
         "video",
         "material",
         "practical",
@@ -843,6 +868,7 @@ def resource_detail(request, resource_id):
         "questions": "past_questions",
         "solutions": "solutions",
         "lesson": "lesson",
+        "topic_exercise": "topic_exercise",
         "practical": "practical",
         "revision": "revision",
         "mock_exam": "mock_exam",
@@ -858,8 +884,12 @@ def resource_detail(request, resource_id):
 
     elif current_view == "video":
         selected_resource = (
-            related_resources.exclude(video_url="")
-            .filter(video_url__isnull=False)
+            related_resources.exclude(
+                video_url="",
+            )
+            .filter(
+                video_url__isnull=False,
+            )
             .first()
         )
 
@@ -868,13 +898,21 @@ def resource_detail(request, resource_id):
 
     elif current_view == "material":
         selected_resource = (
-            related_resources.exclude(file="")
-            .filter(file__isnull=False)
+            related_resources.exclude(
+                file="",
+            )
+            .filter(
+                file__isnull=False,
+            )
             .first()
         )
 
         if selected_resource:
             display_resource = selected_resource
+
+    # ----------------------------------------------------------
+    # CHECK ACCESS TO THE SELECTED RESOURCE
+    # ----------------------------------------------------------
 
     if display_resource.id == resource.id:
         display_resource_access = resource_access
@@ -899,15 +937,27 @@ def resource_detail(request, resource_id):
             )
 
     # ----------------------------------------------------------
-    # QUESTION PAGINATION
-    # Display a maximum of 10 questions on each page.
+    # RETRIEVE QUESTIONS AND LINKED SOURCE QUESTIONS
+    #
+    # This supports:
+    # - Past question display
+    # - Solution question display
+    # - Correct answers
+    # - Explanations
+    # - Worked solutions
     # ----------------------------------------------------------
 
     questions_queryset = (
         display_resource.questions.filter(
             published=True,
         )
-        .prefetch_related("choices")
+        .select_related(
+            "source_question",
+            "topic",
+        )
+        .prefetch_related(
+            "choices",
+        )
         .order_by(
             "order",
             "question_number",
@@ -925,7 +975,13 @@ def resource_detail(request, resource_id):
 
     questions = page_obj.object_list
 
-    display_questions_exist = question_paginator.count > 0
+    display_questions_exist = (
+        question_paginator.count > 0
+    )
+
+    # Keep a separate context name for templates that want
+    # to render solution questions explicitly.
+    solution_questions = questions
 
     # ----------------------------------------------------------
     # CBT AVAILABILITY
@@ -943,7 +999,7 @@ def resource_detail(request, resource_id):
     )
 
     # ----------------------------------------------------------
-    # AVAILABLE RESOURCE TYPES
+    # CHECK WHICH RESOURCE TYPES EXIST
     # ----------------------------------------------------------
 
     has_questions = related_resources.filter(
@@ -956,6 +1012,10 @@ def resource_detail(request, resource_id):
 
     has_lesson = related_resources.filter(
         resource_type="lesson",
+    ).exists()
+
+    has_topic_exercise = related_resources.filter(
+        resource_type="topic_exercise",
     ).exists()
 
     has_practical = related_resources.filter(
@@ -971,16 +1031,44 @@ def resource_detail(request, resource_id):
     ).exists()
 
     has_video = (
-        related_resources.exclude(video_url="")
-        .filter(video_url__isnull=False)
+        related_resources.exclude(
+            video_url="",
+        )
+        .filter(
+            video_url__isnull=False,
+        )
         .exists()
     )
 
     has_material = (
-        related_resources.exclude(file="")
-        .filter(file__isnull=False)
+        related_resources.exclude(
+            file="",
+        )
+        .filter(
+            file__isnull=False,
+        )
         .exists()
     )
+
+    # ----------------------------------------------------------
+    # RESOURCE TYPE AVAILABILITY SUMMARY
+    # ----------------------------------------------------------
+
+    resource_type_availability = {
+        "past_questions": has_questions,
+        "solutions": has_solutions,
+        "lesson": has_lesson,
+        "topic_exercise": has_topic_exercise,
+        "practical": has_practical,
+        "revision": has_revision,
+        "mock_exam": has_mock_exam,
+        "video": has_video,
+        "material": has_material,
+    }
+
+    # ----------------------------------------------------------
+    # STUDENT AVATAR
+    # ----------------------------------------------------------
 
     avatar_letter = (
         (student.first_name or "").strip()[:1]
@@ -988,29 +1076,43 @@ def resource_detail(request, resource_id):
         or "S"
     ).upper()
 
+    # ----------------------------------------------------------
+    # RENDER RESOURCE PAGE
+    # ----------------------------------------------------------
+
     return render(
         request,
         "exam_prep/resource_detail.html",
         {
             "student": student,
             "avatar_letter": avatar_letter,
+
             "resource": resource,
             "display_resource": display_resource,
+            "related_resources": related_resources,
+
+            "current_view": current_view,
+
             "questions": questions,
+            "solution_questions": solution_questions,
             "page_obj": page_obj,
             "paginator": question_paginator,
             "display_questions_exist": display_questions_exist,
+
             "testable": testable,
-            "related_resources": related_resources,
-            "current_view": current_view,
+
             "has_questions": has_questions,
             "has_solutions": has_solutions,
             "has_lesson": has_lesson,
+            "has_topic_exercise": has_topic_exercise,
             "has_practical": has_practical,
             "has_revision": has_revision,
             "has_mock_exam": has_mock_exam,
             "has_video": has_video,
             "has_material": has_material,
+
+            "resource_type_availability": resource_type_availability,
+
             "exam_access": exam_access,
             "resource_access": resource_access,
             "display_resource_access": display_resource_access,
