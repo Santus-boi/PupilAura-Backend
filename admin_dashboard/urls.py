@@ -267,6 +267,12 @@ urlpatterns = [
     path("play-learn/games/<int:game_id>/edit/", game_views.play_game_edit, name="play_game_edit"),
     path("play-learn/games/<int:game_id>/delete/", game_views.play_game_delete, name="play_game_delete"),
 
+path(
+    "play-learn/games/sync-built-in/",
+    game_views.sync_builtin_play_games,
+    name="sync_builtin_play_games",
+),
+
     # =========================================================
     # PLAY & LEARN — STORY LIBRARY
     # =========================================================
