@@ -1,25 +1,30 @@
 
 import secrets
-import requests
-
 from datetime import timedelta
 
+import requests
+
 from django.conf import settings
-from django.contrib.auth.hashers import make_password, check_password
+from django.contrib.auth.hashers import check_password, make_password
 from django.core import signing
 from django.core.mail import send_mail
+from django.db import transaction
 from django.utils import timezone
 
-from .models import PhoneVerificationChallenge
+from .models import PhoneVerificationChallenge, User
 
 
 EMAIL_TOKEN_SALT = "pupilaura.accounts.email-verification"
 EMAIL_TOKEN_MAX_AGE = 60 * 60 * 24
+
 PHONE_OTP_MINUTES = 5
 PHONE_OTP_MAX_ATTEMPTS = 5
 
 
 def send_verification_email(user, request):
+    """
+    Generate and send a time-limited email verification link.
+    """
     token = signing.dumps(
         {
             "user_id": user.pk,
@@ -33,6 +38,7 @@ def send_verification_email(user, request):
     )
 
     subject = "Verify your PupilAura email"
+
     message = (
         f"Hello {user.username},\n\n"
         "Verify your email address by opening this link:\n"
@@ -51,22 +57,34 @@ def send_verification_email(user, request):
 
 
 def verify_email_token(token):
+    """
+    Validate an email verification token and activate email_verified.
+    """
     try:
         payload = signing.loads(
             token,
             salt=EMAIL_TOKEN_SALT,
             max_age=EMAIL_TOKEN_MAX_AGE,
         )
+
     except signing.SignatureExpired:
         return None, "expired"
+
     except signing.BadSignature:
         return None, "invalid"
 
-    from .models import User
+    if not isinstance(payload, dict):
+        return None, "invalid"
+
+    user_id = payload.get("user_id")
+    email = payload.get("email")
+
+    if not user_id or not isinstance(email, str):
+        return None, "invalid"
 
     user = User.objects.filter(
-        pk=payload.get("user_id"),
-        email__iexact=payload.get("email", ""),
+        pk=user_id,
+        email__iexact=email,
     ).first()
 
     if user is None:
@@ -80,8 +98,12 @@ def verify_email_token(token):
 
 
 def send_termii_otp(phone_number, otp):
+    """
+    Send an OTP through the Termii SMS API.
+    """
     api_key = getattr(settings, "TERMII_API_KEY", "")
     sender_id = getattr(settings, "TERMII_SENDER_ID", "")
+
     base_url = getattr(
         settings,
         "TERMII_BASE_URL",
@@ -97,68 +119,158 @@ def send_termii_otp(phone_number, otp):
             "api_key": api_key,
             "to": phone_number,
             "from": sender_id,
-            "sms": f"Your PupilAura verification code is {otp}. "
-                   f"It expires in {PHONE_OTP_MINUTES} minutes.",
+            "sms": (
+                f"Your PupilAura verification code is {otp}. "
+                f"It expires in {PHONE_OTP_MINUTES} minutes."
+            ),
             "type": "plain",
             "channel": "generic",
         },
         timeout=15,
     )
+
     response.raise_for_status()
 
-    result = response.json()
-    if result.get("code") not in (None, "ok", "200"):
-        raise RuntimeError("Termii did not accept the SMS request.")
+    try:
+        result = response.json()
+    except ValueError as error:
+        raise RuntimeError(
+            "Termii returned an invalid response."
+        ) from error
+
+    if not isinstance(result, dict):
+        raise RuntimeError("Termii returned an unexpected response.")
+
+    response_code = result.get("code")
+
+    if response_code is not None:
+        if str(response_code).lower() not in ("ok", "200"):
+            raise RuntimeError(
+                "Termii did not accept the SMS request."
+            )
 
     return result
 
 
 def create_phone_otp(user):
+    """
+    Create a new OTP, invalidate older challenges and send the SMS.
+
+    If SMS delivery fails, the newly created challenge is invalidated.
+    """
+    if not user.phone_number:
+        raise ValueError(
+            "The account does not have a phone number."
+        )
+
+    if user.phone_verified:
+        raise ValueError(
+            "The phone number is already verified."
+        )
+
     otp = f"{secrets.randbelow(1_000_000):06d}"
 
-    # Invalidate outstanding codes before issuing a new one.
-    PhoneVerificationChallenge.objects.filter(
-        user=user,
-        consumed=False,
-    ).update(consumed=True)
+    with transaction.atomic():
+        locked_user = User.objects.select_for_update().get(
+            pk=user.pk
+        )
 
-    challenge = PhoneVerificationChallenge.objects.create(
-        user=user,
-        code_hash=make_password(otp),
-        expires_at=timezone.now() + timedelta(
-            minutes=PHONE_OTP_MINUTES
-        ),
-    )
+        if not locked_user.phone_number:
+            raise ValueError(
+                "The account does not have a phone number."
+            )
 
-    send_termii_otp(user.phone_number, otp)
+        if locked_user.phone_verified:
+            raise ValueError(
+                "The phone number is already verified."
+            )
+
+        PhoneVerificationChallenge.objects.filter(
+            user=locked_user,
+            consumed=False,
+        ).update(consumed=True)
+
+        challenge = PhoneVerificationChallenge.objects.create(
+            user=locked_user,
+            code_hash=make_password(otp),
+            expires_at=timezone.now() + timedelta(
+                minutes=PHONE_OTP_MINUTES
+            ),
+        )
+
+    try:
+        send_termii_otp(locked_user.phone_number, otp)
+
+    except Exception:
+        challenge.consumed = True
+        challenge.save(update_fields=["consumed"])
+        raise
+
     return challenge
 
 
 def verify_phone_otp(user, otp):
-    challenge = PhoneVerificationChallenge.objects.filter(
-        user=user,
-        consumed=False,
-        expires_at__gt=timezone.now(),
-    ).first()
+    """
+    Verify the latest outstanding OTP.
 
-    if challenge is None:
-        return False, "Your code has expired. Request a new one."
+    A maximum of five incorrect attempts is allowed.
+    The challenge is consumed after successful verification,
+    expiration or the fifth incorrect attempt.
+    """
+    with transaction.atomic():
+        challenge = (
+            PhoneVerificationChallenge.objects
+            .select_for_update()
+            .filter(
+                user=user,
+                consumed=False,
+            )
+            .order_by("-created_at", "-pk")
+            .first()
+        )
 
-    if challenge.attempts >= PHONE_OTP_MAX_ATTEMPTS:
+        if challenge is None:
+            return False, "No active code exists. Request a new one."
+
+        if challenge.expires_at <= timezone.now():
+            challenge.consumed = True
+            challenge.save(update_fields=["consumed"])
+
+            return False, "Your code has expired. Request a new one."
+
+        if challenge.attempts >= PHONE_OTP_MAX_ATTEMPTS:
+            challenge.consumed = True
+            challenge.save(update_fields=["consumed"])
+
+            return False, "Too many attempts. Request a new code."
+
+        if not check_password(otp, challenge.code_hash):
+            challenge.attempts += 1
+
+            update_fields = ["attempts"]
+
+            if challenge.attempts >= PHONE_OTP_MAX_ATTEMPTS:
+                challenge.consumed = True
+                update_fields.append("consumed")
+
+            challenge.save(update_fields=update_fields)
+
+            if challenge.consumed:
+                return (
+                    False,
+                    "Too many attempts. Request a new code.",
+                )
+
+            return False, "Incorrect verification code."
+
         challenge.consumed = True
         challenge.save(update_fields=["consumed"])
-        return False, "Too many attempts. Request a new code."
 
-    challenge.attempts += 1
+        locked_user = User.objects.select_for_update().get(
+            pk=user.pk
+        )
 
-    if not check_password(otp, challenge.code_hash):
-        challenge.save(update_fields=["attempts"])
-        return False, "Incorrect verification code."
-
-    challenge.consumed = True
-    challenge.save(update_fields=["attempts", "consumed"])
-
-    user.phone_verified = True
-    user.save(update_fields=["phone_verified"])
+        locked_user.phone_verified = True
+        locked_user.save(update_fields=["phone_verified"])
 
     return True, "Phone number verified."
