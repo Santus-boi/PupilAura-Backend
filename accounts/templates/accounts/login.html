@@ -104,29 +104,6 @@ Sign in to your account and continue your learning journey.
 
 </div>
 
-<div class="my-4 p-3 rounded-3" style="background:#f4f6fc;">
-    <form method="post" action="{% url 'accounts:resend_verification' %}">
-        {% csrf_token %}
-
-        <label class="form-label" for="resend_email">
-            Didn't receive your verification email?
-        </label>
-
-        <input
-            class="form-control mb-2"
-            type="email"
-            id="resend_email"
-            name="email"
-            placeholder="Enter your account email"
-            required
-        >
-
-        <button type="submit" class="btn btn-outline-primary w-100">
-            Resend verification email
-        </button>
-    </form>
-</div>
-
 {% endblock %}
 
 {% block auth_footer %}
