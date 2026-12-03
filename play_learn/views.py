@@ -261,22 +261,25 @@ BUILT_IN_GAMES = [
 ]
 
 
+
 def get_available_play_games():
     """
-    Combine built-in game routes with database-managed games.
+    Combine built-in games with published games created
+    through the custom admin dashboard.
 
-    A published database record overrides its built-in entry.
-    An explicitly unpublished database record stays hidden.
-    Games without database records use built-in fallback objects.
+    Database records override built-in catalogue entries.
+    Unpublished database games remain hidden.
     """
+
+    built_in_url_names = {
+        item["url_name"]
+        for item in BUILT_IN_GAMES
+    }
 
     database_games = {
         game.url_name: game
         for game in PlayGame.objects.filter(
-            url_name__in=[
-                item["url_name"]
-                for item in BUILT_IN_GAMES
-            ]
+            url_name__in=built_in_url_names
         )
     }
 
@@ -289,10 +292,8 @@ def get_available_play_games():
         database_game = database_games.get(item["url_name"])
 
         if database_game is not None:
-            if not database_game.is_published:
-                continue
-
-            available_games.append(database_game)
+            if database_game.is_published:
+                available_games.append(database_game)
             continue
 
         category = item["category"]
@@ -306,20 +307,24 @@ def get_available_play_games():
         )
 
         fallback_game.get_category_display = (
-            lambda value=category: category_labels.get(
-                value,
-                value,
-            )
+            lambda value=category: category_labels.get(value, value)
         )
 
         fallback_game.get_difficulty_display = (
-            lambda value=difficulty: difficulty_labels.get(
-                value,
-                value,
-            )
+            lambda value=difficulty: difficulty_labels.get(value, value)
         )
 
         available_games.append(fallback_game)
+
+    # Include additional games created in the admin dashboard.
+    custom_games = (
+        PlayGame.objects
+        .filter(is_published=True)
+        .exclude(url_name__in=built_in_url_names)
+        .order_by("order", "name")
+    )
+
+    available_games.extend(custom_games)
 
     return sorted(
         available_games,
@@ -335,7 +340,7 @@ def get_available_play_games():
 # =========================================================
 
 def prepare_play_games(games):
-    """Prepare game objects for display."""
+    """Prepare built-in and admin-created games for display."""
 
     prepared_games = []
 
@@ -350,8 +355,18 @@ def prepare_play_games(games):
             except NoReverseMatch:
                 game.play_url = ""
 
+        # Admin-created games use their own dynamic detail page.
+        if not game.play_url:
+            try:
+                game.play_url = reverse(
+                    "play_learn:custom_game_detail",
+                    kwargs={"slug": game.slug},
+                )
+            except NoReverseMatch:
+                game.play_url = ""
+
         appearance = GAME_APPEARANCES.get(
-            game.url_name,
+            getattr(game, "url_name", ""),
             {
                 "icon": "🎮",
                 "background": "#eee9ff",
@@ -364,6 +379,56 @@ def prepare_play_games(games):
         prepared_games.append(game)
 
     return prepared_games
+
+
+# =========================================================
+# ADMIN-CREATED GAME DETAIL PAGE
+# =========================================================
+
+def custom_game_detail(request, slug):
+    """
+    Display a published admin-created game.
+
+    Built-in games continue using their dedicated game views.
+    Custom games currently use a detail/launch-information page
+    because PlayGame does not contain executable game content.
+    """
+
+    game = get_object_or_404(
+        PlayGame,
+        slug=slug,
+        is_published=True,
+        url_name="",
+    )
+
+    appearance = GAME_APPEARANCES.get(
+        game.url_name,
+        {
+            "icon": "🎮",
+            "background": "#eee9ff",
+        },
+    )
+
+    thumbnail_url = ""
+
+    if game.thumbnail:
+        try:
+            thumbnail_url = game.thumbnail.url
+        except (ValueError, AttributeError):
+            thumbnail_url = ""
+
+    context = {
+        "game": game,
+        "display_icon": appearance["icon"],
+        "art_background": appearance["background"],
+        "thumbnail_url": thumbnail_url,
+    }
+
+    return render(
+        request,
+        "play_learn/custom_game_detail.html",
+        context,
+    )
 
 
 # =========================================================
