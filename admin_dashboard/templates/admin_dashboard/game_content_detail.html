@@ -1,0 +1,1033 @@
+
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}{{ game.name }} | Game Builder{% endblock %}
+{% block page_title %}Game Builder{% endblock %}
+{% block page_subtitle %}
+    Manage activities, questions and answer options for {{ game.name }}.
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .builder-page {
+        max-width: 1250px;
+        margin: 0 auto;
+    }
+
+    .game-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 18px;
+        flex-wrap: wrap;
+        padding: 22px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        border-radius: 15px;
+        margin-bottom: 22px;
+    }
+
+    .game-header-main {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .game-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 14px;
+        background: var(--surface-soft);
+        color: var(--primary);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 25px;
+        flex-shrink: 0;
+    }
+
+    .game-header h2 {
+        font-size: 19px;
+        font-weight: 750;
+        color: var(--text);
+        margin: 0 0 6px;
+    }
+
+    .game-header p {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .builder-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 14px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 650;
+        border: 1px solid transparent;
+        cursor: pointer;
+    }
+
+    .builder-btn-primary {
+        background: var(--primary);
+        color: white;
+    }
+
+    .builder-btn-primary:hover {
+        background: var(--primary-dark);
+        color: white;
+    }
+
+    .builder-btn-secondary {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border);
+    }
+
+    .builder-btn-secondary:hover {
+        background: var(--surface-soft);
+        color: var(--text);
+    }
+
+    .builder-btn-danger {
+        background: var(--surface);
+        color: var(--danger);
+        border-color: var(--border);
+    }
+
+    .builder-btn-danger:hover {
+        background: var(--surface-soft);
+        color: var(--danger);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .stat-card {
+        padding: 18px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 13px;
+    }
+
+    .stat-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .stat-card-label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .stat-card-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: var(--surface-soft);
+        color: var(--primary);
+        font-size: 16px;
+    }
+
+    .stat-card strong {
+        display: block;
+        font-size: 25px;
+        font-weight: 750;
+        color: var(--text);
+    }
+
+    .configuration-card,
+    .activities-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        margin-bottom: 22px;
+        overflow: hidden;
+    }
+
+    .card-heading {
+        padding: 18px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .card-heading h3 {
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .card-heading p {
+        color: var(--muted);
+        font-size: 11px;
+        margin: 5px 0 0;
+    }
+
+    .configuration-body {
+        padding: 20px;
+    }
+
+    .configuration-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .config-item small {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        margin-bottom: 5px;
+    }
+
+    .config-item strong {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    .config-description {
+        margin-top: 20px;
+        padding-top: 17px;
+        border-top: 1px solid var(--border);
+    }
+
+    .config-description small {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        margin-bottom: 7px;
+    }
+
+    .config-description p {
+        color: var(--text);
+        font-size: 13px;
+        line-height: 1.7;
+        margin: 0;
+        white-space: pre-wrap;
+    }
+
+    .activity-list {
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .activity-item {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--surface);
+    }
+
+    .activity-header {
+        padding: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 14px;
+        background: var(--surface-soft);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .activity-title {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .activity-number {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: var(--primary);
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 750;
+        flex-shrink: 0;
+    }
+
+    .activity-title h4 {
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 700;
+        margin: 0 0 6px;
+        overflow-wrap: anywhere;
+    }
+
+    .activity-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        align-items: center;
+    }
+
+    .meta-tag {
+        display: inline-flex;
+        padding: 4px 8px;
+        border-radius: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    .activity-actions {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+    }
+
+    .icon-action {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    .icon-action:hover {
+        background: var(--surface-soft);
+        color: var(--primary);
+    }
+
+    .icon-action.delete {
+        color: var(--danger);
+    }
+
+    .activity-body {
+        padding: 17px;
+    }
+
+    .activity-prompt {
+        color: var(--text);
+        font-size: 13px;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .activity-instruction,
+    .activity-hint,
+    .activity-explanation {
+        margin-top: 12px;
+        font-size: 12px;
+        line-height: 1.6;
+        color: var(--muted);
+    }
+
+    .activity-media {
+        margin-top: 13px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .activity-media img {
+        max-width: 180px;
+        max-height: 130px;
+        object-fit: cover;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+    }
+
+    .answers-section {
+        margin-top: 17px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+    }
+
+    .answers-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .answers-heading h5 {
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .answer-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .answer-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 11px 12px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+    }
+
+    .answer-main {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        min-width: 0;
+    }
+
+    .answer-status {
+        width: 22px;
+        height: 22px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: var(--surface-soft);
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .answer-status.correct {
+        color: var(--success);
+    }
+
+    .answer-text {
+        color: var(--text);
+        font-size: 12px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .answer-actions {
+        display: flex;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .empty-state {
+        padding: 45px 20px;
+        text-align: center;
+    }
+
+    .empty-state i {
+        font-size: 34px;
+        color: var(--muted);
+        opacity: .65;
+    }
+
+    .empty-state h4 {
+        color: var(--text);
+        font-size: 15px;
+        margin: 13px 0 7px;
+    }
+
+    .empty-state p {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 0 auto 17px;
+        max-width: 430px;
+    }
+
+    .empty-answers {
+        padding: 14px;
+        background: var(--surface-soft);
+        color: var(--muted);
+        font-size: 11px;
+        border-radius: 8px;
+    }
+
+    @media (max-width: 800px) {
+        .configuration-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .activity-header {
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 550px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .configuration-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .game-header {
+            padding: 16px;
+        }
+
+        .header-actions {
+            width: 100%;
+        }
+
+        .header-actions .builder-btn {
+            flex: 1;
+        }
+
+        .activity-list {
+            padding: 12px;
+        }
+
+        .activity-actions {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="builder-page">
+
+    <!-- GAME HEADER -->
+    <div class="game-header">
+
+        <div class="game-header-main">
+            <div class="game-icon">
+                <i class="bi bi-controller"></i>
+            </div>
+
+            <div>
+                <h2>{{ game.name }}</h2>
+                <p>
+                    Game Builder /
+                    {{ content.get_game_format_display }}
+                </p>
+                <p>
+                    {{ game.description|default:"No game description provided." }}
+                </p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <a
+                href="{% url 'admin_dashboard:play_game_detail' game.pk %}"
+                class="builder-btn builder-btn-secondary"
+            >
+                <i class="bi bi-arrow-left"></i>
+                Game Details
+            </a>
+
+            <a
+                href="{% url 'admin_dashboard:game_content_edit' content.pk %}"
+                class="builder-btn builder-btn-secondary"
+            >
+                <i class="bi bi-gear"></i>
+                Configuration
+            </a>
+
+            <a
+                href="{% url 'admin_dashboard:game_question_create' content.pk %}"
+                class="builder-btn builder-btn-primary"
+            >
+                <i class="bi bi-plus-lg"></i>
+                Add Activity
+            </a>
+        </div>
+
+    </div>
+
+    <!-- STATISTICS -->
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <span class="stat-card-label">Total Activities</span>
+                <span class="stat-card-icon">
+                    <i class="bi bi-list-check"></i>
+                </span>
+            </div>
+            <strong>{{ total_questions }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <span class="stat-card-label">Answer Options</span>
+                <span class="stat-card-icon">
+                    <i class="bi bi-ui-checks"></i>
+                </span>
+            </div>
+            <strong>{{ total_answers }}</strong>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-top">
+                <span class="stat-card-label">Maximum Score</span>
+                <span class="stat-card-icon">
+                    <i class="bi bi-trophy"></i>
+                </span>
+            </div>
+            <strong>{{ content.total_possible_score }}</strong>
+        </div>
+
+    </div>
+
+    <!-- CONFIGURATION SUMMARY -->
+    <div class="configuration-card">
+
+        <div class="card-heading">
+            <div>
+                <h3>Game Configuration</h3>
+                <p>Current gameplay rules and settings</p>
+            </div>
+
+            <a
+                href="{% url 'admin_dashboard:game_content_edit' content.pk %}"
+                class="builder-btn builder-btn-secondary"
+            >
+                <i class="bi bi-pencil"></i>
+                Edit Settings
+            </a>
+        </div>
+
+        <div class="configuration-body">
+
+            <div class="configuration-grid">
+
+                <div class="config-item">
+                    <small>Game Format</small>
+                    <strong>{{ content.get_game_format_display }}</strong>
+                </div>
+
+                <div class="config-item">
+                    <small>Time Limit</small>
+                    <strong>
+                        {% if content.time_limit_seconds %}
+                            {{ content.time_limit_seconds }} seconds
+                        {% else %}
+                            No time limit
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="config-item">
+                    <small>Maximum Attempts</small>
+                    <strong>
+                        {% if content.max_attempts %}
+                            {{ content.max_attempts }}
+                        {% else %}
+                            Unlimited
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="config-item">
+                    <small>Passing Percentage</small>
+                    <strong>{{ content.pass_percentage }}%</strong>
+                </div>
+
+                <div class="config-item">
+                    <small>Shuffle Questions</small>
+                    <strong>
+                        {% if content.shuffle_questions %}Enabled{% else %}Disabled{% endif %}
+                    </strong>
+                </div>
+
+                <div class="config-item">
+                    <small>Shuffle Answers</small>
+                    <strong>
+                        {% if content.shuffle_answers %}Enabled{% else %}Disabled{% endif %}
+                    </strong>
+                </div>
+
+                <div class="config-item">
+                    <small>Feedback</small>
+                    <strong>
+                        {% if content.show_feedback %}Enabled{% else %}Disabled{% endif %}
+                    </strong>
+                </div>
+
+                <div class="config-item">
+                    <small>Explanations</small>
+                    <strong>
+                        {% if content.show_explanations %}Enabled{% else %}Disabled{% endif %}
+                    </strong>
+                </div>
+
+                <div class="config-item">
+                    <small>Retry</small>
+                    <strong>
+                        {% if content.allow_retry %}Allowed{% else %}Not allowed{% endif %}
+                    </strong>
+                </div>
+
+            </div>
+
+            {% if content.introduction %}
+                <div class="config-description">
+                    <small>Introduction</small>
+                    <p>{{ content.introduction }}</p>
+                </div>
+            {% endif %}
+
+            {% if content.instructions %}
+                <div class="config-description">
+                    <small>Instructions</small>
+                    <p>{{ content.instructions }}</p>
+                </div>
+            {% endif %}
+
+            {% if content.completion_message %}
+                <div class="config-description">
+                    <small>Completion Message</small>
+                    <p>{{ content.completion_message }}</p>
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- ACTIVITIES -->
+    <div class="activities-card">
+
+        <div class="card-heading">
+            <div>
+                <h3>Questions and Activities</h3>
+                <p>
+                    Add learning activities and configure their answers.
+                </p>
+            </div>
+
+            <a
+                href="{% url 'admin_dashboard:game_question_create' content.pk %}"
+                class="builder-btn builder-btn-primary"
+            >
+                <i class="bi bi-plus-lg"></i>
+                Add Activity
+            </a>
+        </div>
+
+        {% if questions %}
+
+            <div class="activity-list">
+
+                {% for question in questions %}
+
+                    <div class="activity-item">
+
+                        <div class="activity-header">
+
+                            <div class="activity-title">
+                                <div class="activity-number">
+                                    {{ question.question_number|default:forloop.counter }}
+                                </div>
+
+                                <div>
+                                    <h4>
+                                        {{ question.prompt|truncatechars:100 }}
+                                    </h4>
+
+                                    <div class="activity-meta">
+                                        <span class="meta-tag">
+                                            {{ question.get_question_type_display }}
+                                        </span>
+
+                                        <span class="meta-tag">
+                                            {{ question.points }} points
+                                        </span>
+
+                                        <span class="meta-tag">
+                                            {{ question.answers.count }} answer(s)
+                                        </span>
+
+                                        {% if question.is_required %}
+                                            <span class="meta-tag">Required</span>
+                                        {% endif %}
+
+                                        {% if question.is_published %}
+                                            <span class="meta-tag">Published</span>
+                                        {% else %}
+                                            <span class="meta-tag">Draft</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="activity-actions">
+
+                                <a
+                                    href="{% url 'admin_dashboard:game_question_edit' question.pk %}"
+                                    class="icon-action"
+                                    title="Edit activity"
+                                >
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <a
+                                    href="{% url 'admin_dashboard:game_answer_create' question.pk %}"
+                                    class="icon-action"
+                                    title="Add answer"
+                                >
+                                    <i class="bi bi-plus-circle"></i>
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'admin_dashboard:game_question_delete' question.pk %}"
+                                    onsubmit="return confirm('Delete this activity and all its answers? This cannot be undone.');"
+                                >
+                                    {% csrf_token %}
+
+                                    <button
+                                        type="submit"
+                                        class="icon-action delete"
+                                        title="Delete activity"
+                                    >
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                        <div class="activity-body">
+
+                            <div class="activity-prompt">
+                                {{ question.prompt }}
+                            </div>
+
+                            {% if question.instruction %}
+                                <div class="activity-instruction">
+                                    <strong>Instruction:</strong>
+                                    {{ question.instruction }}
+                                </div>
+                            {% endif %}
+
+                            {% if question.hint %}
+                                <div class="activity-hint">
+                                    <strong>Hint:</strong>
+                                    {{ question.hint }}
+                                </div>
+                            {% endif %}
+
+                            {% if question.explanation %}
+                                <div class="activity-explanation">
+                                    <strong>Explanation:</strong>
+                                    {{ question.explanation }}
+                                </div>
+                            {% endif %}
+
+                            {% if question.image or question.audio %}
+                                <div class="activity-media">
+
+                                    {% if question.image %}
+                                        <img
+                                            src="{{ question.image.url }}"
+                                            alt="Activity image"
+                                        >
+                                    {% endif %}
+
+                                    {% if question.audio %}
+                                        <audio controls>
+                                            <source src="{{ question.audio.url }}">
+                                            Your browser does not support audio.
+                                        </audio>
+                                    {% endif %}
+
+                                </div>
+                            {% endif %}
+
+                            <!-- ANSWERS -->
+                            <div class="answers-section">
+
+                                <div class="answers-heading">
+                                    <h5>
+                                        Answer Options ({{ question.answers.count }})
+                                    </h5>
+
+                                    <a
+                                        href="{% url 'admin_dashboard:game_answer_create' question.pk %}"
+                                        class="builder-btn builder-btn-secondary"
+                                    >
+                                        <i class="bi bi-plus-lg"></i>
+                                        Add Answer
+                                    </a>
+                                </div>
+
+                                {% with answers=question.answers.all %}
+
+                                    {% if answers %}
+
+                                        <div class="answer-list">
+
+                                            {% for answer in answers %}
+
+                                                <div class="answer-item">
+
+                                                    <div class="answer-main">
+
+                                                        <span class="answer-status {% if answer.is_correct %}correct{% endif %}">
+                                                            {% if answer.is_correct %}
+                                                                <i class="bi bi-check-lg"></i>
+                                                            {% else %}
+                                                                <i class="bi bi-circle"></i>
+                                                            {% endif %}
+                                                        </span>
+
+                                                        <div class="answer-text">
+                                                            {{ answer.answer_text|default:"Structured answer / media option" }}
+
+                                                            {% if answer.match_key %}
+                                                                <div class="form-help">
+                                                                    Match key: {{ answer.match_key }}
+                                                                </div>
+                                                            {% endif %}
+
+                                                            {% if answer.explanation %}
+                                                                <div class="form-help">
+                                                                    {{ answer.explanation }}
+                                                                </div>
+                                                            {% endif %}
+
+                                                            {% if answer.image %}
+                                                                <div class="activity-media">
+                                                                    <img
+                                                                        src="{{ answer.image.url }}"
+                                                                        alt="Answer image"
+                                                                    >
+                                                                </div>
+                                                            {% endif %}
+
+                                                            {% if answer.audio %}
+                                                                <div class="activity-media">
+                                                                    <audio controls>
+                                                                        <source src="{{ answer.audio.url }}">
+                                                                    </audio>
+                                                                </div>
+                                                            {% endif %}
+                                                        </div>
+
+                                                    </div>
+
+                                                    <div class="answer-actions">
+
+                                                        <a
+                                                            href="{% url 'admin_dashboard:game_answer_edit' answer.pk %}"
+                                                            class="icon-action"
+                                                            title="Edit answer"
+                                                        >
+                                                            <i class="bi bi-pencil"></i>
+                                                        </a>
+
+                                                        <form
+                                                            method="POST"
+                                                            action="{% url 'admin_dashboard:game_answer_delete' answer.pk %}"
+                                                            onsubmit="return confirm('Delete this answer option?');"
+                                                        >
+                                                            {% csrf_token %}
+
+                                                            <button
+                                                                type="submit"
+                                                                class="icon-action delete"
+                                                                title="Delete answer"
+                                                            >
+                                                                <i class="bi bi-trash"></i>
+                                                            </button>
+                                                        </form>
+
+                                                    </div>
+
+                                                </div>
+
+                                            {% endfor %}
+
+                                        </div>
+
+                                    {% else %}
+
+                                        <div class="empty-answers">
+                                            No answer options have been added yet.
+                                            Add answers where the selected game
+                                            format requires them.
+                                        </div>
+
+                                    {% endif %}
+
+                                {% endwith %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <i class="bi bi-puzzle"></i>
+
+                <h4>No Activities Added Yet</h4>
+
+                <p>
+                    This game has been configured, but it does not have
+                    any questions or activities. Add the first activity
+                    to begin building the game.
+                </p>
+
+                <a
+                    href="{% url 'admin_dashboard:game_question_create' content.pk %}"
+                    class="builder-btn builder-btn-primary"
+                >
+                    <i class="bi bi-plus-lg"></i>
+                    Create First Activity
+                </a>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}
