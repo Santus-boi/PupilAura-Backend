@@ -7,38 +7,57 @@ def prepare_existing_accounts(apps, schema_editor):
     User = apps.get_model("accounts", "User")
     db = schema_editor.connection.alias
 
-    # Preserve existing accounts: they were already registered before
-    # verification became mandatory.
+    # Preserve existing accounts that were created before
+    # email verification became mandatory.
     User.objects.using(db).filter(
         email_verified=False
     ).update(email_verified=True)
 
-    # A unique nullable phone field must not retain empty strings.
+    # The phone column must already allow NULL before this update.
     User.objects.using(db).filter(
         phone_number=""
     ).update(phone_number=None)
 
 
 class Migration(migrations.Migration):
+
     dependencies = [
         ("accounts", "0007_user_username_and_parent_role"),
     ]
 
     operations = [
+
         migrations.AddField(
             model_name="user",
             name="email_verified",
             field=models.BooleanField(default=False),
         ),
+
         migrations.AddField(
             model_name="user",
             name="phone_verified",
             field=models.BooleanField(default=False),
         ),
+
+        # First make the existing database column nullable.
+        # Do not add uniqueness yet.
+        migrations.AlterField(
+            model_name="user",
+            name="phone_number",
+            field=models.CharField(
+                max_length=20,
+                null=True,
+                blank=True,
+            ),
+        ),
+
+        # Now it is safe to convert empty strings to NULL.
         migrations.RunPython(
             prepare_existing_accounts,
             migrations.RunPython.noop,
         ),
+
+        # Add uniqueness after cleaning existing empty values.
         migrations.AlterField(
             model_name="user",
             name="phone_number",
@@ -49,6 +68,7 @@ class Migration(migrations.Migration):
                 blank=True,
             ),
         ),
+
         migrations.CreateModel(
             name="PhoneVerificationChallenge",
             fields=[
@@ -61,14 +81,26 @@ class Migration(migrations.Migration):
                         verbose_name="ID",
                     ),
                 ),
-                ("code_hash", models.CharField(max_length=128)),
-                ("expires_at", models.DateTimeField()),
+                (
+                    "code_hash",
+                    models.CharField(max_length=128),
+                ),
+                (
+                    "expires_at",
+                    models.DateTimeField(),
+                ),
                 (
                     "attempts",
                     models.PositiveSmallIntegerField(default=0),
                 ),
-                ("consumed", models.BooleanField(default=False)),
-                ("created_at", models.DateTimeField(auto_now_add=True)),
+                (
+                    "consumed",
+                    models.BooleanField(default=False),
+                ),
+                (
+                    "created_at",
+                    models.DateTimeField(auto_now_add=True),
+                ),
                 (
                     "user",
                     models.ForeignKey(
