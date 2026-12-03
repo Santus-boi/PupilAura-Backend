@@ -1,0 +1,348 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ game.name }} | PupilAura Play & Learn{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --custom-primary: #6c4df6;
+        --custom-dark: #202044;
+        --custom-muted: #77778f;
+        --custom-bg: #f6f5ff;
+    }
+
+    .custom-game-page {
+        min-height: 100vh;
+        padding: 25px 15px 60px;
+        background:
+            radial-gradient(circle at 5% 5%, #eee9ff 0, transparent 27%),
+            radial-gradient(circle at 95% 20%, #fff1d9 0, transparent 25%),
+            var(--custom-bg);
+        color: var(--custom-dark);
+        font-family: Arial, sans-serif;
+    }
+
+    .custom-game-container {
+        max-width: 950px;
+        margin: auto;
+    }
+
+    .custom-game-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .custom-game-back {
+        display: inline-block;
+        text-decoration: none;
+        color: var(--custom-primary);
+        font-weight: 800;
+        background: #fff;
+        padding: 11px 18px;
+        border-radius: 30px;
+        box-shadow: 0 5px 18px rgba(35, 25, 90, .07);
+    }
+
+    .custom-game-brand {
+        font-size: 14px;
+        font-weight: 900;
+    }
+
+    .custom-game-brand span {
+        color: var(--custom-primary);
+    }
+
+    .custom-game-card {
+        overflow: hidden;
+        background: #fff;
+        border-radius: 28px;
+        box-shadow: 0 15px 45px rgba(38, 31, 93, .09);
+    }
+
+    .custom-game-thumbnail {
+        min-height: 260px;
+        background: linear-gradient(135deg, #6c4df6, #a28bff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .custom-game-thumbnail img {
+        display: block;
+        width: 100%;
+        max-height: 420px;
+        object-fit: cover;
+    }
+
+    .custom-game-placeholder {
+        font-size: 100px;
+        color: #fff;
+    }
+
+    .custom-game-content {
+        padding: 35px;
+    }
+
+    .custom-game-category {
+        display: inline-block;
+        background: #eee9ff;
+        color: var(--custom-primary);
+        padding: 8px 15px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+    }
+
+    .custom-game-content h1 {
+        font-size: clamp(29px, 5vw, 43px);
+        font-weight: 900;
+        margin: 18px 0 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .custom-game-description {
+        color: var(--custom-muted);
+        font-size: 16px;
+        line-height: 1.8;
+        white-space: pre-line;
+    }
+
+    .custom-game-details {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 13px;
+        margin: 28px 0;
+    }
+
+    .custom-game-detail {
+        background: #f7f5ff;
+        border-radius: 17px;
+        padding: 17px;
+    }
+
+    .custom-game-detail-label {
+        color: var(--custom-muted);
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .custom-game-detail-value {
+        color: var(--custom-primary);
+        font-size: 17px;
+        font-weight: 900;
+        margin-top: 7px;
+        overflow-wrap: anywhere;
+    }
+
+    .custom-game-notice {
+        background: #fff5e5;
+        border-radius: 17px;
+        padding: 20px;
+        margin-top: 25px;
+    }
+
+    .custom-game-notice h3 {
+        font-size: 17px;
+        font-weight: 900;
+        margin-bottom: 8px;
+    }
+
+    .custom-game-notice p {
+        color: var(--custom-muted);
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .custom-game-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .custom-game-button {
+        display: inline-block;
+        text-align: center;
+        text-decoration: none;
+        border: none;
+        border-radius: 30px;
+        padding: 13px 22px;
+        background: var(--custom-primary);
+        color: #fff;
+        font-weight: 900;
+        transition: .2s ease;
+    }
+
+    .custom-game-button:hover {
+        background: #5134d4;
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+    .custom-game-button.secondary {
+        background: #eee9ff;
+        color: var(--custom-primary);
+    }
+
+    .custom-game-button.secondary:hover {
+        background: #e2d9ff;
+    }
+
+    .custom-game-footer {
+        text-align: center;
+        color: var(--custom-muted);
+        font-size: 12px;
+        margin-top: 25px;
+    }
+
+    @media (max-width: 650px) {
+        .custom-game-content {
+            padding: 23px 18px;
+        }
+
+        .custom-game-details {
+            grid-template-columns: 1fr;
+        }
+
+        .custom-game-thumbnail {
+            min-height: 190px;
+        }
+
+        .custom-game-placeholder {
+            font-size: 75px;
+        }
+
+        .custom-game-actions {
+            flex-direction: column;
+        }
+
+        .custom-game-button {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="custom-game-page">
+    <div class="custom-game-container">
+
+        <div class="custom-game-topbar">
+            <a
+                href="{% url 'play_learn:game_arcade' %}"
+                class="custom-game-back"
+            >
+                ← Back to Game Arcade
+            </a>
+
+            <div class="custom-game-brand">
+                PupilAura <span>Play & Learn</span>
+            </div>
+        </div>
+
+        <main class="custom-game-card">
+
+            <div class="custom-game-thumbnail">
+                {% if thumbnail_url %}
+                    <img
+                        src="{{ thumbnail_url }}"
+                        alt="{{ game.name }}"
+                    >
+                {% else %}
+                    <div class="custom-game-placeholder">
+                        {{ icon|default:"🎮" }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="custom-game-content">
+
+                <span class="custom-game-category">
+                    {{ game.get_category_display }}
+                </span>
+
+                <h1>{{ game.name }}</h1>
+
+                <p class="custom-game-description">
+                    {% if game.description %}
+                        {{ game.description }}
+                    {% else %}
+                        Discover this exciting game on PupilAura Play & Learn.
+                    {% endif %}
+                </p>
+
+                <div class="custom-game-details">
+
+                    <div class="custom-game-detail">
+                        <div class="custom-game-detail-label">
+                            Age Range
+                        </div>
+                        <div class="custom-game-detail-value">
+                            {{ game.min_age }}–{{ game.max_age }} years
+                        </div>
+                    </div>
+
+                    <div class="custom-game-detail">
+                        <div class="custom-game-detail-label">
+                            Difficulty
+                        </div>
+                        <div class="custom-game-detail-value">
+                            {{ game.get_difficulty_display }}
+                        </div>
+                    </div>
+
+                    <div class="custom-game-detail">
+                        <div class="custom-game-detail-label">
+                            Game Category
+                        </div>
+                        <div class="custom-game-detail-value">
+                            {{ game.get_category_display }}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="custom-game-notice">
+                    <h3>🎮 About This Game</h3>
+                    <p>
+                        This game has been added to PupilAura by an administrator.
+                        Its information is available here. Interactive gameplay
+                        must be connected to a working game implementation before
+                        learners can play it.
+                    </p>
+                </div>
+
+                <div class="custom-game-actions">
+                    <a
+                        href="{% url 'play_learn:game_arcade' %}"
+                        class="custom-game-button"
+                    >
+                        Explore More Games →
+                    </a>
+
+                    <a
+                        href="{% url 'play_learn:home' %}"
+                        class="custom-game-button secondary"
+                    >
+                        Play & Learn Home
+                    </a>
+                </div>
+
+            </div>
+        </main>
+
+        <p class="custom-game-footer">
+            PupilAura Play & Learn · Learn, explore and grow! 🌟
+        </p>
+
+    </div>
+</div>
+{% endblock %}
