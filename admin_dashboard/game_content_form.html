@@ -1,0 +1,715 @@
+
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}{{ page_title }} | PupilAura Admin{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block page_subtitle %}
+    Configure the gameplay format, instructions, scoring and behaviour.
+{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
+    <span>/</span>
+    <a href="{% url 'admin_dashboard:play_games' %}">Play & Learn</a>
+    <span>/</span>
+    {% if game %}
+        <a href="{% url 'admin_dashboard:play_game_detail' game.pk %}">
+            {{ game.name }}
+        </a>
+    {% endif %}
+    <span>/</span>
+    <span>{{ page_title }}</span>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .builder-form-wrapper {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .builder-intro {
+        background: var(--surface-soft);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 22px;
+        display: flex;
+        gap: 15px;
+        align-items: flex-start;
+    }
+
+    .builder-intro-icon {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--primary);
+        color: white;
+        font-size: 21px;
+    }
+
+    .builder-intro h3 {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text);
+        margin: 0 0 5px;
+    }
+
+    .builder-intro p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .game-identity {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px 20px;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .game-identity-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--surface-soft);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        color: var(--primary);
+    }
+
+    .game-identity small {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        margin-bottom: 4px;
+    }
+
+    .game-identity strong {
+        display: block;
+        color: var(--text);
+        font-size: 16px;
+    }
+
+    .form-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .form-section {
+        margin-bottom: 28px;
+    }
+
+    .form-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 700;
+        padding-bottom: 13px;
+        margin-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .section-heading i {
+        color: var(--primary);
+        font-size: 18px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 19px;
+    }
+
+    .form-group {
+        min-width: 0;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+
+    .required-mark {
+        color: var(--danger);
+    }
+
+    .form-control,
+    .form-select {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    textarea.form-control {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.10);
+    }
+
+    .form-help {
+        display: block;
+        margin-top: 6px;
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--muted);
+    }
+
+    .field-errors,
+    .non-field-errors {
+        color: var(--danger);
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    .field-errors ul,
+    .non-field-errors ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+    .non-field-errors {
+        background: var(--surface-soft);
+        border: 1px solid var(--danger);
+        border-radius: 9px;
+        padding: 12px 15px;
+        margin-bottom: 20px;
+    }
+
+    .settings-note {
+        background: var(--surface-soft);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 13px;
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .settings-note code {
+        color: var(--primary);
+    }
+
+    .toggle-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .toggle-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+    }
+
+    .toggle-item input {
+        width: 17px;
+        height: 17px;
+        margin-top: 2px;
+        accent-color: var(--primary);
+        flex-shrink: 0;
+    }
+
+    .toggle-item label {
+        cursor: pointer;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .toggle-item small {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 400;
+        margin-top: 4px;
+        line-height: 1.5;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+    }
+
+    .action-right {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-form {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 17px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+    }
+
+    .btn-primary-form {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-primary-form:hover {
+        background: var(--primary-dark);
+        color: white;
+    }
+
+    .btn-secondary-form {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border);
+    }
+
+    .btn-secondary-form:hover {
+        background: var(--surface-soft);
+        color: var(--text);
+    }
+
+    @media (max-width: 650px) {
+        .form-card {
+            padding: 17px;
+        }
+
+        .form-grid,
+        .toggle-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .action-right {
+            flex-direction: column;
+        }
+
+        .btn-form {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="builder-form-wrapper">
+
+    <div class="builder-intro">
+        <div class="builder-intro-icon">
+            <i class="bi bi-controller"></i>
+        </div>
+        <div>
+            <h3>Game Builder Configuration</h3>
+            <p>
+                Define how this game works before adding its individual
+                questions, activities and answer options. Choose a game
+                format and configure its scoring and learning behaviour.
+            </p>
+        </div>
+    </div>
+
+    {% if game %}
+    <div class="game-identity">
+        <div class="game-identity-icon">
+            <i class="bi bi-joystick"></i>
+        </div>
+        <div>
+            <small>CONFIGURING GAME</small>
+            <strong>{{ game.name }}</strong>
+        </div>
+    </div>
+    {% endif %}
+
+    <form
+        method="POST"
+        enctype="multipart/form-data"
+        novalidate
+    >
+        {% csrf_token %}
+
+        {% if form.game %}
+            {{ form.game.as_hidden }}
+        {% endif %}
+
+        {% if form.non_field_errors %}
+            <div class="non-field-errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-card">
+
+            <!-- GAME FORMAT -->
+            <div class="form-section">
+                <h3 class="section-heading">
+                    <i class="bi bi-puzzle"></i>
+                    Game Format
+                </h3>
+
+                <div class="form-grid">
+
+                    <div class="form-group full-width">
+                        <label class="form-label" for="{{ form.game_format.id_for_label }}">
+                            Game Format <span class="required-mark">*</span>
+                        </label>
+                        {{ form.game_format }}
+
+                        {% if form.game_format.help_text %}
+                            <small class="form-help">
+                                {{ form.game_format.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% if form.game_format.errors %}
+                            <div class="field-errors">
+                                {{ form.game_format.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label class="form-label" for="{{ form.introduction.id_for_label }}">
+                            Introduction
+                        </label>
+                        {{ form.introduction }}
+
+                        {% if form.introduction.help_text %}
+                            <small class="form-help">
+                                {{ form.introduction.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% if form.introduction.errors %}
+                            <div class="field-errors">
+                                {{ form.introduction.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label class="form-label" for="{{ form.instructions.id_for_label }}">
+                            Game Instructions
+                        </label>
+                        {{ form.instructions }}
+
+                        {% if form.instructions.help_text %}
+                            <small class="form-help">
+                                {{ form.instructions.help_text }}
+                            </small>
+                        {% else %}
+                            <small class="form-help">
+                                Explain to students how to play and complete
+                                the activities.
+                            </small>
+                        {% endif %}
+
+                        {% if form.instructions.errors %}
+                            <div class="field-errors">
+                                {{ form.instructions.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label class="form-label" for="{{ form.completion_message.id_for_label }}">
+                            Completion Message
+                        </label>
+                        {{ form.completion_message }}
+
+                        {% if form.completion_message.help_text %}
+                            <small class="form-help">
+                                {{ form.completion_message.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% if form.completion_message.errors %}
+                            <div class="field-errors">
+                                {{ form.completion_message.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SCORING AND LIMITS -->
+            <div class="form-section">
+                <h3 class="section-heading">
+                    <i class="bi bi-trophy"></i>
+                    Scoring and Game Limits
+                </h3>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.time_limit_seconds.id_for_label }}">
+                            Time Limit (Seconds)
+                        </label>
+                        {{ form.time_limit_seconds }}
+
+                        <small class="form-help">
+                            Set to 0 or leave empty if no time limit is required,
+                            depending on the field's validation.
+                        </small>
+
+                        {% if form.time_limit_seconds.errors %}
+                            <div class="field-errors">
+                                {{ form.time_limit_seconds.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.max_attempts.id_for_label }}">
+                            Maximum Attempts
+                        </label>
+                        {{ form.max_attempts }}
+
+                        <small class="form-help">
+                            Configure how many times a student can attempt
+                            this game.
+                        </small>
+
+                        {% if form.max_attempts.errors %}
+                            <div class="field-errors">
+                                {{ form.max_attempts.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.pass_percentage.id_for_label }}">
+                            Passing Percentage
+                        </label>
+                        {{ form.pass_percentage }}
+
+                        <small class="form-help">
+                            Percentage required to pass. Maximum: 100%.
+                        </small>
+
+                        {% if form.pass_percentage.errors %}
+                            <div class="field-errors">
+                                {{ form.pass_percentage.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- GAME BEHAVIOUR -->
+            <div class="form-section">
+                <h3 class="section-heading">
+                    <i class="bi bi-sliders"></i>
+                    Gameplay Behaviour
+                </h3>
+
+                <div class="toggle-grid">
+
+                    <div class="toggle-item">
+                        {{ form.shuffle_questions }}
+                        <div>
+                            <label for="{{ form.shuffle_questions.id_for_label }}">
+                                Shuffle Questions
+                                <small>Present questions in a different order.</small>
+                            </label>
+                            {% if form.shuffle_questions.errors %}
+                                <div class="field-errors">
+                                    {{ form.shuffle_questions.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="toggle-item">
+                        {{ form.shuffle_answers }}
+                        <div>
+                            <label for="{{ form.shuffle_answers.id_for_label }}">
+                                Shuffle Answers
+                                <small>Randomize answer option positions.</small>
+                            </label>
+                            {% if form.shuffle_answers.errors %}
+                                <div class="field-errors">
+                                    {{ form.shuffle_answers.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="toggle-item">
+                        {{ form.show_feedback }}
+                        <div>
+                            <label for="{{ form.show_feedback.id_for_label }}">
+                                Show Feedback
+                                <small>Give students feedback after answering.</small>
+                            </label>
+                            {% if form.show_feedback.errors %}
+                                <div class="field-errors">
+                                    {{ form.show_feedback.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="toggle-item">
+                        {{ form.show_explanations }}
+                        <div>
+                            <label for="{{ form.show_explanations.id_for_label }}">
+                                Show Explanations
+                                <small>Display explanations for answers.</small>
+                            </label>
+                            {% if form.show_explanations.errors %}
+                                <div class="field-errors">
+                                    {{ form.show_explanations.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="toggle-item">
+                        {{ form.allow_retry }}
+                        <div>
+                            <label for="{{ form.allow_retry.id_for_label }}">
+                                Allow Retry
+                                <small>Allow students to try the game again.</small>
+                            </label>
+                            {% if form.allow_retry.errors %}
+                                <div class="field-errors">
+                                    {{ form.allow_retry.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="toggle-item">
+                        {{ form.show_correct_answers }}
+                        <div>
+                            <label for="{{ form.show_correct_answers.id_for_label }}">
+                                Show Correct Answers
+                                <small>Reveal the correct answers after an attempt.</small>
+                            </label>
+                            {% if form.show_correct_answers.errors %}
+                                <div class="field-errors">
+                                    {{ form.show_correct_answers.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ADVANCED SETTINGS -->
+            <div class="form-section">
+                <h3 class="section-heading">
+                    <i class="bi bi-code-square"></i>
+                    Advanced Game Settings
+                </h3>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.settings.id_for_label }}">
+                        Game Settings (JSON)
+                    </label>
+
+                    {{ form.settings }}
+
+                    <small class="form-help">
+                        Optional structured configuration for the selected
+                        game engine. Enter a valid JSON object.
+                    </small>
+
+                    <div class="settings-note">
+                        Example of a valid JSON object:
+                        <br>
+                        <code>{"show_timer": true, "lives": 3}</code>
+                        <br><br>
+                        Do not enter JavaScript or executable code here.
+                    </div>
+
+                    {% if form.settings.errors %}
+                        <div class="field-errors">
+                            {{ form.settings.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <a
+                href="{% if content %}{% url 'admin_dashboard:game_content_detail' content.pk %}{% elif game %}{% url 'admin_dashboard:play_game_detail' game.pk %}{% else %}{% url 'admin_dashboard:play_games' %}{% endif %}"
+                class="btn-form btn-secondary-form"
+            >
+                <i class="bi bi-arrow-left"></i>
+                Cancel
+            </a>
+
+            <div class="action-right">
+                <button type="submit" class="btn-form btn-primary-form">
+                    <i class="bi bi-check-circle"></i>
+                    {{ submit_text|default:"Save Configuration" }}
+                </button>
+            </div>
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}
