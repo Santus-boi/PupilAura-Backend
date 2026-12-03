@@ -150,6 +150,10 @@
         margin-top: 25px;
     }
 
+    .custom-game-notice.ready {
+        background: #eafaf1;
+    }
+
     .custom-game-notice h3 {
         font-size: 17px;
         font-weight: 900;
@@ -161,6 +165,7 @@
         font-size: 14px;
         line-height: 1.7;
         margin: 0;
+        white-space: pre-line;
     }
 
     .custom-game-actions {
@@ -196,6 +201,13 @@
 
     .custom-game-button.secondary:hover {
         background: #e2d9ff;
+    }
+
+    .custom-game-button.disabled {
+        background: #d8d5e5;
+        color: #77738a;
+        cursor: not-allowed;
+        pointer-events: none;
     }
 
     .custom-game-footer {
@@ -310,31 +322,84 @@
 
                 </div>
 
-                <div class="custom-game-notice">
-                    <h3>🎮 About This Game</h3>
-                    <p>
-                        This game has been added to PupilAura by an administrator.
-                        Its information is available here. Interactive gameplay
-                        must be connected to a working game implementation before
-                        learners can play it.
-                    </p>
-                </div>
+                {% if game.game_content %}
 
-                <div class="custom-game-actions">
-                    <a
-                        href="{% url 'play_learn:game_arcade' %}"
-                        class="custom-game-button"
-                    >
-                        Explore More Games →
-                    </a>
+                    <div class="custom-game-notice ready">
+                        <h3>🎮 This Game Is Ready</h3>
 
-                    <a
-                        href="{% url 'play_learn:home' %}"
-                        class="custom-game-button secondary"
-                    >
-                        Play & Learn Home
-                    </a>
-                </div>
+                        {% if game.game_content.introduction %}
+                            <p>{{ game.game_content.introduction }}</p>
+                        {% else %}
+                            <p>
+                                Your interactive game has been configured.
+                                Select Play Game to begin.
+                            </p>
+                        {% endif %}
+
+                        {% if game.game_content.instructions %}
+                            <p style="margin-top: 12px;">
+                                <strong>Instructions:</strong><br>
+                                {{ game.game_content.instructions }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <div class="custom-game-actions">
+                        <a
+                            href="{% url 'play_learn:builder_game_play' game.slug %}"
+                            class="custom-game-button"
+                        >
+                            ▶ Play Game
+                        </a>
+
+                        <a
+                            href="{% url 'play_learn:game_arcade' %}"
+                            class="custom-game-button secondary"
+                        >
+                            Explore More Games →
+                        </a>
+
+                        <a
+                            href="{% url 'play_learn:home' %}"
+                            class="custom-game-button secondary"
+                        >
+                            Play & Learn Home
+                        </a>
+                    </div>
+
+                {% else %}
+
+                    <div class="custom-game-notice">
+                        <h3>⏳ Game Coming Soon</h3>
+                        <p>
+                            This game has been added to PupilAura by an
+                            administrator, but its interactive activities
+                            have not been configured yet. Please check back
+                            later.
+                        </p>
+                    </div>
+
+                    <div class="custom-game-actions">
+                        <span class="custom-game-button disabled">
+                            Gameplay Not Available Yet
+                        </span>
+
+                        <a
+                            href="{% url 'play_learn:game_arcade' %}"
+                            class="custom-game-button secondary"
+                        >
+                            Explore More Games →
+                        </a>
+
+                        <a
+                            href="{% url 'play_learn:home' %}"
+                            class="custom-game-button secondary"
+                        >
+                            Play & Learn Home
+                        </a>
+                    </div>
+
+                {% endif %}
 
             </div>
         </main>
