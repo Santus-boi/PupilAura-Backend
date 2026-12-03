@@ -1,0 +1,229 @@
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}{% if form.instance.pk %}Edit Answer{% else %}Add Answer{% endif %} | PupilAura Admin{% endblock %}
+{% block page_title %}{% if form.instance.pk %}Edit Answer{% else %}Add Answer{% endif %}{% endblock %}
+{% block page_subtitle %}Configure an answer for {{ question.prompt|truncatechars:80 }}.{% endblock %}
+
+{% block extra_css %}
+
+<style>
+    .answer-form {
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .answer-card {
+        background: var(--surface, #fff);
+        border: 1px solid var(--border, #e5e7eb);
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 22px;
+    }
+
+    .answer-card h5 {
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .field-group {
+        margin-bottom: 19px;
+    }
+
+    .field-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid var(--border, #d1d5db);
+        border-radius: 9px;
+        background: var(--surface, #fff);
+        color: var(--text, inherit);
+    }
+
+    .field-group textarea {
+        min-height: 110px;
+    }
+
+    .field-help {
+        display: block;
+        margin-top: 6px;
+        color: var(--muted, #6b7280);
+        font-size: .85rem;
+    }
+
+    .field-error {
+        color: #dc2626;
+        font-size: .85rem;
+        margin-top: 5px;
+    }
+
+    .check-field {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .check-field input {
+        width: auto;
+    }
+
+    .form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .question-preview {
+        padding: 14px;
+        border-radius: 10px;
+        background: var(--background, #f8fafc);
+        border: 1px solid var(--border, #e5e7eb);
+        margin-top: 12px;
+    }
+</style>{% endblock %}
+
+{% block content %}
+
+<div class="answer-form"><div class="answer-card">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+            <h5 class="mb-1">Answer details</h5>
+            <div class="text-muted">
+                Game: <strong>{{ question.content.game.name }}</strong>
+            </div>
+
+            <div class="question-preview">
+                <strong>Activity prompt</strong>
+                <p class="mb-0 mt-2">{{ question.prompt }}</p>
+            </div>
+        </div>
+
+        <a href="{% url 'admin_dashboard:game_content_detail' question.content.pk %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Game Builder
+        </a>
+    </div>
+</div>
+
+{% if form.non_field_errors %}
+    <div class="alert alert-danger">
+        {{ form.non_field_errors }}
+    </div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="answer-card">
+        <h5>1. Answer content</h5>
+
+        {% for field in form %}
+            {% if field.name == "answer_text" or field.name == "image" or field.name == "audio" %}
+                <div class="field-group">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="field-help">{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <div class="answer-card">
+        <h5>2. Correctness and matching</h5>
+
+        {% for field in form %}
+            {% if field.name == "is_correct" or field.name == "match_key" or field.name == "order" %}
+                {% if field.name == "is_correct" %}
+                    <div class="check-field">
+                        {{ field }}
+                        <label for="{{ field.id_for_label }}" class="mb-0">
+                            {{ field.label }}
+                        </label>
+                    </div>
+                {% else %}
+                    <div class="field-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="field-help">{{ field.help_text }}</small>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <div class="answer-card">
+        <h5>3. Explanation and advanced data</h5>
+
+        <div class="field-group">
+            <label for="{{ form.explanation.id_for_label }}">Answer explanation</label>
+            {{ form.explanation }}
+
+            {% if form.explanation.help_text %}
+                <small class="field-help">{{ form.explanation.help_text }}</small>
+            {% endif %}
+
+            {% for error in form.explanation.errors %}
+                <div class="field-error">{{ error }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="field-group">
+            <label for="{{ form.data.id_for_label }}">Structured answer data (JSON)</label>
+            {{ form.data }}
+
+            <small class="field-help">
+                Use valid JSON for advanced answer formats such as matching pairs,
+                accepted alternatives, or structured interactive answers.
+                Enter {} when no structured data is required.
+            </small>
+
+            {% for error in form.data.errors %}
+                <div class="field-error">{{ error }}</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="answer-card">
+        <div class="form-actions">
+            <a href="{% url 'admin_dashboard:game_content_detail' question.content.pk %}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i>
+                {% if form.instance.pk %}Save Changes{% else %}Create Answer{% endif %}
+            </button>
+        </div>
+    </div>
+
+</form>
+
+</div>
+{% endblock %}
