@@ -2,6 +2,7 @@
 from django.urls import path
 
 from . import views
+from . import gameplay_views
 
 
 app_name = "play_learn"
@@ -14,6 +15,38 @@ urlpatterns = [
 
     path("", views.home, name="home"),
     path("games/", views.game_arcade, name="game_arcade"),
+
+    # =====================================================
+    # CUSTOM GAME BUILDER - STUDENT GAMEPLAY
+    # =====================================================
+
+    path(
+        "games/custom/<slug:slug>/play/",
+        gameplay_views.builder_game_play,
+        name="builder_game_play",
+    ),
+
+    path(
+        "games/custom/<slug:slug>/start/",
+        gameplay_views.builder_game_start,
+        name="builder_game_start",
+    ),
+
+    path(
+        "games/custom/attempt/<int:attempt_id>/answer/",
+        gameplay_views.builder_game_submit_answer,
+        name="builder_game_submit_answer",
+    ),
+
+    path(
+        "games/custom/attempt/<int:attempt_id>/finish/",
+        gameplay_views.builder_game_finish,
+        name="builder_game_finish",
+    ),
+
+    # =====================================================
+    # CUSTOM GAME DETAILS
+    # =====================================================
 
     path(
         "games/custom/<slug:slug>/",
@@ -202,7 +235,7 @@ urlpatterns = [
     ),
 
     # =====================================================
-    # GAME ATTEMPTS
+    # EXISTING GAME ATTEMPTS
     # =====================================================
 
     path(
