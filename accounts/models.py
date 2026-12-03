@@ -1,64 +1,54 @@
+
 from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 
 
-# ==============================================================
-# USER MANAGER
-# ==============================================================
-
 class UserManager(BaseUserManager):
 
-    def create_user(self, email, password=None, **extra_fields):
+    def _generate_username(self, email):
+        base = email.split("@")[0].lower()
+        base = "".join(
+            char for char in base
+            if char.isalnum() or char in "._-"
+        )[:140]
 
+        base = base or "student"
+        username = base
+        counter = 1
+
+        while self.model.objects.filter(
+            username__iexact=username
+        ).exists():
+            username = f"{base}{counter}"
+            counter += 1
+
+        return username
+
+    def create_user(self, email, password=None, **extra_fields):
         if not email:
-            raise ValueError(
-                "Users must have an email address"
-            )
+            raise ValueError("Users must have an email address")
 
         email = self.normalize_email(email)
 
-        user = self.model(
-            email=email,
-            **extra_fields
-        )
+        if not extra_fields.get("username"):
+            extra_fields["username"] = self._generate_username(email)
 
+        user = self.model(email=email, **extra_fields)
         user.set_password(password)
-
         user.save(using=self._db)
 
         return user
 
-    def create_superuser(
-        self,
-        email,
-        password=None,
-        **extra_fields
-    ):
-
-        extra_fields.setdefault(
-            "is_staff",
-            True
-        )
-
-        extra_fields.setdefault(
-            "is_superuser",
-            True
-        )
-
-        extra_fields.setdefault(
-            "is_active",
-            True
-        )
+    def create_superuser(self, email, password=None, **extra_fields):
+        extra_fields.setdefault("is_staff", True)
+        extra_fields.setdefault("is_superuser", True)
+        extra_fields.setdefault("is_active", True)
 
         if extra_fields.get("is_staff") is not True:
-            raise ValueError(
-                "Superuser must have is_staff=True."
-            )
+            raise ValueError("Superuser must have is_staff=True.")
 
         if extra_fields.get("is_superuser") is not True:
-            raise ValueError(
-                "Superuser must have is_superuser=True."
-            )
+            raise ValueError("Superuser must have is_superuser=True.")
 
         return self.create_user(
             email=email,
@@ -67,35 +57,26 @@ class UserManager(BaseUserManager):
         )
 
 
-# ==============================================================
-# USER
-# ==============================================================
-
 class User(AbstractUser):
 
-    username = None
+    username = models.CharField(
+        max_length=150,
+        unique=True,
+        null=True,
+        blank=True,
+    )
 
     USERNAME_FIELD = "email"
-
     REQUIRED_FIELDS = []
 
     objects = UserManager()
 
     class Role(models.TextChoices):
+        STUDENT = "student", "Student"
+        PARENT = "parent", "Parent / Guardian"
+        ADMIN = "admin", "Admin"
 
-        STUDENT = (
-            "student",
-            "Student"
-        )
-
-        ADMIN = (
-            "admin",
-            "Admin"
-        )
-
-    email = models.EmailField(
-        unique=True
-    )
+    email = models.EmailField(unique=True)
 
     role = models.CharField(
         max_length=20,
@@ -118,10 +99,6 @@ class User(AbstractUser):
         return self.email
 
 
-# ==============================================================
-# STUDENT PROFILE
-# ==============================================================
-
 class StudentProfile(models.Model):
 
     user = models.OneToOneField(
@@ -129,10 +106,6 @@ class StudentProfile(models.Model):
         on_delete=models.CASCADE,
         related_name="student_profile",
     )
-
-    # ----------------------------------------------------------
-    # EXISTING PROFILE FIELDS
-    # ----------------------------------------------------------
 
     education_level = models.CharField(
         max_length=100,
@@ -148,10 +121,6 @@ class StudentProfile(models.Model):
         max_length=100,
         blank=True,
     )
-
-    # ----------------------------------------------------------
-    # REAL CURRICULUM RELATIONSHIPS
-    # ----------------------------------------------------------
 
     curriculum_level = models.ForeignKey(
         "learning.EducationLevel",
@@ -170,15 +139,8 @@ class StudentProfile(models.Model):
     )
 
     def __str__(self):
-        return (
-            f"Student Profile - "
-            f"{self.user.email}"
-        )
+        return f"Student Profile - {self.user.email}"
 
-
-# ==============================================================
-# TEACHER PROFILE
-# ==============================================================
 
 class TeacherProfile(models.Model):
 
@@ -188,34 +150,12 @@ class TeacherProfile(models.Model):
         related_name="teacher_profile",
     )
 
-    display_name = models.CharField(
-        max_length=150,
-        blank=True,
-    )
-
-    bio = models.TextField(
-        blank=True,
-    )
-
-    qualifications = models.TextField(
-        blank=True,
-    )
-
-    specialization = models.CharField(
-        max_length=200,
-        blank=True,
-    )
-
-    subjects = models.TextField(
-        blank=True,
-    )
-
-    experience = models.PositiveIntegerField(
-        default=0,
-    )
+    display_name = models.CharField(max_length=150, blank=True)
+    bio = models.TextField(blank=True)
+    qualifications = models.TextField(blank=True)
+    specialization = models.CharField(max_length=200, blank=True)
+    subjects = models.TextField(blank=True)
+    experience = models.PositiveIntegerField(default=0)
 
     def __str__(self):
-        return (
-            self.display_name
-            or f"Teacher Profile - {self.user.email}"
-        )
+        return self.display_name or f"Teacher Profile - {self.user.email}"
