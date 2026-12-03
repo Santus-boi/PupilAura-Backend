@@ -1,0 +1,621 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Account | PupilAura{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --auth-navy: #101936;
+            --auth-blue: #4169f5;
+            --auth-violet: #7955f7;
+            --auth-text: #17213b;
+            --auth-muted: #78839b;
+            --auth-border: #e5eaf3;
+            --auth-bg: #f5f7fc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            background: var(--auth-bg);
+            color: var(--auth-text);
+        }
+
+        a {
+            color: var(--auth-blue);
+            text-decoration: none;
+            transition: color .25s ease;
+        }
+
+        a:hover {
+            color: var(--auth-violet);
+        }
+
+        .auth-layout {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(320px, 44%) 1fr;
+        }
+
+        /* LEFT BRAND PANEL */
+
+        .auth-brand-panel {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px clamp(28px, 5vw, 76px);
+            color: #fff;
+            background:
+                radial-gradient(circle at 15% 15%, #4169f566, transparent 34%),
+                radial-gradient(circle at 90% 85%, #9b5cff55, transparent 35%),
+                linear-gradient(145deg, #101936 0%, #172958 55%, #30236b 100%);
+        }
+
+        .auth-brand-panel::before,
+        .auth-brand-panel::after {
+            content: "";
+            position: absolute;
+            border: 1px solid #ffffff18;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .auth-brand-panel::before {
+            width: 440px;
+            height: 440px;
+            top: 12%;
+            right: -230px;
+            animation: slowFloat 12s ease-in-out infinite;
+        }
+
+        .auth-brand-panel::after {
+            width: 300px;
+            height: 300px;
+            bottom: -100px;
+            left: -130px;
+            animation: slowFloat 10s ease-in-out infinite reverse;
+        }
+
+        .brand-content,
+        .brand-top,
+        .brand-bottom {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: #fff;
+            font-size: 1.65rem;
+            font-weight: 850;
+            letter-spacing: -.8px;
+        }
+
+        .brand-mark {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #5d8bff, #a16bff);
+            box-shadow: 0 8px 25px #5277ff55;
+            font-size: 1.35rem;
+            font-weight: 900;
+        }
+
+        .brand-content {
+            max-width: 510px;
+            margin: auto 0;
+            padding: 65px 0;
+            animation: slideUp .8s ease both;
+        }
+
+        .brand-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 15px;
+            border: 1px solid #ffffff2b;
+            border-radius: 50px;
+            background: #ffffff12;
+            color: #dce6ff;
+            font-size: .82rem;
+            font-weight: 650;
+            letter-spacing: .3px;
+        }
+
+        .brand-pill span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #64e6b2;
+            box-shadow: 0 0 12px #64e6b2;
+        }
+
+        .brand-heading {
+            margin: 25px 0 18px;
+            font-size: clamp(2.5rem, 4.5vw, 4.2rem);
+            line-height: 1.08;
+            font-weight: 850;
+            letter-spacing: -2px;
+        }
+
+        .brand-heading span {
+            background: linear-gradient(90deg, #8db6ff, #c4a2ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .brand-description {
+            max-width: 430px;
+            color: #c2cce3;
+            font-size: 1.04rem;
+            line-height: 1.8;
+        }
+
+        .brand-features {
+            display: grid;
+            gap: 16px;
+            margin-top: 35px;
+        }
+
+        .brand-feature {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #e1e8fa;
+            font-size: .94rem;
+        }
+
+        .feature-icon {
+            width: 34px;
+            height: 34px;
+            flex: 0 0 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: #ffffff17;
+            color: #a9c5ff;
+            font-weight: 800;
+        }
+
+        .brand-bottom {
+            color: #aab7d2;
+            font-size: .82rem;
+        }
+
+        /* RIGHT AUTH PANEL */
+
+        .auth-main {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 55px clamp(22px, 6vw, 90px);
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 490px;
+            animation: slideUp .7s ease both;
+        }
+
+        .mobile-brand {
+            display: none;
+        }
+
+        .auth-heading {
+            margin-bottom: 30px;
+        }
+
+        .auth-eyebrow {
+            margin-bottom: 12px;
+            color: var(--auth-blue);
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: 1.6px;
+            text-transform: uppercase;
+        }
+
+        .auth-title {
+            margin: 0 0 10px;
+            color: var(--auth-navy);
+            font-size: clamp(1.9rem, 3vw, 2.5rem);
+            font-weight: 850;
+            letter-spacing: -1.2px;
+        }
+
+        .auth-subtitle {
+            margin: 0;
+            color: var(--auth-muted);
+            font-size: .98rem;
+            line-height: 1.7;
+        }
+
+        .auth-messages {
+            margin-bottom: 22px;
+        }
+
+        .auth-messages .alert {
+            border: 0;
+            border-radius: 12px;
+            font-size: .9rem;
+        }
+
+        .auth-content {
+            width: 100%;
+        }
+
+        .auth-footer {
+            margin-top: 28px;
+            color: var(--auth-muted);
+            font-size: .9rem;
+            text-align: center;
+        }
+
+        /* FORM CONTROLS */
+
+        .auth-container .form-label {
+            margin-bottom: 8px;
+            color: #28344e;
+            font-size: .88rem;
+            font-weight: 700;
+        }
+
+        .auth-container .form-control,
+        .auth-container .form-select {
+            min-height: 54px;
+            padding: 13px 15px;
+            border: 1px solid var(--auth-border);
+            border-radius: 13px;
+            background-color: #fff;
+            color: var(--auth-text);
+            font-size: .94rem;
+            box-shadow: none;
+            transition: border-color .25s ease,
+                        box-shadow .25s ease,
+                        transform .25s ease;
+        }
+
+        .auth-container .form-control:hover,
+        .auth-container .form-select:hover {
+            border-color: #a9baff;
+        }
+
+        .auth-container .form-control:focus,
+        .auth-container .form-select:focus {
+            border-color: var(--auth-blue);
+            box-shadow: 0 0 0 4px #4169f51c;
+            transform: translateY(-1px);
+        }
+
+        .auth-container .form-control::placeholder {
+            color: #a6afc0;
+        }
+
+        /* PASSWORD VISIBILITY */
+
+        .password-field {
+            position: relative;
+        }
+
+        .password-field .form-control {
+            padding-right: 82px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 13px;
+            z-index: 3;
+            transform: translateY(-50%);
+            padding: 7px 9px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--auth-blue);
+            font-size: .8rem;
+            font-weight: 750;
+            cursor: pointer;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .password-toggle:hover {
+            background: #4169f512;
+            color: var(--auth-violet);
+        }
+
+        /* BUTTONS AND HOVER EFFECTS */
+
+        .auth-container .btn-primary {
+            min-height: 53px;
+            border: 0;
+            border-radius: 13px;
+            background: linear-gradient(110deg, var(--auth-blue), var(--auth-violet));
+            box-shadow: 0 9px 22px #526cf533;
+            font-size: .96rem;
+            font-weight: 750;
+            transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+        }
+
+        .auth-container .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px #526cf54d;
+            filter: brightness(1.06);
+        }
+
+        .auth-container .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .auth-container .btn-outline-secondary,
+        .auth-container .btn-outline-primary {
+            min-height: 48px;
+            border-radius: 12px;
+            font-weight: 650;
+            transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+        }
+
+        .auth-container .btn-outline-secondary:hover,
+        .auth-container .btn-outline-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 17px #17213b12;
+        }
+
+        /* ANIMATIONS */
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(22px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slowFloat {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-22px) rotate(8deg);
+            }
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 900px) {
+            .auth-layout {
+                grid-template-columns: 38% 1fr;
+            }
+
+            .auth-brand-panel {
+                padding: 35px 28px;
+            }
+
+            .brand-heading {
+                font-size: 2.7rem;
+            }
+
+            .auth-main {
+                padding: 45px 28px;
+            }
+        }
+
+        @media (max-width: 680px) {
+            .auth-layout {
+                display: block;
+                min-height: 100vh;
+            }
+
+            .auth-brand-panel {
+                display: none;
+            }
+
+            .auth-main {
+                min-height: 100vh;
+                align-items: flex-start;
+                padding: 30px 21px 40px;
+            }
+
+            .auth-container {
+                max-width: 480px;
+                margin: 0 auto;
+            }
+
+            .mobile-brand {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 42px;
+                color: var(--auth-navy);
+                font-size: 1.35rem;
+                font-weight: 850;
+            }
+
+            .mobile-brand .brand-mark {
+                width: 38px;
+                height: 38px;
+                border-radius: 12px;
+                color: #fff;
+                font-size: 1.1rem;
+            }
+
+            .auth-title {
+                font-size: 2rem;
+            }
+
+            .auth-heading {
+                margin-bottom: 25px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+<div class="auth-layout">
+
+    <aside class="auth-brand-panel">
+
+        <div class="brand-top">
+            <div class="brand-logo">
+                <span class="brand-mark">P</span>
+                <span>PupilAura</span>
+            </div>
+        </div>
+
+        <div class="brand-content">
+
+            <div class="brand-pill">
+                <span></span>
+                Your learning journey starts here
+            </div>
+
+            <h1 class="brand-heading">
+                Learn more.<br>
+                Grow <span>further.</span>
+            </h1>
+
+            <p class="brand-description">
+                A smarter space for students to learn, discover opportunities,
+                develop skills and build a brighter future.
+            </p>
+
+            <div class="brand-features">
+
+                <div class="brand-feature">
+                    <span class="feature-icon">✓</span>
+                    Learn at your own pace
+                </div>
+
+                <div class="brand-feature">
+                    <span class="feature-icon">✦</span>
+                    Discover new opportunities
+                </div>
+
+                <div class="brand-feature">
+                    <span class="feature-icon">↗</span>
+                    Build skills for your future
+                </div>
+
+            </div>
+        </div>
+
+        <div class="brand-bottom">
+            © {% now "Y" %} PupilAura. All rights reserved.
+        </div>
+
+    </aside>
+
+
+    <main class="auth-main">
+
+        <div class="auth-container">
+
+            <div class="mobile-brand">
+                <span class="brand-mark">P</span>
+                <span>PupilAura</span>
+            </div>
+
+            <header class="auth-heading">
+
+                <div class="auth-eyebrow">
+                    {% block auth_eyebrow %}PUPILAURA ACCOUNT{% endblock %}
+                </div>
+
+                <h2 class="auth-title">
+                    {% block auth_heading %}Welcome{% endblock %}
+                </h2>
+
+                <p class="auth-subtitle">
+                    {% block auth_subheading %}{% endblock %}
+                </p>
+
+            </header>
+
+            {% if messages %}
+                <div class="auth-messages">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <section class="auth-content">
+                {% block auth_content %}{% endblock %}
+            </section>
+
+            {% block auth_footer %}
+            <div class="auth-footer">
+                © {% now "Y" %} PupilAura
+            </div>
+            {% endblock %}
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Reusable password visibility control.
+    document.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-password-toggle]");
+
+        if (!button) return;
+
+        const targetId = button.getAttribute("data-target");
+        const passwordInput = document.getElementById(targetId);
+
+        if (!passwordInput) return;
+
+        const showingPassword = passwordInput.type === "password";
+
+        passwordInput.type = showingPassword ? "text" : "password";
+        button.textContent = showingPassword ? "Hide" : "Show";
+        button.setAttribute("aria-label", showingPassword ? "Hide password" : "Show password");
+        button.setAttribute("aria-pressed", showingPassword ? "true" : "false");
+    });
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
