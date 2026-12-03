@@ -1,34 +1,34 @@
 
-from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.db import models
+from django.utils import timezone
 
 
 class UserManager(BaseUserManager):
+    use_in_migrations = True
 
     def _generate_username(self, email):
         base = email.split("@")[0].lower()
         base = "".join(
             char for char in base
             if char.isalnum() or char in "._-"
-        )[:140]
+        )[:140] or "student"
 
-        base = base or "student"
         username = base
         counter = 1
 
-        while self.model.objects.filter(
-            username__iexact=username
-        ).exists():
-            username = f"{base}{counter}"
+        while self.model.objects.filter(username__iexact=username).exists():
+            suffix = str(counter)
+            username = f"{base[:150 - len(suffix)]}{suffix}"
             counter += 1
 
         return username
 
     def create_user(self, email, password=None, **extra_fields):
         if not email:
-            raise ValueError("Users must have an email address")
+            raise ValueError("An email address is required.")
 
-        email = self.normalize_email(email)
+        email = self.normalize_email(email).strip().lower()
 
         if not extra_fields.get("username"):
             extra_fields["username"] = self._generate_username(email)
@@ -36,44 +36,37 @@ class UserManager(BaseUserManager):
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
-
         return user
 
     def create_superuser(self, email, password=None, **extra_fields):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         extra_fields.setdefault("is_active", True)
+        extra_fields.setdefault("role", User.Role.ADMIN)
+        extra_fields.setdefault("email_verified", True)
 
         if extra_fields.get("is_staff") is not True:
             raise ValueError("Superuser must have is_staff=True.")
-
         if extra_fields.get("is_superuser") is not True:
             raise ValueError("Superuser must have is_superuser=True.")
+        if extra_fields.get("role") != User.Role.ADMIN:
+            raise ValueError("Superuser must have the admin role.")
 
-        return self.create_user(
-            email=email,
-            password=password,
-            **extra_fields
-        )
+        return self.create_user(email=email, password=password, **extra_fields)
 
 
 class User(AbstractUser):
-
-    username = models.CharField(
-    max_length=150,
-    unique=True,
-)
-    USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = []
-
-    objects = UserManager()
-
     class Role(models.TextChoices):
         STUDENT = "student", "Student"
         PARENT = "parent", "Parent / Guardian"
         ADMIN = "admin", "Admin"
 
+    username = models.CharField(max_length=150, unique=True)
     email = models.EmailField(unique=True)
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = []
+
+    objects = UserManager()
 
     role = models.CharField(
         max_length=20,
@@ -81,10 +74,17 @@ class User(AbstractUser):
         default=Role.STUDENT,
     )
 
+    # NULL allows multiple accounts without a supplied phone number.
+    # Verified phone numbers are unique.
     phone_number = models.CharField(
         max_length=20,
+        unique=True,
+        null=True,
         blank=True,
     )
+
+    email_verified = models.BooleanField(default=False)
+    phone_verified = models.BooleanField(default=False)
 
     profile_picture = models.ImageField(
         upload_to="profile_pictures/",
@@ -96,28 +96,41 @@ class User(AbstractUser):
         return self.email
 
 
-class StudentProfile(models.Model):
+class PhoneVerificationChallenge(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="phone_verification_challenges",
+    )
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    consumed = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["user", "consumed", "expires_at"]),
+        ]
+
+    @property
+    def is_expired(self):
+        return timezone.now() >= self.expires_at
+
+    def __str__(self):
+        return f"Phone verification for {self.user_id}"
+
+
+class StudentProfile(models.Model):
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
         related_name="student_profile",
     )
-
-    education_level = models.CharField(
-        max_length=100,
-        blank=True,
-    )
-
-    school = models.CharField(
-        max_length=200,
-        blank=True,
-    )
-
-    class_name = models.CharField(
-        max_length=100,
-        blank=True,
-    )
+    education_level = models.CharField(max_length=100, blank=True)
+    school = models.CharField(max_length=200, blank=True)
+    class_name = models.CharField(max_length=100, blank=True)
 
     curriculum_level = models.ForeignKey(
         "learning.EducationLevel",
@@ -126,7 +139,6 @@ class StudentProfile(models.Model):
         blank=True,
         related_name="student_profiles",
     )
-
     school_class = models.ForeignKey(
         "learning.SchoolClass",
         on_delete=models.SET_NULL,
@@ -140,13 +152,11 @@ class StudentProfile(models.Model):
 
 
 class TeacherProfile(models.Model):
-
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
         related_name="teacher_profile",
     )
-
     display_name = models.CharField(max_length=150, blank=True)
     bio = models.TextField(blank=True)
     qualifications = models.TextField(blank=True)
