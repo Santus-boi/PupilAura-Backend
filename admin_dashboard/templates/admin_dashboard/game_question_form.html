@@ -1,0 +1,221 @@
+{% extends "admin_dashboard/base.html" %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}Edit Activity{% else %}Add Activity{% endif %} | PupilAura Admin{% endblock %}
+{% block page_title %}{% if form.instance.pk %}Edit Game Activity{% else %}Add Game Activity{% endif %}{% endblock %}
+{% block page_subtitle %}Create and configure an activity for {{ content.game.name }}.{% endblock %}
+
+{% block extra_css %}
+
+<style>
+    .builder-form {
+        max-width: 1050px;
+        margin: 0 auto;
+    }
+
+    .builder-card {
+        background: var(--surface, #fff);
+        border: 1px solid var(--border, #e5e7eb);
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 22px;
+    }
+
+    .builder-card h5 {
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .field-group {
+        margin-bottom: 19px;
+    }
+
+    .field-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid var(--border, #d1d5db);
+        border-radius: 9px;
+        background: var(--surface, #fff);
+        color: var(--text, inherit);
+    }
+
+    .field-group textarea {
+        min-height: 110px;
+    }
+
+    .field-help {
+        display: block;
+        margin-top: 6px;
+        color: var(--muted, #6b7280);
+        font-size: .85rem;
+    }
+
+    .field-error {
+        color: #dc2626;
+        font-size: .85rem;
+        margin-top: 5px;
+    }
+
+    .check-field {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .check-field input {
+        width: auto;
+    }
+
+    .form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .required-note {
+        color: var(--muted, #6b7280);
+        font-size: .88rem;
+    }
+</style>{% endblock %}
+
+{% block content %}
+
+<div class="builder-form"><div class="builder-card">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+            <h5 class="mb-1">Activity details</h5>
+            <div class="text-muted">
+                Game: <strong>{{ content.game.name }}</strong>
+            </div>
+            <div class="required-note mt-2">
+                Configure the activity before adding its answer options.
+            </div>
+        </div>
+
+        <a href="{% url 'admin_dashboard:game_content_detail' content.pk %}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Game Builder
+        </a>
+    </div>
+</div>
+
+{% if form.non_field_errors %}
+    <div class="alert alert-danger">
+        {{ form.non_field_errors }}
+    </div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="builder-card">
+        <h5>1. Activity content</h5>
+
+        {% for field in form %}
+            {% if field.name == "question_type" or field.name == "question_number" or field.name == "prompt" or field.name == "instruction" or field.name == "hint" or field.name == "explanation" %}
+                <div class="field-group">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="field-help">{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <div class="builder-card">
+        <h5>2. Media and scoring</h5>
+
+        {% for field in form %}
+            {% if field.name == "image" or field.name == "audio" or field.name == "points" or field.name == "time_limit_seconds" %}
+                <div class="field-group">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small class="field-help">{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <div class="builder-card">
+        <h5>3. Activity settings</h5>
+
+        {% for field in form %}
+            {% if field.name == "is_required" or field.name == "is_published" %}
+                <div class="check-field">
+                    {{ field }}
+                    <label for="{{ field.id_for_label }}" class="mb-0">
+                        {{ field.label }}
+                    </label>
+                </div>
+
+                {% for error in field.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endfor %}
+
+        <div class="field-group mt-3">
+            <label for="{{ form.data.id_for_label }}">Structured activity data (JSON)</label>
+            {{ form.data }}
+            <small class="field-help">
+                Use valid JSON for advanced activities such as matching, ordering,
+                drag-and-drop, puzzles, and interactive tasks. Enter an empty object
+                {} if no structured data is required.
+            </small>
+
+            {% for error in form.data.errors %}
+                <div class="field-error">{{ error }}</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="builder-card">
+        <div class="form-actions">
+            <a href="{% url 'admin_dashboard:game_content_detail' content.pk %}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i>
+                {% if form.instance.pk %}Save Changes{% else %}Create Activity{% endif %}
+            </button>
+        </div>
+    </div>
+
+</form>
+
+</div>
+{% endblock %}
