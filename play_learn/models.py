@@ -781,3 +781,20 @@ class CartoonStoryAnswer(models.Model):
                         "Only one answer can be marked correct."
                     )
                 })
+
+
+# ==========================================================
+# GAME BUILDER MODEL REGISTRATION
+# ==========================================================
+#
+# Importing these models here ensures Django discovers them
+# after PlayGame has been defined. The separate module imports
+# PlayGame from this file, so this import must remain at the
+# bottom of this file.
+#
+
+from .game_builder_models import (
+    GameContent,
+    GameQuestion,
+    GameAnswer,
+)
