@@ -53,6 +53,9 @@ urlpatterns = [
 
     # COMMUNITY
     path("community/", include("community.urls")),
+
+    # NURSERY WORLD
+    path("nursery/", include("nursery.urls")),
 ]
 
 
