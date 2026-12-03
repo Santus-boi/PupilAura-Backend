@@ -1,0 +1,305 @@
+
+{% extends "student/base.html" %}
+
+{% block title %}Student Portal | PupilAura{% endblock %}
+
+{% block body_class %}pa-no-sidebar{% endblock %}
+
+{% block sidebar %}{% endblock %}
+
+{% block breadcrumb %}
+    Workspace
+    <span class="pa-breadcrumb-sep">/</span>
+    <strong>Student Portal</strong>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .portal-welcome {
+        position: relative;
+        overflow: hidden;
+        padding: 36px;
+        margin-bottom: 30px;
+        border-radius: 22px;
+        color: white;
+        background: linear-gradient(115deg, #1d4ed8, #4338ca);
+    }
+
+    .portal-welcome::after {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        right: -65px;
+        top: -130px;
+        border: 1px solid #ffffff35;
+        border-radius: 50%;
+        box-shadow: 0 0 0 35px #ffffff10,
+                    0 0 0 70px #ffffff08;
+    }
+
+    .portal-welcome-content {
+        position: relative;
+        z-index: 1;
+        max-width: 650px;
+    }
+
+    .portal-welcome .eyebrow {
+        margin-bottom: 9px;
+        color: #dbeafe;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .portal-welcome h1 {
+        margin: 0;
+        font-size: clamp(25px, 4vw, 36px);
+        font-weight: 800;
+        letter-spacing: -1px;
+    }
+
+    .portal-welcome p {
+        margin: 12px 0 0;
+        color: #e0e7ff;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .portal-section-heading {
+        margin-bottom: 18px;
+    }
+
+    .portal-section-heading h2 {
+        margin: 0;
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: -.5px;
+    }
+
+    .portal-section-heading p {
+        margin: 6px 0 0;
+        color: #748096;
+        font-size: 13px;
+    }
+
+    .portal-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .portal-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-height: 230px;
+        padding: 25px;
+        overflow: hidden;
+        border: 1px solid #e8edf5;
+        border-radius: 18px;
+        background: white;
+        box-shadow: 0 5px 18px #17203308;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .portal-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 30px #17203312;
+    }
+
+    .portal-card-icon {
+        width: 52px;
+        height: 52px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 20px;
+        border-radius: 15px;
+        font-size: 24px;
+    }
+
+    .portal-card h3 {
+        margin: 0;
+        color: #172033;
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .portal-card p {
+        margin: 9px 0 20px;
+        color: #748096;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .portal-card-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: auto;
+        color: #2563eb;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .portal-card-link i {
+        transition: transform .2s ease;
+    }
+
+    .portal-card:hover .portal-card-link i {
+        transform: translateX(4px);
+    }
+
+    .portal-card.nursery .portal-card-icon {
+        color: #db2777;
+        background: #fce7f3;
+    }
+
+    .portal-card.school .portal-card-icon {
+        color: #2563eb;
+        background: #eff6ff;
+    }
+
+    .portal-card.technology .portal-card-icon {
+        color: #7c3aed;
+        background: #f3e8ff;
+    }
+
+    .portal-card.exams .portal-card-icon {
+        color: #ea580c;
+        background: #fff7ed;
+    }
+
+    .portal-card.community .portal-card-icon {
+        color: #059669;
+        background: #d1fae5;
+    }
+
+    .portal-help {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 20px;
+        margin-top: 28px;
+        border: 1px solid #e8edf5;
+        border-radius: 15px;
+        background: white;
+    }
+
+    .portal-help-icon {
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 12px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 20px;
+    }
+
+    .portal-help strong {
+        display: block;
+        font-size: 13px;
+    }
+
+    .portal-help p {
+        margin: 4px 0 0;
+        color: #748096;
+        font-size: 12px;
+    }
+
+    @media (max-width: 700px) {
+        .pa-content {
+            padding: 22px 16px 35px;
+        }
+
+        .portal-welcome {
+            padding: 27px 22px;
+        }
+
+        .portal-grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        .portal-card {
+            min-height: 205px;
+            padding: 22px;
+        }
+
+        .portal-section-heading h2 {
+            font-size: 19px;
+        }
+
+        .portal-help {
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="portal-welcome">
+    <div class="portal-welcome-content">
+        <div class="eyebrow">Your learning workspace</div>
+
+        <h1>
+            Welcome,
+            {{ request.user.first_name|default:"Student" }}!
+        </h1>
+
+        <p>
+            Choose a learning workspace and continue developing
+            your knowledge, skills and confidence.
+        </p>
+    </div>
+</section>
+
+<section>
+    <div class="portal-section-heading">
+        <h2>Your learning spaces</h2>
+        <p>Select a workspace to get started.</p>
+    </div>
+
+    <div class="portal-grid">
+
+        {% for workspace in workspaces %}
+            <article class="portal-card {{ workspace.theme }}">
+
+                <div class="portal-card-icon">
+                    <i class="bi {{ workspace.icon }}"></i>
+                </div>
+
+                <h3>{{ workspace.name }}</h3>
+
+                <p>{{ workspace.description }}</p>
+
+                <a class="portal-card-link"
+                   href="{% url workspace.url %}">
+                    Open workspace
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+
+            </article>
+        {% empty %}
+            <p>No learning workspace is currently available.</p>
+        {% endfor %}
+
+    </div>
+</section>
+
+<div class="portal-help">
+    <div class="portal-help-icon">
+        <i class="bi bi-lightbulb"></i>
+    </div>
+
+    <div>
+        <strong>Keep learning, one step at a time.</strong>
+        <p>Your learning spaces bring your educational activities together.</p>
+    </div>
+</div>
+
+{% endblock %}
