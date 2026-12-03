@@ -261,17 +261,89 @@ urlpatterns = [
     # PLAY & LEARN — GAMES
     # =========================================================
 
-    path("play-learn/games/", game_views.play_games, name="play_games"),
-    path("play-learn/games/create/", game_views.play_game_create, name="play_game_create"),
-    path("play-learn/games/<int:game_id>/", game_views.play_game_detail, name="play_game_detail"),
-    path("play-learn/games/<int:game_id>/edit/", game_views.play_game_edit, name="play_game_edit"),
-    path("play-learn/games/<int:game_id>/delete/", game_views.play_game_delete, name="play_game_delete"),
+    # GAME MANAGEMENT
+    path(
+        "play-learn/games/",
+        game_views.play_games,
+        name="play_games",
+    ),
+    path(
+        "play-learn/games/create/",
+        game_views.play_game_create,
+        name="play_game_create",
+    ),
+    path(
+        "play-learn/games/sync-built-in/",
+        game_views.sync_builtin_play_games,
+        name="sync_builtin_play_games",
+    ),
+    path(
+        "play-learn/games/<int:game_id>/",
+        game_views.play_game_detail,
+        name="play_game_detail",
+    ),
+    path(
+        "play-learn/games/<int:game_id>/edit/",
+        game_views.play_game_edit,
+        name="play_game_edit",
+    ),
+    path(
+        "play-learn/games/<int:game_id>/delete/",
+        game_views.play_game_delete,
+        name="play_game_delete",
+    ),
 
-path(
-    "play-learn/games/sync-built-in/",
-    game_views.sync_builtin_play_games,
-    name="sync_builtin_play_games",
-),
+    # GAME BUILDER — CONFIGURATION
+    path(
+        "play-learn/games/<int:game_id>/builder/create/",
+        game_views.game_content_create,
+        name="game_content_create",
+    ),
+    path(
+        "play-learn/game-content/<int:content_id>/",
+        game_views.game_content_detail,
+        name="game_content_detail",
+    ),
+    path(
+        "play-learn/game-content/<int:content_id>/edit/",
+        game_views.game_content_edit,
+        name="game_content_edit",
+    ),
+
+    # GAME BUILDER — QUESTIONS / ACTIVITIES
+    path(
+        "play-learn/game-content/<int:content_id>/questions/create/",
+        game_views.game_question_create,
+        name="game_question_create",
+    ),
+    path(
+        "play-learn/game-questions/<int:question_id>/edit/",
+        game_views.game_question_edit,
+        name="game_question_edit",
+    ),
+    path(
+        "play-learn/game-questions/<int:question_id>/delete/",
+        game_views.game_question_delete,
+        name="game_question_delete",
+    ),
+
+    # GAME BUILDER — ANSWERS
+    path(
+        "play-learn/game-questions/<int:question_id>/answers/create/",
+        game_views.game_answer_create,
+        name="game_answer_create",
+    ),
+    path(
+        "play-learn/game-answers/<int:answer_id>/edit/",
+        game_views.game_answer_edit,
+        name="game_answer_edit",
+    ),
+    path(
+        "play-learn/game-answers/<int:answer_id>/delete/",
+        game_views.game_answer_delete,
+        name="game_answer_delete",
+    ),
+
 
     # =========================================================
     # PLAY & LEARN — STORY LIBRARY
