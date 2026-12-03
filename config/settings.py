@@ -79,6 +79,7 @@ INSTALLED_APPS = [
     "ai_services",
     "play_learn",
     "community",
+    "nursery.apps.NurseryConfig",
 
     "allauth",
     "allauth.account",
