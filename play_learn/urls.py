@@ -15,6 +15,12 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("games/", views.game_arcade, name="game_arcade"),
 
+    path(
+        "games/custom/<slug:slug>/",
+        views.custom_game_detail,
+        name="custom_game_detail",
+    ),
+
     # =====================================================
     # LEARNING GAMES
     # =====================================================
