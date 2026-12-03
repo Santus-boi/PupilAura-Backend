@@ -239,13 +239,32 @@ STORAGES = {
 # EMAIL CONFIGURATION
 # ============================================================
 
-MAILERS = {
-    "default": {
-        "BACKEND": (
-            "django.core.mail.backends.console.EmailBackend"
-        ),
-    },
-}
+
+# EMAIL — Brevo SMTP
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp-relay.brevo.com")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+DEFAULT_FROM_EMAIL = os.getenv(
+    "DEFAULT_FROM_EMAIL",
+    "PupilAura <no-reply@pupilaura.com>",
+)
+
+# TERMII SMS
+TERMII_API_KEY = os.getenv("TERMII_API_KEY", "")
+TERMII_SENDER_ID = os.getenv("TERMII_SENDER_ID", "")
+TERMII_BASE_URL = os.getenv(
+    "TERMII_BASE_URL",
+    "https://api.ng.termii.com",
+)
+
+# Authentication
+AUTHENTICATION_BACKENDS = [
+    "accounts.backends.EmailUsernamePhoneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
 
 
 # ============================================================
