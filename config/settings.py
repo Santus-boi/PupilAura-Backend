@@ -35,6 +35,7 @@ SECURE_PROXY_SSL_HEADER = (
     "https",
 )
 
+
 # ============================================================
 # CLOUDINARY CONFIGURATION
 # ============================================================
@@ -61,6 +62,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sites",
 
     "cloudinary_storage",
     "cloudinary",
@@ -78,14 +80,13 @@ INSTALLED_APPS = [
     "play_learn",
     "community",
 
-      
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
+
     "allauth.socialaccount.providers.google",
     "allauth.socialaccount.providers.facebook",
     "allauth.socialaccount.providers.apple",
-
 ]
 
 
@@ -102,6 +103,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
 
     "allauth.account.middleware.AccountMiddleware",
+
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -247,31 +249,50 @@ STORAGES = {
 
 
 # ============================================================
-# EMAIL CONFIGURATION
+# EMAIL CONFIGURATION — BREVO SMTP
 # ============================================================
 
-
-# EMAIL — Brevo SMTP
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp-relay.brevo.com")
+
+EMAIL_HOST = os.getenv(
+    "EMAIL_HOST",
+    "smtp-relay.brevo.com",
+)
+
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
-EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
+
+EMAIL_USE_TLS = (
+    os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
+)
+
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+
 DEFAULT_FROM_EMAIL = os.getenv(
     "DEFAULT_FROM_EMAIL",
     "PupilAura <no-reply@pupilaura.com>",
 )
 
-# TERMII SMS
+
+# ============================================================
+# TERMII SMS CONFIGURATION
+# ============================================================
+
 TERMII_API_KEY = os.getenv("TERMII_API_KEY", "")
+
 TERMII_SENDER_ID = os.getenv("TERMII_SENDER_ID", "")
+
 TERMII_BASE_URL = os.getenv(
     "TERMII_BASE_URL",
     "https://api.ng.termii.com",
 )
 
-# Authentication
+
+# ============================================================
+# AUTHENTICATION BACKENDS
+# ============================================================
+
 AUTHENTICATION_BACKENDS = [
     "accounts.backends.EmailUsernamePhoneBackend",
     "django.contrib.auth.backends.ModelBackend",
@@ -383,19 +404,44 @@ SITE_URL = os.getenv(
     "http://localhost:8000",
 )
 
-
-# SOCIAL AUTHENTICATION
 SITE_ID = 1
 
-ACCOUNT_ADAPTER = "allauth.account.adapter.DefaultAccountAdapter"
-SOCIALACCOUNT_ADAPTER = "accounts.adapters.PupilAuraSocialAccountAdapter"
 
+# ============================================================
+# DJANGO ALLAUTH CONFIGURATION
+# ============================================================
+
+ACCOUNT_ADAPTER = "allauth.account.adapter.DefaultAccountAdapter"
+
+SOCIALACCOUNT_ADAPTER = (
+    "accounts.adapters.PupilAuraSocialAccountAdapter"
+)
+
+# Email is the login method for Allauth.
 ACCOUNT_LOGIN_METHODS = {"email"}
-ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+
+# Username is required by the custom User model.
+ACCOUNT_SIGNUP_FIELDS = [
+    "username*",
+    "email*",
+    "password1*",
+    "password2*",
+]
+
+ACCOUNT_UNIQUE_EMAIL = True
+
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 
 SOCIALACCOUNT_AUTO_SIGNUP = True
+
 SOCIALACCOUNT_EMAIL_VERIFICATION = "mandatory"
+
 SOCIALACCOUNT_LOGIN_ON_GET = False
+
+
+# ============================================================
+# GOOGLE, FACEBOOK AND APPLE CONFIGURATION
+# ============================================================
 
 SOCIALACCOUNT_PROVIDERS = {
     "google": {
@@ -404,9 +450,15 @@ SOCIALACCOUNT_PROVIDERS = {
             "secret": os.getenv("GOOGLE_CLIENT_SECRET", ""),
             "key": "",
         },
-        "SCOPE": ["profile", "email"],
-        "AUTH_PARAMS": {"prompt": "select_account"},
+        "SCOPE": [
+            "profile",
+            "email",
+        ],
+        "AUTH_PARAMS": {
+            "prompt": "select_account",
+        },
     },
+
     "facebook": {
         "APP": {
             "client_id": os.getenv("FACEBOOK_CLIENT_ID", ""),
@@ -414,9 +466,17 @@ SOCIALACCOUNT_PROVIDERS = {
             "key": "",
         },
         "METHOD": "oauth2",
-        "SCOPE": ["email", "public_profile"],
-        "FIELDS": ["id", "email", "name"],
+        "SCOPE": [
+            "email",
+            "public_profile",
+        ],
+        "FIELDS": [
+            "id",
+            "email",
+            "name",
+        ],
     },
+
     "apple": {
         "APP": {
             "client_id": os.getenv("APPLE_CLIENT_ID", ""),
