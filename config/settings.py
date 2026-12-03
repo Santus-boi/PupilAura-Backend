@@ -104,6 +104,7 @@ MIDDLEWARE = [
 
     "allauth.account.middleware.AccountMiddleware",
 
+"accounts.middleware.RequireEmailVerificationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
