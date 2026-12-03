@@ -1,4 +1,3 @@
-
 import django.db.models.deletion
 from django.db import migrations, models
 
@@ -6,11 +5,11 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-    (
-        "play_learn",
-        "0005_cartoonstory_cartoonstory_min_age_lte_max_age_and_more",
-    ),
-]
+        (
+            "play_learn",
+            "0005_cartoonstory_cartoonstory_min_age_lte_max_age_and_more",
+        ),
+    ]
 
     operations = [
         migrations.CreateModel(
@@ -55,44 +54,65 @@ class Migration(migrations.Migration):
                         max_length=40,
                     ),
                 ),
-                ("instructions", models.TextField(
-                    blank=True,
-                    help_text="Instructions displayed to students before gameplay.",
-                )),
-                ("introduction", models.TextField(
-                    blank=True,
-                    help_text="Optional introduction displayed before the game begins.",
-                )),
-                ("completion_message", models.TextField(
-                    blank=True,
-                    help_text="Message displayed when the student completes the game.",
-                )),
-                ("time_limit_seconds", models.PositiveIntegerField(
-                    default=0,
-                    help_text="Set to 0 for no overall time limit.",
-                )),
-                ("max_attempts", models.PositiveIntegerField(
-                    default=0,
-                    help_text="Set to 0 to allow unlimited attempts.",
-                )),
-                ("pass_percentage", models.PositiveSmallIntegerField(
-                    default=50,
-                    help_text="Minimum percentage required to pass.",
-                )),
+                (
+                    "instructions",
+                    models.TextField(
+                        blank=True,
+                        help_text="Instructions displayed to students before gameplay.",
+                    ),
+                ),
+                (
+                    "introduction",
+                    models.TextField(
+                        blank=True,
+                        help_text="Optional introduction displayed before the game begins.",
+                    ),
+                ),
+                (
+                    "completion_message",
+                    models.TextField(
+                        blank=True,
+                        help_text="Message displayed when the student completes the game.",
+                    ),
+                ),
+                (
+                    "time_limit_seconds",
+                    models.PositiveIntegerField(
+                        default=0,
+                        help_text="Set to 0 for no overall time limit.",
+                    ),
+                ),
+                (
+                    "max_attempts",
+                    models.PositiveIntegerField(
+                        default=0,
+                        help_text="Set to 0 to allow unlimited attempts.",
+                    ),
+                ),
+                (
+                    "pass_percentage",
+                    models.PositiveSmallIntegerField(
+                        default=50,
+                        help_text="Minimum percentage required to pass.",
+                    ),
+                ),
                 ("shuffle_questions", models.BooleanField(default=False)),
                 ("shuffle_answers", models.BooleanField(default=False)),
                 ("show_feedback", models.BooleanField(default=True)),
                 ("show_explanations", models.BooleanField(default=True)),
                 ("allow_retry", models.BooleanField(default=True)),
                 ("show_correct_answers", models.BooleanField(default=True)),
-                ("settings", models.JSONField(
-                    blank=True,
-                    default=dict,
-                    help_text=(
-                        "Additional game-format configuration. "
-                        "This must contain a JSON object."
+                (
+                    "settings",
+                    models.JSONField(
+                        blank=True,
+                        default=dict,
+                        help_text=(
+                            "Additional game-format configuration. "
+                            "This must contain a JSON object."
+                        ),
                     ),
-                )),
+                ),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 ("updated_at", models.DateTimeField(auto_now=True)),
                 (
@@ -148,49 +168,76 @@ class Migration(migrations.Migration):
                         max_length=30,
                     ),
                 ),
-                ("prompt", models.TextField(
-                    help_text="The question, instruction or activity prompt.",
-                )),
-                ("instruction", models.TextField(
-                    blank=True,
-                    help_text="Optional additional instruction for this activity.",
-                )),
-                ("hint", models.TextField(
-                    blank=True,
-                    help_text="Optional hint displayed to students.",
-                )),
-                ("explanation", models.TextField(
-                    blank=True,
-                    help_text="Explanation displayed after the student answers.",
-                )),
-                ("image", models.ImageField(
-                    blank=True,
-                    null=True,
-                    upload_to="play_learn/game_builder/questions/images/",
-                )),
-                ("audio", models.FileField(
-                    blank=True,
-                    null=True,
-                    upload_to="play_learn/game_builder/questions/audio/",
-                )),
-                ("points", models.PositiveIntegerField(
-                    default=1,
-                    help_text="Points awarded for answering this activity correctly.",
-                )),
-                ("time_limit_seconds", models.PositiveIntegerField(
-                    default=0,
-                    help_text="Set to 0 to use the overall game timer or no timer.",
-                )),
+                (
+                    "prompt",
+                    models.TextField(
+                        help_text="The question, instruction or activity prompt.",
+                    ),
+                ),
+                (
+                    "instruction",
+                    models.TextField(
+                        blank=True,
+                        help_text="Optional additional instruction for this activity.",
+                    ),
+                ),
+                (
+                    "hint",
+                    models.TextField(
+                        blank=True,
+                        help_text="Optional hint displayed to students.",
+                    ),
+                ),
+                (
+                    "explanation",
+                    models.TextField(
+                        blank=True,
+                        help_text="Explanation displayed after the student answers.",
+                    ),
+                ),
+                (
+                    "image",
+                    models.ImageField(
+                        blank=True,
+                        null=True,
+                        upload_to="play_learn/game_builder/questions/images/",
+                    ),
+                ),
+                (
+                    "audio",
+                    models.FileField(
+                        blank=True,
+                        null=True,
+                        upload_to="play_learn/game_builder/questions/audio/",
+                    ),
+                ),
+                (
+                    "points",
+                    models.PositiveIntegerField(
+                        default=1,
+                        help_text="Points awarded for answering this activity correctly.",
+                    ),
+                ),
+                (
+                    "time_limit_seconds",
+                    models.PositiveIntegerField(
+                        default=0,
+                        help_text="Set to 0 to use the overall game timer or no timer.",
+                    ),
+                ),
                 ("is_required", models.BooleanField(default=True)),
                 ("is_published", models.BooleanField(default=True)),
-                ("data", models.JSONField(
-                    blank=True,
-                    default=dict,
-                    help_text=(
-                        "Additional activity-specific data. "
-                        "This must contain a JSON object."
+                (
+                    "data",
+                    models.JSONField(
+                        blank=True,
+                        default=dict,
+                        help_text=(
+                            "Additional activity-specific data. "
+                            "This must contain a JSON object."
+                        ),
                     ),
-                )),
+                ),
                 ("order", models.PositiveIntegerField(default=0)),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 ("updated_at", models.DateTimeField(auto_now=True)),
@@ -210,6 +257,7 @@ class Migration(migrations.Migration):
                 "indexes": [
                     models.Index(
                         fields=["content", "is_published", "order"],
+                        name="pl_gq_pub_ord_idx",
                     ),
                 ],
                 "constraints": [
@@ -233,45 +281,63 @@ class Migration(migrations.Migration):
                         verbose_name="ID",
                     ),
                 ),
-                ("answer_text", models.TextField(
-                    blank=True,
-                    help_text=(
-                        "Text displayed for this answer. "
-                        "Can be empty when using an image or structured data."
+                (
+                    "answer_text",
+                    models.TextField(
+                        blank=True,
+                        help_text=(
+                            "Text displayed for this answer. "
+                            "Can be empty when using an image or structured data."
+                        ),
                     ),
-                )),
-                ("image", models.ImageField(
-                    blank=True,
-                    null=True,
-                    upload_to="play_learn/game_builder/answers/images/",
-                )),
-                ("audio", models.FileField(
-                    blank=True,
-                    null=True,
-                    upload_to="play_learn/game_builder/answers/audio/",
-                )),
+                ),
+                (
+                    "image",
+                    models.ImageField(
+                        blank=True,
+                        null=True,
+                        upload_to="play_learn/game_builder/answers/images/",
+                    ),
+                ),
+                (
+                    "audio",
+                    models.FileField(
+                        blank=True,
+                        null=True,
+                        upload_to="play_learn/game_builder/answers/audio/",
+                    ),
+                ),
                 ("is_correct", models.BooleanField(default=False)),
-                ("match_key", models.CharField(
-                    blank=True,
-                    db_index=True,
-                    help_text=(
-                        "Use the same matching key for items that belong together."
+                (
+                    "match_key",
+                    models.CharField(
+                        blank=True,
+                        db_index=True,
+                        help_text=(
+                            "Use the same matching key for items that belong together."
+                        ),
+                        max_length=100,
                     ),
-                    max_length=100,
-                )),
-                ("explanation", models.TextField(
-                    blank=True,
-                    help_text="Optional explanation for this answer.",
-                )),
-                ("data", models.JSONField(
-                    blank=True,
-                    default=dict,
-                    help_text=(
-                        "Additional answer information such as coordinates, "
-                        "position, labels or activity-specific configuration. "
-                        "This must contain a JSON object."
+                ),
+                (
+                    "explanation",
+                    models.TextField(
+                        blank=True,
+                        help_text="Optional explanation for this answer.",
                     ),
-                )),
+                ),
+                (
+                    "data",
+                    models.JSONField(
+                        blank=True,
+                        default=dict,
+                        help_text=(
+                            "Additional answer information such as coordinates, "
+                            "position, labels or activity-specific configuration. "
+                            "This must contain a JSON object."
+                        ),
+                    ),
+                ),
                 ("order", models.PositiveIntegerField(default=0)),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 ("updated_at", models.DateTimeField(auto_now=True)),
@@ -291,9 +357,11 @@ class Migration(migrations.Migration):
                 "indexes": [
                     models.Index(
                         fields=["question", "is_correct"],
+                        name="pl_ga_q_correct_idx",
                     ),
                     models.Index(
                         fields=["question", "match_key"],
+                        name="pl_ga_q_match_idx",
                     ),
                 ],
             },
