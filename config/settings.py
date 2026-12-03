@@ -384,6 +384,49 @@ SITE_URL = os.getenv(
 )
 
 
+# SOCIAL AUTHENTICATION
+SITE_ID = 1
+
+ACCOUNT_ADAPTER = "allauth.account.adapter.DefaultAccountAdapter"
+SOCIALACCOUNT_ADAPTER = "accounts.adapters.PupilAuraSocialAccountAdapter"
+
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+
+SOCIALACCOUNT_AUTO_SIGNUP = True
+SOCIALACCOUNT_EMAIL_VERIFICATION = "mandatory"
+SOCIALACCOUNT_LOGIN_ON_GET = False
+
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "APP": {
+            "client_id": os.getenv("GOOGLE_CLIENT_ID", ""),
+            "secret": os.getenv("GOOGLE_CLIENT_SECRET", ""),
+            "key": "",
+        },
+        "SCOPE": ["profile", "email"],
+        "AUTH_PARAMS": {"prompt": "select_account"},
+    },
+    "facebook": {
+        "APP": {
+            "client_id": os.getenv("FACEBOOK_CLIENT_ID", ""),
+            "secret": os.getenv("FACEBOOK_CLIENT_SECRET", ""),
+            "key": "",
+        },
+        "METHOD": "oauth2",
+        "SCOPE": ["email", "public_profile"],
+        "FIELDS": ["id", "email", "name"],
+    },
+    "apple": {
+        "APP": {
+            "client_id": os.getenv("APPLE_CLIENT_ID", ""),
+            "secret": os.getenv("APPLE_CLIENT_SECRET", ""),
+            "key": "",
+        },
+    },
+}
+
+
 # ============================================================
 # DEFAULT MODEL PRIMARY KEY
 # ============================================================
