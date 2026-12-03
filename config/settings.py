@@ -253,7 +253,7 @@ STORAGES = {
 # EMAIL CONFIGURATION — BREVO SMTP
 # ============================================================
 
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_BACKEND = "accounts.email_backend.BrevoEmailBackend"
 
 EMAIL_HOST = os.getenv(
     "EMAIL_HOST",
