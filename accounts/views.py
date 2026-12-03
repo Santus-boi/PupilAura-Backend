@@ -28,10 +28,8 @@ OTP_PATTERN = re.compile(r"^\d{6}$")
 def _dashboard_redirect(user):
     """
     Send each account type to its permitted destination.
-
-    Parent portal is not released yet, so parent accounts must
-    not be sent to the student dashboard.
     """
+
     if user.role == User.Role.ADMIN:
         return redirect("/admin-dashboard/")
 
@@ -54,7 +52,11 @@ def register(request):
     Public registration is student-only.
     Role values submitted by clients are never trusted.
     """
+
     if request.user.is_authenticated:
+        if not request.user.email_verified:
+            return redirect("accounts:verification_pending")
+
         if request.user.role == User.Role.PARENT:
             logout(request)
             messages.info(
@@ -153,15 +155,14 @@ def register(request):
         messages.warning(
             request,
             "Your account was created, but the verification email "
-            "could not be sent. Use Resend verification after "
-            "email delivery is available.",
+            "could not be sent. Sign in to request another email.",
         )
 
     else:
         messages.success(
             request,
-            "Account created successfully. Check your email and "
-            "verify your address before logging in.",
+            "Account created successfully. Sign in to complete "
+            "your email verification.",
         )
 
     return redirect("accounts:user_login")
@@ -169,6 +170,10 @@ def register(request):
 
 def user_login(request):
     if request.user.is_authenticated:
+
+        if not request.user.email_verified:
+            return redirect("accounts:verification_pending")
+
         if request.user.role == User.Role.PARENT:
             logout(request)
             messages.info(
@@ -204,23 +209,11 @@ def user_login(request):
     )
 
     if user is None:
-        possible_user = User.objects.filter(
-            email__iexact=identifier,
-        ).first()
-
-        if possible_user and not possible_user.email_verified:
-            messages.error(
-                request,
-                "Verify your email address before logging in. "
-                "You can request another verification email.",
-            )
-        else:
-            messages.error(
-                request,
-                "Invalid login details, or your account is not "
-                "verified or active.",
-            )
-
+        messages.error(
+            request,
+            "Invalid login details, or your account is not active. "
+            "Check your credentials and try again.",
+        )
         return _render_login(request)
 
     if user.role == User.Role.PARENT:
@@ -232,6 +225,9 @@ def user_login(request):
         return _render_login(request)
 
     login(request, user)
+
+    if not user.email_verified:
+        return redirect("accounts:verification_pending")
 
     return _dashboard_redirect(user)
 
@@ -256,50 +252,6 @@ def verify_email(request, token):
             request,
             "Your email address has been verified. You can now log in.",
         )
-
-    return redirect("accounts:user_login")
-
-
-@require_POST
-def resend_verification(request):
-    email = request.POST.get("email", "").strip().lower()
-
-    if not email:
-        messages.error(
-            request,
-            "Enter your account email address.",
-        )
-        return redirect("accounts:user_login")
-
-    throttle_key = f"resend-verification:{email}"
-
-    if cache.get(throttle_key):
-        messages.success(
-            request,
-            "If an unverified account exists for that email, "
-            "a verification message will be sent.",
-        )
-        return redirect("accounts:user_login")
-
-    cache.set(throttle_key, True, timeout=60)
-
-    user = User.objects.filter(
-        email__iexact=email,
-        email_verified=False,
-        is_active=True,
-    ).first()
-
-    if user:
-        try:
-            send_verification_email(user, request)
-        except Exception:
-            pass
-
-    messages.success(
-        request,
-        "If an unverified account exists for that email, "
-        "a verification message will be sent.",
-    )
 
     return redirect("accounts:user_login")
 
