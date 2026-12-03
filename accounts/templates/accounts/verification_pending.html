@@ -1,0 +1,80 @@
+
+{% extends "accounts/auth_base.html" %}
+
+{% block title %}Verify Your Email | PupilAura{% endblock %}
+
+{% block auth_eyebrow %}ACCOUNT SECURITY{% endblock %}
+
+{% block auth_heading %}Verify your email{% endblock %}
+
+{% block auth_subheading %}
+One final step before accessing your PupilAura dashboard.
+{% endblock %}
+
+{% block auth_content %}
+
+<div class="text-center mb-4">
+    <div class="mx-auto d-flex align-items-center justify-content-center rounded-circle"
+         style="width:76px;height:76px;background:#4169f518;color:#4169f5;font-size:2rem;">
+        ✉
+    </div>
+</div>
+
+<div class="p-3 mb-4 rounded-3"
+     style="background:#f0f4ff;border:1px solid #dce5ff;">
+
+    <div class="small fw-bold text-secondary mb-2">
+        VERIFICATION EMAIL SENT TO
+    </div>
+
+    <div class="fw-bold text-break" style="color:#17213b;">
+        {{ request.user.email }}
+    </div>
+
+</div>
+
+<p class="text-secondary mb-4" style="line-height:1.8;">
+    Open your email inbox and click the verification link we sent.
+    If you cannot find it, check your spam or junk folder.
+</p>
+
+<form method="POST" action="{% url 'accounts:resend_verification' %}">
+    {% csrf_token %}
+
+    <button type="submit" class="btn btn-primary w-100 mb-3">
+        Resend verification email
+    </button>
+</form>
+
+<div class="text-center small text-secondary mb-4">
+    You can request another email once every 60 seconds.
+</div>
+
+<div class="p-3 rounded-3 mb-4"
+     style="background:#f8f9fc;border:1px solid #e5eaf3;">
+
+    <div class="fw-bold mb-2" style="color:#17213b;">
+        What about phone verification?
+    </div>
+
+    <p class="small text-secondary mb-0" style="line-height:1.7;">
+        Phone verification is optional. You can complete it later from
+        your account settings if you have added a phone number.
+    </p>
+
+</div>
+
+<div class="text-center">
+    <a href="{% url 'accounts:user_logout' %}"
+       class="small fw-semibold">
+        Sign out of this account
+    </a>
+</div>
+
+{% endblock %}
+
+{% block auth_footer %}
+<div class="auth-footer">
+    Need help? Contact PupilAura support.
+</div>
+{% endblock %}
