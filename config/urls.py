@@ -49,6 +49,11 @@ urlpatterns = [
 
     # COMMUNITY
     path("community/", include("community.urls")),
+
+
+    path("accounts/", include("accounts.urls")),
+    path("accounts/", include("allauth.urls")),
+
 ]
 
 
