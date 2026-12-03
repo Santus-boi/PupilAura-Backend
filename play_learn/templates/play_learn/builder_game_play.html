@@ -5,583 +5,168 @@
 {% block title %}{{ game.name }} | Play & Learn{% endblock %}
 
 {% block content %}
-
 <style>
 .builder-game {
-    --bg: #f4f7fb;
-    --surface: #ffffff;
-    --text: #172033;
-    --muted: #64748b;
-    --primary: #5b5ce2;
-    --primary-dark: #4546c7;
-    --border: #e2e8f0;
-    --success: #15803d;
-    --danger: #dc2626;
-
-    min-height: 80vh;
-    padding: 30px 14px 60px;
-    background: var(--bg);
-    color: var(--text);
+    --bg:#f4f7fb;--surface:#fff;--text:#172033;--muted:#64748b;
+    --primary:#5b5ce2;--primary-dark:#4546c7;--border:#e2e8f0;
+    --success:#15803d;--danger:#dc2626;
+    min-height:80vh;padding:30px 14px 60px;background:var(--bg);color:var(--text);
 }
-
-.builder-game * {
-    box-sizing: border-box;
-}
-
-.game-container {
-    max-width: 850px;
-    margin: auto;
-}
-
-.game-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    margin-bottom: 22px;
-}
-
-.game-back {
-    color: var(--muted);
-    text-decoration: none;
-    font-weight: 600;
-}
-
-.game-back:hover {
-    color: var(--primary);
-}
-
-.game-title {
-    font-size: clamp(23px, 5vw, 32px);
-    font-weight: 800;
-    margin: 0;
-}
-
-.game-subtitle {
-    color: var(--muted);
-    margin-top: 6px;
-}
-
-.game-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: clamp(20px, 5vw, 34px);
-    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
-}
-
-.game-cover {
-    width: 100%;
-    max-height: 260px;
-    object-fit: cover;
-    border-radius: 15px;
-    margin-bottom: 20px;
-}
-
-.game-description {
-    color: var(--muted);
-    line-height: 1.8;
-}
-
-.game-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin: 20px 0;
-}
-
-.game-meta span {
-    background: #eef2ff;
-    color: #4338ca;
-    padding: 8px 12px;
-    border-radius: 30px;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.game-instructions {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    padding: 16px;
-    border-radius: 12px;
-    margin: 18px 0;
-    line-height: 1.8;
-}
-
-.game-button {
-    border: 0;
-    border-radius: 12px;
-    padding: 13px 22px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.game-button:disabled {
-    opacity: .55;
-    cursor: not-allowed;
-}
-
-.game-button-primary {
-    background: var(--primary);
-    color: white;
-}
-
-.game-button-primary:hover:not(:disabled) {
-    background: var(--primary-dark);
-}
-
-.game-button-secondary {
-    background: #eef2ff;
-    color: #4338ca;
-}
-
-.game-button-danger {
-    background: #fee2e2;
-    color: #991b1b;
-}
-
-.game-button-full {
-    width: 100%;
-}
-
-.game-status {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-.status-box {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    padding: 13px;
-    text-align: center;
-}
-
-.status-label {
-    display: block;
-    color: var(--muted);
-    font-size: 12px;
-    margin-bottom: 5px;
-}
-
-.status-value {
-    font-size: 19px;
-    font-weight: 800;
-}
-
-.progress-track {
-    width: 100%;
-    height: 9px;
-    background: #e2e8f0;
-    border-radius: 20px;
-    overflow: hidden;
-    margin-bottom: 24px;
-}
-
-.progress-fill {
-    height: 100%;
-    width: 0;
-    background: var(--primary);
-    border-radius: 20px;
-    transition: width .3s;
-}
-
-.question-number {
-    color: var(--primary);
-    font-size: 13px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .7px;
-    margin-bottom: 12px;
-}
-
-.question-prompt {
-    font-size: clamp(20px, 4vw, 26px);
-    font-weight: 800;
-    line-height: 1.45;
-    margin-bottom: 15px;
-}
-
-.question-instruction {
-    color: var(--muted);
-    margin-bottom: 20px;
-}
-
-.question-media {
-    max-width: 100%;
-    max-height: 280px;
-    display: block;
-    margin: 18px auto;
-    border-radius: 12px;
-}
-
-.answer-options {
-    display: grid;
-    gap: 12px;
-    margin-top: 22px;
-}
-
-.answer-option {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    padding: 15px;
-    border: 2px solid var(--border);
-    background: var(--surface);
-    border-radius: 13px;
-    text-align: left;
-    cursor: pointer;
-    font-size: 15px;
-    color: var(--text);
-    transition: .2s;
-}
-
-.answer-option:hover {
-    border-color: var(--primary);
-    background: #f5f5ff;
-}
-
-.answer-option.selected {
-    border-color: var(--primary);
-    background: #eef2ff;
-}
-
-.answer-option img {
-    width: 55px;
-    height: 55px;
-    object-fit: cover;
-    border-radius: 8px;
-}
-
-.answer-option:disabled {
-    cursor: not-allowed;
-    opacity: .8;
-}
-
-.answer-input {
-    width: 100%;
-    padding: 15px;
-    border: 2px solid var(--border);
-    border-radius: 12px;
-    font-size: 16px;
-    outline: none;
-    margin-top: 15px;
-    background: var(--surface);
-    color: var(--text);
-}
-
-.answer-input:focus {
-    border-color: var(--primary);
-}
-
-.matching-area {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    margin-top: 20px;
-}
-
-.matching-column {
-    display: grid;
-    gap: 10px;
-}
-
-.matching-item {
-    border: 2px solid var(--border);
-    padding: 12px;
-    border-radius: 10px;
-    background: white;
-    cursor: pointer;
-    text-align: center;
-    min-height: 55px;
-    color: var(--text);
-}
-
-.matching-item.selected {
-    border-color: var(--primary);
-    background: #eef2ff;
-}
-
-.matching-item.paired {
-    border-color: var(--success);
-    background: #dcfce7;
-}
-
-.ordering-list {
-    display: grid;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-.ordering-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 13px;
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-}
-
-.ordering-controls {
-    display: flex;
-    gap: 6px;
-}
-
-.ordering-controls button {
-    border: 0;
-    background: #eef2ff;
-    color: #4338ca;
-    border-radius: 7px;
-    padding: 7px 10px;
-    cursor: pointer;
-}
-
-.feedback-box {
-    padding: 15px;
-    border-radius: 12px;
-    margin-top: 20px;
-    line-height: 1.7;
-}
-
-.feedback-correct {
-    background: #dcfce7;
-    color: #166534;
-}
-
-.feedback-wrong {
-    background: #fee2e2;
-    color: #991b1b;
-}
-
-.feedback-neutral {
-    background: #eff6ff;
-    color: #1e40af;
-}
-
-.game-actions {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 25px;
-}
-
-.game-actions button {
-    flex: 1;
-}
-
-.game-result {
-    text-align: center;
-}
-
-.result-score {
-    font-size: clamp(40px, 9vw, 65px);
-    font-weight: 900;
-    color: var(--primary);
-    margin: 15px 0;
-}
-
-.result-message {
-    color: var(--muted);
-    line-height: 1.7;
-}
-
-.game-alert {
-    padding: 14px;
-    border-radius: 10px;
-    margin: 15px 0;
-    background: #fee2e2;
-    color: #991b1b;
-}
-
-.hidden {
-    display: none !important;
-}
-
-@media (max-width: 550px) {
-    .game-status {
-        gap: 7px;
-    }
-
-    .status-box {
-        padding: 10px 5px;
-    }
-
-    .status-value {
-        font-size: 16px;
-    }
-
-    .matching-area {
-        gap: 8px;
-    }
-
-    .matching-item {
-        font-size: 12px;
-        padding: 9px 5px;
-    }
-
-    .game-actions {
-        flex-direction: column;
-    }
+.builder-game *{box-sizing:border-box}
+.game-container{max-width:850px;margin:auto}
+.game-header{display:flex;justify-content:space-between;margin-bottom:22px}
+.game-back{color:var(--muted);text-decoration:none;font-weight:600}
+.game-card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:clamp(20px,5vw,34px);box-shadow:0 8px 30px #0f172a0d}
+.game-title{font-size:clamp(23px,5vw,32px);font-weight:800;margin:0}
+.game-subtitle,.game-description{color:var(--muted);line-height:1.8}
+.game-meta{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.game-meta span{background:#eef2ff;color:#4338ca;padding:8px 12px;border-radius:30px;font-size:13px;font-weight:700}
+.game-instructions{background:#f8fafc;border:1px solid var(--border);padding:16px;border-radius:12px;margin:18px 0;line-height:1.8}
+.game-button{border:0;border-radius:12px;padding:13px 22px;font-weight:700;cursor:pointer;transition:.2s}
+.game-button:disabled{opacity:.55;cursor:not-allowed}
+.game-button-primary{background:var(--primary);color:#fff}
+.game-button-primary:hover:not(:disabled){background:var(--primary-dark)}
+.game-button-secondary{background:#eef2ff;color:#4338ca}
+.game-button-danger{background:#fee2e2;color:#991b1b}
+.game-button-full{width:100%}
+.game-status{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.status-box{background:#fff;border:1px solid var(--border);border-radius:13px;padding:13px;text-align:center}
+.status-label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.status-value{font-size:19px;font-weight:800}
+.progress-track{height:9px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-bottom:24px}
+.progress-fill{height:100%;width:0;background:var(--primary);transition:width .3s}
+.question-number{color:var(--primary);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px}
+.question-prompt{font-size:clamp(20px,4vw,26px);font-weight:800;line-height:1.45;margin-bottom:15px}
+.question-instruction{color:var(--muted);margin-bottom:20px}
+.question-media{max-width:100%;max-height:280px;display:block;margin:18px auto;border-radius:12px}
+.answer-options{display:grid;gap:12px;margin-top:22px}
+.answer-option{display:flex;align-items:center;gap:12px;width:100%;padding:15px;border:2px solid var(--border);background:#fff;border-radius:13px;text-align:left;cursor:pointer;font-size:15px;color:var(--text)}
+.answer-option:hover,.answer-option.selected{border-color:var(--primary);background:#f5f5ff}
+.answer-option img{width:55px;height:55px;object-fit:cover;border-radius:8px}
+.answer-input{width:100%;padding:15px;border:2px solid var(--border);border-radius:12px;font-size:16px;margin-top:15px;background:#fff;color:var(--text)}
+.answer-input:focus{outline:none;border-color:var(--primary)}
+.matching-area{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.matching-item{border:2px solid var(--border);padding:12px;border-radius:10px;background:#fff;cursor:pointer;text-align:center;min-height:60px;color:var(--text);overflow-wrap:anywhere}
+.matching-item.selected{border-color:var(--primary);background:#eef2ff}
+.matching-item.paired{border-color:var(--success);background:#dcfce7}
+.matching-help{font-size:13px;color:var(--muted);margin-top:10px}
+.ordering-list{display:grid;gap:10px;margin-top:20px}
+.ordering-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px;background:#fff;border:1px solid var(--border);border-radius:11px}
+.ordering-controls{display:flex;gap:6px}
+.ordering-controls button{border:0;background:#eef2ff;color:#4338ca;border-radius:7px;padding:7px 10px;cursor:pointer}
+.feedback-box{padding:15px;border-radius:12px;margin-top:20px;line-height:1.7}
+.feedback-correct{background:#dcfce7;color:#166534}
+.feedback-wrong{background:#fee2e2;color:#991b1b}
+.feedback-neutral{background:#eff6ff;color:#1e40af}
+.game-actions{display:flex;gap:12px;margin-top:25px}
+.game-actions button{flex:1}
+.game-result{text-align:center}
+.result-score{font-size:clamp(40px,9vw,65px);font-weight:900;color:var(--primary);margin:15px 0}
+.result-message{color:var(--muted);line-height:1.7}
+.game-alert{padding:14px;border-radius:10px;margin:15px 0;background:#fee2e2;color:#991b1b}
+.hidden{display:none!important}
+@media(max-width:550px){
+ .game-status{gap:7px}.status-box{padding:10px 5px}
+ .status-value{font-size:16px}.matching-area{gap:8px}
+ .matching-item{font-size:12px;padding:9px 5px}
+ .game-actions{flex-direction:column}
 }
 </style>
 
-
 <div class="builder-game">
-    <div class="game-container">
+<div class="game-container">
 
-        <div class="game-header">
-            <a href="{% url 'play_learn:game_arcade' %}"
-               class="game-back">
-                ← Back to Games
-            </a>
+    <div class="game-header">
+        <a href="{% url 'play_learn:game_arcade' %}" class="game-back">← Back to Games</a>
+    </div>
+
+    <section id="startScreen" class="game-card">
+        {% if game.thumbnail %}
+            <img src="{{ game.thumbnail.url }}" class="question-media"
+                 alt="{{ game.name }}">
+        {% endif %}
+
+        <h1 class="game-title">{{ game.name }}</h1>
+        <p class="game-subtitle">{{ game.description }}</p>
+
+        <div class="game-meta">
+            <span>{{ game.get_difficulty_display }}</span>
+            <span>{{ game.min_age }}–{{ game.max_age }} years</span>
+            <span>{{ total_questions }} Questions</span>
+            <span>{{ maximum_score }} Points</span>
         </div>
 
+        {% if content.introduction %}
+        <div class="game-instructions">
+            <h3>Introduction</h3>
+            {{ content.introduction|linebreaks }}
+        </div>
+        {% endif %}
 
-        <!-- START SCREEN -->
+        {% if content.instructions %}
+        <div class="game-instructions">
+            <h3>How to Play</h3>
+            {{ content.instructions|linebreaks }}
+        </div>
+        {% endif %}
 
-        <section id="startScreen" class="game-card">
+        <div id="startError" class="game-alert hidden"></div>
 
-            {% if game.thumbnail %}
-                <img src="{{ game.thumbnail.url }}"
-                     class="game-cover"
-                     alt="{{ game.name }}">
-            {% endif %}
+        <button id="startButton" class="game-button game-button-primary game-button-full">
+            Start Game
+        </button>
+    </section>
 
-            <h1 class="game-title">{{ game.name }}</h1>
-
-            <p class="game-subtitle">
-                {{ game.description }}
-            </p>
-
-            <div class="game-meta">
-                <span>{{ game.get_difficulty_display }}</span>
-                <span>{{ game.min_age }}–{{ game.max_age }} years</span>
-                <span>{{ total_questions }} Questions</span>
-                <span>{{ maximum_score }} Points</span>
+    <section id="gameScreen" class="hidden">
+        <div class="game-status">
+            <div class="status-box">
+                <span class="status-label">Progress</span>
+                <span id="progressText" class="status-value">0/0</span>
             </div>
-
-            {% if content.introduction %}
-                <div class="game-instructions">
-                    <h3>Introduction</h3>
-                    {{ content.introduction|linebreaks }}
-                </div>
-            {% endif %}
-
-            {% if content.instructions %}
-                <div class="game-instructions">
-                    <h3>How to Play</h3>
-                    {{ content.instructions|linebreaks }}
-                </div>
-            {% endif %}
-
-            <div id="startError" class="game-alert hidden"></div>
-
-            <button id="startButton"
-                    class="game-button game-button-primary game-button-full">
-                Start Game
-            </button>
-
-        </section>
-
-
-        <!-- GAME SCREEN -->
-
-        <section id="gameScreen" class="hidden">
-
-            <div class="game-status">
-
-                <div class="status-box">
-                    <span class="status-label">Progress</span>
-                    <span id="progressText" class="status-value">0/0</span>
-                </div>
-
-                <div class="status-box">
-                    <span class="status-label">Score</span>
-                    <span id="scoreText" class="status-value">0</span>
-                </div>
-
-                <div class="status-box">
-                    <span class="status-label">Time</span>
-                    <span id="timerText" class="status-value">--:--</span>
-                </div>
-
+            <div class="status-box">
+                <span class="status-label">Score</span>
+                <span id="scoreText" class="status-value">0</span>
             </div>
-
-            <div class="progress-track">
-                <div id="progressBar" class="progress-fill"></div>
+            <div class="status-box">
+                <span class="status-label">Time</span>
+                <span id="timerText" class="status-value">--:--</span>
             </div>
+        </div>
 
-            <div class="game-card">
+        <div class="progress-track">
+            <div id="progressBar" class="progress-fill"></div>
+        </div>
 
-                <div id="questionNumber" class="question-number"></div>
+        <div class="game-card">
+            <div id="questionNumber" class="question-number"></div>
+            <h2 id="questionPrompt" class="question-prompt"></h2>
+            <p id="questionInstruction" class="question-instruction"></p>
+            <div id="questionMedia"></div>
+            <div id="questionContent"></div>
+            <div id="feedbackBox" class="feedback-box hidden"></div>
 
-                <h2 id="questionPrompt" class="question-prompt"></h2>
-
-                <p id="questionInstruction"
-                   class="question-instruction"></p>
-
-                <div id="questionMedia"></div>
-
-                <div id="questionContent"></div>
-
-                <div id="feedbackBox"
-                     class="feedback-box hidden"></div>
-
-                <div class="game-actions">
-
-                    <button id="submitButton"
-                            class="game-button game-button-primary">
-                        Submit Answer
-                    </button>
-
-                    <button id="nextButton"
-                            class="game-button game-button-secondary hidden">
-                        Next
-                    </button>
-
-                    <button id="finishButton"
-                            class="game-button game-button-danger hidden">
-                        Finish Game
-                    </button>
-
-                </div>
-
+            <div class="game-actions">
+                <button id="submitButton" class="game-button game-button-primary">Submit Answer</button>
+                <button id="nextButton" class="game-button game-button-secondary hidden">Next</button>
+                <button id="finishButton" class="game-button game-button-danger hidden">Finish Game</button>
             </div>
+        </div>
+    </section>
 
-        </section>
+    <section id="resultScreen" class="game-card game-result hidden">
+        <h2 id="resultTitle">Game Completed!</h2>
+        <div id="resultScore" class="result-score">0%</div>
+        <p id="resultDetails" class="result-message"></p>
+        <p id="resultCompletionMessage" class="result-message"></p>
+        <a href="{% url 'play_learn:game_arcade' %}"
+           class="game-button game-button-primary"
+           style="display:inline-block;text-decoration:none;margin-top:20px">
+            Return to Games
+        </a>
+    </section>
 
-
-        <!-- RESULT SCREEN -->
-
-        <section id="resultScreen"
-                 class="game-card game-result hidden">
-
-            <h2 id="resultTitle">Game Completed!</h2>
-
-            <div id="resultScore" class="result-score">0%</div>
-
-            <p id="resultDetails" class="result-message"></p>
-
-            <p id="resultCompletionMessage"
-               class="result-message"></p>
-
-            <a href="{% url 'play_learn:game_arcade' %}"
-               class="game-button game-button-primary"
-               style="display:inline-block;text-decoration:none;margin-top:20px;">
-                Return to Games
-            </a>
-
-        </section>
-
-    </div>
 </div>
-
+</div>
 
 <script>
 (function () {
@@ -590,37 +175,29 @@
     const START_URL = "{% url 'play_learn:builder_game_start' game.slug %}";
     const SUBMIT_URL = "{% url 'play_learn:builder_game_submit_answer' 0 %}";
     const FINISH_URL = "{% url 'play_learn:builder_game_finish' 0 %}";
-
     const SHOW_FEEDBACK = {{ content.show_feedback|yesno:"true,false" }};
     const SHOW_EXPLANATIONS = {{ content.show_explanations|yesno:"true,false" }};
-
     const csrfToken = "{{ csrf_token }}";
 
-    const elements = {
+    const el = {
         startScreen: document.getElementById("startScreen"),
         gameScreen: document.getElementById("gameScreen"),
         resultScreen: document.getElementById("resultScreen"),
-
         startButton: document.getElementById("startButton"),
         startError: document.getElementById("startError"),
-
         questionNumber: document.getElementById("questionNumber"),
         questionPrompt: document.getElementById("questionPrompt"),
         questionInstruction: document.getElementById("questionInstruction"),
         questionMedia: document.getElementById("questionMedia"),
         questionContent: document.getElementById("questionContent"),
-
         feedbackBox: document.getElementById("feedbackBox"),
-
         submitButton: document.getElementById("submitButton"),
         nextButton: document.getElementById("nextButton"),
         finishButton: document.getElementById("finishButton"),
-
         progressText: document.getElementById("progressText"),
         progressBar: document.getElementById("progressBar"),
         scoreText: document.getElementById("scoreText"),
         timerText: document.getElementById("timerText"),
-
         resultTitle: document.getElementById("resultTitle"),
         resultScore: document.getElementById("resultScore"),
         resultDetails: document.getElementById("resultDetails"),
@@ -631,52 +208,31 @@
     let questions = [];
     let questionIndex = 0;
     let score = 0;
-    let maxScore = 0;
     let answered = false;
     let remainingSeconds = 0;
     let timerInterval = null;
+    let questionTimerInterval = null;
     let selectedAnswer = null;
     let selectedMatching = [];
     let matchedPairs = [];
     let orderingItems = [];
     let currentQuestion = null;
     let gameEnded = false;
-
-
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, function (char) {
-            return {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            }[char];
-        });
-    }
-
+    let requestInProgress = false;
 
     function getCookie(name) {
-        const cookies = document.cookie.split(";");
-
-        for (let cookie of cookies) {
+        for (let cookie of document.cookie.split(";")) {
             cookie = cookie.trim();
-
             if (cookie.startsWith(name + "=")) {
-                return decodeURIComponent(
-                    cookie.substring(name.length + 1)
-                );
+                return decodeURIComponent(cookie.substring(name.length + 1));
             }
         }
-
         return null;
     }
-
 
     function getCsrfToken() {
         return getCookie("csrftoken") || csrfToken;
     }
-
 
     async function postJSON(url, data) {
         const response = await fetch(url, {
@@ -690,7 +246,6 @@
         });
 
         let result;
-
         try {
             result = await response.json();
         } catch (error) {
@@ -698,72 +253,55 @@
         }
 
         if (!response.ok || !result.success) {
-            throw new Error(
-                result.error || "Something went wrong."
-            );
+            throw new Error(result.error || "Something went wrong.");
         }
-
         return result;
     }
 
-
     function showError(message) {
-        elements.startError.textContent = message;
-        elements.startError.classList.remove("hidden");
+        el.startError.textContent = message;
+        el.startError.classList.remove("hidden");
     }
-
 
     function formatTime(seconds) {
-        const minutes = Math.floor(seconds / 60);
-        const remaining = seconds % 60;
-
-        return (
-            String(minutes).padStart(2, "0") +
-            ":" +
-            String(remaining).padStart(2, "0")
-        );
+        const safe = Math.max(0, Number(seconds) || 0);
+        return String(Math.floor(safe / 60)).padStart(2, "0") +
+            ":" + String(safe % 60).padStart(2, "0");
     }
 
+    function clearQuestionTimer() {
+        if (questionTimerInterval) {
+            clearInterval(questionTimerInterval);
+            questionTimerInterval = null;
+        }
+    }
 
     function updateProgress() {
-        const playable = questions.filter(
-            question => question.type !== "content"
-        );
+        const playable = questions.filter(q => q.type !== "content");
+        const completed = questions.slice(0, questionIndex)
+            .filter(q => q.type !== "content").length;
 
-        const completed = Math.min(
-            questionIndex,
-            playable.length
-        );
-
-        elements.progressText.textContent =
-            completed + "/" + playable.length;
-
-        elements.progressBar.style.width =
-            playable.length
-                ? (completed / playable.length * 100) + "%"
-                : "0%";
-
-        elements.scoreText.textContent = score;
+        el.progressText.textContent = completed + "/" + playable.length;
+        el.progressBar.style.width = playable.length
+            ? (completed / playable.length * 100) + "%"
+            : "0%";
+        el.scoreText.textContent = score;
     }
-
 
     function startTimer(seconds) {
         clearInterval(timerInterval);
 
         if (!seconds || seconds <= 0) {
-            elements.timerText.textContent = "No limit";
+            el.timerText.textContent = "No limit";
             return;
         }
 
         remainingSeconds = seconds;
-        elements.timerText.textContent = formatTime(remainingSeconds);
+        el.timerText.textContent = formatTime(remainingSeconds);
 
         timerInterval = setInterval(function () {
             remainingSeconds--;
-
-            elements.timerText.textContent = formatTime(
-                Math.max(0, remainingSeconds)
-            );
+            el.timerText.textContent = formatTime(remainingSeconds);
 
             if (remainingSeconds <= 0) {
                 clearInterval(timerInterval);
@@ -772,41 +310,36 @@
         }, 1000);
     }
 
-
     function startQuestionTimer(seconds) {
-        if (!seconds || seconds <= 0) {
-            return;
-        }
+        clearQuestionTimer();
+        if (!seconds || seconds <= 0) return;
 
         let remaining = seconds;
 
-        const timer = setInterval(function () {
+        questionTimerInterval = setInterval(function () {
             if (answered || gameEnded) {
-                clearInterval(timer);
+                clearQuestionTimer();
                 return;
             }
 
             remaining--;
 
             if (remaining <= 0) {
-                clearInterval(timer);
-
+                clearQuestionTimer();
                 submitAnswer(null, true);
             }
         }, 1000);
     }
 
-
     function showMedia(question) {
-        elements.questionMedia.innerHTML = "";
+        el.questionMedia.replaceChildren();
 
         if (question.image_url) {
             const image = document.createElement("img");
             image.src = question.image_url;
             image.alt = "Question illustration";
             image.className = "question-media";
-
-            elements.questionMedia.appendChild(image);
+            el.questionMedia.appendChild(image);
         }
 
         if (question.audio_url) {
@@ -814,37 +347,35 @@
             audio.controls = true;
             audio.src = question.audio_url;
             audio.style.width = "100%";
-
-            elements.questionMedia.appendChild(audio);
+            el.questionMedia.appendChild(audio);
         }
     }
-
 
     function renderOptions(question) {
         const container = document.createElement("div");
         container.className = "answer-options";
 
-        question.answers.forEach(function (answer) {
+        question.answers.forEach(answer => {
             const button = document.createElement("button");
-
             button.type = "button";
             button.className = "answer-option";
 
-            const imageHTML = answer.image_url
-                ? '<img src="' + escapeHTML(answer.image_url) + '" alt="">'
-                : "";
+            if (answer.image_url) {
+                const image = document.createElement("img");
+                image.src = answer.image_url;
+                image.alt = "";
+                button.appendChild(image);
+            }
 
-            button.innerHTML =
-                imageHTML +
-                '<span>' + escapeHTML(answer.text || "Choose") + '</span>';
+            const label = document.createElement("span");
+            label.textContent = answer.text || "Choose";
+            button.appendChild(label);
 
             button.addEventListener("click", function () {
                 if (answered) return;
-
-                container.querySelectorAll(".answer-option").forEach(
-                    option => option.classList.remove("selected")
+                container.querySelectorAll(".answer-option").forEach(option =>
+                    option.classList.remove("selected")
                 );
-
                 button.classList.add("selected");
                 selectedAnswer = answer.id;
             });
@@ -852,132 +383,107 @@
             container.appendChild(button);
         });
 
-        elements.questionContent.appendChild(container);
+        el.questionContent.appendChild(container);
     }
-
 
     function renderTextInput() {
         const input = document.createElement("input");
-
         input.type = "text";
         input.className = "answer-input";
         input.id = "studentAnswer";
         input.placeholder = "Type your answer here...";
         input.autocomplete = "off";
-
-        elements.questionContent.appendChild(input);
+        el.questionContent.appendChild(input);
     }
 
-
+    /*
+     * Matching uses one shared pool, not randomly divided columns.
+     * Learners select any two items to form a pair.
+     * They can tap a completed pair to undo it.
+     */
     function renderMatching(question) {
-        const answers = question.answers;
+        const answers = question.answers || [];
 
-        if (!answers.length || answers.length % 2 !== 0) {
-            elements.questionContent.textContent =
-                "This matching activity needs an even number of answer items.";
-            elements.submitButton.disabled = true;
+        if (answers.length < 2 || answers.length % 2 !== 0) {
+            el.questionContent.textContent =
+                "This matching activity needs an even number of at least two answer items.";
+            el.submitButton.disabled = true;
             return;
         }
-
-        const shuffled = [...answers];
-
-        for (let i = shuffled.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-        }
-
-        const left = shuffled.slice(0, shuffled.length / 2);
-        const right = shuffled.slice(shuffled.length / 2);
 
         const area = document.createElement("div");
         area.className = "matching-area";
 
-        const leftColumn = document.createElement("div");
-        const rightColumn = document.createElement("div");
-
-        leftColumn.className = "matching-column";
-        rightColumn.className = "matching-column";
+        const help = document.createElement("p");
+        help.className = "matching-help";
+        help.textContent = "Select two items to make a pair. Tap a completed pair to undo it.";
 
         let firstSelection = null;
-        let secondSelection = null;
 
-        function createItem(answer, column) {
-            const button = document.createElement("button");
+        function refresh() {
+            area.replaceChildren();
 
-            button.type = "button";
-            button.className = "matching-item";
-            button.textContent = answer.text || "Match item";
+            answers.forEach(answer => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "matching-item";
+                button.textContent = answer.text || "Match item";
 
-            button.addEventListener("click", function () {
-                if (answered || matchedPairs.includes(answer.id)) {
-                    return;
-                }
-
-                if (column === "left") {
-                    firstSelection = answer.id;
-                } else {
-                    secondSelection = answer.id;
-                }
-
-                area.querySelectorAll(".matching-item").forEach(
-                    item => item.classList.remove("selected")
+                const pairIndex = selectedMatching.findIndex(pair =>
+                    pair.includes(answer.id)
                 );
 
-                button.classList.add("selected");
-
-                if (firstSelection && secondSelection) {
-                    selectedMatching.push([
-                        firstSelection,
-                        secondSelection
-                    ]);
-
-                    matchedPairs.push(
-                        firstSelection,
-                        secondSelection
-                    );
-
-                    area.querySelectorAll(".matching-item").forEach(
-                        item => {
-                            const id = Number(item.dataset.id);
-
-                            if (matchedPairs.includes(id)) {
-                                item.classList.add("paired");
-                                item.disabled = true;
-                            }
-                        }
-                    );
-
-                    firstSelection = null;
-                    secondSelection = null;
+                if (pairIndex !== -1) {
+                    button.classList.add("paired");
+                    button.textContent += " ✓";
                 }
+
+                if (firstSelection === answer.id) {
+                    button.classList.add("selected");
+                }
+
+                button.addEventListener("click", function () {
+                    if (answered) return;
+
+                    const existingPair = selectedMatching.findIndex(pair =>
+                        pair.includes(answer.id)
+                    );
+
+                    if (existingPair !== -1) {
+                        selectedMatching.splice(existingPair, 1);
+                        if (firstSelection === answer.id) firstSelection = null;
+                        refresh();
+                        return;
+                    }
+
+                    if (firstSelection === null) {
+                        firstSelection = answer.id;
+                        refresh();
+                        return;
+                    }
+
+                    if (firstSelection === answer.id) {
+                        firstSelection = null;
+                        refresh();
+                        return;
+                    }
+
+                    selectedMatching.push([firstSelection, answer.id]);
+                    firstSelection = null;
+                    refresh();
+                });
+
+                area.appendChild(button);
             });
-
-            button.dataset.id = answer.id;
-
-            return button;
         }
 
-        left.forEach(answer => {
-            leftColumn.appendChild(
-                createItem(answer, "left")
-            );
-        });
-
-        right.forEach(answer => {
-            rightColumn.appendChild(
-                createItem(answer, "right")
-            );
-        });
-
-        area.appendChild(leftColumn);
-        area.appendChild(rightColumn);
-
-        elements.questionContent.appendChild(area);
+        refresh();
+        el.questionContent.appendChild(help);
+        el.questionContent.appendChild(area);
     }
 
-
     function renderOrdering(question) {
-        orderingItems = [...question.answers];
+        orderingItems = [...(question.answers || [])];
 
         for (let i = orderingItems.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -987,17 +493,17 @@
 
         const container = document.createElement("div");
         container.className = "ordering-list";
-        container.id = "orderingList";
 
         function refresh() {
-            container.innerHTML = "";
+            container.replaceChildren();
 
-            orderingItems.forEach(function (answer, index) {
+            orderingItems.forEach((answer, index) => {
                 const item = document.createElement("div");
                 item.className = "ordering-item";
 
                 const label = document.createElement("span");
-                label.textContent = answer.text || "Arrange item";
+                label.textContent = (index + 1) + ". " +
+                    (answer.text || "Arrange item");
 
                 const controls = document.createElement("div");
                 controls.className = "ordering-controls";
@@ -1006,13 +512,12 @@
                 up.type = "button";
                 up.textContent = "↑";
                 up.disabled = index === 0;
+                up.setAttribute("aria-label", "Move up");
 
                 up.addEventListener("click", function () {
                     if (answered || index === 0) return;
-
                     [orderingItems[index - 1], orderingItems[index]] =
                         [orderingItems[index], orderingItems[index - 1]];
-
                     refresh();
                 });
 
@@ -1020,232 +525,116 @@
                 down.type = "button";
                 down.textContent = "↓";
                 down.disabled = index === orderingItems.length - 1;
+                down.setAttribute("aria-label", "Move down");
 
                 down.addEventListener("click", function () {
-                    if (answered || index === orderingItems.length - 1) {
-                        return;
-                    }
-
+                    if (answered || index === orderingItems.length - 1) return;
                     [orderingItems[index + 1], orderingItems[index]] =
                         [orderingItems[index], orderingItems[index + 1]];
-
                     refresh();
                 });
 
-                controls.appendChild(up);
-                controls.appendChild(down);
-
-                item.appendChild(label);
-                item.appendChild(controls);
-
+                controls.append(up, down);
+                item.append(label, controls);
                 container.appendChild(item);
             });
         }
 
         refresh();
-
-        elements.questionContent.appendChild(container);
+        el.questionContent.appendChild(container);
     }
 
-
     function renderQuestion(question) {
+        clearQuestionTimer();
+
         currentQuestion = question;
         answered = false;
-
         selectedAnswer = null;
         selectedMatching = [];
         matchedPairs = [];
+        orderingItems = [];
 
-        elements.questionContent.innerHTML = "";
-        elements.feedbackBox.classList.add("hidden");
+        el.questionContent.replaceChildren();
+        el.feedbackBox.classList.add("hidden");
+        el.feedbackBox.replaceChildren();
 
-        elements.submitButton.classList.remove("hidden");
-        elements.submitButton.disabled = false;
+        el.submitButton.classList.remove("hidden");
+        el.submitButton.disabled = false;
+        el.nextButton.classList.add("hidden");
+        el.finishButton.classList.add("hidden");
 
-        elements.nextButton.classList.add("hidden");
-        elements.finishButton.classList.add("hidden");
-
-        elements.questionNumber.textContent =
+        el.questionNumber.textContent =
             "Activity " + (questionIndex + 1);
 
-        elements.questionPrompt.textContent =
+        el.questionPrompt.textContent =
             question.prompt || "Complete this activity.";
 
-        elements.questionInstruction.textContent =
+        el.questionInstruction.textContent =
             question.instruction || "";
 
         showMedia(question);
 
         if (question.type === "content") {
-            elements.submitButton.classList.add("hidden");
-
-            elements.nextButton.classList.remove("hidden");
-            elements.nextButton.textContent = "Continue";
-
+            el.submitButton.classList.add("hidden");
+            el.nextButton.classList.remove("hidden");
+            el.nextButton.textContent = "Continue";
             return;
         }
 
-        if (
-            question.type === "multiple_choice" ||
-            question.type === "true_false"
-        ) {
+        if (question.type === "multiple_choice" ||
+            question.type === "true_false") {
             renderOptions(question);
-
-        } else if (
-            question.type === "short_answer" ||
-            question.type === "fill_blank" ||
-            question.type === "spelling"
-        ) {
+        } else if (["short_answer", "fill_blank", "spelling"].includes(question.type)) {
             renderTextInput();
-
         } else if (question.type === "matching") {
             renderMatching(question);
-
         } else if (question.type === "ordering") {
             renderOrdering(question);
-
         } else {
-            elements.questionContent.textContent =
-                "This activity format is not yet supported by the student interface.";
-
-            elements.submitButton.disabled = true;
+            el.questionContent.textContent =
+                "This activity format is not yet supported by the gameplay interface.";
+            el.submitButton.disabled = true;
         }
 
-        if (question.time_limit_seconds) {
-            startQuestionTimer(question.time_limit_seconds);
-        }
+        startQuestionTimer(question.time_limit_seconds);
     }
 
-
     function showFeedback(result, timedOut) {
-        elements.feedbackBox.classList.remove("hidden");
+        el.feedbackBox.classList.remove("hidden");
 
         if (timedOut) {
-            elements.feedbackBox.className =
-                "feedback-box feedback-wrong";
-
-            elements.feedbackBox.textContent =
-                "Time is up. No answer was submitted.";
-
+            el.feedbackBox.className = "feedback-box feedback-wrong";
+            el.feedbackBox.textContent = "Time is up. No correct answer was recorded.";
             return;
         }
 
         if (SHOW_FEEDBACK) {
-            elements.feedbackBox.className =
-                result.correct
-                    ? "feedback-box feedback-correct"
-                    : "feedback-box feedback-wrong";
+            el.feedbackBox.className = result.correct
+                ? "feedback-box feedback-correct"
+                : "feedback-box feedback-wrong";
 
-            elements.feedbackBox.textContent =
-                result.feedback || (
-                    result.correct
-                        ? "Correct! Well done."
-                        : "Not quite. Keep trying."
-                );
+            el.feedbackBox.textContent = result.feedback ||
+                (result.correct ? "Correct! Well done." : "Not quite. Keep learning.");
         } else {
-            elements.feedbackBox.className =
-                "feedback-box feedback-neutral";
-
-            elements.feedbackBox.textContent =
-                "Answer recorded.";
+            el.feedbackBox.className = "feedback-box feedback-neutral";
+            el.feedbackBox.textContent = "Answer recorded.";
         }
 
         if (SHOW_EXPLANATIONS && result.explanation) {
             const explanation = document.createElement("p");
-
-            explanation.textContent =
-                "Explanation: " + result.explanation;
-
+            explanation.textContent = "Explanation: " + result.explanation;
             explanation.style.marginTop = "10px";
-
-            elements.feedbackBox.appendChild(explanation);
+            el.feedbackBox.appendChild(explanation);
         }
     }
-
-
-    async function submitAnswer(value, timedOut = false) {
-        if (answered || gameEnded || !currentQuestion) {
-            return;
-        }
-
-        if (!timedOut && value === undefined) {
-            value = getCurrentAnswer();
-        }
-
-        if (
-            !timedOut &&
-            (
-                value === null ||
-                value === "" ||
-                (
-                    Array.isArray(value) &&
-                    value.length === 0
-                )
-            )
-        ) {
-            alert("Please provide an answer first.");
-            return;
-        }
-
-        answered = true;
-
-        elements.submitButton.disabled = true;
-
-        const submitUrl = SUBMIT_URL.replace(
-            "/0/",
-            "/" + attemptId + "/"
-        );
-
-        try {
-            const result = await postJSON(submitUrl, {
-                question_id: currentQuestion.id,
-                answer: timedOut ? null : value
-            });
-
-            score = result.score;
-
-            elements.scoreText.textContent = score;
-
-            showFeedback(result, timedOut);
-
-        } catch (error) {
-            answered = false;
-            elements.submitButton.disabled = false;
-
-            alert(error.message);
-            return;
-        }
-
-        elements.submitButton.classList.add("hidden");
-
-        const remaining = questions.slice(questionIndex + 1);
-
-        const hasMore = remaining.length > 0;
-
-        if (hasMore) {
-            elements.nextButton.classList.remove("hidden");
-            elements.nextButton.textContent = "Next Activity";
-        } else {
-            elements.finishButton.classList.remove("hidden");
-        }
-    }
-
 
     function getCurrentAnswer() {
-        if (
-            currentQuestion.type === "multiple_choice" ||
-            currentQuestion.type === "true_false"
-        ) {
+        if (["multiple_choice", "true_false"].includes(currentQuestion.type)) {
             return selectedAnswer;
         }
 
-        if (
-            currentQuestion.type === "short_answer" ||
-            currentQuestion.type === "fill_blank" ||
-            currentQuestion.type === "spelling"
-        ) {
+        if (["short_answer", "fill_blank", "spelling"].includes(currentQuestion.type)) {
             const input = document.getElementById("studentAnswer");
-
             return input ? input.value.trim() : "";
         }
 
@@ -1260,9 +649,58 @@
         return null;
     }
 
+    async function submitAnswer(value, timedOut = false) {
+        if (answered || gameEnded || requestInProgress || !currentQuestion) return;
+
+        if (!timedOut && value === undefined) value = getCurrentAnswer();
+
+        if (!timedOut && (
+            value === null ||
+            value === "" ||
+            (Array.isArray(value) && value.length === 0)
+        )) {
+            alert("Please provide an answer first.");
+            return;
+        }
+
+        answered = true;
+        requestInProgress = true;
+        clearQuestionTimer();
+        el.submitButton.disabled = true;
+
+        const submitUrl = SUBMIT_URL.replace("/0/", "/" + attemptId + "/");
+
+        try {
+            const result = await postJSON(submitUrl, {
+                question_id: currentQuestion.id,
+                answer: timedOut ? null : value
+            });
+
+            score = result.score;
+            el.scoreText.textContent = score;
+            showFeedback(result, timedOut);
+
+            el.submitButton.classList.add("hidden");
+
+            const hasMore = questionIndex < questions.length - 1;
+
+            if (hasMore) {
+                el.nextButton.classList.remove("hidden");
+                el.nextButton.textContent = "Next Activity";
+            } else {
+                el.finishButton.classList.remove("hidden");
+            }
+        } catch (error) {
+            answered = false;
+            el.submitButton.disabled = false;
+            if (!timedOut) alert(error.message);
+        } finally {
+            requestInProgress = false;
+        }
+    }
 
     function moveNext() {
-        if (gameEnded) return;
+        if (gameEnded || requestInProgress) return;
 
         if (questionIndex >= questions.length - 1) {
             finishGame("completed");
@@ -1270,94 +708,73 @@
         }
 
         questionIndex++;
-
         updateProgress();
-
         renderQuestion(questions[questionIndex]);
     }
 
-
     async function finishGame(status = "completed") {
-        if (gameEnded || !attemptId) return;
+        if (gameEnded || !attemptId || requestInProgress) return;
 
-        if (
-            status === "completed" &&
-            currentQuestion &&
-            currentQuestion.type !== "content" &&
-            !answered
-        ) {
+        if (status === "completed" && currentQuestion &&
+            currentQuestion.type !== "content" && !answered) {
             alert("Submit your current answer before finishing.");
             return;
         }
 
         gameEnded = true;
-
+        requestInProgress = true;
         clearInterval(timerInterval);
+        clearQuestionTimer();
 
-        elements.finishButton.disabled = true;
-        elements.nextButton.disabled = true;
-        elements.submitButton.disabled = true;
+        el.finishButton.disabled = true;
+        el.nextButton.disabled = true;
+        el.submitButton.disabled = true;
 
-        const finishUrl = FINISH_URL.replace(
-            "/0/",
-            "/" + attemptId + "/"
-        );
+        const finishUrl = FINISH_URL.replace("/0/", "/" + attemptId + "/");
 
         try {
-            const result = await postJSON(finishUrl, {
-                status: status
-            });
+            const result = await postJSON(finishUrl, {status: status});
 
-            elements.gameScreen.classList.add("hidden");
-            elements.startScreen.classList.add("hidden");
-            elements.resultScreen.classList.remove("hidden");
+            el.gameScreen.classList.add("hidden");
+            el.startScreen.classList.add("hidden");
+            el.resultScreen.classList.remove("hidden");
 
-            elements.resultScore.textContent =
-                result.percentage + "%";
+            el.resultScore.textContent = result.percentage + "%";
+            el.resultTitle.textContent = result.status === "completed"
+                ? (result.passed ? "Excellent Work! 🎉" : "Game Completed!")
+                : "Game Ended";
 
-            elements.resultTitle.textContent =
-                result.status === "completed"
-                    ? (
-                        result.passed
-                            ? "Excellent Work! 🎉"
-                            : "Game Completed!"
-                    )
-                    : "Game Ended";
-
-            elements.resultDetails.textContent =
-                "You scored " + result.score +
-                " out of " + result.max_score +
+            el.resultDetails.textContent =
+                "You scored " + result.score + " out of " + result.max_score +
                 " points. You completed the game in " +
                 formatTime(result.duration_seconds) + ".";
 
-            elements.resultCompletionMessage.textContent =
+            el.resultCompletionMessage.textContent =
                 result.completion_message || "";
-
         } catch (error) {
             gameEnded = false;
-
-            elements.finishButton.disabled = false;
-            elements.nextButton.disabled = false;
-            elements.submitButton.disabled = false;
-
+            el.finishButton.disabled = false;
+            el.nextButton.disabled = false;
+            el.submitButton.disabled = false;
             alert(error.message);
+        } finally {
+            requestInProgress = false;
         }
     }
 
-
     async function startGame() {
-        elements.startButton.disabled = true;
-        elements.startButton.textContent = "Starting...";
+        if (requestInProgress) return;
 
-        elements.startError.classList.add("hidden");
+        requestInProgress = true;
+        el.startButton.disabled = true;
+        el.startButton.textContent = "Starting...";
+        el.startError.classList.add("hidden");
 
         try {
             const result = await postJSON(START_URL, {});
 
             attemptId = result.attempt_id;
             questions = result.questions || [];
-
-            maxScore = result.max_score;
             score = 0;
             questionIndex = 0;
             gameEnded = false;
@@ -1366,49 +783,26 @@
                 throw new Error("No activities were returned.");
             }
 
-            elements.startScreen.classList.add("hidden");
-            elements.gameScreen.classList.remove("hidden");
+            el.startScreen.classList.add("hidden");
+            el.gameScreen.classList.remove("hidden");
 
             updateProgress();
-
             startTimer(result.time_limit_seconds);
-
             renderQuestion(questions[0]);
-
         } catch (error) {
             showError(error.message);
-
-            elements.startButton.disabled = false;
-            elements.startButton.textContent = "Start Game";
+            el.startButton.disabled = false;
+            el.startButton.textContent = "Start Game";
+        } finally {
+            requestInProgress = false;
         }
     }
 
-
-    elements.startButton.addEventListener(
-        "click",
-        startGame
-    );
-
-    elements.submitButton.addEventListener(
-        "click",
-        function () {
-            submitAnswer();
-        }
-    );
-
-    elements.nextButton.addEventListener(
-        "click",
-        moveNext
-    );
-
-    elements.finishButton.addEventListener(
-        "click",
-        function () {
-            finishGame("completed");
-        }
-    );
+    el.startButton.addEventListener("click", startGame);
+    el.submitButton.addEventListener("click", () => submitAnswer());
+    el.nextButton.addEventListener("click", moveNext);
+    el.finishButton.addEventListener("click", () => finishGame("completed"));
 
 })();
 </script>
-
 {% endblock %}
