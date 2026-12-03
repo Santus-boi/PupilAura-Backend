@@ -1,8 +1,11 @@
+
 from django.contrib import messages
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from play_learn.models import PlayGame, GameAttempt
+from play_learn.views import BUILT_IN_GAMES
 
 from .admin_access import admin_required
 from .forms import PlayGameForm
@@ -55,6 +58,104 @@ def play_games(request):
     )
 
 
+# ============================================================
+# SYNCHRONIZE BUILT-IN GAMES
+# ============================================================
+
+@admin_required
+@require_POST
+def sync_builtin_play_games(request):
+    """
+    Register missing built-in games in the database.
+
+    Existing records are preserved. The function does not
+    overwrite existing descriptions, publication settings,
+    thumbnails, ordering, or other administrator changes.
+    """
+
+    created_count = 0
+    existing_count = 0
+
+    try:
+        with transaction.atomic():
+            for position, item in enumerate(
+                BUILT_IN_GAMES,
+                start=1,
+            ):
+                url_name = item["url_name"]
+                slug = item["slug"]
+
+                # First, look for an existing record by route.
+                game = (
+                    PlayGame.objects
+                    .filter(url_name=url_name)
+                    .order_by("pk")
+                    .first()
+                )
+
+                # If no route match exists, check the unique slug.
+                if game is None:
+                    game = PlayGame.objects.filter(
+                        slug=slug
+                    ).first()
+
+                if game is not None:
+                    # Preserve the existing record.
+                    # Only fill an empty route name when safe.
+                    if not game.url_name:
+                        game.url_name = url_name
+                        game.save(update_fields=["url_name"])
+
+                    existing_count += 1
+                    continue
+
+                # Create only genuinely missing games.
+                PlayGame.objects.create(
+                    name=item["name"],
+                    slug=slug,
+                    url_name=url_name,
+                    description=item["description"],
+                    category=item["category"],
+                    min_age=item["min_age"],
+                    max_age=item["max_age"],
+                    difficulty=item["difficulty"],
+                    is_published=True,
+                    order=position * 10,
+                )
+
+                created_count += 1
+
+    except IntegrityError:
+        messages.error(
+            request,
+            "Game synchronization could not be completed because "
+            "a database conflict occurred. No partial changes "
+            "were committed.",
+        )
+
+        return redirect("admin_dashboard:play_games")
+
+    if created_count:
+        messages.success(
+            request,
+            f"Synchronization completed. {created_count} missing "
+            f"game(s) registered successfully. "
+            f"{existing_count} existing game(s) preserved.",
+        )
+    else:
+        messages.info(
+            request,
+            f"All built-in games are already registered. "
+            f"{existing_count} existing game(s) were preserved.",
+        )
+
+    return redirect("admin_dashboard:play_games")
+
+
+# ============================================================
+# CREATE GAME
+# ============================================================
+
 @admin_required
 def play_game_create(request):
     """Create a new Play & Learn game."""
@@ -92,6 +193,10 @@ def play_game_create(request):
     )
 
 
+# ============================================================
+# GAME DETAIL
+# ============================================================
+
 @admin_required
 def play_game_detail(request, game_id):
     """Display game information and its recent attempts."""
@@ -123,6 +228,10 @@ def play_game_detail(request, game_id):
         context,
     )
 
+
+# ============================================================
+# EDIT GAME
+# ============================================================
 
 @admin_required
 def play_game_edit(request, game_id):
@@ -167,6 +276,10 @@ def play_game_edit(request, game_id):
         },
     )
 
+
+# ============================================================
+# DELETE GAME
+# ============================================================
 
 @admin_required
 def play_game_delete(request, game_id):
