@@ -1,3 +1,4 @@
+
 """
 URL configuration for config project.
 """
@@ -17,8 +18,11 @@ urlpatterns = [
     # DJANGO ADMIN
     path("admin/", admin.site.urls, name="django_admin"),
 
-    # AUTHENTICATION
+    # CUSTOM AUTHENTICATION
     path("accounts/", include("accounts.urls")),
+
+    # ALLAUTH — SOCIAL AUTHENTICATION
+    path("accounts/", include("allauth.urls")),
 
     # STUDENT
     path("student/", include("student.urls")),
@@ -49,11 +53,6 @@ urlpatterns = [
 
     # COMMUNITY
     path("community/", include("community.urls")),
-
-
-    path("accounts/", include("accounts.urls")),
-    path("accounts/", include("allauth.urls")),
-
 ]
 
 
