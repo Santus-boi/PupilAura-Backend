@@ -1,13 +1,14 @@
 
+import os
 import secrets
 from datetime import timedelta
+from email.utils import parseaddr
 
 import requests
 
 from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.core import signing
-from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
 
@@ -23,8 +24,14 @@ PHONE_OTP_MAX_ATTEMPTS = 5
 
 def send_verification_email(user, request):
     """
-    Generate and send a time-limited email verification link.
+    Generate and send a time-limited email verification link
+    through the Brevo HTTPS API.
     """
+    api_key = os.getenv("BREVO_API_KEY", "").strip()
+
+    if not api_key:
+        raise RuntimeError("Brevo API key is not configured.")
+
     token = signing.dumps(
         {
             "user_id": user.pk,
@@ -47,13 +54,42 @@ def send_verification_email(user, request):
         "this account, you can ignore this email."
     )
 
-    return send_mail(
-        subject,
-        message,
-        settings.DEFAULT_FROM_EMAIL,
-        [user.email],
-        fail_silently=False,
+    sender_name, sender_email = parseaddr(
+        settings.DEFAULT_FROM_EMAIL
     )
+
+    if not sender_email:
+        raise RuntimeError("Brevo sender email is not configured.")
+
+    payload = {
+        "sender": {
+            "name": sender_name or "PupilAura",
+            "email": sender_email,
+        },
+        "to": [
+            {
+                "email": user.email,
+                "name": user.username,
+            }
+        ],
+        "subject": subject,
+        "textContent": message,
+    }
+
+    response = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        headers={
+            "accept": "application/json",
+            "api-key": api_key,
+            "content-type": "application/json",
+        },
+        json=payload,
+        timeout=(5, 15),
+    )
+
+    response.raise_for_status()
+
+    return 1
 
 
 def verify_email_token(token):
