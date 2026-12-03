@@ -3,6 +3,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path
 
 from . import views
+from . import verification
 
 
 app_name = "accounts"
@@ -13,13 +14,19 @@ urlpatterns = [
     path("logout/", views.user_logout, name="user_logout"),
 
     path(
+        "verification-pending/",
+        verification.verification_pending,
+        name="verification_pending",
+    ),
+
+    path(
         "verify-email/<str:token>/",
         views.verify_email,
         name="verify_email",
     ),
     path(
         "resend-verification/",
-        views.resend_verification,
+        verification.resend_verification,
         name="resend_verification",
     ),
 
