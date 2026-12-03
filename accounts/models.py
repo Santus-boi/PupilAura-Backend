@@ -60,12 +60,9 @@ class UserManager(BaseUserManager):
 class User(AbstractUser):
 
     username = models.CharField(
-        max_length=150,
-        unique=True,
-        null=True,
-        blank=True,
-    )
-
+    max_length=150,
+    unique=True,
+)
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
 
