@@ -8,8 +8,11 @@ from .models import User
 class EmailUsernamePhoneBackend(ModelBackend):
     """
     Authenticate with email, username, or a verified phone number.
-    Email verification is required before password login.
-    Phone login is allowed only after phone verification.
+
+    Email verification is handled after login by the verification
+    page and verification middleware.
+
+    Phone-number login still requires phone verification.
     """
 
     def authenticate(
@@ -32,7 +35,7 @@ class EmailUsernamePhoneBackend(ModelBackend):
             | Q(username__iexact=identifier)
         ).first()
 
-        if user is None and identifier:
+        if user is None:
             user = User.objects.filter(
                 phone_number=identifier,
                 phone_verified=True,
@@ -44,12 +47,10 @@ class EmailUsernamePhoneBackend(ModelBackend):
         if not user.is_active or not user.check_password(password):
             return None
 
-        # Email verification is mandatory for all password-based accounts.
-        if not user.email_verified:
-            return None
-
-        # If the identifier is a phone number, require phone verification.
+        # Phone-number login is allowed only after phone verification.
         if user.phone_number == identifier and not user.phone_verified:
             return None
 
+        # Unverified email accounts may log in, but middleware
+        # will restrict access until email verification is complete.
         return user
