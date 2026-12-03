@@ -3,11 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 
 from accounts.models import User
-from learning.models import EducationLevel, SchoolClass
-from play_learn.views import (
-    get_available_play_games,
-    prepare_play_games,
-)
+from learning.models import EducationLevel
 
 
 @login_required
@@ -32,7 +28,10 @@ def student_portal(request):
         workspaces = [
             {
                 "name": "Nursery World",
-                "description": "Learn through stories, colours, sounds and games.",
+                "description": (
+                    "Explore nursery lessons, stories, "
+                    "activities and educational games."
+                ),
                 "icon": "bi-balloon-heart-fill",
                 "url": "nursery_world",
                 "theme": "nursery",
@@ -83,7 +82,7 @@ def student_portal(request):
 
 @login_required
 def nursery_world(request):
-    """Age-appropriate learning and games for nursery students."""
+    """Redirect nursery learners to the independent Nursery application."""
 
     if request.user.role != User.Role.STUDENT:
         return redirect("accounts:user_login")
@@ -98,53 +97,4 @@ def nursery_world(request):
     ):
         return redirect("student_portal")
 
-    school_class = profile.school_class
-
-    class_name = (
-        school_class.name.casefold()
-        if school_class
-        else ""
-    )
-
-    age_ranges = {
-        "playgroup": (2, 3),
-        "nursery 1": (3, 4),
-        "nursery 2": (4, 5),
-        "nursery 3": (5, 6),
-    }
-
-    minimum_age, maximum_age = age_ranges.get(
-        class_name,
-        (2, 6),
-    )
-
-    games = get_available_play_games()
-
-    eligible_games = [
-        game
-        for game in games
-        if (
-            game.min_age <= maximum_age
-            and game.max_age >= minimum_age
-        )
-    ]
-
-    games = prepare_play_games(eligible_games)
-
-    nursery_classes = SchoolClass.objects.filter(
-        education_level__level_type=
-        EducationLevel.LevelType.NURSERY
-    ).order_by("order")
-
-    return render(
-        request,
-        "play_learn/nursery_world.html",
-        {
-            "profile": profile,
-            "school_class": school_class,
-            "nursery_classes": nursery_classes,
-            "games": games,
-            "minimum_age": minimum_age,
-            "maximum_age": maximum_age,
-        },
-    )
+    return redirect("nursery:dashboard")
