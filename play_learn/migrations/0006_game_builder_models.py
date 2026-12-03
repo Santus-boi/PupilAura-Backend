@@ -6,8 +6,11 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("play_learn", "0005_cartoonstory_cartoonstory_min_a..."),
-    ]
+    (
+        "play_learn",
+        "0005_cartoonstory_cartoonstory_min_age_lte_max_age_and_more",
+    ),
+]
 
     operations = [
         migrations.CreateModel(
