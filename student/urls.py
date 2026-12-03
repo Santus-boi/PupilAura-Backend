@@ -1,6 +1,5 @@
 from django.urls import path
-from . import views
-
+from . import views, portal_views
 
 urlpatterns = [
     path(
@@ -101,4 +100,16 @@ urlpatterns = [
         views.assessment_result,
         name="student_assessment_result",
     ),
+    path(
+        "portal/",
+        portal_views.student_portal,
+        name="student_portal",
+    ),
+
+    path(
+        "nursery/",
+        portal_views.nursery_world,
+        name="nursery_world",
+    ),
+
 ]
