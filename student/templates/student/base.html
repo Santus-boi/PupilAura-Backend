@@ -1193,6 +1193,11 @@
             <span>Play & Learn</span>
         </a>
 
+<a href="{% url 'nursery:dashboard' %}" class="dash-welcome-btn secondary">
+    <i class="bi bi-stars"></i>
+    Nursery
+</a>
+
         <a class="pa-nav-link {% if nav_active == 'story_library' %}active{% endif %}"
            href="{% url 'play_learn:story_library' %}">
             <i class="bi bi-book"></i>
