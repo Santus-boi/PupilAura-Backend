@@ -1,0 +1,547 @@
+
+{% extends "nursery/base.html" %}
+
+{% block title %}{{ story.title }} | Nursery Story Garden{% endblock %}
+
+{% block extra_css %}
+<style>
+    .story-page {
+        width: 100%;
+        max-width: 950px;
+        margin: 0 auto 35px;
+    }
+
+    .story-breadcrumb {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 20px;
+        color: #7d879b;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .story-breadcrumb a {
+        color: #7058d8;
+    }
+
+    .story-hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(25px, 5vw, 45px);
+        border-radius: 26px;
+        background: linear-gradient(125deg, #7058d8, #a18be9);
+        color: white;
+        box-shadow: 0 18px 40px rgba(112, 88, 216, .16);
+    }
+
+    .story-hero::after {
+        content: "📖";
+        position: absolute;
+        right: 35px;
+        bottom: 5px;
+        font-size: clamp(65px, 12vw, 115px);
+        opacity: .18;
+        transform: rotate(-12deg);
+    }
+
+    .story-hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 680px;
+    }
+
+    .story-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 13px;
+        margin-bottom: 15px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.18);
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: .8px;
+        text-transform: uppercase;
+    }
+
+    .story-hero h1 {
+        margin: 0 0 10px;
+        font-size: clamp(27px, 5vw, 40px);
+        font-weight: 900;
+        line-height: 1.2;
+    }
+
+    .story-hero p {
+        margin: 0;
+        color: #f3efff;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .story-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 19px;
+        padding: 9px 13px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.18);
+        font-size: 11px;
+        font-weight: 900;
+    }
+
+    .story-cover {
+        overflow: hidden;
+        margin-top: 22px;
+        border: 1px solid #ececf5;
+        border-radius: 22px;
+        background: white;
+        box-shadow: 0 12px 35px rgba(43,39,92,.06);
+    }
+
+    .story-cover img {
+        display: block;
+        width: 100%;
+        max-height: 430px;
+        object-fit: cover;
+    }
+
+    .story-cover-placeholder {
+        min-height: 230px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #f5efff, #fff1f5);
+        color: #7058d8;
+        font-size: 75px;
+    }
+
+    .story-summary {
+        margin-top: 22px;
+        padding: 22px;
+        border: 1px solid #e8e1ff;
+        border-radius: 19px;
+        background: #faf9ff;
+    }
+
+    .story-summary h2 {
+        margin: 0 0 9px;
+        color: #5942bd;
+        font-size: 16px;
+        font-weight: 900;
+    }
+
+    .story-summary p {
+        margin: 0;
+        color: #59657a;
+        font-size: 14px;
+        line-height: 1.9;
+    }
+
+    .story-content-card {
+        margin-top: 22px;
+        padding: clamp(20px, 4vw, 35px);
+        border: 1px solid #ececf5;
+        border-radius: 22px;
+        background: white;
+        box-shadow: 0 12px 35px rgba(43,39,92,.06);
+    }
+
+    .story-content-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 20px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #ececf5;
+    }
+
+    .story-content-icon {
+        width: 45px;
+        height: 45px;
+        flex: 0 0 45px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: #eeeaff;
+        color: #7058d8;
+        font-size: 21px;
+    }
+
+    .story-content-heading h2 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 900;
+    }
+
+    .story-content-heading p {
+        margin: 3px 0 0;
+        color: #7d879b;
+        font-size: 11px;
+    }
+
+    .story-text {
+        color: #465269;
+        font-size: 15px;
+        line-height: 2;
+        overflow-wrap: anywhere;
+    }
+
+    .story-text p {
+        margin-bottom: 16px;
+    }
+
+    .story-audio {
+        margin-top: 22px;
+        padding: 20px;
+        border: 1px solid #dceeff;
+        border-radius: 18px;
+        background: #f3faff;
+    }
+
+    .story-audio h3 {
+        margin: 0 0 12px;
+        color: #315e91;
+        font-size: 15px;
+        font-weight: 900;
+    }
+
+    .story-audio audio {
+        display: block;
+        width: 100%;
+    }
+
+    .story-complete {
+        margin-top: 22px;
+        padding: clamp(20px, 4vw, 30px);
+        border: 1px solid #d9f1e4;
+        border-radius: 21px;
+        background: #f3fff8;
+        text-align: center;
+    }
+
+    .story-complete-icon {
+        width: 58px;
+        height: 58px;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 12px;
+        border-radius: 19px;
+        background: #d9f8e7;
+        color: #21965a;
+        font-size: 27px;
+    }
+
+    .story-complete h2 {
+        margin: 0 0 7px;
+        color: #237a4b;
+        font-size: 19px;
+        font-weight: 900;
+    }
+
+    .story-complete p {
+        margin: 0 0 17px;
+        color: #648472;
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .complete-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 13px 22px;
+        border: 0;
+        border-radius: 13px;
+        background: #28a765;
+        color: white;
+        font-size: 13px;
+        font-weight: 900;
+        transition: .2s ease;
+        cursor: pointer;
+    }
+
+    .complete-button:hover {
+        background: #218653;
+        transform: translateY(-2px);
+    }
+
+    .complete-button:focus-visible,
+    .story-back:focus-visible {
+        outline: 3px solid #a18be9;
+        outline-offset: 3px;
+    }
+
+    .completed-message {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 13px 20px;
+        border-radius: 13px;
+        background: #d9f8e7;
+        color: #237a4b;
+        font-size: 13px;
+        font-weight: 900;
+    }
+
+    .story-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 23px;
+        padding: 12px 16px;
+        border: 1px solid #ececf5;
+        border-radius: 13px;
+        background: white;
+        color: #7058d8;
+        font-size: 12px;
+        font-weight: 900;
+        transition: .2s ease;
+    }
+
+    .story-back:hover {
+        background: #f5f2ff;
+        color: #5942bd;
+    }
+
+    @media (max-width: 600px) {
+        .story-hero {
+            border-radius: 21px;
+        }
+
+        .story-hero::after {
+            right: 12px;
+            bottom: 8px;
+            font-size: 65px;
+        }
+
+        .story-content-card {
+            border-radius: 18px;
+        }
+
+        .story-text {
+            font-size: 14px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition-duration: .01ms !important;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="story-page">
+
+    <!-- BREADCRUMB -->
+    <nav class="story-breadcrumb" aria-label="Breadcrumb">
+
+        <a href="{% url 'nursery:dashboard' %}">
+            Nursery Home
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <span>Story Garden</span>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <span>{{ story.title }}</span>
+
+    </nav>
+
+
+    <!-- STORY HERO -->
+    <section class="story-hero">
+
+        <div class="story-hero-content">
+
+            <span class="story-label">
+                <i class="bi bi-book-half"></i>
+                STORY GARDEN
+            </span>
+
+            <h1>{{ story.title }} 🌈</h1>
+
+            <p>
+                Welcome to your story time!
+                Get comfortable, listen carefully and enjoy this
+                wonderful learning adventure.
+            </p>
+
+            {% if progress.completed %}
+
+                <span class="story-status">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Story completed
+                </span>
+
+            {% else %}
+
+                <span class="story-status">
+                    <i class="bi bi-stars"></i>
+                    Ready for a new adventure
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- STORY COVER -->
+    <section class="story-cover">
+
+        {% if story.cover_image %}
+
+            <img src="{{ story.cover_image.url }}"
+                 alt="Cover illustration for {{ story.title }}"
+                 loading="eager">
+
+        {% else %}
+
+            <div class="story-cover-placeholder"
+                 role="img"
+                 aria-label="Storybook illustration">
+
+                <i class="bi bi-book-half"></i>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- STORY SUMMARY -->
+    {% if story.summary %}
+
+        <section class="story-summary">
+
+            <h2>
+                <i class="bi bi-stars me-2"></i>
+                Before We Begin
+            </h2>
+
+            <p>{{ story.summary|linebreaksbr }}</p>
+
+        </section>
+
+    {% endif %}
+
+
+    <!-- STORY CONTENT -->
+    <article class="story-content-card">
+
+        <header class="story-content-heading">
+
+            <span class="story-content-icon">
+                <i class="bi bi-book-open-fill"></i>
+            </span>
+
+            <div>
+                <h2>Let's Read Together 📚</h2>
+                <p>Take your time and enjoy every part of the story.</p>
+            </div>
+
+        </header>
+
+
+        <div class="story-text">
+            {{ story.content|linebreaks }}
+        </div>
+
+    </article>
+
+
+    <!-- AUDIO NARRATION -->
+    {% if story.audio %}
+
+        <section class="story-audio">
+
+            <h3>
+                <i class="bi bi-volume-up-fill me-2"></i>
+                Listen to the Story 🎧
+            </h3>
+
+            <audio controls preload="metadata">
+                <source src="{{ story.audio.url }}">
+                Your browser does not support audio playback.
+            </audio>
+
+        </section>
+
+    {% endif %}
+
+
+    <!-- COMPLETION -->
+    <section class="story-complete">
+
+        <div class="story-complete-icon">
+            {% if progress.completed %}
+                <i class="bi bi-trophy-fill"></i>
+            {% else %}
+                <i class="bi bi-check2-circle"></i>
+            {% endif %}
+        </div>
+
+        {% if progress.completed %}
+
+            <h2>Well Done, Story Explorer! 🎉</h2>
+
+            <p>
+                You have completed this story.
+                Keep exploring and learning new things!
+            </p>
+
+            <div class="completed-message">
+                <i class="bi bi-patch-check-fill"></i>
+                Completed
+            </div>
+
+        {% else %}
+
+            <h2>Did You Enjoy the Story? ⭐</h2>
+
+            <p>
+                If you have finished reading or listening,
+                mark this story as completed.
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <button type="submit" class="complete-button">
+                    <i class="bi bi-check-circle-fill"></i>
+                    I Have Finished This Story
+                </button>
+
+            </form>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- BACK TO NURSERY -->
+    <a href="{% url 'nursery:dashboard' %}" class="story-back">
+
+        <i class="bi bi-arrow-left"></i>
+
+        Back to Nursery Home
+
+    </a>
+
+</div>
+
+{% endblock %}
