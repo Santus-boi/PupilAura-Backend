@@ -434,7 +434,7 @@ def remove_nursery_content(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("nursery", "0001_initial"),
+        ("nursery", "0010_nursery_class_pricing"),
     ]
 
     operations = [
