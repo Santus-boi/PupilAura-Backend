@@ -1,0 +1,420 @@
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}Nursery Classes | PupilAura Admin{% endblock %}
+{% block page_title %}Nursery Classes{% endblock %}
+{% block page_subtitle %}Manage Nursery levels, age groups and programme availability.{% endblock %}
+
+{% block extra_css %}
+<style>
+    .nursery-page-hero {
+        background: linear-gradient(120deg, #7c3aed, #4f46e5);
+        color: #fff;
+        padding: 24px;
+        border-radius: 15px;
+        margin-bottom: 22px;
+    }
+
+    .nursery-page-hero h2 {
+        font-size: 21px;
+        font-weight: 800;
+        margin: 0 0 7px;
+    }
+
+    .nursery-page-hero p {
+        font-size: 12px;
+        margin: 0;
+        opacity: .9;
+    }
+
+    .nursery-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .nursery-stat {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 17px;
+    }
+
+    .nursery-stat strong {
+        display: block;
+        color: var(--text);
+        font-size: 24px;
+        font-weight: 800;
+    }
+
+    .nursery-stat span {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .nursery-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .nursery-panel-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .nursery-panel-header h3 {
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .nursery-panel-header p {
+        color: var(--muted);
+        font-size: 11px;
+        margin: 5px 0 0;
+    }
+
+    .nursery-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .nursery-filters input,
+    .nursery-filters select {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 12px;
+        min-width: 150px;
+        outline: none;
+    }
+
+    .nursery-filters input {
+        flex: 1;
+    }
+
+    .nursery-button {
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 15px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 750;
+        cursor: pointer;
+    }
+
+    .nursery-table-wrap {
+        overflow-x: auto;
+    }
+
+    .nursery-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 720px;
+    }
+
+    .nursery-table th {
+        background: var(--surface-soft);
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        text-align: left;
+        padding: 13px 16px;
+        white-space: nowrap;
+    }
+
+    .nursery-table td {
+        color: var(--text);
+        font-size: 12px;
+        padding: 15px 16px;
+        border-top: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    .nursery-class-name {
+        font-weight: 800;
+    }
+
+    .nursery-class-description {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 4px;
+        max-width: 250px;
+    }
+
+    .nursery-status {
+        display: inline-flex;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .nursery-status.active {
+        color: #15803d;
+        background: #dcfce7;
+    }
+
+    .nursery-status.inactive {
+        color: #b91c1c;
+        background: #fee2e2;
+    }
+
+    .nursery-action-form {
+        display: inline;
+    }
+
+    .nursery-action-button {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 7px;
+        padding: 7px 10px;
+        font-size: 10px;
+        font-weight: 750;
+        cursor: pointer;
+    }
+
+    .nursery-action-button.deactivate {
+        color: #b91c1c;
+        border-color: #fecaca;
+    }
+
+    .nursery-action-button.activate {
+        color: #15803d;
+        border-color: #bbf7d0;
+    }
+
+    .nursery-empty {
+        padding: 40px 15px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .nursery-empty i {
+        display: block;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 650px) {
+        .nursery-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .nursery-filters {
+            flex-direction: column;
+        }
+
+        .nursery-filters input,
+        .nursery-filters select,
+        .nursery-filters button {
+            width: 100%;
+        }
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .nursery-status.active {
+            color: #86efac;
+            background: rgba(22, 163, 74, .15);
+        }
+
+        .nursery-status.inactive {
+            color: #fca5a5;
+            background: rgba(220, 38, 38, .15);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-separator">›</span>
+    <a href="{% url 'admin_dashboard:nursery_overview' %}">Nursery</a>
+    <span class="breadcrumb-separator">›</span>
+    <span class="breadcrumb-current">Classes</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<section class="nursery-page-hero">
+    <h2><i class="bi bi-house-heart"></i> Nursery Class Management</h2>
+    <p>
+        View Nursery classes, monitor age groups and control which
+        programmes are available to learners.
+    </p>
+</section>
+
+<section class="nursery-stats">
+    <div class="nursery-stat">
+        <strong>{{ class_count }}</strong>
+        <span>Total Nursery Classes</span>
+    </div>
+
+    <div class="nursery-stat">
+        <strong>{{ active_count }}</strong>
+        <span>Active Classes</span>
+    </div>
+
+    <div class="nursery-stat">
+        <strong>{{ inactive_count }}</strong>
+        <span>Inactive Classes</span>
+    </div>
+</section>
+
+<section class="nursery-panel">
+
+    <div class="nursery-panel-header">
+        <h3>All Nursery Classes</h3>
+        <p>Search and manage the availability of Nursery programmes.</p>
+    </div>
+
+    <form method="get" class="nursery-filters">
+        <input
+            type="search"
+            name="search"
+            value="{{ search }}"
+            placeholder="Search class name or description..."
+        >
+
+        <select name="status">
+            <option value="">All classes</option>
+            <option value="active"
+                {% if selected_status == "active" %}selected{% endif %}>
+                Active
+            </option>
+            <option value="inactive"
+                {% if selected_status == "inactive" %}selected{% endif %}>
+                Inactive
+            </option>
+        </select>
+
+        <button type="submit" class="nursery-button">
+            <i class="bi bi-search"></i> Apply Filters
+        </button>
+    </form>
+
+    <div class="nursery-table-wrap">
+        <table class="nursery-table">
+            <thead>
+                <tr>
+                    <th>Class</th>
+                    <th>Class Type</th>
+                    <th>Age Range</th>
+                    <th>Programme Fee</th>
+                    <th>Display Order</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for nursery_class in classes %}
+                <tr>
+                    <td>
+                        <span class="nursery-class-name">
+                            {{ nursery_class.name }}
+                        </span>
+
+                        {% if nursery_class.description %}
+                        <span class="nursery-class-description">
+                            {{ nursery_class.description|truncatechars:90 }}
+                        </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ nursery_class.get_class_type_display }}</td>
+
+                    <td>
+                        {% if nursery_class.min_age != None and nursery_class.max_age != None %}
+                            {{ nursery_class.min_age }}–{{ nursery_class.max_age }} years
+                        {% elif nursery_class.min_age != None %}
+                            From {{ nursery_class.min_age }} years
+                        {% elif nursery_class.max_age != None %}
+                            Up to {{ nursery_class.max_age }} years
+                        {% else %}
+                            Not specified
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if nursery_class.price != None %}
+                            ₦{{ nursery_class.price|floatformat:2 }}
+                        {% else %}
+                            Not set
+                        {% endif %}
+                    </td>
+
+                    <td>{{ nursery_class.order }}</td>
+
+                    <td>
+                        {% if nursery_class.is_active %}
+                            <span class="nursery-status active">Active</span>
+                        {% else %}
+                            <span class="nursery-status inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <form
+                            method="post"
+                            action="{% url 'admin_dashboard:nursery_class_toggle' nursery_class.id %}"
+                            class="nursery-action-form"
+                            onsubmit="return confirm('Are you sure you want to change this class availability?');"
+                        >
+                            {% csrf_token %}
+
+                            {% if nursery_class.is_active %}
+                                <button
+                                    type="submit"
+                                    class="nursery-action-button deactivate"
+                                >
+                                    Deactivate
+                                </button>
+                            {% else %}
+                                <button
+                                    type="submit"
+                                    class="nursery-action-button activate"
+                                >
+                                    Activate
+                                </button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="7">
+                        <div class="nursery-empty">
+                            <i class="bi bi-house-heart"></i>
+                            No Nursery classes found.
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+{% endblock %}
