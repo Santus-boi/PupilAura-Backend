@@ -23,14 +23,16 @@ from .models import (
 
 def _get_enrolled_classes(user):
     """
-    Return all active Nursery classes belonging to this learner.
+    Return all currently accessible Nursery classes.
 
     ProgrammeEnrollment is the authority.
-    Legacy NurseryEnrollment is not used for access decisions.
+    Expired and future-dated enrollments are excluded.
     """
 
     if not user or not user.is_authenticated:
         return NurseryClass.objects.none()
+
+    now = timezone.now()
 
     class_ids = (
         ProgrammeEnrollment.objects
@@ -39,6 +41,14 @@ def _get_enrolled_classes(user):
             programme_type="nursery_class",
             status=ProgrammeEnrollment.Status.ACTIVE,
         )
+        .filter(
+            Q(access_starts_at__isnull=True)
+            | Q(access_starts_at__lte=now)
+        )
+        .filter(
+            Q(access_expires_at__isnull=True)
+            | Q(access_expires_at__gt=now)
+        )
         .values_list("programme_id", flat=True)
     )
 
@@ -46,51 +56,6 @@ def _get_enrolled_classes(user):
         id__in=class_ids,
         is_active=True,
     ).order_by("order", "name")
-
-
-def _has_nursery_class_access(user, nursery_class):
-    """Check enrollment in this exact Nursery class."""
-
-    if not user or not user.is_authenticated:
-        return False
-
-    if not nursery_class or not nursery_class.is_active:
-        return False
-
-    return ProgrammeEnrollment.objects.filter(
-        student=user,
-        programme_type="nursery_class",
-        programme_id=nursery_class.id,
-        status=ProgrammeEnrollment.Status.ACTIVE,
-    ).filter(
-        Q(access_starts_at__isnull=True)
-        | Q(access_starts_at__lte=timezone.now())
-    ).filter(
-        Q(access_expires_at__isnull=True)
-        | Q(access_expires_at__gt=timezone.now())
-    ).exists()
-
-
-def _get_selected_class(request, enrolled_classes):
-    """
-    Select a class from the learner's own enrollments.
-
-    A query-string class ID cannot grant access to another class.
-    """
-
-    selected_id = request.GET.get("class")
-
-    if selected_id:
-        try:
-            selected_id = int(selected_id)
-        except (TypeError, ValueError):
-            selected_id = None
-
-    if selected_id:
-        return enrolled_classes.filter(id=selected_id).first()
-
-    return enrolled_classes.first()
-
 
 # ============================================================
 # STORIES AND GAMES
