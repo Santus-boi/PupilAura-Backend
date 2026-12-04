@@ -207,11 +207,14 @@
         background: white;
         box-shadow: var(--shadow);
         transition: transform .2s ease,box-shadow .2s ease;
+        text-decoration: none;
+        color: var(--ink);
     }
 
     .explore-card:hover {
         transform: translateY(-3px);
         box-shadow: 0 16px 35px rgba(43,39,92,.10);
+        color: var(--ink);
     }
 
     .explore-icon {
@@ -258,12 +261,15 @@
         background: white;
         box-shadow: var(--shadow);
         transition: transform .2s ease,box-shadow .2s ease;
+        text-decoration: none;
+        color: var(--ink);
     }
 
     .module-card:hover {
         transform: translateY(-4px);
         box-shadow: 0 16px 35px rgba(43,39,92,.11);
         border-color: #dcd5ff;
+        color: var(--ink);
     }
 
     .module-symbol {
@@ -365,6 +371,7 @@
         margin: 0;
         color: var(--muted);
         font-size: 13px;
+        line-height: 1.7;
     }
 
     .progress-panel {
@@ -492,15 +499,15 @@
 
             <div class="welcome-bottom">
 
-                {% if school_class %}
+                {% if enrollment %}
                     <span class="class-pill">
                         <i class="bi bi-mortarboard-fill"></i>
-                        {{ school_class.name }}
+                        {{ nursery_class.name }}
                     </span>
                 {% else %}
                     <span class="class-pill">
                         <i class="bi bi-info-circle-fill"></i>
-                        Class not assigned yet
+                        Nursery enrollment pending
                     </span>
                 {% endif %}
 
@@ -589,7 +596,7 @@
 
                 <span>
                     <h3>My Curriculum</h3>
-                    <p>Explore your school subjects and weekly topics.</p>
+                    <p>Explore your learning areas and weekly topics.</p>
                 </span>
 
                 <i class="bi bi-chevron-right explore-arrow"></i>
@@ -625,7 +632,7 @@
     </section>
 
 
-    <!-- CURRICULUM SUBJECTS -->
+    <!-- INDEPENDENT NURSERY CURRICULUM -->
     <section id="curriculum" aria-labelledby="curriculum-title">
 
         <div class="section-heading">
@@ -656,8 +663,7 @@
                         <h3>{{ subject.name }}</h3>
 
                         <p>
-                            Explore the three school terms,
-                            weekly topics and learning activities.
+                            {{ subject.description|default:"Explore three terms of weekly topics and fun learning activities."|truncatewords:18 }}
                         </p>
 
                         <span class="module-status">
@@ -676,12 +682,25 @@
             <div class="empty-state">
                 <div class="empty-icon">📚</div>
 
-                <h3>Your curriculum is being prepared!</h3>
+                {% if not enrollment %}
 
-                <p>
-                    Learning areas will appear here when your class
-                    has been assigned and its curriculum is available.
-                </p>
+                    <h3>Your Nursery class has not been assigned yet!</h3>
+
+                    <p>
+                        Ask your parent or administrator to complete
+                        your Nursery enrollment before accessing your curriculum.
+                    </p>
+
+                {% else %}
+
+                    <h3>Your curriculum is being prepared!</h3>
+
+                    <p>
+                        Your learning areas will appear here when
+                        they are published for your Nursery class.
+                    </p>
+
+                {% endif %}
             </div>
 
         {% endif %}
@@ -689,7 +708,7 @@
     </section>
 
 
-    <!-- LESSONS -->
+    <!-- PUBLISHED LESSONS -->
     <section id="lessons" aria-labelledby="lessons-title">
 
         <div class="section-heading">
@@ -700,7 +719,7 @@
 
                 <p>
                     Published lessons for
-                    {{ school_class.name|default:"your class" }}.
+                    {{ nursery_class.name|default:"your class" }}.
                 </p>
             </div>
         </div>
@@ -757,7 +776,7 @@
                     My Story Garden 🌳
                 </h2>
 
-                <p>Stories selected for your class.</p>
+                <p>Enjoy stories and reading time.</p>
             </div>
         </div>
 
@@ -798,8 +817,7 @@
                 <h3>The Story Garden is waiting!</h3>
 
                 <p>
-                    Stories will appear here when they are published
-                    for your class.
+                    Stories will appear here when they are published.
                 </p>
             </div>
 
@@ -817,7 +835,7 @@
                     My Fun Games 🎯
                 </h2>
 
-                <p>Educational games for your learning level.</p>
+                <p>Discover educational games and activities.</p>
             </div>
         </div>
 
@@ -858,7 +876,7 @@
                 <h3>New games are on the way!</h3>
 
                 <p>
-                    Games published for your class will appear here.
+                    Published educational games will appear here.
                 </p>
             </div>
 
