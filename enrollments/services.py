@@ -6,8 +6,11 @@ Core rules:
 - Free enrollment activates immediately.
 - Paid enrollment remains pending until payment is verified.
 - Payment activation requires a paid Purchase belonging to the learner.
+- Promo-token and administrator grants retain their correct source.
 - A success-page redirect must never activate access.
 """
+
+from datetime import timedelta
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -16,7 +19,6 @@ from django.utils import timezone
 from .models import ProgrammeEnrollment
 
 
-# Keep these identifiers consistent across all PupilAura modules.
 PROGRAMME_TYPES = {
     "nursery_class",
     "nursery_subject",
@@ -116,18 +118,20 @@ def request_enrollment(
     """
     Create an enrollment request.
 
-    is_free MUST be determined by trusted server-side programme
-    pricing logic. Never take it directly from submitted form data.
+    is_free MUST come from trusted server-side pricing logic.
 
     Free programme: enrollment becomes active immediately.
-    Paid programme: enrollment remains pending until payment verification.
+    Paid programme: enrollment remains pending until verification.
     """
 
     user = _require_user(user)
+
     programme_type, programme_id = _validate_programme(
         programme_type,
         programme_id,
     )
+
+    now = timezone.now()
 
     enrollment, created = ProgrammeEnrollment.objects.get_or_create(
         student=user,
@@ -144,8 +148,8 @@ def request_enrollment(
                 if is_free
                 else ProgrammeEnrollment.Source.PAYMENT
             ),
-            "activated_at": timezone.now() if is_free else None,
-            "access_starts_at": timezone.now(),
+            "activated_at": now if is_free else None,
+            "access_starts_at": now,
             "notes": notes,
         },
     )
@@ -156,8 +160,8 @@ def request_enrollment(
     if is_free:
         enrollment.status = ProgrammeEnrollment.Status.ACTIVE
         enrollment.source = ProgrammeEnrollment.Source.FREE
-        enrollment.activated_at = timezone.now()
-        enrollment.access_starts_at = timezone.now()
+        enrollment.activated_at = now
+        enrollment.access_starts_at = now
         enrollment.access_expires_at = None
         enrollment.cancelled_at = None
 
@@ -183,15 +187,15 @@ def request_enrollment(
 @transaction.atomic
 def activate_verified_payment(purchase, duration_days=None):
     """
-    Activate the correct programme after a Purchase is verified.
+    Activate the correct programme after a verified purchase.
 
-    This function requires an existing Purchase marked as PAID.
-    The payment verification service must validate the gateway
-    transaction before calling it.
+    The Purchase must already be marked PAID by a trusted
+    payment verification or administrator approval process.
     """
 
     from payments.models import (
         ContentType,
+        PurchaseSource,
         PurchaseStatus,
     )
 
@@ -231,29 +235,40 @@ def activate_verified_payment(purchase, duration_days=None):
         purchase.content_id,
     )
 
+    source_mapping = {
+        PurchaseSource.PAYMENT: ProgrammeEnrollment.Source.PAYMENT,
+        PurchaseSource.PROMO_TOKEN: ProgrammeEnrollment.Source.PROMO_TOKEN,
+        PurchaseSource.ADMIN_GRANT: ProgrammeEnrollment.Source.ADMIN_GRANT,
+    }
+
+    enrollment_source = source_mapping.get(purchase.source)
+
+    if not enrollment_source:
+        raise ValidationError(
+            "This purchase has an unsupported enrollment source."
+        )
+
     enrollment, _ = ProgrammeEnrollment.objects.get_or_create(
         student=purchase.student,
         programme_type=programme_type,
         programme_id=programme_id,
         defaults={
             "status": ProgrammeEnrollment.Status.PENDING,
-            "source": ProgrammeEnrollment.Source.PAYMENT,
+            "source": enrollment_source,
         },
     )
 
-    # Preserve an existing active enrollment.
+    # Never overwrite an existing active enrollment.
     if enrollment.is_active:
         return enrollment
 
     now = timezone.now()
 
     enrollment.status = ProgrammeEnrollment.Status.ACTIVE
-    enrollment.source = ProgrammeEnrollment.Source.PAYMENT
+    enrollment.source = enrollment_source
     enrollment.activated_at = now
     enrollment.access_starts_at = now
-    enrollment.access_expires_at = (
-        purchase.access_expires_at
-    )
+    enrollment.access_expires_at = purchase.access_expires_at
     enrollment.cancelled_at = None
 
     enrollment.save(
@@ -283,6 +298,7 @@ def grant_admin_enrollment(
     """Grant access manually through trusted administrator code."""
 
     user = _require_user(user)
+
     programme_type, programme_id = _validate_programme(
         programme_type,
         programme_id,
@@ -299,6 +315,8 @@ def grant_admin_enrollment(
                 "Enrollment duration must be greater than zero."
             )
 
+    now = timezone.now()
+
     enrollment, _ = ProgrammeEnrollment.objects.get_or_create(
         student=user,
         programme_type=programme_type,
@@ -311,12 +329,12 @@ def grant_admin_enrollment(
 
     enrollment.status = ProgrammeEnrollment.Status.ACTIVE
     enrollment.source = ProgrammeEnrollment.Source.ADMIN_GRANT
-    enrollment.activated_at = timezone.now()
-    enrollment.access_starts_at = timezone.now()
+    enrollment.activated_at = now
+    enrollment.access_starts_at = now
     enrollment.cancelled_at = None
 
     enrollment.access_expires_at = (
-        timezone.now() + timezone.timedelta(days=duration_days)
+        now + timedelta(days=duration_days)
         if duration_days is not None
         else None
     )
@@ -345,9 +363,6 @@ def grant_admin_enrollment(
 def require_programme_access(user, programme_type, programme_id):
     """
     Raise PermissionDenied when the learner has no active access.
-
-    Views can catch this and redirect the learner to the enrollment
-    process while preserving the requested destination.
     """
 
     enrollment = get_active_enrollment(
