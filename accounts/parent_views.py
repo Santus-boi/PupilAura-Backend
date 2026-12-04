@@ -1,5 +1,8 @@
 
+import hashlib
+import secrets
 import re
+from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth import authenticate, login
@@ -8,11 +11,13 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
+from django.utils import timezone
 
 from .models import (
     User,
     ParentProfile,
     ParentStudentLink,
+    StudentParentInvitation,
 )
 from .services import send_verification_email
 
@@ -25,10 +30,7 @@ def _parent_dashboard_redirect():
 
 
 def parent_register(request):
-    """
-    Register a parent account.
-    The parent role is assigned by the server, never by form input.
-    """
+    """Register a parent account."""
 
     if request.user.is_authenticated:
         if request.user.role == User.Role.PARENT:
@@ -44,10 +46,7 @@ def parent_register(request):
         return redirect("accounts:user_login")
 
     if request.method != "POST":
-        return render(
-            request,
-            "accounts/parent_register.html",
-        )
+        return render(request, "accounts/parent_register.html")
 
     first_name = request.POST.get("first_name", "").strip()
     last_name = request.POST.get("last_name", "").strip()
@@ -129,14 +128,12 @@ def parent_register(request):
 
     try:
         send_verification_email(user, request)
-
     except Exception:
         messages.warning(
             request,
             "Your parent account was created, but the verification "
             "email could not be sent. Please sign in to request another.",
         )
-
     else:
         messages.success(
             request,
@@ -147,10 +144,7 @@ def parent_register(request):
 
 
 def parent_login(request):
-    """
-    Parent-only authentication.
-    Student and admin accounts cannot use this endpoint.
-    """
+    """Parent-only authentication."""
 
     if request.user.is_authenticated:
         if request.user.role == User.Role.PARENT:
@@ -166,10 +160,7 @@ def parent_login(request):
         return redirect("accounts:user_login")
 
     if request.method != "POST":
-        return render(
-            request,
-            "accounts/parent_login.html",
-        )
+        return render(request, "accounts/parent_login.html")
 
     identifier = request.POST.get(
         "login_identifier",
@@ -191,17 +182,10 @@ def parent_login(request):
         password=password,
     )
 
-    if user is None:
+    if user is None or user.role != User.Role.PARENT:
         messages.error(
             request,
-            "Invalid login details. Check your credentials and try again.",
-        )
-        return render(request, "accounts/parent_login.html")
-
-    if user.role != User.Role.PARENT:
-        messages.error(
-            request,
-            "This sign-in page is for parent accounts only.",
+            "Invalid parent login details. Check your credentials and try again.",
         )
         return render(request, "accounts/parent_login.html")
 
@@ -219,9 +203,7 @@ def parent_login(request):
 
 @login_required
 def parent_dashboard(request):
-    """
-    Display only children whose parent relationship is approved.
-    """
+    """Display only children whose parent relationship is approved."""
 
     user = request.user
 
@@ -274,3 +256,200 @@ def parent_dashboard(request):
         "parents/dashboard.html",
         context,
     )
+
+
+@login_required
+def create_parent_invitation(request):
+    """
+    Let a student voluntarily generate a one-time parent invitation.
+    The plain code is displayed only once and is never stored.
+    """
+
+    user = request.user
+
+    if user.role != User.Role.STUDENT:
+        messages.error(
+            request,
+            "Only student accounts can create parent invitations.",
+        )
+        return redirect("student_dashboard")
+
+    if not user.email_verified:
+        return redirect("accounts:verification_pending")
+
+    if request.method == "POST":
+        invitation_code = secrets.token_urlsafe(18)
+        code_hash = hashlib.sha256(
+            invitation_code.encode("utf-8")
+        ).hexdigest()
+
+        StudentParentInvitation.objects.create(
+            student=user,
+            code_hash=code_hash,
+            expires_at=timezone.now() + timedelta(hours=48),
+        )
+
+        return render(
+            request,
+            "parents/create_invitation.html",
+            {
+                "invitation_code": invitation_code,
+                "expires_in_hours": 48,
+            },
+        )
+
+    return render(
+        request,
+        "parents/create_invitation.html",
+        {
+            "invitation_code": None,
+        },
+    )
+
+
+@login_required
+def redeem_parent_invitation(request):
+    """
+    Allow a verified parent to submit a student's invitation code.
+    The resulting relationship remains pending for admin approval.
+    """
+
+    user = request.user
+
+    if user.role != User.Role.PARENT:
+        messages.error(
+            request,
+            "Only parent accounts can submit an invitation code.",
+        )
+        return redirect("student_dashboard")
+
+    if not user.email_verified:
+        return redirect("accounts:verification_pending")
+
+    if request.method != "POST":
+        return render(
+            request,
+            "parents/redeem_invitation.html",
+        )
+
+    submitted_code = request.POST.get(
+        "invitation_code",
+        "",
+    ).strip()
+
+    if not submitted_code:
+        messages.error(request, "Enter an invitation code.")
+        return render(
+            request,
+            "parents/redeem_invitation.html",
+        )
+
+    code_hash = hashlib.sha256(
+        submitted_code.encode("utf-8")
+    ).hexdigest()
+
+    try:
+        with transaction.atomic():
+            invitation = (
+                StudentParentInvitation.objects
+                .select_for_update()
+                .select_related("student")
+                .get(code_hash=code_hash)
+            )
+
+            if not invitation.is_valid:
+                messages.error(
+                    request,
+                    "This invitation code has expired or has already been used.",
+                )
+                return render(
+                    request,
+                    "parents/redeem_invitation.html",
+                )
+
+            student = invitation.student
+
+            if student.role != User.Role.STUDENT:
+                messages.error(
+                    request,
+                    "This invitation is not linked to a valid student account.",
+                )
+                return render(
+                    request,
+                    "parents/redeem_invitation.html",
+                )
+
+            existing_link = (
+                ParentStudentLink.objects
+                .select_for_update()
+                .filter(
+                    parent=user,
+                    student=student,
+                )
+                .first()
+            )
+
+            if existing_link:
+                if existing_link.status == ParentStudentLink.Status.APPROVED:
+                    messages.info(
+                        request,
+                        "Your account is already connected to this student.",
+                    )
+                    return redirect("accounts:parent_dashboard")
+
+                if existing_link.status == ParentStudentLink.Status.PENDING:
+                    messages.info(
+                        request,
+                        "Your connection request is already awaiting admin approval.",
+                    )
+                    return redirect("accounts:parent_dashboard")
+
+                existing_link.status = ParentStudentLink.Status.PENDING
+                existing_link.approved_by = None
+                existing_link.approved_at = None
+                existing_link.save(
+                    update_fields=[
+                        "status",
+                        "approved_by",
+                        "approved_at",
+                        "updated_at",
+                    ]
+                )
+
+            else:
+                ParentStudentLink.objects.create(
+                    parent=user,
+                    student=student,
+                    status=ParentStudentLink.Status.PENDING,
+                )
+
+            invitation.used_at = timezone.now()
+            invitation.save(update_fields=["used_at"])
+
+    except StudentParentInvitation.DoesNotExist:
+        messages.error(
+            request,
+            "The invitation code is invalid. Check it and try again.",
+        )
+        return render(
+            request,
+            "parents/redeem_invitation.html",
+        )
+
+    except IntegrityError:
+        messages.error(
+            request,
+            "The request could not be completed. Please try again.",
+        )
+        return render(
+            request,
+            "parents/redeem_invitation.html",
+        )
+
+    messages.success(
+        request,
+        "Your connection request has been submitted. "
+        "An administrator must approve it before you can view student information.",
+    )
+
+    return redirect("accounts:parent_dashboard")
