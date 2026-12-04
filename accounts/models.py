@@ -95,6 +95,32 @@ class User(AbstractUser):
     def __str__(self):
         return self.email
 
+class PhoneVerificationChallenge(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="phone_verification_challenges",
+    )
+
+    code_hash = models.CharField(max_length=128)
+    expires_at = models.DateTimeField()
+
+    attempts = models.PositiveSmallIntegerField(default=0)
+    consumed = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(
+                fields=["user", "consumed", "expires_at"],
+                name="accounts_ph_user_id_9b1d6f_idx",
+            ),
+        ]
+
+    def __str__(self):
+        return f"Phone verification for {self.user.email}"
 
 class StudentProfile(models.Model):
     user = models.OneToOneField(
