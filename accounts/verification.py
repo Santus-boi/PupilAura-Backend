@@ -1,17 +1,28 @@
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.cache import cache
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
+from .models import User
 from .services import send_verification_email
+
+
+def _verified_destination(user):
+    if user.role == User.Role.PARENT:
+        return redirect("accounts:parent_dashboard")
+
+    if user.role == User.Role.ADMIN:
+        return redirect("/admin-dashboard/")
+
+    return redirect("student_dashboard")
 
 
 @login_required
 def verification_pending(request):
     """
-    Display the verification page for the currently signed-in user.
-    The account email is read directly from request.user.
+    Display the email verification page for the signed-in user.
     """
 
     if request.user.email_verified:
@@ -19,7 +30,7 @@ def verification_pending(request):
             request,
             "Your email address is already verified.",
         )
-        return redirect("student_dashboard")
+        return _verified_destination(request.user)
 
     return render(
         request,
@@ -32,7 +43,6 @@ def verification_pending(request):
 def resend_verification(request):
     """
     Resend verification to the signed-in user's email.
-    The user does not need to enter their email again.
     """
 
     user = request.user
@@ -42,7 +52,7 @@ def resend_verification(request):
             request,
             "Your email address is already verified.",
         )
-        return redirect("student_dashboard")
+        return _verified_destination(user)
 
     throttle_key = f"resend-verification:{user.pk}"
 
