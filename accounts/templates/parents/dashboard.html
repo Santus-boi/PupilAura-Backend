@@ -1,168 +1,508 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101936">
+
     <title>Parent Dashboard | PupilAura</title>
+
+    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
     <style>
         :root {
+            --primary: #4169f5;
+            --primary-dark: #3154d6;
+            --primary-soft: #edf1ff;
             --navy: #101936;
-            --blue: #4169f5;
-            --violet: #7955f7;
+            --ink: #17213b;
             --muted: #78839b;
             --border: #e7ebf3;
             --page: #f5f7fc;
+            --surface: #ffffff;
+            --sidebar-width: 260px;
+            --radius: 16px;
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
 
         body {
             margin: 0;
+            min-width: 320px;
             min-height: 100vh;
             background: var(--page);
-            color: #17213b;
-            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            color: var(--ink);
+            font-family: "DM Sans", sans-serif;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .topbar {
-            height: 72px;
+        a {
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        /* =========================================
+           SIDEBAR
+        ========================================= */
+
+        .parent-sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 1100;
+            width: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            transition: transform .25s ease;
+        }
+
+        .sidebar-brand {
+            min-height: 76px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            padding: 0 clamp(18px, 5vw, 72px);
-            background: #fff;
+            gap: 11px;
+            padding: 0 22px;
             border-bottom: 1px solid var(--border);
         }
 
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 11px;
-            color: var(--navy);
-            font-size: 1.35rem;
-            font-weight: 850;
-            text-decoration: none;
-        }
-
         .brand-mark {
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             display: grid;
             place-items: center;
+            flex-shrink: 0;
             border-radius: 12px;
+            background: linear-gradient(135deg, #4169f5, #7955f7);
             color: #fff;
-            background: linear-gradient(135deg, var(--blue), var(--violet));
+            font-size: 20px;
         }
 
+        .brand-name {
+            color: var(--navy);
+            font: 800 20px "Plus Jakarta Sans", sans-serif;
+            letter-spacing: -.6px;
+        }
+
+        .brand-name span {
+            color: var(--primary);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 22px 14px;
+        }
+
+        .sidebar-heading {
+            margin: 12px 12px 10px;
+            color: #9aa4b5;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-heading:first-child {
+            margin-top: 0;
+        }
+
+        .sidebar-link {
+            position: relative;
+            min-height: 46px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 13px;
+            margin-bottom: 5px;
+            border-radius: 11px;
+            color: #657187;
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s ease;
+        }
+
+        .sidebar-link i {
+            width: 20px;
+            flex-shrink: 0;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .sidebar-link.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 9px;
+            bottom: 9px;
+            width: 3px;
+            border-radius: 4px;
+            background: var(--primary);
+        }
+
+        .sidebar-link.logout {
+            color: #dc4444;
+        }
+
+        .sidebar-link.logout:hover {
+            background: #fff0f0;
+        }
+
+        .sidebar-bottom {
+            padding: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .sidebar-help {
+            padding: 16px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #edf1ff, #f3efff);
+        }
+
+        .sidebar-help-icon {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background: white;
+            color: var(--primary);
+            font-size: 17px;
+        }
+
+        .sidebar-help strong {
+            display: block;
+            color: var(--navy);
+            font-size: 12px;
+        }
+
+        .sidebar-help p {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        /* =========================================
+           MAIN LAYOUT
+        ========================================= */
+
+        .parent-main {
+            min-height: 100vh;
+            min-width: 0;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 32px;
+            background: #ffffffed;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+        }
+
+        .topbar-left,
         .topbar-right {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 13px;
+        }
+
+        .menu-button {
+            width: 41px;
+            height: 41px;
+            display: none;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: white;
+            color: var(--navy);
+            font-size: 22px;
+        }
+
+        .topbar-title {
+            color: var(--navy);
+            font-family: "Plus Jakarta Sans", sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .topbar-subtitle {
+            margin-top: 2px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .account-chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 12px 6px 7px;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            background: white;
+        }
+
+        .account-avatar {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 800;
         }
 
         .account-name {
-            color: #46516a;
-            font-size: .9rem;
-            font-weight: 650;
+            max-width: 180px;
+            overflow: hidden;
+            color: var(--navy);
+            font-size: 12px;
+            font-weight: 800;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        .logout-link {
-            padding: 9px 14px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            color: #46516a;
-            font-size: .86rem;
-            font-weight: 700;
-            text-decoration: none;
+        .account-label {
+            color: var(--muted);
+            font-size: 10px;
         }
 
-        .logout-link:hover {
-            color: var(--blue);
-            border-color: #b9c7ff;
+        /* =========================================
+           CONTENT
+        ========================================= */
+
+        .page-content {
+            width: 100%;
+            max-width: 1500px;
+            flex: 1;
+            margin: 0 auto;
+            padding: 30px 32px 45px;
         }
 
-        .page-wrap {
-            width: min(1160px, calc(100% - 36px));
-            margin: 38px auto 60px;
+        .messages-container {
+            margin-bottom: 20px;
         }
+
+        .messages-container .alert {
+            border: 0;
+            border-radius: 12px;
+        }
+
+        /* =========================================
+           WELCOME
+        ========================================= */
 
         .welcome-panel {
             position: relative;
             overflow: hidden;
             padding: clamp(25px, 4vw, 42px);
-            border-radius: 22px;
-            color: #fff;
+            border-radius: 21px;
             background:
                 radial-gradient(circle at 90% 10%, #9b7cff55, transparent 30%),
                 linear-gradient(120deg, #101936, #243d7b 65%, #49318b);
+            color: white;
             box-shadow: 0 15px 35px #17213b16;
+        }
+
+        .welcome-panel::before {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            top: -150px;
+            right: -50px;
+            border: 1px solid #ffffff25;
+            border-radius: 50%;
         }
 
         .welcome-panel::after {
             content: "";
             position: absolute;
-            width: 230px;
-            height: 230px;
-            right: -75px;
-            bottom: -145px;
-            border: 1px solid #ffffff2c;
+            width: 180px;
+            height: 180px;
+            right: 120px;
+            bottom: -130px;
+            border: 1px solid #ffffff20;
             border-radius: 50%;
         }
 
-        .eyebrow {
-            color: #b9caff;
-            font-size: .75rem;
+        .welcome-content {
+            position: relative;
+            z-index: 2;
+            max-width: 720px;
+        }
+
+        .welcome-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #c6d3ff;
+            font-size: 11px;
             font-weight: 800;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.3px;
             text-transform: uppercase;
         }
 
         .welcome-panel h1 {
-            margin: 12px 0 9px;
-            font-size: clamp(1.8rem, 4vw, 2.65rem);
-            font-weight: 850;
-            letter-spacing: -1px;
+            margin: 15px 0 10px;
+            color: white;
+            font: 800 clamp(25px, 4vw, 38px)/1.25 "Plus Jakarta Sans", sans-serif;
+            letter-spacing: -.8px;
         }
 
         .welcome-panel p {
-            max-width: 620px;
+            max-width: 610px;
             margin: 0;
             color: #d3dcf3;
-            line-height: 1.7;
+            font-size: 14px;
+            line-height: 1.8;
         }
+
+        .welcome-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 11px;
+            margin-top: 23px;
+        }
+
+        .welcome-btn {
+            min-height: 43px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px 17px;
+            border: 1px solid white;
+            border-radius: 9px;
+            background: white;
+            color: var(--primary-dark);
+            font-size: 12px;
+            font-weight: 800;
+            transition: .2s ease;
+        }
+
+        .welcome-btn:hover {
+            transform: translateY(-2px);
+            color: var(--primary-dark);
+        }
+
+        .welcome-btn.secondary {
+            border-color: #ffffff55;
+            background: #ffffff16;
+            color: white;
+        }
+
+        .welcome-btn.secondary:hover {
+            background: #ffffff2b;
+            color: white;
+        }
+
+        /* =========================================
+           STATISTICS
+        ========================================= */
 
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 17px;
-            margin: 22px 0 32px;
-        }
-
-        .stat-card, .content-card {
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 17px;
-            box-shadow: 0 7px 22px #17213b08;
+            margin: 23px 0 32px;
         }
 
         .stat-card {
-            padding: 21px 23px;
+            position: relative;
+            overflow: hidden;
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: white;
+            box-shadow: 0 7px 22px #17213b08;
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
 
         .stat-label {
             color: var(--muted);
-            font-size: .85rem;
-            font-weight: 650;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 18px;
         }
 
         .stat-number {
             display: block;
-            margin-top: 7px;
+            margin-top: 13px;
             color: var(--navy);
-            font-size: 2rem;
-            font-weight: 850;
+            font: 800 31px "Plus Jakarta Sans", sans-serif;
+        }
+
+        .stat-description {
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .stat-card.pending .stat-icon {
+            background: #fff6e6;
+            color: #d18a18;
+        }
+
+        /* =========================================
+           SECTION HEADINGS
+        ========================================= */
+
+        .section-block {
+            margin-bottom: 28px;
         }
 
         .section-heading {
@@ -176,33 +516,51 @@
         .section-heading h2 {
             margin: 0 0 5px;
             color: var(--navy);
-            font-size: 1.35rem;
-            font-weight: 800;
+            font: 800 19px "Plus Jakarta Sans", sans-serif;
         }
 
         .section-heading p {
             margin: 0;
             color: var(--muted);
-            font-size: .9rem;
+            font-size: 12px;
+            line-height: 1.6;
         }
 
-        .content-card {
-            padding: clamp(19px, 3vw, 27px);
+        .text-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .text-link:hover {
+            color: var(--primary-dark);
+        }
+
+        /* =========================================
+           CHILDREN
+        ========================================= */
+
+        .children-container {
+            padding: 5px 23px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: white;
+            box-shadow: 0 7px 22px #17213b08;
         }
 
         .child-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
-            padding: 17px 0;
+            gap: 15px;
+            padding: 19px 0;
             border-bottom: 1px solid var(--border);
         }
 
-        .child-row:first-child { padding-top: 0; }
-
         .child-row:last-child {
-            padding-bottom: 0;
             border-bottom: 0;
         }
 
@@ -214,234 +572,925 @@
         }
 
         .child-avatar {
-            width: 46px;
-            height: 46px;
-            flex: 0 0 46px;
+            width: 48px;
+            height: 48px;
             display: grid;
             place-items: center;
+            flex: 0 0 48px;
             border-radius: 14px;
-            color: var(--blue);
-            background: #edf1ff;
-            font-size: 1.05rem;
-            font-weight: 850;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font: 800 18px "Plus Jakarta Sans", sans-serif;
         }
 
         .child-name {
             overflow-wrap: anywhere;
             color: var(--navy);
+            font-size: 13px;
             font-weight: 800;
         }
 
         .child-meta {
-            margin-top: 4px;
+            margin-top: 5px;
             color: var(--muted);
-            font-size: .83rem;
+            font-size: 11px;
         }
 
         .status-pill {
-            display: inline-block;
-            padding: 6px 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
             border-radius: 30px;
-            color: #16764a;
             background: #e8f8ef;
-            font-size: .75rem;
+            color: #16764a;
+            font-size: 10px;
             font-weight: 800;
             white-space: nowrap;
         }
 
+        .status-pill i {
+            font-size: 11px;
+        }
+
+        /* =========================================
+           EMPTY STATE
+        ========================================= */
+
         .empty-state {
-            padding: 34px 15px;
+            padding: 43px 18px;
             text-align: center;
         }
 
         .empty-icon {
-            width: 58px;
-            height: 58px;
+            width: 65px;
+            height: 65px;
             display: grid;
             place-items: center;
-            margin: 0 auto 15px;
-            border-radius: 18px;
-            color: var(--blue);
-            background: #edf1ff;
-            font-size: 1.5rem;
-            font-weight: 800;
+            margin: 0 auto 17px;
+            border-radius: 19px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 26px;
         }
 
         .empty-state h3 {
+            margin: 0;
             color: var(--navy);
-            font-size: 1.08rem;
-            font-weight: 800;
+            font: 800 17px "Plus Jakarta Sans", sans-serif;
         }
 
         .empty-state p {
             max-width: 470px;
-            margin: 8px auto 0;
+            margin: 9px auto 18px;
             color: var(--muted);
-            font-size: .9rem;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .primary-btn {
+            min-height: 43px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px 18px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font-size: 12px;
+            font-weight: 800;
+            transition: .2s ease;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-1px);
+            background: var(--primary-dark);
+            color: white;
+        }
+
+        /* =========================================
+           PRIVACY NOTICE
+        ========================================= */
+
+        .privacy-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding: 18px;
+            border: 1px solid #dce5ff;
+            border-radius: 13px;
+            background: #f5f7ff;
+        }
+
+        .privacy-icon {
+            width: 35px;
+            height: 35px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: white;
+            color: var(--primary);
+            font-size: 16px;
+        }
+
+        .privacy-notice strong {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--navy);
+            font-size: 12px;
+        }
+
+        .privacy-notice p {
+            margin: 0;
+            color: #596782;
+            font-size: 11px;
             line-height: 1.7;
         }
 
-        .notice {
-            margin-bottom: 20px;
-            border: 0;
-            border-radius: 12px;
-        }
+        /* =========================================
+           FOOTER
+        ========================================= */
 
         .footer {
-            margin-top: 28px;
-            color: #929bb0;
-            font-size: .82rem;
-            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 20px 32px;
+            border-top: 1px solid var(--border);
+            background: white;
+            color: var(--muted);
+            font-size: 11px;
         }
 
-        @media (max-width: 600px) {
-            .topbar {
-                height: 64px;
-                padding: 0 15px;
+        .footer a {
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        /* =========================================
+           MOBILE OVERLAY
+        ========================================= */
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1050;
+            background: #10193680;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        /* =========================================
+           RESPONSIVE
+        ========================================= */
+
+        @media (max-width: 1050px) {
+            .parent-sidebar {
+                transform: translateX(-100%);
             }
 
-            .brand { font-size: 1.15rem; }
-            .brand-mark { width: 34px; height: 34px; }
-            .account-name { display: none; }
+            .parent-sidebar.show {
+                transform: translateX(0);
+            }
 
-            .page-wrap {
-                width: calc(100% - 28px);
-                margin-top: 22px;
+            .parent-main {
+                margin-left: 0;
+            }
+
+            .menu-button {
+                display: grid;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .topbar {
+                min-height: 65px;
+                padding: 10px 15px;
+            }
+
+            .page-content {
+                padding: 20px 15px 30px;
+            }
+
+            .account-name {
+                max-width: 110px;
+            }
+
+            .account-chip {
+                padding-right: 8px;
             }
 
             .stats-grid {
-                gap: 11px;
+                gap: 10px;
                 margin: 16px 0 25px;
             }
 
-            .stat-card { padding: 17px; }
-            .stat-number { font-size: 1.7rem; }
-            .child-row { align-items: flex-start; }
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-number {
+                font-size: 25px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+            }
+
+            .stat-icon {
+                width: 33px;
+                height: 33px;
+                font-size: 15px;
+            }
+
+            .children-container {
+                padding: 4px 15px;
+            }
+
+            .child-row {
+                align-items: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .section-heading {
+                align-items: flex-start;
+            }
+
+            .footer {
+                padding: 17px 15px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .account-chip {
+                gap: 6px;
+            }
+
+            .account-name {
+                max-width: 85px;
+                font-size: 10px;
+            }
+
+            .welcome-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .welcome-btn {
+                width: 100%;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<nav class="topbar">
-    <a class="brand" href="{% url 'accounts:parent_dashboard' %}">
-        <span class="brand-mark">P</span>
-        <span>PupilAura</span>
-    </a>
+<!-- =========================================
+     MOBILE SIDEBAR OVERLAY
+========================================= -->
 
-    <div class="topbar-right">
-        <span class="account-name">
-            {{ parent.get_full_name|default:parent.email }}
-        </span>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-        <a class="logout-link" href="{% url 'accounts:user_logout' %}">
-            Sign out
+
+<!-- =========================================
+     PARENT SIDEBAR
+========================================= -->
+
+<aside class="parent-sidebar" id="parentSidebar">
+
+    <div class="sidebar-brand">
+
+        <a href="{% url 'accounts:parent_dashboard' %}"
+           class="d-flex align-items-center gap-2">
+
+            <span class="brand-mark">
+                <i class="bi bi-mortarboard-fill"></i>
+            </span>
+
+            <span class="brand-name">
+                Pupil<span>Aura</span>
+            </span>
+
         </a>
+
     </div>
-</nav>
 
-<main class="page-wrap">
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show notice" role="alert">
-                {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    <nav class="sidebar-nav" aria-label="Parent navigation">
+
+        <div class="sidebar-heading">Workspace</div>
+
+        <a href="{% url 'accounts:parent_dashboard' %}"
+           class="sidebar-link active">
+
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Dashboard</span>
+
+        </a>
+
+
+        <div class="sidebar-heading">Student Connections</div>
+
+        <a href="{% url 'accounts:redeem_parent_invitation' %}"
+           class="sidebar-link">
+
+            <i class="bi bi-person-plus-fill"></i>
+            <span>Connect a Student</span>
+
+        </a>
+
+
+        <a href="{% url 'accounts:parent_dashboard' %}#children"
+           class="sidebar-link">
+
+            <i class="bi bi-people-fill"></i>
+            <span>Linked Children</span>
+
+        </a>
+
+
+        <div class="sidebar-heading">Account</div>
+
+        <a href="{% url 'accounts:user_logout' %}"
+           class="sidebar-link logout">
+
+            <i class="bi bi-box-arrow-left"></i>
+            <span>Sign Out</span>
+
+        </a>
+
+    </nav>
+
+
+    <div class="sidebar-bottom">
+
+        <div class="sidebar-help">
+
+            <div class="sidebar-help-icon">
+                <i class="bi bi-shield-check"></i>
             </div>
-        {% endfor %}
-    {% endif %}
 
-    <section class="welcome-panel">
-        <div class="eyebrow">Parent and Guardian Portal</div>
+            <strong>Your child's privacy matters</strong>
 
-        <h1>Welcome, {{ parent.first_name|default:"Parent" }}.</h1>
+            <p>
+                Student information is protected.
+                Only administrator-approved connections
+                can access permitted academic information.
+            </p>
 
-        <p>
-            Stay connected to your children's learning journey.
-            Approved student accounts linked to you will appear here.
-        </p>
-    </section>
-
-    <section class="stats-grid">
-        <div class="stat-card">
-            <span class="stat-label">Linked children</span>
-            <strong class="stat-number">{{ children_count }}</strong>
         </div>
 
-        <div class="stat-card">
-            <span class="stat-label">Pending link requests</span>
-            <strong class="stat-number">{{ pending_count }}</strong>
-        </div>
-    </section>
+    </div>
 
-    <section>
-        <div class="section-heading">
+</aside>
+
+
+<!-- =========================================
+     MAIN CONTENT
+========================================= -->
+
+<div class="parent-main">
+
+
+    <!-- TOPBAR -->
+
+    <header class="topbar">
+
+        <div class="topbar-left">
+
+            <button type="button"
+                    class="menu-button"
+                    id="menuButton"
+                    aria-label="Open navigation"
+                    aria-controls="parentSidebar"
+                    aria-expanded="false">
+
+                <i class="bi bi-list"></i>
+
+            </button>
+
+
             <div>
-                <h2>Your children</h2>
-                <p>Only approved student connections are shown here.</p>
+
+                <div class="topbar-title">
+                    Parent Dashboard
+                </div>
+
+                <div class="topbar-subtitle">
+                    Your family learning workspace
+                </div>
+
             </div>
+
         </div>
 
-        <div class="content-card">
 
-            {% if children %}
-                {% for link in children %}
-                    <div class="child-row">
+        <div class="topbar-right">
 
-                        <div class="child-main">
-                            <div class="child-avatar">
-                                {{ link.student.first_name|default:link.student.username|slice:":1"|upper }}
-                            </div>
+            <div class="account-chip">
 
-                            <div>
-                                <div class="child-name">
-                                    {{ link.student.get_full_name|default:link.student.username }}
-                                </div>
+                <div class="account-avatar">
+                    {{ parent.first_name|default:parent.email|slice:":1"|upper }}
+                </div>
 
-                                <div class="child-meta">
-                                    {% if link.student.student_profile %}
-                                        {% if link.student.student_profile.class_name %}
-                                            {{ link.student.student_profile.class_name }}
-                                        {% elif link.student.student_profile.school %}
-                                            {{ link.student.student_profile.school }}
-                                        {% else %}
-                                            Student account
-                                        {% endif %}
-                                    {% else %}
-                                        Student account
-                                    {% endif %}
-                                </div>
-                            </div>
-                        </div>
+                <div>
 
-                        <span class="status-pill">Approved</span>
+                    <div class="account-name">
+                        {{ parent.get_full_name|default:parent.email }}
+                    </div>
+
+                    <div class="account-label">
+                        Parent Account
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- PAGE CONTENT -->
+
+    <main class="page-content">
+
+
+        <!-- DJANGO MESSAGES -->
+
+        {% if messages %}
+
+            <div class="messages-container">
+
+                {% for message in messages %}
+
+                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                         role="alert">
+
+                        {{ message }}
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close">
+                        </button>
 
                     </div>
+
                 {% endfor %}
 
-            {% else %}
-                <div class="empty-state">
-                    <div class="empty-icon">＋</div>
+            </div>
 
-                    <h3>No children linked yet</h3>
+        {% endif %}
+
+
+        <!-- WELCOME PANEL -->
+
+        <section class="welcome-panel">
+
+            <div class="welcome-content">
+
+                <div class="welcome-eyebrow">
+
+                    <i class="bi bi-stars"></i>
+
+                    Parent and Guardian Portal
+
+                </div>
+
+
+                <h1>
+                    Welcome,
+                    {{ parent.first_name|default:"Parent" }}.
+                </h1>
+
+
+                <p>
+                    Stay connected to your children's learning journey.
+                    Connect your PupilAura student account to monitor
+                    permitted academic information and follow their progress.
+                </p>
+
+
+                <div class="welcome-actions">
+
+                    <a href="{% url 'accounts:redeem_parent_invitation' %}"
+                       class="welcome-btn">
+
+                        <i class="bi bi-person-plus-fill"></i>
+
+                        Connect a Student
+
+                    </a>
+
+
+                    <a href="#children"
+                       class="welcome-btn secondary">
+
+                        <i class="bi bi-people-fill"></i>
+
+                        View Linked Children
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+
+            <div class="stat-card">
+
+                <div class="stat-top">
+
+                    <span class="stat-label">
+                        Linked Children
+                    </span>
+
+                    <span class="stat-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </span>
+
+                </div>
+
+
+                <strong class="stat-number">
+                    {{ children_count|default:0 }}
+                </strong>
+
+
+                <div class="stat-description">
+                    Approved student connections
+                </div>
+
+            </div>
+
+
+
+            <div class="stat-card pending">
+
+                <div class="stat-top">
+
+                    <span class="stat-label">
+                        Pending Requests
+                    </span>
+
+                    <span class="stat-icon">
+                        <i class="bi bi-hourglass-split"></i>
+                    </span>
+
+                </div>
+
+
+                <strong class="stat-number">
+                    {{ pending_count|default:0 }}
+                </strong>
+
+
+                <div class="stat-description">
+                    Awaiting administrator approval
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+        <!-- CHILDREN SECTION -->
+
+        <section class="section-block" id="children">
+
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>
+                        Your Children
+                    </h2>
 
                     <p>
-                        Your dashboard is ready. To protect student privacy,
-                        a child will appear here only after a valid parent
-                        connection has been created and approved.
+                        Only approved student connections appear here.
                     </p>
+
                 </div>
-            {% endif %}
 
-        </div>
-    </section>
 
-    <div class="footer">
-        © {% now "Y" %} PupilAura. Parent Portal.
-    </div>
+                <a href="{% url 'accounts:redeem_parent_invitation' %}"
+                   class="text-link">
 
-</main>
+                    <i class="bi bi-plus-circle-fill"></i>
+
+                    Add Student
+
+                </a>
+
+            </div>
+
+
+
+            <div class="children-container">
+
+
+                {% if children %}
+
+
+                    {% for link in children %}
+
+                        <div class="child-row">
+
+
+                            <div class="child-main">
+
+                                <div class="child-avatar">
+
+                                    {{ link.student.first_name|default:link.student.username|slice:":1"|upper }}
+
+                                </div>
+
+
+                                <div>
+
+                                    <div class="child-name">
+
+                                        {{ link.student.get_full_name|default:link.student.username }}
+
+                                    </div>
+
+
+                                    <div class="child-meta">
+
+                                        {% if link.student.student_profile %}
+
+                                            {% if link.student.student_profile.class_name %}
+
+                                                {{ link.student.student_profile.class_name }}
+
+                                            {% elif link.student.student_profile.school %}
+
+                                                {{ link.student.student_profile.school }}
+
+                                            {% else %}
+
+                                                Student Account
+
+                                            {% endif %}
+
+                                        {% else %}
+
+                                            Student Account
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <span class="status-pill">
+
+                                <i class="bi bi-check-circle-fill"></i>
+
+                                Approved
+
+                            </span>
+
+
+                        </div>
+
+                    {% endfor %}
+
+
+                {% else %}
+
+
+                    <!-- EMPTY STATE -->
+
+                    <div class="empty-state">
+
+                        <div class="empty-icon">
+
+                            <i class="bi bi-person-plus"></i>
+
+                        </div>
+
+
+                        <h3>
+                            No Children Linked Yet
+                        </h3>
+
+
+                        <p>
+                            Your Parent Portal is ready.
+                            To connect a student, ask them to generate
+                            a parent invitation code from their PupilAura
+                            student dashboard and share it with you.
+                            Enter that code to submit a connection request.
+                        </p>
+
+
+                        <a href="{% url 'accounts:redeem_parent_invitation' %}"
+                           class="primary-btn">
+
+                            <i class="bi bi-link-45deg"></i>
+
+                            Connect a Student
+
+                        </a>
+
+                    </div>
+
+
+                {% endif %}
+
+
+            </div>
+
+        </section>
+
+
+        <!-- PRIVACY INFORMATION -->
+
+        <section class="section-block">
+
+            <div class="privacy-notice">
+
+                <div class="privacy-icon">
+
+                    <i class="bi bi-shield-lock-fill"></i>
+
+                </div>
+
+
+                <div>
+
+                    <strong>
+                        Student Privacy and Connection Security
+                    </strong>
+
+                    <p>
+                        A student must voluntarily share their invitation
+                        code with you. Connection requests require
+                        administrator approval before student information
+                        becomes accessible. Invitation codes expire after
+                        48 hours and can only be used once.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <span>
+            © {% now "Y" %} PupilAura. All rights reserved.
+        </span>
+
+        <span>
+            Parent and Guardian Portal
+        </span>
+
+    </footer>
+
+
+</div>
+
+
+<!-- =========================================
+     JAVASCRIPT
+========================================= -->
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+(function () {
+    "use strict";
+
+    const sidebar = document.getElementById("parentSidebar");
+    const overlay = document.getElementById("sidebarOverlay");
+    const menuButton = document.getElementById("menuButton");
+
+
+    function openSidebar() {
+
+        if (!sidebar || !overlay) return;
+
+        sidebar.classList.add("show");
+        overlay.classList.add("show");
+
+        if (menuButton) {
+            menuButton.setAttribute("aria-expanded", "true");
+            menuButton.setAttribute("aria-label", "Close navigation");
+            menuButton.innerHTML = '<i class="bi bi-x-lg"></i>';
+        }
+
+        document.body.style.overflow = "hidden";
+
+    }
+
+
+    function closeSidebar() {
+
+        if (!sidebar || !overlay) return;
+
+        sidebar.classList.remove("show");
+        overlay.classList.remove("show");
+
+        if (menuButton) {
+            menuButton.setAttribute("aria-expanded", "false");
+            menuButton.setAttribute("aria-label", "Open navigation");
+            menuButton.innerHTML = '<i class="bi bi-list"></i>';
+        }
+
+        document.body.style.overflow = "";
+
+    }
+
+
+    if (menuButton) {
+
+        menuButton.addEventListener("click", function () {
+
+            if (sidebar.classList.contains("show")) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+
+        });
+
+    }
+
+
+    if (overlay) {
+
+        overlay.addEventListener("click", closeSidebar);
+
+    }
+
+
+    if (sidebar) {
+
+        sidebar.querySelectorAll("a").forEach(function (link) {
+
+            link.addEventListener("click", function () {
+
+                if (window.innerWidth <= 1050) {
+                    closeSidebar();
+                }
+
+            });
+
+        });
+
+    }
+
+
+    document.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+            closeSidebar();
+        }
+
+    });
+
+
+    window.addEventListener("resize", function () {
+
+        if (window.innerWidth > 1050) {
+            closeSidebar();
+        }
+
+    });
+
+
+})();
+</script>
+
 </body>
 </html>
