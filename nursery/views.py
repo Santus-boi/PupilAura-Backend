@@ -1,5 +1,6 @@
 
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 
 from accounts.models import User
@@ -42,6 +43,72 @@ def _get_nursery_enrollment(request):
     )
 
 
+def _get_class_stories(nursery_class):
+    """
+    Return published stories available to the enrolled Nursery class.
+
+    Independent Nursery assignments take priority.
+    Legacy school-class assignments remain supported.
+    Unassigned content is shared across Nursery classes.
+    """
+
+    if nursery_class is None:
+        return NurseryStory.objects.none()
+
+    return (
+        NurseryStory.objects
+        .filter(published=True)
+        .filter(
+            Q(nursery_classes=nursery_class)
+            |
+            (
+                Q(nursery_classes__isnull=True)
+                &
+                (
+                    Q(school_classes__isnull=True)
+                    |
+                    Q(school_classes__name=nursery_class.name)
+                )
+            )
+        )
+        .distinct()
+        .order_by("order", "title")
+    )
+
+
+def _get_class_games(nursery_class):
+    """
+    Return published games available to the enrolled Nursery class.
+
+    Independent Nursery assignments take priority.
+    Legacy school-class assignments remain supported.
+    Unassigned content is shared across Nursery classes.
+    """
+
+    if nursery_class is None:
+        return NurseryGame.objects.none()
+
+    return (
+        NurseryGame.objects
+        .filter(published=True)
+        .filter(
+            Q(nursery_classes=nursery_class)
+            |
+            (
+                Q(nursery_classes__isnull=True)
+                &
+                (
+                    Q(school_classes__isnull=True)
+                    |
+                    Q(school_classes__name=nursery_class.name)
+                )
+            )
+        )
+        .distinct()
+        .order_by("order", "title")
+    )
+
+
 @login_required
 def dashboard(request):
 
@@ -56,8 +123,6 @@ def dashboard(request):
         else None
     )
 
-    # Empty querysets prevent unrelated classes from appearing
-    # when the student has not yet been enrolled.
     subjects = NurserySubject.objects.none()
     lessons = NurseryCurriculumLesson.objects.none()
 
@@ -93,18 +158,9 @@ def dashboard(request):
             )
         )
 
-    # Legacy stories and games remain available while their
-    # class assignments are being moved to independent Nursery classes.
-    stories = NurseryStory.objects.filter(
-        published=True,
-    ).order_by("order", "title")
+    stories = _get_class_stories(nursery_class)
+    games = _get_class_games(nursery_class)
 
-    games = NurseryGame.objects.filter(
-        published=True,
-    ).order_by("order", "title")
-
-    # Preserve existing progress records for legacy lessons,
-    # stories and games.
     progress = NurseryProgress.objects.filter(
         user=request.user,
     )
@@ -249,8 +305,6 @@ def curriculum_week(
         published=True,
     ).order_by("order", "title")
 
-    # Independent Nursery curriculum materials will be connected
-    # separately. Do not query the shared school curriculum here.
     material = None
 
     return render(
