@@ -10,12 +10,12 @@ from . import parent_views
 app_name = "accounts"
 
 urlpatterns = [
-    # Student authentication
+    # General authentication
     path("login/", views.user_login, name="user_login"),
     path("register/", views.register, name="register"),
     path("logout/", views.user_logout, name="user_logout"),
 
-    # Parent authentication
+    # Parent authentication and dashboard
     path(
         "parent/register/",
         parent_views.parent_register,
@@ -25,6 +25,11 @@ urlpatterns = [
         "parent/login/",
         parent_views.parent_login,
         name="parent_login",
+    ),
+    path(
+        "parent/dashboard/",
+        parent_views.parent_dashboard,
+        name="parent_dashboard",
     ),
 
     # Email verification
