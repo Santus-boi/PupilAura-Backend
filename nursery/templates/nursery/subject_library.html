@@ -1,0 +1,138 @@
+
+{% extends "nursery/base.html" %}
+
+{% block title %}Subjects | PupilAura Nursery{% endblock %}
+
+{% block extra_css %}
+<style>
+.library-page { width:100%; }
+.library-hero {
+    padding:30px;
+    border-radius:24px;
+    background:linear-gradient(120deg,#6650ca,#9479e8);
+    color:#fff;
+    margin-bottom:25px;
+}
+.library-hero h1 {font-size:clamp(25px,4vw,34px);font-weight:900;margin:0 0 8px;}
+.library-hero p {margin:0;color:#f0eaff;line-height:1.7;}
+.library-meta {display:flex;gap:10px;flex-wrap:wrap;margin-top:17px;}
+.meta-pill {padding:8px 13px;border-radius:30px;background:#ffffff25;font-size:12px;font-weight:900;}
+.library-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.subject-card {
+    display:block;padding:21px;border:1px solid #ececf5;border-radius:20px;
+    background:#fff;box-shadow:0 10px 28px #29245c0d;color:#26324b;
+    transition:.2s ease;
+}
+.subject-card:hover {transform:translateY(-4px);border-color:#d9d0ff;box-shadow:0 15px 32px #29245c16;color:#26324b;}
+.subject-icon {
+    width:52px;height:52px;display:grid;place-items:center;border-radius:16px;
+    background:#f0edff;color:#7058d8;font-size:24px;margin-bottom:15px;
+}
+.subject-card h2 {font-size:17px;font-weight:900;margin:0 0 7px;}
+.subject-card p {font-size:13px;line-height:1.7;color:#7d879b;margin:0;}
+.subject-footer {display:flex;justify-content:space-between;align-items:center;margin-top:17px;padding-top:13px;border-top:1px solid #f0eff6;font-size:11px;font-weight:900;color:#7058d8;}
+.empty-state {padding:35px 20px;text-align:center;background:#fff;border:1px dashed #d9d5eb;border-radius:19px;}
+.empty-state .empty-icon {font-size:38px;margin-bottom:10px;}
+.empty-state h2 {font-size:18px;font-weight:900;}
+.empty-state p {font-size:13px;color:#7d879b;line-height:1.7;margin:0;}
+.back-link {display:inline-flex;align-items:center;gap:8px;margin-bottom:17px;color:#7058d8;font-size:13px;font-weight:900;}
+@media(max-width:850px){.library-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:550px){.library-grid{grid-template-columns:1fr;}.library-hero{padding:23px;border-radius:19px;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="library-page">
+
+    <a href="{% url 'nursery:dashboard' %}" class="back-link">
+        <i class="bi bi-arrow-left"></i> Nursery Dashboard
+    </a>
+
+    <section class="library-hero">
+        <h1>📚 My Subjects</h1>
+        <p>Explore your school subjects and discover the lessons prepared for you.</p>
+
+        <div class="library-meta">
+            {% if nursery_class %}
+                <span class="meta-pill">
+                    <i class="bi bi-mortarboard-fill me-1"></i>
+                    {{ nursery_class.name }}
+                </span>
+            {% endif %}
+            <span class="meta-pill">
+                {{ subjects|length }} Subject{{ subjects|length|pluralize }}
+            </span>
+        </div>
+    </section>
+
+    {% if enrolled_classes|length > 1 %}
+        <form method="get" class="mb-4">
+            <label for="subject-class" class="form-label fw-bold small">
+                Switch enrolled class
+            </label>
+            <select
+                class="form-select"
+                id="subject-class"
+                name="class"
+                onchange="this.form.submit()"
+                style="max-width:350px;border-radius:12px;"
+            >
+                {% for enrolled_class in enrolled_classes %}
+                    <option
+                        value="{{ enrolled_class.id }}"
+                        {% if nursery_class.id == enrolled_class.id %}selected{% endif %}
+                    >
+                        {{ enrolled_class.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+    {% endif %}
+
+    {% if subjects %}
+        <div class="library-grid">
+            {% for subject in subjects %}
+                <a
+                    href="{% url 'nursery:curriculum_subject' subject.id %}"
+                    class="subject-card"
+                >
+                    <div class="subject-icon">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                    </div>
+
+                    <h2>{{ subject.name }}</h2>
+
+                    <p>
+                        {{ subject.description|default:"Open this subject to explore its terms, weekly topics and lessons."|truncatewords:22 }}
+                    </p>
+
+                    <div class="subject-footer">
+                        <span>
+                            {{ subject.terms.count }} Term{{ subject.terms.count|pluralize }}
+                        </span>
+                        <span>Explore <i class="bi bi-arrow-right"></i></span>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📖</div>
+            <h2>No subjects available yet</h2>
+            <p>
+                {% if nursery_class %}
+                    Subjects for {{ nursery_class.name }} have not been added yet.
+                {% else %}
+                    You need an active Nursery class enrollment before accessing subjects.
+                {% endif %}
+            </p>
+            {% if not nursery_class %}
+                <a href="{% url 'nursery:class_catalogue' %}" class="btn btn-primary mt-3">
+                    Explore Classes
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
