@@ -19,7 +19,7 @@ from .models import (
 
 
 def _get_nursery_enrollment(request):
-    """Return the student's active Nursery enrollment."""
+    """Return the student's active independent Nursery enrollment."""
 
     if not request.user.is_authenticated:
         return None
@@ -40,7 +40,7 @@ def _get_nursery_enrollment(request):
 
 
 def _get_class_stories(nursery_class):
-    """Return published stories available to a Nursery class."""
+    """Return published stories assigned to this class or shared globally."""
 
     if nursery_class is None:
         return NurseryStory.objects.none()
@@ -50,16 +50,7 @@ def _get_class_stories(nursery_class):
         .filter(published=True)
         .filter(
             Q(nursery_classes=nursery_class)
-            |
-            (
-                Q(nursery_classes__isnull=True)
-                &
-                (
-                    Q(school_classes__isnull=True)
-                    |
-                    Q(school_classes__name=nursery_class.name)
-                )
-            )
+            | Q(nursery_classes__isnull=True)
         )
         .distinct()
         .order_by("order", "title")
@@ -67,7 +58,7 @@ def _get_class_stories(nursery_class):
 
 
 def _get_class_games(nursery_class):
-    """Return published games available to a Nursery class."""
+    """Return published age-appropriate games for this class."""
 
     if nursery_class is None:
         return NurseryGame.objects.none()
@@ -81,16 +72,7 @@ def _get_class_games(nursery_class):
         )
         .filter(
             Q(nursery_classes=nursery_class)
-            |
-            (
-                Q(nursery_classes__isnull=True)
-                &
-                (
-                    Q(school_classes__isnull=True)
-                    |
-                    Q(school_classes__name=nursery_class.name)
-                )
-            )
+            | Q(nursery_classes__isnull=True)
         )
         .distinct()
         .order_by("order", "title")
@@ -98,7 +80,7 @@ def _get_class_games(nursery_class):
 
 
 def _student_nursery_or_redirect(request):
-    """Return an active enrollment or redirect to the Nursery dashboard."""
+    """Require a student with an active Nursery enrollment."""
 
     if request.user.role != User.Role.STUDENT:
         return None, redirect("accounts:user_login")
@@ -184,7 +166,6 @@ def dashboard(request):
         ).count(),
         "recent_progress": (
             progress.select_related(
-                "lesson",
                 "story",
                 "game",
             )[:5]
@@ -411,8 +392,6 @@ def curriculum_week(
         published=True,
     ).order_by("order", "title")
 
-    material = None
-
     return render(
         request,
         "nursery/curriculum_page.html",
@@ -424,6 +403,6 @@ def curriculum_week(
             "term": term,
             "week": week,
             "lessons": lessons,
-            "material": material,
+            "material": None,
         },
     )
