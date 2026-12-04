@@ -155,8 +155,9 @@
     }
 
     .term-card:hover,
-    .week-card:hover {
-        transform: translateY(-4px);
+    .week-card:hover,
+    .lesson-card:hover {
+        transform: translateY(-3px);
         border-color: #dcd5ff;
         box-shadow: 0 16px 35px rgba(43,39,92,.10);
     }
@@ -223,7 +224,7 @@
         border-radius: 15px;
         background: #eeeaff;
         color: var(--purple);
-        font-size: 16px;
+        font-size: 17px;
         font-weight: 900;
     }
 
@@ -301,10 +302,13 @@
     }
 
     .lesson-card {
+        display: block;
         padding: 19px;
         border: 1px solid var(--line);
         border-radius: 17px;
         background: white;
+        box-shadow: var(--shadow);
+        transition: .2s ease;
     }
 
     .lesson-card h3 {
@@ -314,9 +318,38 @@
     }
 
     .lesson-card p {
+        margin: 0;
         color: #59657a;
         font-size: 13px;
         line-height: 1.8;
+    }
+
+    .lesson-card-link {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .lesson-card-link:hover {
+        color: inherit;
+    }
+
+    .lesson-card-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .lesson-card-arrow {
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: #f2efff;
+        color: var(--purple);
     }
 
     .lesson-subheading {
@@ -324,14 +357,6 @@
         color: var(--purple-dark);
         font-size: 12px;
         font-weight: 900;
-    }
-
-    .lesson-card ul {
-        padding-left: 20px;
-        margin-bottom: 0;
-        color: #59657a;
-        font-size: 13px;
-        line-height: 1.9;
     }
 
     .material-card {
@@ -466,6 +491,16 @@
         .section-heading h2 {
             font-size: 19px;
         }
+
+        .lesson-card-link {
+            gap: 10px;
+        }
+
+        .lesson-card-arrow {
+            width: 32px;
+            height: 32px;
+            flex-basis: 32px;
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -478,7 +513,6 @@
 
 
 {% block content %}
-
 <div class="page">
 
     <!-- BREADCRUMB -->
@@ -674,7 +708,7 @@
 
                                 <small>Week {{ week.number }}</small>
 
-                                <h3>{{ week.title }}</h3>
+                                <h3>{{ week.title|default:"Weekly Learning Topic" }}</h3>
 
                                 <p>
                                     {{ week.overview|default:"Explore this week's learning topic and activities."|truncatewords:20 }}
@@ -717,7 +751,7 @@
                     WEEK {{ week.number }} LEARNING PLAN
                 </span>
 
-                <h1>{{ week.title }} 🌟</h1>
+                <h1>{{ week.title|default:"Weekly Learning Topic" }} 🌟</h1>
 
                 <p>
                     This is your learning plan for Week {{ week.number }}.
@@ -735,6 +769,11 @@
                     <span class="hero-pill">
                         <i class="bi bi-calendar3"></i>
                         {{ term.name }}
+                    </span>
+
+                    <span class="hero-pill">
+                        <i class="bi bi-mortarboard-fill"></i>
+                        {{ school_class.name }}
                     </span>
 
                 </div>
@@ -795,7 +834,9 @@
 
             <div class="section-heading">
                 <h2>Lessons for This Week 📚</h2>
-                <p>Lessons prepared for this weekly topic.</p>
+                <p>
+                    Select a lesson to open its full learning page.
+                </p>
             </div>
 
             {% if lessons %}
@@ -806,92 +847,44 @@
 
                         <article class="lesson-card">
 
-                            <h3>
-                                <i class="bi bi-journal-text text-primary me-2"></i>
-                                {{ lesson.title }}
-                            </h3>
+                            <a
+                                class="lesson-card-link"
+                                href="{% url 'nursery:curriculum_lesson' subject.id term.id week.id lesson.id %}"
+                                aria-label="Open lesson: {{ lesson.title }}"
+                            >
 
-                            {% if lesson.description %}
-                                <p>{{ lesson.description|linebreaks }}</p>
-                            {% endif %}
+                                <span class="week-number">
+                                    <i class="bi bi-book-half"></i>
+                                </span>
 
+                                <span class="lesson-card-content">
 
-                            {% if lesson.objectives %}
+                                    <h3>{{ lesson.title }}</h3>
 
-                                <h4 class="lesson-subheading">
-                                    Learning Objectives
-                                </h4>
+                                    {% if lesson.description %}
+                                        <p>
+                                            {{ lesson.description|truncatewords:28 }}
+                                        </p>
+                                    {% else %}
+                                        <p>
+                                            Open this lesson to explore
+                                            the topic, examples and
+                                            learning activities.
+                                        </p>
+                                    {% endif %}
 
-                                <div class="content-text">
-                                    {{ lesson.objectives|linebreaks }}
-                                </div>
+                                    <span class="card-action">
+                                        Open lesson
+                                        <i class="bi bi-arrow-right"></i>
+                                    </span>
 
-                            {% endif %}
+                                </span>
 
+                                <span class="lesson-card-arrow">
+                                    <i class="bi bi-chevron-right"></i>
+                                </span>
 
-                            {% if lesson.content %}
-
-                                <h4 class="lesson-subheading">
-                                    Lesson Content
-                                </h4>
-
-                                <div class="content-text">
-                                    {{ lesson.content|linebreaks }}
-                                </div>
-
-                            {% endif %}
-
-
-                            {% if lesson.examples %}
-
-                                <h4 class="lesson-subheading">
-                                    Examples
-                                </h4>
-
-                                <div class="content-text">
-                                    {{ lesson.examples|linebreaks }}
-                                </div>
-
-                            {% endif %}
-
-
-                            {% if lesson.key_points %}
-
-                                <h4 class="lesson-subheading">
-                                    Important Things to Remember
-                                </h4>
-
-                                <div class="content-text">
-                                    {{ lesson.key_points|linebreaks }}
-                                </div>
-
-                            {% endif %}
-
-
-                            {% if lesson.activity %}
-
-                                <h4 class="lesson-subheading">
-                                    Classroom Activity
-                                </h4>
-
-                                <div class="content-text">
-                                    {{ lesson.activity|linebreaks }}
-                                </div>
-
-                            {% endif %}
-
-
-                            {% if lesson.practical %}
-
-                                <h4 class="lesson-subheading">
-                                    Practical Exercise
-                                </h4>
-
-                                <div class="content-text">
-                                    {{ lesson.practical|linebreaks }}
-                                </div>
-
-                            {% endif %}
+                            </a>
 
                         </article>
 
@@ -935,14 +928,14 @@
                         <p>Download the learning material for this week.</p>
                     </div>
 
-                    <a href="{{ material.file.url }}"
-                       class="download-link"
-                       target="_blank"
-                       rel="noopener">
-
+                    <a
+                        href="{{ material.file.url }}"
+                        class="download-link"
+                        target="_blank"
+                        rel="noopener"
+                    >
                         <i class="bi bi-download"></i>
                         Open Material
-
                     </a>
 
                 </div>
@@ -966,22 +959,22 @@
 
         {% elif page_type == "term" %}
 
-            <a href="{% url 'nursery:curriculum_subject' subject.id %}"
-               class="back-link">
-
+            <a
+                href="{% url 'nursery:curriculum_subject' subject.id %}"
+                class="back-link"
+            >
                 <i class="bi bi-arrow-left"></i>
                 Back to {{ subject.name }}
-
             </a>
 
         {% elif page_type == "week" %}
 
-            <a href="{% url 'nursery:curriculum_term' subject.id term.id %}"
-               class="back-link">
-
+            <a
+                href="{% url 'nursery:curriculum_term' subject.id term.id %}"
+                class="back-link"
+            >
                 <i class="bi bi-arrow-left"></i>
                 Back to {{ term.name }}
-
             </a>
 
         {% endif %}
@@ -989,5 +982,4 @@
     </div>
 
 </div>
-
 {% endblock %}
