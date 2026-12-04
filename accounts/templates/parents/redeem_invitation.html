@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connect to Student | PupilAura</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #101936;
+            --blue: #4169f5;
+            --violet: #7955f7;
+            --muted: #78839b;
+            --border: #e7ebf3;
+            --page: #f5f7fc;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--page);
+            color: #17213b;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .topbar {
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 clamp(18px, 5vw, 72px);
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--navy);
+            font-size: 1.3rem;
+            font-weight: 850;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            width: 37px;
+            height: 37px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--blue), var(--violet));
+        }
+
+        .back-link {
+            color: var(--blue);
+            font-size: .9rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .page-wrap {
+            width: min(620px, calc(100% - 32px));
+            margin: 55px auto;
+        }
+
+        .panel {
+            padding: clamp(24px, 5vw, 42px);
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: 0 12px 35px #17213b0b;
+        }
+
+        .icon-box {
+            width: 58px;
+            height: 58px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 20px;
+            border-radius: 17px;
+            color: var(--blue);
+            background: #edf1ff;
+            font-size: 1.7rem;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            color: var(--navy);
+            font-size: clamp(1.65rem, 4vw, 2.15rem);
+            font-weight: 850;
+            letter-spacing: -.7px;
+        }
+
+        .intro {
+            color: var(--muted);
+            line-height: 1.75;
+        }
+
+        .info-box {
+            margin: 23px 0;
+            padding: 17px;
+            border: 1px solid #dce5ff;
+            border-radius: 13px;
+            background: #f5f7ff;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--navy);
+        }
+
+        .info-box p {
+            margin: 0;
+            color: #596782;
+            font-size: .9rem;
+            line-height: 1.7;
+        }
+
+        .form-label {
+            margin-bottom: 8px;
+            color: var(--navy);
+            font-size: .9rem;
+            font-weight: 750;
+        }
+
+        .form-control {
+            min-height: 52px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            font-size: 1rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 .2rem #4169f51a;
+        }
+
+        .primary-btn {
+            width: 100%;
+            margin-top: 17px;
+            padding: 13px 18px;
+            border: 0;
+            border-radius: 11px;
+            color: #fff;
+            background: linear-gradient(110deg, var(--blue), var(--violet));
+            font-weight: 800;
+        }
+
+        .primary-btn:hover {
+            color: #fff;
+            opacity: .94;
+        }
+
+        .notice {
+            border: 0;
+            border-radius: 11px;
+        }
+
+        .footer {
+            margin-top: 25px;
+            color: #929bb0;
+            font-size: .82rem;
+            text-align: center;
+        }
+
+        @media (max-width: 550px) {
+            .page-wrap { margin: 28px auto; }
+            .topbar { height: 62px; }
+            .brand { font-size: 1.12rem; }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="topbar">
+    <a class="brand" href="{% url 'accounts:parent_dashboard' %}">
+        <span class="brand-mark">P</span>
+        PupilAura
+    </a>
+
+    <a class="back-link" href="{% url 'accounts:parent_dashboard' %}">
+        Parent dashboard
+    </a>
+</nav>
+
+<main class="page-wrap">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show notice">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="panel">
+
+        <div class="icon-box">↗</div>
+
+        <h1>Connect to a student</h1>
+
+        <p class="intro">
+            Enter the invitation code voluntarily shared with you
+            by a PupilAura student.
+        </p>
+
+        <div class="info-box">
+            <strong>Administrator approval required</strong>
+            <p>
+                Submitting a valid code creates a pending connection request.
+                You will not see the student's academic information until
+                an administrator approves the request.
+            </p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label for="invitation_code" class="form-label">
+                Student invitation code
+            </label>
+
+            <input
+                type="text"
+                id="invitation_code"
+                name="invitation_code"
+                class="form-control"
+                placeholder="Paste invitation code here"
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit" class="primary-btn">
+                Submit connection request
+            </button>
+        </form>
+
+    </section>
+
+    <div class="footer">
+        © {% now "Y" %} PupilAura. Parent Portal.
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
