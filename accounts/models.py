@@ -1,5 +1,6 @@
 
 from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
@@ -63,6 +64,7 @@ class User(AbstractUser):
 
     username = models.CharField(max_length=150, unique=True)
     email = models.EmailField(unique=True)
+
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
 
@@ -74,8 +76,6 @@ class User(AbstractUser):
         default=Role.STUDENT,
     )
 
-    # NULL allows multiple accounts without a supplied phone number.
-    # Verified phone numbers are unique.
     phone_number = models.CharField(
         max_length=20,
         unique=True,
@@ -96,38 +96,13 @@ class User(AbstractUser):
         return self.email
 
 
-class PhoneVerificationChallenge(models.Model):
-    user = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name="phone_verification_challenges",
-    )
-    code_hash = models.CharField(max_length=128)
-    expires_at = models.DateTimeField()
-    attempts = models.PositiveSmallIntegerField(default=0)
-    consumed = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["-created_at"]
-        indexes = [
-            models.Index(fields=["user", "consumed", "expires_at"]),
-        ]
-
-    @property
-    def is_expired(self):
-        return timezone.now() >= self.expires_at
-
-    def __str__(self):
-        return f"Phone verification for {self.user_id}"
-
-
 class StudentProfile(models.Model):
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
         related_name="student_profile",
     )
+
     education_level = models.CharField(max_length=100, blank=True)
     school = models.CharField(max_length=200, blank=True)
     class_name = models.CharField(max_length=100, blank=True)
@@ -139,6 +114,7 @@ class StudentProfile(models.Model):
         blank=True,
         related_name="student_profiles",
     )
+
     school_class = models.ForeignKey(
         "learning.SchoolClass",
         on_delete=models.SET_NULL,
@@ -157,6 +133,7 @@ class TeacherProfile(models.Model):
         on_delete=models.CASCADE,
         related_name="teacher_profile",
     )
+
     display_name = models.CharField(max_length=150, blank=True)
     bio = models.TextField(blank=True)
     qualifications = models.TextField(blank=True)
@@ -166,3 +143,130 @@ class TeacherProfile(models.Model):
 
     def __str__(self):
         return self.display_name or f"Teacher Profile - {self.user.email}"
+
+
+class ParentProfile(models.Model):
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="parent_profile",
+    )
+
+    occupation = models.CharField(max_length=150, blank=True)
+    address = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Parent Profile - {self.user.email}"
+
+
+class ParentStudentLink(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending Approval"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+        REVOKED = "revoked", "Revoked"
+
+    parent = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="linked_children",
+    )
+
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="linked_parents",
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+        db_index=True,
+    )
+
+    approved_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="approved_parent_links",
+    )
+
+    approved_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["parent", "student"],
+                name="unique_parent_student_link",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["parent", "status"],
+                name="parent_link_status_idx",
+            ),
+            models.Index(
+                fields=["student", "status"],
+                name="student_link_status_idx",
+            ),
+        ]
+
+    def clean(self):
+        if self.parent_id and self.parent.role != User.Role.PARENT:
+            raise ValidationError({
+                "parent": "The selected account must be a parent account."
+            })
+
+        if self.student_id and self.student.role != User.Role.STUDENT:
+            raise ValidationError({
+                "student": "The selected account must be a student account."
+            })
+
+        if self.parent_id and self.student_id:
+            if self.parent_id == self.student_id:
+                raise ValidationError(
+                    "A parent cannot be linked to their own account."
+                )
+
+    def __str__(self):
+        return f"{self.parent.email} → {self.student.email}"
+
+
+class StudentParentInvitation(models.Model):
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="parent_invitations",
+    )
+
+    code_hash = models.CharField(max_length=128, unique=True)
+
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(
+                fields=["student", "expires_at"],
+                name="student_invite_expiry_idx",
+            ),
+        ]
+
+    @property
+    def is_valid(self):
+        return (
+            self.used_at is None
+            and timezone.now() < self.expires_at
+        )
+
+    def __str__(self):
+        return f"Parent invitation for {self.student.email}"
