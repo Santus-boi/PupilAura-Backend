@@ -1,0 +1,332 @@
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}Parent Management | PupilAura Admin{% endblock %}
+{% block page_title %}Parent Management{% endblock %}
+{% block page_subtitle %}Manage parent accounts and student connections{% endblock %}
+
+{% block extra_css %}
+<style>
+    .parent-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .parent-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: 0.2s ease;
+    }
+
+    .parent-action:hover {
+        color: var(--primary);
+        border-color: var(--primary);
+        background: var(--surface-soft);
+    }
+
+    .parent-table {
+        min-width: 650px;
+    }
+
+    .parent-person {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .parent-person strong {
+        color: var(--text);
+        font-size: 12px;
+    }
+
+    .parent-person small {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .connection-status {
+        display: inline-flex;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 750;
+        text-transform: capitalize;
+    }
+
+    .connection-status.pending {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    .connection-status.approved {
+        background: #f0fdf4;
+        color: #15803d;
+    }
+
+    .connection-status.rejected {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .connection-status.revoked {
+        background: var(--surface-soft);
+        color: var(--muted);
+    }
+
+    .parent-link {
+        color: var(--primary);
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .parent-link:hover {
+        text-decoration: underline;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .connection-status.pending {
+            background: rgba(234, 88, 12, 0.15);
+            color: #fdba74;
+        }
+
+        .connection-status.approved {
+            background: rgba(22, 163, 74, 0.15);
+            color: #86efac;
+        }
+
+        .connection-status.rejected {
+            background: rgba(220, 38, 38, 0.15);
+            color: #fca5a5;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .parent-actions {
+            flex-direction: column;
+        }
+
+        .parent-action {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-separator" aria-hidden="true">›</span>
+    <span class="breadcrumb-current">Parent Management</span>
+</nav>
+{% endblock %}
+
+{% block hero %}
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-top">
+            <div class="hero-title">
+                <div class="hero-icon" aria-hidden="true">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+
+                <div>
+                    <h1>Parent Management</h1>
+                    <p>
+                        Monitor parent accounts, student connections,
+                        and parent invitation activity.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-meta">
+            <span class="meta-badge">
+                {{ total_parents }} parent accounts
+            </span>
+
+            <span class="meta-badge">
+                {{ pending_connections }} pending requests
+            </span>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+
+<!-- STATISTICS -->
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <i class="bi bi-person-hearts"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ total_parents }}</div>
+            <div class="stat-label">Parent Accounts</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <i class="bi bi-link-45deg"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ total_connections }}</div>
+            <div class="stat-label">Total Connections</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">
+            <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ pending_connections }}</div>
+            <div class="stat-label">Pending Approval</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ approved_connections }}</div>
+            <div class="stat-label">Approved Connections</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">
+            <i class="bi bi-envelope-paper"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ total_invitations }}</div>
+            <div class="stat-label">Invitations Created</div>
+        </div>
+    </div>
+
+</section>
+
+<!-- MANAGEMENT SHORTCUTS -->
+<section class="section-card">
+    <div class="section-header">
+        <div>
+            <div class="section-title">Parent Administration</div>
+            <div class="section-description">
+                Open a section to manage parent-related records.
+            </div>
+        </div>
+    </div>
+
+    <div class="parent-actions">
+        <a href="{% url 'admin_dashboard:parent_accounts' %}"
+           class="parent-action">
+            <i class="bi bi-people"></i>
+            Parent Accounts
+        </a>
+
+        <a href="{% url 'admin_dashboard:parent_connections' %}"
+           class="parent-action">
+            <i class="bi bi-diagram-3"></i>
+            Student Connections
+        </a>
+
+        <a href="{% url 'admin_dashboard:parent_invitations' %}"
+           class="parent-action">
+            <i class="bi bi-envelope"></i>
+            Parent Invitations
+        </a>
+    </div>
+</section>
+
+<!-- RECENT CONNECTIONS -->
+<section class="section-card">
+    <div class="section-header">
+        <div>
+            <div class="section-title">Recent Parent Connections</div>
+            <div class="section-description">
+                The latest parent-to-student connection requests.
+            </div>
+        </div>
+
+        <a href="{% url 'admin_dashboard:parent_connections' %}"
+           class="parent-link">
+            View all connections
+            <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    {% if recent_connections %}
+        <div class="table-wrapper">
+            <table class="parent-table">
+                <thead>
+                    <tr>
+                        <th>Parent</th>
+                        <th>Student</th>
+                        <th>Status</th>
+                        <th>Requested</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for connection in recent_connections %}
+                        <tr>
+                            <td>
+                                <div class="parent-person">
+                                    <strong>
+                                        {{ connection.parent.get_full_name|default:connection.parent.email }}
+                                    </strong>
+                                    <small>{{ connection.parent.email }}</small>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="parent-person">
+                                    <strong>
+                                        {{ connection.student.get_full_name|default:connection.student.email }}
+                                    </strong>
+                                    <small>{{ connection.student.email }}</small>
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="connection-status {{ connection.status }}">
+                                    {{ connection.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ connection.created_at|date:"M d, Y" }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+            <h3>No parent connections yet</h3>
+            <p>
+                Parent connection requests will appear here
+                when students invite their parents.
+            </p>
+        </div>
+    {% endif %}
+</section>
+
+{% endblock %}
