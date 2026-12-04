@@ -406,3 +406,65 @@ def curriculum_week(
             "material": None,
         },
     )
+
+
+
+@login_required
+def curriculum_lesson(
+    request,
+    subject_id,
+    term_id,
+    week_id,
+    lesson_id,
+):
+    enrollment = _get_nursery_enrollment(request)
+
+    if enrollment is None:
+        return redirect("nursery:dashboard")
+
+    nursery_class = enrollment.nursery_class
+
+    subject = get_object_or_404(
+        NurserySubject,
+        pk=subject_id,
+        nursery_class=nursery_class,
+        is_active=True,
+    )
+
+    term = get_object_or_404(
+        NurseryTerm,
+        pk=term_id,
+        nursery_subject=subject,
+    )
+
+    week = get_object_or_404(
+        NurseryWeek,
+        pk=week_id,
+        nursery_term=term,
+    )
+
+    lesson = get_object_or_404(
+        NurseryCurriculumLesson,
+        pk=lesson_id,
+        nursery_week=week,
+        published=True,
+    )
+
+    return render(
+        request,
+        "nursery/lesson_detail.html",
+        {
+            "school_class": nursery_class,
+            "nursery_class": nursery_class,
+            "subject": subject,
+            "term": term,
+            "week": week,
+            "lesson": lesson,
+            "next_lesson": (
+                week.lessons.filter(
+                    published=True,
+                    order__gt=lesson.order,
+                ).order_by("order", "title").first()
+            ),
+        },
+    )
