@@ -1675,12 +1675,21 @@ def lessons(request, week_id):
     if student_profile is None:
         return redirect("/")
 
+    # ----------------------------------------------------------
+    # GET WEEK
+    # Block Nursery curriculum from School Curriculum.
+    # ----------------------------------------------------------
+
     week = get_object_or_404(
-        Week.objects.select_related(
+        Week.objects
+        .select_related(
             "term",
             "term__subject",
             "term__subject__school_class",
             "term__subject__school_class__education_level",
+        )
+        .exclude(
+            term__subject__school_class__education_level__level_type=EducationLevel.LevelType.NURSERY
         ),
         id=week_id,
         term__subject__enrollments__student=student_profile,
@@ -1688,9 +1697,6 @@ def lessons(request, week_id):
 
     # ----------------------------------------------------------
     # CHECK PURCHASE ACCESS
-    #
-    # Students can access enrolled subjects from any class.
-    # Profile class selection is not required.
     # ----------------------------------------------------------
 
     access = has_access(
@@ -1856,7 +1862,6 @@ def lessons(request, week_id):
             "access": access,
         },
     )
-
 # ==============================================================
 # LESSON DETAIL
 # ==============================================================
