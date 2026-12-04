@@ -200,10 +200,17 @@ class NurseryStoryAdmin(admin.ModelAdmin):
         "order",
         "updated_at",
     )
-    list_filter = ("published", "school_classes")
+    list_filter = (
+        "published",
+        "school_classes",
+        "nursery_classes",
+    )
     search_fields = ("title", "summary", "content")
     list_editable = ("published", "order")
-    filter_horizontal = ("school_classes",)
+    filter_horizontal = (
+        "school_classes",
+        "nursery_classes",
+    )
 
 
 @admin.register(NurseryGame)
@@ -216,10 +223,18 @@ class NurseryGameAdmin(admin.ModelAdmin):
         "published",
         "order",
     )
-    list_filter = ("category", "published", "school_classes")
+    list_filter = (
+        "category",
+        "published",
+        "school_classes",
+        "nursery_classes",
+    )
     search_fields = ("title", "description", "game_key")
     list_editable = ("published", "order")
-    filter_horizontal = ("school_classes",)
+    filter_horizontal = (
+        "school_classes",
+        "nursery_classes",
+    )
 
 
 @admin.register(NurseryProgress)
