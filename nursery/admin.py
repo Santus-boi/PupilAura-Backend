@@ -9,14 +9,13 @@ from .models import (
     NurseryWeek,
     NurseryCurriculumLesson,
     NurseryGame,
-    NurseryLesson,
     NurseryProgress,
     NurseryStory,
 )
 
 
 # ============================================================
-# INDEPENDENT NURSERY CLASS MANAGEMENT
+# NURSERY CLASS MANAGEMENT
 # ============================================================
 
 @admin.register(NurseryClass)
@@ -55,7 +54,7 @@ class NurseryEnrollmentAdmin(admin.ModelAdmin):
 
 
 # ============================================================
-# INDEPENDENT CURRICULUM MANAGEMENT
+# NURSERY CURRICULUM MANAGEMENT
 # ============================================================
 
 class NurseryTermInline(admin.TabularInline):
@@ -173,24 +172,8 @@ class NurseryCurriculumLessonAdmin(admin.ModelAdmin):
 
 
 # ============================================================
-# LEGACY NURSERY CONTENT
-# Retained to protect existing content during migration.
+# NURSERY STORIES
 # ============================================================
-
-@admin.register(NurseryLesson)
-class NurseryLessonAdmin(admin.ModelAdmin):
-    list_display = (
-        "title",
-        "school_class",
-        "published",
-        "order",
-        "updated_at",
-    )
-    list_filter = ("school_class", "published")
-    search_fields = ("title", "description", "content")
-    list_editable = ("published", "order")
-    ordering = ("school_class", "order")
-
 
 @admin.register(NurseryStory)
 class NurseryStoryAdmin(admin.ModelAdmin):
@@ -202,16 +185,16 @@ class NurseryStoryAdmin(admin.ModelAdmin):
     )
     list_filter = (
         "published",
-        "school_classes",
         "nursery_classes",
     )
     search_fields = ("title", "summary", "content")
     list_editable = ("published", "order")
-    filter_horizontal = (
-        "school_classes",
-        "nursery_classes",
-    )
+    filter_horizontal = ("nursery_classes",)
 
+
+# ============================================================
+# NURSERY GAMES
+# ============================================================
 
 @admin.register(NurseryGame)
 class NurseryGameAdmin(admin.ModelAdmin):
@@ -226,22 +209,21 @@ class NurseryGameAdmin(admin.ModelAdmin):
     list_filter = (
         "category",
         "published",
-        "school_classes",
         "nursery_classes",
     )
     search_fields = ("title", "description", "game_key")
     list_editable = ("published", "order")
-    filter_horizontal = (
-        "school_classes",
-        "nursery_classes",
-    )
+    filter_horizontal = ("nursery_classes",)
 
+
+# ============================================================
+# NURSERY PROGRESS
+# ============================================================
 
 @admin.register(NurseryProgress)
 class NurseryProgressAdmin(admin.ModelAdmin):
     list_display = (
         "user",
-        "lesson",
         "story",
         "game",
         "completed",
