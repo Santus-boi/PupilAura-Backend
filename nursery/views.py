@@ -1,13 +1,12 @@
-
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 
-from accounts.models import User
+from enrollments.models import ProgrammeEnrollment
 
 from .models import (
-    NurseryEnrollment,
+    NurseryClass,
     NurserySubject,
     NurseryTerm,
     NurseryWeek,
@@ -18,93 +17,179 @@ from .models import (
 )
 
 
-def _get_nursery_enrollment(request):
-    """Return the student's active independent Nursery enrollment."""
+# ============================================================
+# CENTRAL NURSERY ENROLLMENT HELPERS
+# ============================================================
 
-    if not request.user.is_authenticated:
-        return None
+def _get_enrolled_classes(user):
+    """
+    Return all active Nursery classes belonging to this learner.
 
-    if request.user.role != User.Role.STUDENT:
-        return None
+    ProgrammeEnrollment is the authority.
+    Legacy NurseryEnrollment is not used for access decisions.
+    """
 
-    return (
-        NurseryEnrollment.objects
-        .select_related("nursery_class")
+    if not user or not user.is_authenticated:
+        return NurseryClass.objects.none()
+
+    class_ids = (
+        ProgrammeEnrollment.objects
         .filter(
-            user=request.user,
-            is_active=True,
-            nursery_class__is_active=True,
+            student=user,
+            programme_type="nursery_class",
+            status=ProgrammeEnrollment.Status.ACTIVE,
         )
-        .first()
+        .values_list("programme_id", flat=True)
     )
 
+    return NurseryClass.objects.filter(
+        id__in=class_ids,
+        is_active=True,
+    ).order_by("order", "name")
 
-def _get_class_stories(nursery_class):
-    """Return published stories assigned to this class or shared globally."""
 
-    if nursery_class is None:
-        return NurseryStory.objects.none()
+def _has_nursery_class_access(user, nursery_class):
+    """Check enrollment in this exact Nursery class."""
+
+    if not user or not user.is_authenticated:
+        return False
+
+    if not nursery_class or not nursery_class.is_active:
+        return False
+
+    return ProgrammeEnrollment.objects.filter(
+        student=user,
+        programme_type="nursery_class",
+        programme_id=nursery_class.id,
+        status=ProgrammeEnrollment.Status.ACTIVE,
+    ).filter(
+        Q(access_starts_at__isnull=True)
+        | Q(access_starts_at__lte=timezone.now())
+    ).filter(
+        Q(access_expires_at__isnull=True)
+        | Q(access_expires_at__gt=timezone.now())
+    ).exists()
+
+
+def _get_selected_class(request, enrolled_classes):
+    """
+    Select a class from the learner's own enrollments.
+
+    A query-string class ID cannot grant access to another class.
+    """
+
+    selected_id = request.GET.get("class")
+
+    if selected_id:
+        try:
+            selected_id = int(selected_id)
+        except (TypeError, ValueError):
+            selected_id = None
+
+    if selected_id:
+        return enrolled_classes.filter(id=selected_id).first()
+
+    return enrolled_classes.first()
+
+
+# ============================================================
+# STORIES AND GAMES
+# ============================================================
+
+def _get_class_stories(enrolled_classes):
+    """
+    Return published global stories and stories assigned to
+    at least one class the learner is enrolled in.
+    """
+
+    class_ids = enrolled_classes.values_list("id", flat=True)
 
     return (
         NurseryStory.objects
         .filter(published=True)
         .filter(
-            Q(nursery_classes=nursery_class)
-            | Q(nursery_classes__isnull=True)
+            Q(nursery_classes__isnull=True)
+            | Q(nursery_classes__id__in=class_ids)
         )
         .distinct()
         .order_by("order", "title")
     )
 
 
-def _get_class_games(nursery_class):
-    """Return published age-appropriate games for this class."""
+def _get_class_games(enrolled_classes):
+    """
+    Return published global games and games assigned to
+    at least one class the learner is enrolled in.
+    """
 
-    if nursery_class is None:
-        return NurseryGame.objects.none()
+    class_ids = enrolled_classes.values_list("id", flat=True)
 
     return (
         NurseryGame.objects
+        .filter(published=True)
         .filter(
-            published=True,
-            min_age__lte=nursery_class.min_age,
-            max_age__gte=nursery_class.max_age,
-        )
-        .filter(
-            Q(nursery_classes=nursery_class)
-            | Q(nursery_classes__isnull=True)
+            Q(nursery_classes__isnull=True)
+            | Q(nursery_classes__id__in=class_ids)
         )
         .distinct()
         .order_by("order", "title")
     )
 
 
-def _student_nursery_or_redirect(request):
-    """Require a student with an active Nursery enrollment."""
+def _story_is_accessible(user, story):
+    """Global stories are accessible without class enrollment."""
 
-    if request.user.role != User.Role.STUDENT:
-        return None, redirect("accounts:user_login")
+    assigned_class_ids = list(
+        story.nursery_classes.values_list("id", flat=True)
+    )
 
-    enrollment = _get_nursery_enrollment(request)
+    if not assigned_class_ids:
+        return True
 
-    if enrollment is None:
-        return None, redirect("nursery:dashboard")
+    return _get_enrolled_classes(user).filter(
+        id__in=assigned_class_ids
+    ).exists()
 
-    return enrollment, None
 
+def _game_is_accessible(user, game):
+    """Global games are accessible without class enrollment."""
+
+    assigned_class_ids = list(
+        game.nursery_classes.values_list("id", flat=True)
+    )
+
+    if not assigned_class_ids:
+        return True
+
+    return _get_enrolled_classes(user).filter(
+        id__in=assigned_class_ids
+    ).exists()
+
+
+def _student_or_redirect(request):
+    """
+    Require authentication, but do not require a particular
+    account role to explore Nursery content.
+    """
+
+    if not request.user.is_authenticated:
+        return redirect("accounts:user_login")
+
+    return None
+
+
+# ============================================================
+# NURSERY DASHBOARD
+# ============================================================
 
 @login_required
 def dashboard(request):
 
-    if request.user.role != User.Role.STUDENT:
-        return redirect("accounts:user_login")
+    enrolled_classes = _get_enrolled_classes(request.user)
 
-    enrollment = _get_nursery_enrollment(request)
-
-    nursery_class = (
-        enrollment.nursery_class
-        if enrollment
-        else None
+    nursery_class = _get_selected_class(
+        request,
+        enrolled_classes,
     )
 
     subjects = NurserySubject.objects.none()
@@ -142,8 +227,8 @@ def dashboard(request):
             )
         )
 
-    stories = _get_class_stories(nursery_class)
-    games = _get_class_games(nursery_class)
+    stories = _get_class_stories(enrolled_classes)
+    games = _get_class_games(enrolled_classes)
 
     progress = NurseryProgress.objects.filter(
         user=request.user,
@@ -151,19 +236,28 @@ def dashboard(request):
 
     context = {
         "profile": getattr(request.user, "student_profile", None),
-        "enrollment": enrollment,
+
+        # Compatibility with the existing dashboard template.
+        "enrollment": nursery_class,
         "school_class": nursery_class,
         "nursery_class": nursery_class,
+
+        # Supports multiple independent Nursery enrollments.
+        "enrolled_classes": enrolled_classes,
+
+        "subjects": subjects,
         "lessons": lessons,
         "stories": stories,
         "games": games,
-        "subjects": subjects,
+
         "lesson_count": lessons.count(),
         "story_count": stories.count(),
         "game_count": games.count(),
+
         "completed_count": progress.filter(
             completed=True,
         ).count(),
+
         "recent_progress": (
             progress.select_related(
                 "story",
@@ -179,18 +273,20 @@ def dashboard(request):
     )
 
 
+# ============================================================
+# STORY DETAIL
+# ============================================================
+
 @login_required
 def story_detail(request, story_id):
 
-    enrollment, response = _student_nursery_or_redirect(request)
-
-    if response:
-        return response
-
     story = get_object_or_404(
-        _get_class_stories(enrollment.nursery_class),
+        NurseryStory.objects.filter(published=True),
         pk=story_id,
     )
+
+    if not _story_is_accessible(request.user, story):
+        return redirect("nursery:dashboard")
 
     progress, created = NurseryProgress.objects.get_or_create(
         user=request.user,
@@ -198,8 +294,10 @@ def story_detail(request, story_id):
     )
 
     if request.method == "POST":
+
         progress.completed = True
         progress.completed_at = timezone.now()
+
         progress.save(
             update_fields=[
                 "completed",
@@ -217,25 +315,27 @@ def story_detail(request, story_id):
         request,
         "nursery/story_detail.html",
         {
-            "nursery_class": enrollment.nursery_class,
+            "nursery_class": None,
             "story": story,
             "progress": progress,
         },
     )
 
 
+# ============================================================
+# GAME DETAIL
+# ============================================================
+
 @login_required
 def game_detail(request, game_id):
 
-    enrollment, response = _student_nursery_or_redirect(request)
-
-    if response:
-        return response
-
     game = get_object_or_404(
-        _get_class_games(enrollment.nursery_class),
+        NurseryGame.objects.filter(published=True),
         pk=game_id,
     )
+
+    if not _game_is_accessible(request.user, game):
+        return redirect("nursery:dashboard")
 
     progress, created = NurseryProgress.objects.get_or_create(
         user=request.user,
@@ -280,29 +380,51 @@ def game_detail(request, game_id):
         request,
         "nursery/game_detail.html",
         {
-            "nursery_class": enrollment.nursery_class,
+            "nursery_class": None,
             "game": game,
             "progress": progress,
         },
     )
 
 
+# ============================================================
+# CURRICULUM ACCESS HELPER
+# ============================================================
+
+def _get_enrolled_subject(request, subject_id):
+
+    subject = get_object_or_404(
+        NurserySubject.objects.select_related("nursery_class"),
+        pk=subject_id,
+        is_active=True,
+        nursery_class__is_active=True,
+    )
+
+    if not _has_nursery_class_access(
+        request.user,
+        subject.nursery_class,
+    ):
+        return None, redirect("nursery:dashboard")
+
+    return subject, None
+
+
+# ============================================================
+# CURRICULUM SUBJECT
+# ============================================================
+
 @login_required
 def curriculum_subject(request, subject_id):
 
-    enrollment = _get_nursery_enrollment(request)
-
-    if enrollment is None:
-        return redirect("nursery:dashboard")
-
-    nursery_class = enrollment.nursery_class
-
-    subject = get_object_or_404(
-        NurserySubject,
-        pk=subject_id,
-        nursery_class=nursery_class,
-        is_active=True,
+    subject, response = _get_enrolled_subject(
+        request,
+        subject_id,
     )
+
+    if response:
+        return response
+
+    nursery_class = subject.nursery_class
 
     return render(
         request,
@@ -317,22 +439,22 @@ def curriculum_subject(request, subject_id):
     )
 
 
+# ============================================================
+# CURRICULUM TERM
+# ============================================================
+
 @login_required
 def curriculum_term(request, subject_id, term_id):
 
-    enrollment = _get_nursery_enrollment(request)
-
-    if enrollment is None:
-        return redirect("nursery:dashboard")
-
-    nursery_class = enrollment.nursery_class
-
-    subject = get_object_or_404(
-        NurserySubject,
-        pk=subject_id,
-        nursery_class=nursery_class,
-        is_active=True,
+    subject, response = _get_enrolled_subject(
+        request,
+        subject_id,
     )
+
+    if response:
+        return response
+
+    nursery_class = subject.nursery_class
 
     term = get_object_or_404(
         NurseryTerm,
@@ -354,6 +476,10 @@ def curriculum_term(request, subject_id, term_id):
     )
 
 
+# ============================================================
+# CURRICULUM WEEK
+# ============================================================
+
 @login_required
 def curriculum_week(
     request,
@@ -362,19 +488,15 @@ def curriculum_week(
     week_id,
 ):
 
-    enrollment = _get_nursery_enrollment(request)
-
-    if enrollment is None:
-        return redirect("nursery:dashboard")
-
-    nursery_class = enrollment.nursery_class
-
-    subject = get_object_or_404(
-        NurserySubject,
-        pk=subject_id,
-        nursery_class=nursery_class,
-        is_active=True,
+    subject, response = _get_enrolled_subject(
+        request,
+        subject_id,
     )
+
+    if response:
+        return response
+
+    nursery_class = subject.nursery_class
 
     term = get_object_or_404(
         NurseryTerm,
@@ -408,6 +530,9 @@ def curriculum_week(
     )
 
 
+# ============================================================
+# CURRICULUM LESSON
+# ============================================================
 
 @login_required
 def curriculum_lesson(
@@ -417,19 +542,16 @@ def curriculum_lesson(
     week_id,
     lesson_id,
 ):
-    enrollment = _get_nursery_enrollment(request)
 
-    if enrollment is None:
-        return redirect("nursery:dashboard")
-
-    nursery_class = enrollment.nursery_class
-
-    subject = get_object_or_404(
-        NurserySubject,
-        pk=subject_id,
-        nursery_class=nursery_class,
-        is_active=True,
+    subject, response = _get_enrolled_subject(
+        request,
+        subject_id,
     )
+
+    if response:
+        return response
+
+    nursery_class = subject.nursery_class
 
     term = get_object_or_404(
         NurseryTerm,
@@ -450,6 +572,15 @@ def curriculum_lesson(
         published=True,
     )
 
+    next_lesson = (
+        week.lessons.filter(
+            published=True,
+            order__gt=lesson.order,
+        )
+        .order_by("order", "title")
+        .first()
+    )
+
     return render(
         request,
         "nursery/lesson_detail.html",
@@ -460,11 +591,6 @@ def curriculum_lesson(
             "term": term,
             "week": week,
             "lesson": lesson,
-            "next_lesson": (
-                week.lessons.filter(
-                    published=True,
-                    order__gt=lesson.order,
-                ).order_by("order", "title").first()
-            ),
+            "next_lesson": next_lesson,
         },
     )
