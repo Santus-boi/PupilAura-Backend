@@ -1,13 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#6c55d9">
+
     <title>Nursery World | PupilAura</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
@@ -19,204 +22,1087 @@
             --purple-dark: #5942bd;
             --page: #f7f7fd;
             --line: #ececf5;
-            --shadow: 0 12px 35px rgba(43, 39, 92, .06);
+            --shadow: 0 12px 35px rgba(43,39,92,.06);
         }
-        * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; scroll-padding-top: 95px; }
-        body { margin: 0; background: var(--page); color: var(--ink); font-family: "Nunito", sans-serif; }
-        a { color: inherit; text-decoration: none; }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 95px;
+        }
+
+        body {
+            margin: 0;
+            background: var(--page);
+            color: var(--ink);
+            font-family: "Nunito", sans-serif;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
         .topbar {
-            position: sticky; top: 0; z-index: 100; min-height: 72px;
-            padding: 10px clamp(16px, 5vw, 64px); display: flex; align-items: center;
-            justify-content: space-between; gap: 16px; background: rgba(255,255,255,.96);
-            border-bottom: 1px solid var(--line); backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            min-height: 72px;
+            padding: 10px clamp(16px,5vw,64px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: rgba(255,255,255,.96);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(12px);
         }
-        .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 20px; font-weight: 900; white-space: nowrap; }
-        .brand-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; background: #eeeaff; color: var(--purple); font-size: 22px; }
-        .top-actions { display: flex; align-items: center; gap: 10px; }
-        .top-link { padding: 9px 14px; border: 1px solid var(--line); border-radius: 12px; color: #68738a; font-size: 13px; font-weight: 900; transition: .2s ease; }
-        .top-link:hover { background: #fff0f4; color: #d85f86; }
-        .top-link.portal { color: var(--purple); background: #f5f2ff; border-color: #e8e1ff; }
-        .page { width: min(1180px, 92%); margin: 28px auto 56px; }
-        .welcome { position: relative; overflow: hidden; padding: clamp(25px, 5vw, 48px); border-radius: 28px; background: linear-gradient(118deg, #6650ca 0%, #8b70e5 58%, #ad91ed 100%); color: white; box-shadow: 0 18px 42px rgba(103, 80, 202, .18); }
-        .welcome::before, .welcome::after { content: ""; position: absolute; border-radius: 50%; background: rgba(255,255,255,.10); pointer-events: none; }
-        .welcome::before { width: 230px; height: 230px; right: 12%; top: -135px; }
-        .welcome::after { width: 170px; height: 170px; right: -45px; bottom: -95px; }
-        .welcome-content { position: relative; z-index: 1; max-width: 700px; }
-        .welcome-label { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; margin-bottom: 15px; border-radius: 30px; background: rgba(255,255,255,.18); font-size: 11px; font-weight: 900; letter-spacing: .8px; }
-        .welcome h1 { margin: 0 0 9px; font-size: clamp(28px, 5vw, 43px); font-weight: 900; }
-        .welcome p { max-width: 540px; margin: 0; color: #f3efff; font-size: 15px; line-height: 1.8; }
-        .welcome-bottom { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-        .class-pill, .welcome-note { display: inline-flex; align-items: center; gap: 7px; padding: 9px 14px; border-radius: 30px; background: white; color: var(--purple-dark); font-size: 12px; font-weight: 900; }
-        .welcome-note { background: rgba(255,255,255,.16); color: white; }
-        .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin: 32px 0 15px; }
-        .section-heading h2 { margin: 0; font-size: 21px; font-weight: 900; }
-        .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
-        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-        .stat-card { min-height: 128px; padding: 18px; border: 1px solid var(--line); border-radius: 19px; background: white; box-shadow: var(--shadow); }
-        .stat-icon { width: 39px; height: 39px; display: grid; place-items: center; margin-bottom: 9px; border-radius: 13px; font-size: 18px; }
-        .stat-card strong { display: block; font-size: 25px; line-height: 1.1; font-weight: 900; }
-        .stat-card span { color: var(--muted); font-size: 12px; font-weight: 800; }
-        .purple-bg { background: #eeeaff; color: #7058d8; }
-        .pink-bg { background: #fff0f5; color: #e66f98; }
-        .yellow-bg { background: #fff7e3; color: #c88e20; }
-        .green-bg { background: #e9fbf2; color: #3ca77a; }
-        .explore-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
-        .explore-card { display: flex; align-items: center; gap: 15px; min-height: 124px; padding: 18px; border: 1px solid var(--line); border-radius: 20px; background: white; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease; }
-        .explore-card:hover { transform: translateY(-3px); box-shadow: 0 16px 35px rgba(43,39,92,.10); }
-        .explore-icon { width: 66px; height: 66px; flex: 0 0 66px; display: grid; place-items: center; border-radius: 20px; font-size: 31px; }
-        .explore-card h3 { margin: 0 0 4px; font-size: 16px; font-weight: 900; }
-        .explore-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
-        .explore-arrow { margin-left: auto; color: #a4a2b8; font-size: 17px; }
-        .module-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
-        .module-card { min-height: 150px; padding: 19px; border: 1px solid var(--line); border-radius: 19px; background: white; box-shadow: var(--shadow); }
-        .module-symbol { font-size: 27px; margin-bottom: 8px; }
-        .module-card h3 { margin: 0 0 5px; font-size: 16px; font-weight: 900; }
-        .module-card p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
-        .module-status { display: inline-block; margin-top: 12px; padding: 5px 9px; border-radius: 20px; background: #f2efff; color: #6d56ce; font-size: 10px; font-weight: 900; }
-        .content-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-        .content-item { display: flex; align-items: center; gap: 13px; padding: 15px; border: 1px solid var(--line); border-radius: 16px; background: white; }
-        .content-item-icon { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 14px; background: #f0edff; color: var(--purple); font-size: 19px; }
-        .content-item h3 { margin: 0 0 3px; font-size: 14px; font-weight: 900; }
-        .content-item p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-        .empty-state { padding: 26px 18px; border: 1px dashed #d9d5eb; border-radius: 17px; background: white; text-align: center; }
-        .empty-state .empty-icon { margin-bottom: 7px; font-size: 34px; }
-        .empty-state h3 { margin: 0 0 5px; font-size: 16px; font-weight: 900; }
-        .empty-state p { margin: 0; color: var(--muted); font-size: 13px; }
-        .progress-panel { padding: 5px 18px; border: 1px solid var(--line); border-radius: 18px; background: white; box-shadow: var(--shadow); }
-        .progress-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #f0eff6; font-size: 13px; font-weight: 800; }
-        .progress-item:last-child { border-bottom: 0; }
-        .progress-title { min-width: 0; overflow-wrap: anywhere; }
-        .completed-label { color: #39a875; font-size: 11px; white-space: nowrap; }
-        .pending-label { color: #c28a24; font-size: 11px; white-space: nowrap; }
-        .footer { padding: 22px; background: white; color: var(--muted); text-align: center; font-size: 12px; }
-        @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .explore-grid, .module-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--ink);
+            font-size: 20px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: #eeeaff;
+            color: var(--purple);
+            font-size: 22px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .top-link {
+            padding: 9px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            color: #68738a;
+            font-size: 13px;
+            font-weight: 900;
+            transition: .2s ease;
+        }
+
+        .top-link:hover {
+            background: #fff0f4;
+            color: #d85f86;
+        }
+
+        .top-link.portal {
+            color: var(--purple);
+            background: #f5f2ff;
+            border-color: #e8e1ff;
+        }
+
+        .page {
+            width: min(1180px,92%);
+            margin: 28px auto 56px;
+        }
+
+        .welcome {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(25px,5vw,48px);
+            border-radius: 28px;
+            background: linear-gradient(118deg,#6650ca 0%,#8b70e5 58%,#ad91ed 100%);
+            color: white;
+            box-shadow: 0 18px 42px rgba(103,80,202,.18);
+        }
+
+        .welcome::before,
+        .welcome::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,.10);
+            pointer-events: none;
+        }
+
+        .welcome::before {
+            width: 230px;
+            height: 230px;
+            right: 12%;
+            top: -135px;
+        }
+
+        .welcome::after {
+            width: 170px;
+            height: 170px;
+            right: -45px;
+            bottom: -95px;
+        }
+
+        .welcome-content {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+        }
+
+        .welcome-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 13px;
+            margin-bottom: 15px;
+            border-radius: 30px;
+            background: rgba(255,255,255,.18);
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: .8px;
+        }
+
+        .welcome h1 {
+            margin: 0 0 9px;
+            font-size: clamp(28px,5vw,43px);
+            font-weight: 900;
+        }
+
+        .welcome p {
+            max-width: 540px;
+            margin: 0;
+            color: #f3efff;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .welcome-bottom {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .class-pill,
+        .welcome-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border-radius: 30px;
+            background: white;
+            color: var(--purple-dark);
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .welcome-note {
+            background: rgba(255,255,255,.16);
+            color: white;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 32px 0 15px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 900;
+        }
+
+        .section-heading p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 14px;
+        }
+
+        .stat-card {
+            min-height: 128px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 19px;
+            background: white;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-icon {
+            width: 39px;
+            height: 39px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 9px;
+            border-radius: 13px;
+            font-size: 18px;
+        }
+
+        .stat-card strong {
+            display: block;
+            font-size: 25px;
+            line-height: 1.1;
+            font-weight: 900;
+        }
+
+        .stat-card span {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .purple-bg {
+            background: #eeeaff;
+            color: #7058d8;
+        }
+
+        .pink-bg {
+            background: #fff0f5;
+            color: #e66f98;
+        }
+
+        .yellow-bg {
+            background: #fff7e3;
+            color: #c88e20;
+        }
+
+        .green-bg {
+            background: #e9fbf2;
+            color: #3ca77a;
+        }
+
+        .explore-grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 15px;
+        }
+
+        .explore-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-height: 124px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: white;
+            box-shadow: var(--shadow);
+            transition: transform .2s ease,box-shadow .2s ease;
+        }
+
+        .explore-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 35px rgba(43,39,92,.10);
+        }
+
+        .explore-icon {
+            width: 66px;
+            height: 66px;
+            flex: 0 0 66px;
+            display: grid;
+            place-items: center;
+            border-radius: 20px;
+            font-size: 31px;
+        }
+
+        .explore-card h3 {
+            margin: 0 0 4px;
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .explore-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .explore-arrow {
+            margin-left: auto;
+            color: #a4a2b8;
+            font-size: 17px;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 15px;
+        }
+
+        .module-card {
+            display: block;
+            min-height: 175px;
+            padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: 19px;
+            background: white;
+            box-shadow: var(--shadow);
+            transition: transform .2s ease,box-shadow .2s ease;
+        }
+
+        .module-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 35px rgba(43,39,92,.11);
+            border-color: #dcd5ff;
+        }
+
+        .module-symbol {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 12px;
+            border-radius: 15px;
+            background: #f2efff;
+            font-size: 25px;
+        }
+
+        .module-card h3 {
+            margin: 0 0 5px;
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .module-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.65;
+        }
+
+        .module-status {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #f2efff;
+            color: #6d56ce;
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        .content-list {
+            display: grid;
+            grid-template-columns: repeat(2,1fr);
+            gap: 12px;
+        }
+
+        .content-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 15px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: white;
+        }
+
+        .content-item-icon {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: #f0edff;
+            color: var(--purple);
+            font-size: 19px;
+        }
+
+        .content-item h3 {
+            margin: 0 0 3px;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .content-item p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .empty-state {
+            padding: 26px 18px;
+            border: 1px dashed #d9d5eb;
+            border-radius: 17px;
+            background: white;
+            text-align: center;
+        }
+
+        .empty-icon {
+            margin-bottom: 7px;
+            font-size: 34px;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 5px;
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .empty-state p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .progress-panel {
+            padding: 5px 18px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: white;
+            box-shadow: var(--shadow);
+        }
+
+        .progress-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f0eff6;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .progress-item:last-child {
+            border-bottom: 0;
+        }
+
+        .progress-title {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .completed-label {
+            color: #39a875;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .pending-label {
+            color: #c28a24;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .footer {
+            padding: 22px;
+            background: white;
+            color: var(--muted);
+            text-align: center;
+            font-size: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .stats-grid {
+                grid-template-columns: repeat(2,1fr);
+            }
+
+            .explore-grid,
+            .module-grid {
+                grid-template-columns: repeat(2,1fr);
+            }
+        }
+
         @media (max-width: 600px) {
-            .topbar { min-height: 64px; padding: 9px 4%; }
-            .brand { font-size: 17px; } .brand-icon { width: 38px; height: 38px; }
-            .top-link { padding: 8px 10px; font-size: 11px; }
-            .page { width: 92%; margin-top: 17px; } .welcome { border-radius: 22px; }
-            .welcome::before { right: -90px; } .section-heading { margin-top: 26px; }
-            .section-heading h2 { font-size: 18px; }
-            .explore-grid, .module-grid, .content-list { grid-template-columns: 1fr; }
-            .explore-card { min-height: 108px; } .stat-card { min-height: 116px; padding: 15px; }
+            .topbar {
+                min-height: 64px;
+                padding: 9px 4%;
+            }
+
+            .brand {
+                font-size: 17px;
+            }
+
+            .brand-icon {
+                width: 38px;
+                height: 38px;
+            }
+
+            .top-link {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+
+            .page {
+                width: 92%;
+                margin-top: 17px;
+            }
+
+            .welcome {
+                border-radius: 22px;
+            }
+
+            .welcome::before {
+                right: -90px;
+            }
+
+            .section-heading {
+                margin-top: 26px;
+            }
+
+            .section-heading h2 {
+                font-size: 18px;
+            }
+
+            .explore-grid,
+            .module-grid,
+            .content-list {
+                grid-template-columns: 1fr;
+            }
+
+            .explore-card {
+                min-height: 108px;
+            }
+
+            .stat-card {
+                min-height: 116px;
+                padding: 15px;
+            }
         }
-        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                transition-duration: .01ms !important;
+            }
+        }
     </style>
 </head>
+
 <body>
+
 <header class="topbar">
     <a href="{% url 'nursery:dashboard' %}" class="brand" aria-label="PupilAura Nursery home">
-        <span class="brand-icon"><i class="bi bi-balloon-heart-fill"></i></span>
-        <span>PupilAura <span style="color:#7058d8;">Nursery</span></span>
+        <span class="brand-icon">
+            <i class="bi bi-balloon-heart-fill"></i>
+        </span>
+
+        <span>
+            PupilAura
+            <span style="color:#7058d8;">Nursery</span>
+        </span>
     </a>
+
     <nav class="top-actions" aria-label="Main navigation">
-        <a href="{% url 'student_portal' %}" class="top-link portal"><i class="bi bi-grid-fill me-1"></i> My Portal</a>
-        <a href="{% url 'accounts:user_logout' %}" class="top-link"><i class="bi bi-box-arrow-right me-1"></i> Exit</a>
+        <a href="{% url 'student_portal' %}" class="top-link portal">
+            <i class="bi bi-grid-fill me-1"></i>
+            My Portal
+        </a>
+
+        <a href="{% url 'accounts:user_logout' %}" class="top-link">
+            <i class="bi bi-box-arrow-right me-1"></i>
+            Exit
+        </a>
     </nav>
 </header>
 
+
 <main class="page">
+
+    <!-- WELCOME SECTION -->
     <section class="welcome">
         <div class="welcome-content">
-            <span class="welcome-label"><i class="bi bi-stars"></i> MY LITTLE LEARNING WORLD</span>
-            <h1>Hello, {{ request.user.first_name|default:request.user.username }}! 👋</h1>
-            <p>Welcome to your own learning space. Explore letters, numbers, colours, stories and fun activities. Every little step helps you grow!</p>
+
+            <span class="welcome-label">
+                <i class="bi bi-stars"></i>
+                MY LITTLE LEARNING WORLD
+            </span>
+
+            <h1>
+                Hello,
+                {{ request.user.first_name|default:request.user.username }}!
+                👋
+            </h1>
+
+            <p>
+                Welcome to your own learning space.
+                Explore letters, numbers, colours, stories and fun activities.
+                Every little step helps you grow!
+            </p>
+
             <div class="welcome-bottom">
+
                 {% if school_class %}
-                    <span class="class-pill"><i class="bi bi-mortarboard-fill"></i> {{ school_class.name }}</span>
+                    <span class="class-pill">
+                        <i class="bi bi-mortarboard-fill"></i>
+                        {{ school_class.name }}
+                    </span>
                 {% else %}
-                    <span class="class-pill"><i class="bi bi-info-circle-fill"></i> Class not assigned yet</span>
+                    <span class="class-pill">
+                        <i class="bi bi-info-circle-fill"></i>
+                        Class not assigned yet
+                    </span>
                 {% endif %}
-                <span class="welcome-note"><i class="bi bi-heart-fill"></i> Learn • Play • Grow</span>
+
+                <span class="welcome-note">
+                    <i class="bi bi-heart-fill"></i>
+                    Learn • Play • Grow
+                </span>
+
             </div>
         </div>
     </section>
 
+
+    <!-- LEARNING STATISTICS -->
     <section aria-labelledby="summary-title">
-        <div class="section-heading"><div><h2 id="summary-title">My Learning Summary 📊</h2><p>See the learning activities prepared for you.</p></div></div>
+
+        <div class="section-heading">
+            <div>
+                <h2 id="summary-title">
+                    My Learning Summary 📊
+                </h2>
+                <p>See the learning activities prepared for you.</p>
+            </div>
+        </div>
+
         <div class="stats-grid">
-            <article class="stat-card"><div class="stat-icon purple-bg"><i class="bi bi-journal-bookmark-fill"></i></div><strong>{{ lesson_count }}</strong><span>Published Lessons</span></article>
-            <article class="stat-card"><div class="stat-icon pink-bg"><i class="bi bi-book-half"></i></div><strong>{{ story_count }}</strong><span>Stories</span></article>
-            <article class="stat-card"><div class="stat-icon yellow-bg"><i class="bi bi-controller"></i></div><strong>{{ game_count }}</strong><span>Learning Games</span></article>
-            <article class="stat-card"><div class="stat-icon green-bg"><i class="bi bi-check-circle-fill"></i></div><strong>{{ completed_count }}</strong><span>Activities Completed</span></article>
-        </div>
-    </section>
 
-    <section aria-labelledby="explore-title">
-        <div class="section-heading"><div><h2 id="explore-title">Where would you like to go? 🚀</h2><p>Choose a learning area to explore.</p></div></div>
-        <div class="explore-grid">
-            <a class="explore-card" href="#lessons"><span class="explore-icon" style="background:#eeeaff;">📚</span><span><h3>My Lessons</h3><p>Explore lessons prepared for your class.</p></span><i class="bi bi-chevron-right explore-arrow"></i></a>
-            <a class="explore-card" href="#games"><span class="explore-icon" style="background:#fff5df;">🎮</span><span><h3>Play & Learn</h3><p>Discover educational games and activities.</p></span><i class="bi bi-chevron-right explore-arrow"></i></a>
-            <a class="explore-card" href="#stories"><span class="explore-icon" style="background:#fff0f5;">📖</span><span><h3>Story Garden</h3><p>Enjoy stories and reading time.</p></span><i class="bi bi-chevron-right explore-arrow"></i></a>
-        </div>
-    </section>
-
-    <section aria-labelledby="world-title">
-        <div class="section-heading"><div><h2 id="world-title">Explore My Learning World 🌈</h2><p>Learning areas planned for the Nursery World environment.</p></div></div>
-        <div class="module-grid">
-            <article class="module-card"><div class="module-symbol">🔤</div><h3>Alphabet & Phonics</h3><p>Recognise letters, practise sounds and begin forming simple words.</p><span class="module-status">Module to be built</span></article>
-            <article class="module-card"><div class="module-symbol">🔢</div><h3>Numbers & Counting</h3><p>Count objects, recognise numbers and practise early maths.</p><span class="module-status">Module to be built</span></article>
-            <article class="module-card"><div class="module-symbol">🎨</div><h3>Colours & Shapes</h3><p>Identify colours, recognise shapes and learn from everyday objects.</p><span class="module-status">Module to be built</span></article>
-            <article class="module-card"><div class="module-symbol">🧩</div><h3>Puzzles & Memory</h3><p>Build observation, matching, memory and problem-solving skills.</p><span class="module-status">Module to be built</span></article>
-            <article class="module-card"><div class="module-symbol">🎵</div><h3>Songs & Rhymes</h3><p>Enjoy rhythm, listening, repetition and language activities.</p><span class="module-status">Module to be built</span></article>
-            <article class="module-card"><div class="module-symbol">🌱</div><h3>My World</h3><p>Discover family, animals, nature, safety and the world around us.</p><span class="module-status">Module to be built</span></article>
-        </div>
-    </section>
-
-    <section id="lessons" aria-labelledby="lessons-title">
-        <div class="section-heading"><div><h2 id="lessons-title">My Lessons 📘</h2><p>Published lessons for {{ school_class.name|default:"your class" }}.</p></div></div>
-        {% if lessons %}
-            <div class="content-list">
-                {% for lesson in lessons %}
-                    <article class="content-item"><span class="content-item-icon"><i class="bi bi-journal-text"></i></span><div><h3>{{ lesson.title }}</h3><p>{{ lesson.description|default:"A new lesson to explore."|truncatewords:14 }}</p></div></article>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="empty-state"><div class="empty-icon">📚</div><h3>Your lessons are being prepared!</h3><p>Published lessons for your class will appear here.</p></div>
-        {% endif %}
-    </section>
-
-    <section id="stories" aria-labelledby="stories-title">
-        <div class="section-heading"><div><h2 id="stories-title">My Story Garden 🌳</h2><p>Stories selected for your class.</p></div></div>
-        {% if stories %}
-            <div class="content-list">
-                {% for story in stories %}
-                    <article class="content-item"><span class="content-item-icon" style="background:#fff0f5;color:#e87999;"><i class="bi bi-book-half"></i></span><div><h3>{{ story.title }}</h3><p>{{ story.summary|default:"A wonderful story awaits you."|truncatewords:14 }}</p></div></article>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="empty-state"><div class="empty-icon">📖</div><h3>The Story Garden is waiting!</h3><p>Stories will appear here when they are published for your class.</p></div>
-        {% endif %}
-    </section>
-
-    <section id="games" aria-labelledby="games-title">
-        <div class="section-heading"><div><h2 id="games-title">My Fun Games 🎯</h2><p>Educational games for your learning level.</p></div></div>
-        {% if games %}
-            <div class="content-list">
-                {% for game in games %}
-                    <article class="content-item"><span class="content-item-icon" style="background:#fff7df;color:#c88e20;"><i class="bi bi-controller"></i></span><div><h3>{{ game.title }}</h3><p>{{ game.description|default:"A fun learning game."|truncatewords:14 }}</p></div></article>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="empty-state"><div class="empty-icon">🎮</div><h3>New games are on the way!</h3><p>Games published for your class will appear here.</p></div>
-        {% endif %}
-    </section>
-
-    <section aria-labelledby="progress-title">
-        <div class="section-heading"><div><h2 id="progress-title">My Recent Progress ⭐</h2><p>Your latest learning activities.</p></div></div>
-        <div class="progress-panel">
-            {% for item in recent_progress %}
-                <div class="progress-item">
-                    <span class="progress-title">{% if item.lesson %}📘 {{ item.lesson.title }}{% elif item.story %}📖 {{ item.story.title }}{% elif item.game %}🎮 {{ item.game.title }}{% else %}Learning activity{% endif %}</span>
-                    {% if item.completed %}<span class="completed-label"><i class="bi bi-check-circle-fill"></i> Completed</span>{% else %}<span class="pending-label">In progress</span>{% endif %}
+            <article class="stat-card">
+                <div class="stat-icon purple-bg">
+                    <i class="bi bi-journal-bookmark-fill"></i>
                 </div>
-            {% empty %}
-                <div class="empty-state" style="border:0;"><div class="empty-icon">🌱</div><h3>Your learning journey starts here!</h3><p>Your activity progress will appear here as you learn.</p></div>
-            {% endfor %}
+
+                <strong>{{ lesson_count }}</strong>
+                <span>Published Lessons</span>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon pink-bg">
+                    <i class="bi bi-book-half"></i>
+                </div>
+
+                <strong>{{ story_count }}</strong>
+                <span>Stories</span>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon yellow-bg">
+                    <i class="bi bi-controller"></i>
+                </div>
+
+                <strong>{{ game_count }}</strong>
+                <span>Learning Games</span>
+            </article>
+
+            <article class="stat-card">
+                <div class="stat-icon green-bg">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+
+                <strong>{{ completed_count }}</strong>
+                <span>Activities Completed</span>
+            </article>
+
         </div>
     </section>
+
+
+    <!-- QUICK NAVIGATION -->
+    <section aria-labelledby="explore-title">
+
+        <div class="section-heading">
+            <div>
+                <h2 id="explore-title">
+                    Where would you like to go? 🚀
+                </h2>
+                <p>Choose an activity to explore.</p>
+            </div>
+        </div>
+
+        <div class="explore-grid">
+
+            <a class="explore-card" href="#curriculum">
+                <span class="explore-icon" style="background:#eeeaff;">
+                    📚
+                </span>
+
+                <span>
+                    <h3>My Curriculum</h3>
+                    <p>Explore your school subjects and weekly topics.</p>
+                </span>
+
+                <i class="bi bi-chevron-right explore-arrow"></i>
+            </a>
+
+            <a class="explore-card" href="#games">
+                <span class="explore-icon" style="background:#fff5df;">
+                    🎮
+                </span>
+
+                <span>
+                    <h3>Play & Learn</h3>
+                    <p>Discover educational games and activities.</p>
+                </span>
+
+                <i class="bi bi-chevron-right explore-arrow"></i>
+            </a>
+
+            <a class="explore-card" href="#stories">
+                <span class="explore-icon" style="background:#fff0f5;">
+                    📖
+                </span>
+
+                <span>
+                    <h3>Story Garden</h3>
+                    <p>Enjoy stories and reading time.</p>
+                </span>
+
+                <i class="bi bi-chevron-right explore-arrow"></i>
+            </a>
+
+        </div>
+    </section>
+
+
+    <!-- REAL CURRICULUM SUBJECTS -->
+    <section id="curriculum" aria-labelledby="curriculum-title">
+
+        <div class="section-heading">
+            <div>
+                <h2 id="curriculum-title">
+                    My Class Curriculum 🌈
+                </h2>
+
+                <p>
+                    Choose a learning area and explore your weekly lessons.
+                </p>
+            </div>
+        </div>
+
+        {% if subjects %}
+
+            <div class="module-grid">
+
+                {% for subject in subjects %}
+
+                    <a class="module-card"
+                       href="{% url 'nursery:curriculum_subject' subject.id %}">
+
+                        <div class="module-symbol">
+                            📘
+                        </div>
+
+                        <h3>{{ subject.name }}</h3>
+
+                        <p>
+                            Explore the three school terms,
+                            weekly topics and learning activities.
+                        </p>
+
+                        <span class="module-status">
+                            Open learning area
+                            <i class="bi bi-arrow-right"></i>
+                        </span>
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="empty-icon">📚</div>
+
+                <h3>Your curriculum is being prepared!</h3>
+
+                <p>
+                    Learning areas will appear here when your class
+                    has been assigned and its curriculum is available.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- EXISTING LESSONS -->
+    <section id="lessons" aria-labelledby="lessons-title">
+
+        <div class="section-heading">
+            <div>
+                <h2 id="lessons-title">
+                    My Lessons 📘
+                </h2>
+
+                <p>
+                    Published lessons for
+                    {{ school_class.name|default:"your class" }}.
+                </p>
+            </div>
+        </div>
+
+        {% if lessons %}
+
+            <div class="content-list">
+
+                {% for lesson in lessons %}
+
+                    <article class="content-item">
+
+                        <span class="content-item-icon">
+                            <i class="bi bi-journal-text"></i>
+                        </span>
+
+                        <div>
+                            <h3>{{ lesson.title }}</h3>
+
+                            <p>
+                                {{ lesson.description|default:"A new lesson to explore."|truncatewords:14 }}
+                            </p>
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="empty-icon">📚</div>
+
+                <h3>Your lessons are being prepared!</h3>
+
+                <p>
+                    Published lessons for your class will appear here.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- EXISTING STORIES -->
+    <section id="stories" aria-labelledby="stories-title">
+
+        <div class="section-heading">
+            <div>
+                <h2 id="stories-title">
+                    My Story Garden 🌳
+                </h2>
+
+                <p>Stories selected for your class.</p>
+            </div>
+        </div>
+
+        {% if stories %}
+
+            <div class="content-list">
+
+                {% for story in stories %}
+
+                    <article class="content-item">
+
+                        <span class="content-item-icon"
+                              style="background:#fff0f5;color:#e87999;">
+
+                            <i class="bi bi-book-half"></i>
+
+                        </span>
+
+                        <div>
+                            <h3>{{ story.title }}</h3>
+
+                            <p>
+                                {{ story.summary|default:"A wonderful story awaits you."|truncatewords:14 }}
+                            </p>
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="empty-icon">📖</div>
+
+                <h3>The Story Garden is waiting!</h3>
+
+                <p>
+                    Stories will appear here when they are published
+                    for your class.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- EXISTING GAMES -->
+    <section id="games" aria-labelledby="games-title">
+
+        <div class="section-heading">
+            <div>
+                <h2 id="games-title">
+                    My Fun Games 🎯
+                </h2>
+
+                <p>Educational games for your learning level.</p>
+            </div>
+        </div>
+
+        {% if games %}
+
+            <div class="content-list">
+
+                {% for game in games %}
+
+                    <article class="content-item">
+
+                        <span class="content-item-icon"
+                              style="background:#fff7df;color:#c88e20;">
+
+                            <i class="bi bi-controller"></i>
+
+                        </span>
+
+                        <div>
+                            <h3>{{ game.title }}</h3>
+
+                            <p>
+                                {{ game.description|default:"A fun learning game."|truncatewords:14 }}
+                            </p>
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="empty-icon">🎮</div>
+
+                <h3>New games are on the way!</h3>
+
+                <p>
+                    Games published for your class will appear here.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- EXISTING PROGRESS -->
+    <section aria-labelledby="progress-title">
+
+        <div class="section-heading">
+            <div>
+                <h2 id="progress-title">
+                    My Recent Progress ⭐
+                </h2>
+
+                <p>Your latest learning activities.</p>
+            </div>
+        </div>
+
+        <div class="progress-panel">
+
+            {% for item in recent_progress %}
+
+                <div class="progress-item">
+
+                    <span class="progress-title">
+
+                        {% if item.lesson %}
+                            📘 {{ item.lesson.title }}
+
+                        {% elif item.story %}
+                            📖 {{ item.story.title }}
+
+                        {% elif item.game %}
+                            🎮 {{ item.game.title }}
+
+                        {% else %}
+                            Learning activity
+                        {% endif %}
+
+                    </span>
+
+                    {% if item.completed %}
+
+                        <span class="completed-label">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Completed
+                        </span>
+
+                    {% else %}
+
+                        <span class="pending-label">
+                            In progress
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-state"
+                     style="border:0;">
+
+                    <div class="empty-icon">🌱</div>
+
+                    <h3>Your learning journey starts here!</h3>
+
+                    <p>
+                        Your activity progress will appear here as you learn.
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
 </main>
-<footer class="footer">© {% now "Y" %} PupilAura Nursery. Learn, play and grow! 🌈</footer>
+
+
+<footer class="footer">
+    © {% now "Y" %} PupilAura Nursery.
+    Learn, play and grow! 🌈
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>
