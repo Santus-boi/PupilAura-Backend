@@ -1,10 +1,11 @@
-
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 
 from enrollments.models import ProgrammeEnrollment
+from enrollments.services import request_enrollment
 
 from .models import (
     NurseryClass,
@@ -23,12 +24,7 @@ from .models import (
 # ============================================================
 
 def _get_enrolled_classes(user):
-    """
-    Return all currently accessible Nursery classes.
-
-    ProgrammeEnrollment is the authority.
-    Expired and future-dated enrollments are excluded.
-    """
+    """Return all currently accessible Nursery classes."""
 
     if not user or not user.is_authenticated:
         return NurseryClass.objects.none()
@@ -60,11 +56,7 @@ def _get_enrolled_classes(user):
 
 
 def _has_nursery_class_access(user, nursery_class):
-    """
-    Check access to one exact Nursery class.
-
-    Enrollment in another class does not grant access.
-    """
+    """Check access to one exact Nursery class."""
 
     if not user or not user.is_authenticated:
         return False
@@ -89,11 +81,7 @@ def _has_nursery_class_access(user, nursery_class):
 
 
 def _get_selected_class(request, enrolled_classes):
-    """
-    Select a class only from the learner's active enrollments.
-
-    Invalid or unauthorized class IDs are ignored.
-    """
+    """Only allow selection of a class the learner has enrolled in."""
 
     selected_id = request.GET.get("class")
 
@@ -115,14 +103,116 @@ def _get_selected_class(request, enrolled_classes):
 
 
 # ============================================================
+# CLASS CATALOGUE AND ENROLLMENT
+# ============================================================
+
+def class_catalogue(request):
+    """
+    Public Nursery class catalogue.
+
+    Visitors can browse active classes without enrolling.
+    Logged-in users can see their existing enrollment status.
+    """
+
+    classes = NurseryClass.objects.filter(
+        is_active=True,
+    ).order_by("order", "name")
+
+    enrolled_ids = set()
+
+    if request.user.is_authenticated:
+        enrolled_ids = set(
+            _get_enrolled_classes(request.user)
+            .values_list("id", flat=True)
+        )
+
+    return render(
+        request,
+        "nursery/class_catalogue.html",
+        {
+            "classes": classes,
+            "enrolled_class_ids": enrolled_ids,
+        },
+    )
+
+
+@login_required
+def class_enroll(request, class_id):
+    """
+    GET  — show class details and enrollment confirmation.
+    POST — create free enrollment or redirect to paid checkout.
+
+    Paid access is never activated here.
+    Payment verification activates it later.
+    """
+
+    nursery_class = get_object_or_404(
+        NurseryClass,
+        pk=class_id,
+        is_active=True,
+    )
+
+    if _has_nursery_class_access(request.user, nursery_class):
+        messages.info(
+            request,
+            "You are already enrolled in this Nursery class.",
+        )
+        return redirect("nursery:dashboard")
+
+    if request.method == "POST":
+
+        is_free = nursery_class.price <= 0
+
+        try:
+            enrollment = request_enrollment(
+                request.user,
+                "nursery_class",
+                nursery_class.id,
+                is_free=is_free,
+                notes="Nursery class enrollment.",
+            )
+
+        except Exception:
+            messages.error(
+                request,
+                "Your enrollment request could not be processed. "
+                "Please try again.",
+            )
+            return redirect(
+                "nursery:class_enroll",
+                class_id=nursery_class.id,
+            )
+
+        if enrollment.is_active:
+            messages.success(
+                request,
+                f"You have successfully enrolled in "
+                f"{nursery_class.name}.",
+            )
+            return redirect("nursery:dashboard")
+
+        return redirect(
+            "payments:checkout",
+            content_type="nursery_class",
+            content_id=nursery_class.id,
+        )
+
+    return render(
+        request,
+        "nursery/class_enroll.html",
+        {
+            "nursery_class": nursery_class,
+            "is_free": nursery_class.price <= 0,
+        },
+    )
+
+
+# ============================================================
 # STORIES AND GAMES
 # ============================================================
 
 def _get_class_stories(enrolled_classes):
-    """
-    Return published global stories and stories assigned to
-    at least one class the learner is enrolled in.
-    """
+    """Return global stories and stories assigned to enrolled classes."""
 
     class_ids = enrolled_classes.values_list("id", flat=True)
 
@@ -139,10 +229,7 @@ def _get_class_stories(enrolled_classes):
 
 
 def _get_class_games(enrolled_classes):
-    """
-    Return published global games and games assigned to
-    at least one class the learner is enrolled in.
-    """
+    """Return global games and games assigned to enrolled classes."""
 
     class_ids = enrolled_classes.values_list("id", flat=True)
 
@@ -159,10 +246,7 @@ def _get_class_games(enrolled_classes):
 
 
 def _story_is_accessible(user, story):
-    """
-    Global stories are accessible without Nursery enrollment.
-    Assigned stories require enrollment in at least one assigned class.
-    """
+    """Global stories are public to logged-in users."""
 
     assigned_class_ids = list(
         story.nursery_classes.values_list("id", flat=True)
@@ -177,10 +261,7 @@ def _story_is_accessible(user, story):
 
 
 def _game_is_accessible(user, game):
-    """
-    Global games are accessible without Nursery enrollment.
-    Assigned games require enrollment in at least one assigned class.
-    """
+    """Global games are public to logged-in users."""
 
     assigned_class_ids = list(
         game.nursery_classes.values_list("id", flat=True)
@@ -252,26 +333,20 @@ def dashboard(request):
 
     context = {
         "profile": getattr(request.user, "student_profile", None),
-
         "enrollment": nursery_class,
         "school_class": nursery_class,
         "nursery_class": nursery_class,
-
         "enrolled_classes": enrolled_classes,
-
         "subjects": subjects,
         "lessons": lessons,
         "stories": stories,
         "games": games,
-
         "lesson_count": lessons.count(),
         "story_count": stories.count(),
         "game_count": games.count(),
-
         "completed_count": progress.filter(
             completed=True,
         ).count(),
-
         "recent_progress": (
             progress.select_related(
                 "story",
