@@ -1,3 +1,4 @@
+
 """
 PupilAura payments app.
 
@@ -26,6 +27,7 @@ class ContentType(models.TextChoices):
     EXAM_RESOURCE = "exam_resource", "Exam Resource"
     TECH_COURSE = "tech_course", "Tech Course"
     TECH_MODULE = "tech_module", "Tech Module"
+    NURSERY_CLASS = "nursery_class", "Nursery Class"
 
 
 class PurchaseStatus(models.TextChoices):
@@ -188,19 +190,13 @@ class Purchase(models.Model):
             f"{self.get_status_display()}"
         )
 
-    # ----------------------------------------------------------
-    # STATE HELPERS
-    # ----------------------------------------------------------
-
     @property
     def is_paid(self):
         return self.status == PurchaseStatus.PAID
 
     @property
     def is_active(self):
-        """
-        Paid and not expired.
-        """
+        """Paid and not expired."""
         if self.status != PurchaseStatus.PAID:
             return False
 
@@ -211,9 +207,7 @@ class Purchase(models.Model):
 
     @property
     def days_remaining(self):
-        """
-        Rounded-up days until expiry. None if lifetime or not active.
-        """
+        """Rounded-up days until expiry. None if lifetime or not active."""
         if not self.access_expires_at:
             return None
 
@@ -222,13 +216,11 @@ class Purchase(models.Model):
         if delta.total_seconds() <= 0:
             return 0
 
-        return max(1, int(delta.total_seconds() // 86400) + (
-            1 if delta.total_seconds() % 86400 else 0
-        ))
-
-    # ----------------------------------------------------------
-    # STATE TRANSITIONS
-    # ----------------------------------------------------------
+        return max(
+            1,
+            int(delta.total_seconds() // 86400)
+            + (1 if delta.total_seconds() % 86400 else 0),
+        )
 
     def mark_paid(self, duration_days):
         """
@@ -270,8 +262,10 @@ class Purchase(models.Model):
 
     def mark_failed(self, reason=""):
         self.status = PurchaseStatus.FAILED
+
         if reason:
             self.notes = f"{self.notes}\n{reason}".strip()
+
         self.save(update_fields=["status", "notes"])
 
 
@@ -316,8 +310,6 @@ class PromoToken(models.Model):
         blank=True,
     )
 
-    # Optional cap: if set, only allows redeem for items
-    # whose price is <= this. Empty means no cap.
     max_item_price = models.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -457,4 +449,3 @@ class WebhookEvent(models.Model):
 
     def __str__(self):
         return f"{self.gateway} - {self.event_id}"
-
