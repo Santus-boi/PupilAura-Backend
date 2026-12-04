@@ -1087,3 +1087,463 @@ class CurriculumMaterialForm(forms.ModelForm):
             raise forms.ValidationError("Only PDF files are allowed.")
 
         return uploaded_file
+
+
+# =============================================================
+# NURSERY MANAGEMENT FORMS
+# =============================================================
+
+from nursery.models import (
+    NurseryClass,
+    NurserySubject,
+    NurseryTerm,
+    NurseryWeek,
+    NurseryCurriculumLesson,
+    NurseryStory,
+    NurseryGame,
+)
+
+
+class NurseryClassForm(forms.ModelForm):
+    class Meta:
+        model = NurseryClass
+        fields = [
+            "name",
+            "class_type",
+            "description",
+            "min_age",
+            "max_age",
+            "price",
+            "order",
+            "is_active",
+        ]
+        widgets = {
+            "name": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "e.g. Nursery 1",
+            }),
+            "class_type": forms.Select(attrs={
+                "class": "form-select",
+            }),
+            "description": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 5,
+            }),
+            "min_age": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+            }),
+            "max_age": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+            }),
+            "price": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+                "step": "0.01",
+            }),
+            "order": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+            }),
+            "is_active": forms.CheckboxInput(attrs={
+                "class": "form-check-input",
+            }),
+        }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        min_age = cleaned_data.get("min_age")
+        max_age = cleaned_data.get("max_age")
+
+        if min_age is not None and max_age is not None and min_age > max_age:
+            self.add_error(
+                "max_age",
+                "Maximum age cannot be lower than minimum age.",
+            )
+
+        return cleaned_data
+
+    def clean_price(self):
+        price = self.cleaned_data.get("price")
+
+        if price is not None and price < 0:
+            raise forms.ValidationError("Price cannot be negative.")
+
+        return price
+
+
+class NurserySubjectForm(forms.ModelForm):
+    class Meta:
+        model = NurserySubject
+        fields = [
+            "nursery_class",
+            "name",
+            "description",
+            "order",
+            "is_active",
+        ]
+        widgets = {
+            "nursery_class": forms.Select(attrs={
+                "class": "form-select",
+            }),
+            "name": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Enter subject name",
+            }),
+            "description": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 5,
+            }),
+            "order": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+            }),
+            "is_active": forms.CheckboxInput(attrs={
+                "class": "form-check-input",
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["nursery_class"].queryset = (
+            NurseryClass.objects.order_by("order", "name")
+        )
+
+        self.fields["nursery_class"].label_from_instance = (
+            lambda obj: obj.name
+        )
+
+
+class NurseryTermForm(forms.ModelForm):
+    class Meta:
+        model = NurseryTerm
+        fields = [
+            "nursery_subject",
+            "name",
+            "term_type",
+            "order",
+        ]
+        widgets = {
+            "nursery_subject": forms.Select(attrs={
+                "class": "form-select",
+            }),
+            "name": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "e.g. First Term",
+            }),
+            "term_type": forms.Select(attrs={
+                "class": "form-select",
+            }),
+            "order": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["nursery_subject"].queryset = (
+            NurserySubject.objects.select_related(
+                "nursery_class"
+            ).order_by(
+                "nursery_class__order",
+                "nursery_class__name",
+                "order",
+                "name",
+            )
+        )
+
+        self.fields["nursery_subject"].label_from_instance = (
+            lambda obj: f"{obj.nursery_class.name} - {obj.name}"
+        )
+
+
+class NurseryWeekForm(forms.ModelForm):
+    class Meta:
+        model = NurseryWeek
+        fields = [
+            "nursery_term",
+            "number",
+            "title",
+            "overview",
+            "activities",
+        ]
+        widgets = {
+            "nursery_term": forms.Select(attrs={
+                "class": "form-select",
+            }),
+            "number": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "1",
+            }),
+            "title": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Optional week title",
+            }),
+            "overview": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 5,
+            }),
+            "activities": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 5,
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["nursery_term"].queryset = (
+            NurseryTerm.objects.select_related(
+                "nursery_subject",
+                "nursery_subject__nursery_class",
+            ).order_by(
+                "nursery_subject__nursery_class__order",
+                "nursery_subject__nursery_class__name",
+                "nursery_subject__name",
+                "order",
+            )
+        )
+
+        self.fields["nursery_term"].label_from_instance = (
+            lambda obj: (
+                f"{obj.nursery_subject.nursery_class.name} - "
+                f"{obj.nursery_subject.name} - {obj.name}"
+            )
+        )
+
+
+class NurseryCurriculumLessonForm(forms.ModelForm):
+    class Meta:
+        model = NurseryCurriculumLesson
+        fields = [
+            "nursery_week",
+            "title",
+            "description",
+            "objectives",
+            "content",
+            "examples",
+            "key_points",
+            "activity",
+            "practical",
+            "image",
+            "audio",
+            "order",
+            "published",
+        ]
+        widgets = {
+            "nursery_week": forms.Select(attrs={
+                "class": "form-select",
+            }),
+            "title": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Enter lesson title",
+            }),
+            "description": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 4,
+            }),
+            "objectives": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 4,
+            }),
+            "content": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 10,
+            }),
+            "examples": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 5,
+            }),
+            "key_points": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 5,
+            }),
+            "activity": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 5,
+            }),
+            "practical": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 5,
+            }),
+            "image": forms.ClearableFileInput(attrs={
+                "class": "form-control",
+                "accept": "image/*",
+            }),
+            "audio": forms.ClearableFileInput(attrs={
+                "class": "form-control",
+                "accept": "audio/*",
+            }),
+            "order": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+            }),
+            "published": forms.CheckboxInput(attrs={
+                "class": "form-check-input",
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["nursery_week"].queryset = (
+            NurseryWeek.objects.select_related(
+                "nursery_term",
+                "nursery_term__nursery_subject",
+                "nursery_term__nursery_subject__nursery_class",
+            ).order_by(
+                "nursery_term__nursery_subject__nursery_class__order",
+                "nursery_term__nursery_subject__nursery_class__name",
+                "nursery_term__nursery_subject__name",
+                "nursery_term__order",
+                "number",
+            )
+        )
+
+        self.fields["nursery_week"].label_from_instance = (
+            lambda obj: (
+                f"{obj.nursery_term.nursery_subject.nursery_class.name} - "
+                f"{obj.nursery_term.nursery_subject.name} - "
+                f"{obj.nursery_term.name} - Week {obj.number}"
+            )
+        )
+
+
+class NurseryStoryForm(forms.ModelForm):
+    class Meta:
+        model = NurseryStory
+        fields = [
+            "title",
+            "summary",
+            "content",
+            "cover_image",
+            "audio",
+            "nursery_classes",
+            "order",
+            "published",
+        ]
+        widgets = {
+            "title": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Enter story title",
+            }),
+            "summary": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 4,
+            }),
+            "content": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 12,
+            }),
+            "cover_image": forms.ClearableFileInput(attrs={
+                "class": "form-control",
+                "accept": "image/*",
+            }),
+            "audio": forms.ClearableFileInput(attrs={
+                "class": "form-control",
+                "accept": "audio/*",
+            }),
+            "nursery_classes": forms.SelectMultiple(attrs={
+                "class": "form-select",
+            }),
+            "order": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+            }),
+            "published": forms.CheckboxInput(attrs={
+                "class": "form-check-input",
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["nursery_classes"].queryset = (
+            NurseryClass.objects.order_by("order", "name")
+        )
+
+
+class NurseryGameForm(forms.ModelForm):
+    class Meta:
+        model = NurseryGame
+        fields = [
+            "title",
+            "description",
+            "category",
+            "game_key",
+            "instructions",
+            "min_age",
+            "max_age",
+            "thumbnail",
+            "nursery_classes",
+            "order",
+            "published",
+        ]
+        widgets = {
+            "title": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Enter game title",
+            }),
+            "description": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 4,
+            }),
+            "category": forms.Select(attrs={
+                "class": "form-select",
+            }),
+            "game_key": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Unique game identifier",
+            }),
+            "instructions": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 5,
+            }),
+            "min_age": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+            }),
+            "max_age": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+            }),
+            "thumbnail": forms.ClearableFileInput(attrs={
+                "class": "form-control",
+                "accept": "image/*",
+            }),
+            "nursery_classes": forms.SelectMultiple(attrs={
+                "class": "form-select",
+            }),
+            "order": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+            }),
+            "published": forms.CheckboxInput(attrs={
+                "class": "form-check-input",
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["nursery_classes"].queryset = (
+            NurseryClass.objects.order_by("order", "name")
+        )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        min_age = cleaned_data.get("min_age")
+        max_age = cleaned_data.get("max_age")
+
+        if min_age is not None and max_age is not None and min_age > max_age:
+            self.add_error(
+                "max_age",
+                "Maximum age cannot be lower than minimum age.",
+            )
+
+        return cleaned_data
+
