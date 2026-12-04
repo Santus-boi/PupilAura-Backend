@@ -5,7 +5,7 @@ from django.db.models import Q
 
 
 # ============================================================
-# INDEPENDENT NURSERY CLASS STRUCTURE
+# NURSERY CLASS STRUCTURE
 # ============================================================
 
 class NurseryClass(models.Model):
@@ -15,10 +15,7 @@ class NurseryClass(models.Model):
         NURSERY_2 = "nursery_2", "Nursery 2"
         NURSERY_3 = "nursery_3", "Nursery 3"
 
-    name = models.CharField(
-        max_length=100,
-        unique=True,
-    )
+    name = models.CharField(max_length=100, unique=True)
     class_type = models.CharField(
         max_length=20,
         choices=ClassType.choices,
@@ -67,7 +64,7 @@ class NurseryEnrollment(models.Model):
 
 
 # ============================================================
-# INDEPENDENT NURSERY CURRICULUM
+# NURSERY CURRICULUM
 # ============================================================
 
 class NurserySubject(models.Model):
@@ -189,56 +186,12 @@ class NurseryCurriculumLesson(models.Model):
 
 
 # ============================================================
-# LEGACY NURSERY LESSONS
-# Retained temporarily to preserve existing data.
-# ============================================================
-
-class NurseryLesson(models.Model):
-    school_class = models.ForeignKey(
-        "learning.SchoolClass",
-        on_delete=models.CASCADE,
-        related_name="nursery_lessons",
-    )
-    title = models.CharField(max_length=200)
-    description = models.TextField(blank=True)
-    learning_objective = models.TextField(blank=True)
-    instructions = models.TextField(blank=True)
-    content = models.TextField(blank=True)
-    image = models.ImageField(
-        upload_to="nursery/lessons/images/",
-        blank=True,
-        null=True,
-    )
-    audio = models.FileField(
-        upload_to="nursery/lessons/audio/",
-        blank=True,
-        null=True,
-    )
-    order = models.PositiveIntegerField(default=0)
-    published = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        ordering = ["order", "title"]
-
-    def __str__(self):
-        return f"{self.school_class.name} - {self.title}"
-
-
-# ============================================================
 # NURSERY STORIES
-# Legacy and independent class assignments are retained.
 # ============================================================
 
 class NurseryStory(models.Model):
-    school_classes = models.ManyToManyField(
-        "learning.SchoolClass",
-        related_name="nursery_stories",
-        blank=True,
-    )
     nursery_classes = models.ManyToManyField(
-        "nursery.NurseryClass",
+        NurseryClass,
         related_name="stories",
         blank=True,
     )
@@ -269,7 +222,6 @@ class NurseryStory(models.Model):
 
 # ============================================================
 # NURSERY GAMES
-# Legacy and independent class assignments are retained.
 # ============================================================
 
 class NurseryGame(models.Model):
@@ -282,13 +234,8 @@ class NurseryGame(models.Model):
         PUZZLES = "puzzles", "Puzzles"
         GENERAL = "general", "General Learning"
 
-    school_classes = models.ManyToManyField(
-        "learning.SchoolClass",
-        related_name="nursery_games",
-        blank=True,
-    )
     nursery_classes = models.ManyToManyField(
-        "nursery.NurseryClass",
+        NurseryClass,
         related_name="games",
         blank=True,
     )
@@ -328,7 +275,6 @@ class NurseryGame(models.Model):
 
 # ============================================================
 # NURSERY PROGRESS
-# Legacy lesson tracking retained during migration.
 # ============================================================
 
 class NurseryProgress(models.Model):
@@ -336,13 +282,6 @@ class NurseryProgress(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="nursery_progress",
-    )
-    lesson = models.ForeignKey(
-        NurseryLesson,
-        on_delete=models.CASCADE,
-        related_name="progress_records",
-        null=True,
-        blank=True,
     )
     story = models.ForeignKey(
         NurseryStory,
@@ -371,27 +310,15 @@ class NurseryProgress(models.Model):
             models.CheckConstraint(
                 condition=(
                     Q(
-                        lesson__isnull=False,
-                        story__isnull=True,
-                        game__isnull=True,
-                    )
-                    | Q(
-                        lesson__isnull=True,
                         story__isnull=False,
                         game__isnull=True,
                     )
                     | Q(
-                        lesson__isnull=True,
                         story__isnull=True,
                         game__isnull=False,
                     )
                 ),
                 name="nursery_progress_one_target",
-            ),
-            models.UniqueConstraint(
-                fields=["user", "lesson"],
-                condition=Q(lesson__isnull=False),
-                name="unique_nursery_lesson_progress",
             ),
             models.UniqueConstraint(
                 fields=["user", "story"],
