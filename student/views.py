@@ -1416,19 +1416,24 @@ def start_subject(request, subject_id):
     if student_profile is None:
         return redirect("/")
 
+    # ----------------------------------------------------------
+    # GET SUBJECT
+    # Nursery subjects are not accessible through School Curriculum.
+    # ----------------------------------------------------------
+
     subject = get_object_or_404(
-        Subject.objects.select_related(
-            "school_class",
+        Subject.objects
+        .select_related(
+            "school_class__education_level",
+        )
+        .exclude(
+            school_class__education_level__level_type=EducationLevel.LevelType.NURSERY
         ),
         id=subject_id,
     )
 
     # ----------------------------------------------------------
     # VERIFY SUBJECT ACCESS
-    #
-    # Students can start subjects from any available class.
-    # Profile class selection is not required.
-    # Paid subjects still require valid payment/access.
     # ----------------------------------------------------------
 
     access = has_access(
@@ -1457,7 +1462,6 @@ def start_subject(request, subject_id):
         "student_terms",
         subject_id=subject.id,
     )
-
 # ==============================================================
 # CURRICULUM — TERMS
 # ==============================================================
