@@ -1,3 +1,4 @@
+
 """
 Business logic for PupilAura payments.
 
@@ -17,7 +18,6 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.urls import reverse
-from django.utils import timezone
 
 from payments.models import (
     ContentType,
@@ -71,11 +71,19 @@ def _model_for(content_type):
         from tech.models import TechModule
         return TechModule
 
+    if content_type == ContentType.NURSERY_CLASS:
+        from nursery.models import NurseryClass
+        return NurseryClass
+
     raise ValueError(f"Unknown content type: {content_type}")
 
 
 def get_price(content_type, content_id):
-    """Return (amount, currency_hint, is_free)."""
+    """
+    Return (amount, currency_hint, is_free).
+
+    Inactive Nursery classes cannot be purchased.
+    """
 
     Model = _model_for(content_type)
 
@@ -84,6 +92,14 @@ def get_price(content_type, content_id):
     except Model.DoesNotExist:
         raise ValueError(
             f"{content_type} #{content_id} does not exist."
+        )
+
+    if (
+        content_type == ContentType.NURSERY_CLASS
+        and not item.is_active
+    ):
+        raise ValueError(
+            "This Nursery class is currently unavailable."
         )
 
     amount = getattr(item, "price", None) or Decimal("0.00")
@@ -108,12 +124,22 @@ class AccessResult:
 
 def has_access(student, content_type, content_id):
     """
-    Legacy purchase-based access check.
+    Check whether a learner has access to an item.
 
-    Free-item access in this legacy helper is retained temporarily
-    for compatibility. Protected views will be migrated to the
+    Nursery class access is controlled exclusively by the
     central ProgrammeEnrollment service.
     """
+
+    if content_type == ContentType.NURSERY_CLASS:
+        from enrollments.services import has_programme_access
+
+        return AccessResult(
+            has_programme_access(
+                student,
+                "nursery_class",
+                content_id,
+            )
+        )
 
     try:
         _amount, _currency, is_free = get_price(
@@ -174,7 +200,11 @@ def create_checkout(student, content_type, content_id, currency, gateway):
             "Stripe checkout requires a supported foreign currency."
         )
 
-    existing = has_access(student, content_type, content_id)
+    existing = has_access(
+        student,
+        content_type,
+        content_id,
+    )
 
     if existing.has_access:
         raise ValueError("You already have access to this item.")
