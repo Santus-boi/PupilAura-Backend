@@ -14,10 +14,7 @@
         --shadow: 0 12px 35px rgba(43,39,92,.06);
     }
 
-    .page {
-        width: 100%;
-        margin: 0 auto 28px;
-    }
+    .page { width: 100%; margin: 0 auto 28px; }
 
     .welcome {
         position: relative;
@@ -109,6 +106,28 @@
     .welcome-note {
         background: rgba(255,255,255,.16);
         color: white;
+    }
+
+    .enroll-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border: 2px solid white;
+        border-radius: 30px;
+        background: white;
+        color: var(--purple-dark);
+        font-size: 12px;
+        font-weight: 900;
+        transition: .2s ease;
+    }
+
+    .enroll-cta:hover {
+        background: #f1edff;
+        border-color: #f1edff;
+        color: #4933a5;
+        transform: translateY(-2px);
     }
 
     .class-switcher {
@@ -338,9 +357,7 @@
         transition: .2s ease;
     }
 
-    .content-card:hover {
-        color: var(--ink);
-    }
+    .content-card:hover { color: var(--ink); }
 
     .content-icon {
         width: 48px;
@@ -422,9 +439,7 @@
         font-weight: 800;
     }
 
-    .progress-item:last-child {
-        border-bottom: 0;
-    }
+    .progress-item:last-child { border-bottom: 0; }
 
     .progress-title {
         min-width: 0;
@@ -450,14 +465,10 @@
         text-decoration: none;
     }
 
-    .section-link:hover {
-        text-decoration: underline;
-    }
+    .section-link:hover { text-decoration: underline; }
 
     @media (max-width: 900px) {
-        .stats-grid {
-            grid-template-columns: repeat(2,1fr);
-        }
+        .stats-grid { grid-template-columns: repeat(2,1fr); }
 
         .explore-grid,
         .module-grid {
@@ -466,9 +477,7 @@
     }
 
     @media (max-width: 600px) {
-        .welcome {
-            border-radius: 22px;
-        }
+        .welcome { border-radius: 22px; }
 
         .explore-grid,
         .module-grid,
@@ -476,22 +485,16 @@
             grid-template-columns: 1fr;
         }
 
-        .explore-card {
-            min-height: 105px;
-        }
+        .explore-card { min-height: 105px; }
 
         .stat-card {
             min-height: 116px;
             padding: 15px;
         }
 
-        .section-heading {
-            margin-top: 26px;
-        }
+        .section-heading { margin-top: 26px; }
 
-        .section-heading h2 {
-            font-size: 18px;
-        }
+        .section-heading h2 { font-size: 18px; }
 
         .class-switcher {
             width: 100%;
@@ -504,6 +507,8 @@
             width: 100%;
             max-width: none;
         }
+
+        .enroll-cta { width: 100%; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -581,6 +586,13 @@
                         <i class="bi bi-lock-fill"></i>
                         No Nursery class enrolled
                     </span>
+
+                    <a href="{% url 'nursery:class_catalogue' %}"
+                       class="enroll-cta">
+                        <i class="bi bi-mortarboard-fill"></i>
+                        Browse Classes
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
                 {% endif %}
 
                 <span class="welcome-note">
