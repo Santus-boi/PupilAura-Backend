@@ -1,9 +1,8 @@
-
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
 
 from accounts.models import User
-from learning.models import EducationLevel
+from nursery.models import NurseryEnrollment
 
 
 @login_required
@@ -18,11 +17,18 @@ def student_portal(request):
     if profile is None:
         return redirect("student_profile")
 
-    is_nursery = (
-        profile.curriculum_level is not None
-        and profile.curriculum_level.level_type
-        == EducationLevel.LevelType.NURSERY
+    nursery_enrollment = (
+        NurseryEnrollment.objects
+        .select_related("nursery_class")
+        .filter(
+            user=request.user,
+            is_active=True,
+            nursery_class__is_active=True,
+        )
+        .first()
     )
+
+    is_nursery = nursery_enrollment is not None
 
     if is_nursery:
         workspaces = [
@@ -76,25 +82,29 @@ def student_portal(request):
             "profile": profile,
             "workspaces": workspaces,
             "is_nursery": is_nursery,
+            "nursery_enrollment": nursery_enrollment,
         },
     )
 
 
 @login_required
 def nursery_world(request):
-    """Redirect nursery learners to the independent Nursery application."""
+    """Redirect enrolled Nursery learners to the independent Nursery app."""
 
     if request.user.role != User.Role.STUDENT:
         return redirect("accounts:user_login")
 
-    profile = getattr(request.user, "student_profile", None)
+    enrollment = (
+        NurseryEnrollment.objects
+        .filter(
+            user=request.user,
+            is_active=True,
+            nursery_class__is_active=True,
+        )
+        .first()
+    )
 
-    if (
-        profile is None
-        or profile.curriculum_level is None
-        or profile.curriculum_level.level_type
-        != EducationLevel.LevelType.NURSERY
-    ):
+    if enrollment is None:
         return redirect("student_portal")
 
     return redirect("nursery:dashboard")
