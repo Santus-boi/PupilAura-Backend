@@ -3,7 +3,13 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 
 from accounts.models import User
-from learning.models import EducationLevel, Subject, Term, Week
+from learning.models import (
+    EducationLevel,
+    Subject,
+    Term,
+    Week,
+    Lesson as CurriculumLesson,
+)
 
 from .models import (
     NurseryGame,
@@ -15,13 +21,18 @@ from .models import (
 
 def _get_nursery_student_class(request):
     """Return the student's assigned Nursery class."""
+
     if not request.user.is_authenticated:
         return None
 
     if request.user.role != User.Role.STUDENT:
         return None
 
-    profile = getattr(request.user, "student_profile", None)
+    profile = getattr(
+        request.user,
+        "student_profile",
+        None,
+    )
 
     if profile is None or profile.curriculum_level is None:
         return None
@@ -46,10 +57,15 @@ def _get_nursery_student_class(request):
 
 @login_required
 def dashboard(request):
+
     if request.user.role != User.Role.STUDENT:
         return redirect("accounts:user_login")
 
-    profile = getattr(request.user, "student_profile", None)
+    profile = getattr(
+        request.user,
+        "student_profile",
+        None,
+    )
 
     if profile is None:
         return redirect("student_profile")
@@ -70,31 +86,49 @@ def dashboard(request):
     ):
         school_class = None
 
-    lessons = NurseryLesson.objects.none()
+    # Start with empty querysets.
+    lessons = CurriculumLesson.objects.none()
     stories = NurseryStory.objects.none()
     games = NurseryGame.objects.none()
     subjects = Subject.objects.none()
 
     if school_class:
-        lessons = NurseryLesson.objects.filter(
-            school_class=school_class,
+
+        # NEW: Load lessons from the shared curriculum system.
+        lessons = CurriculumLesson.objects.filter(
+            week__term__subject__school_class=school_class,
             published=True,
+        ).select_related(
+            "week",
+            "week__term",
+            "week__term__subject",
+        ).order_by(
+            "week__term__order",
+            "week__term__subject__name",
+            "week__number",
+            "order",
         )
 
+        # Existing Nursery stories.
         stories = NurseryStory.objects.filter(
             school_classes=school_class,
             published=True,
         )
 
+        # Existing Nursery games.
         games = NurseryGame.objects.filter(
             school_classes=school_class,
             published=True,
         )
 
+        # Shared curriculum subjects.
         subjects = Subject.objects.filter(
             school_class=school_class,
-        ).prefetch_related("terms")
+        ).prefetch_related(
+            "terms",
+        )
 
+    # Existing Nursery progress records.
     progress = NurseryProgress.objects.filter(
         user=request.user,
     )
@@ -102,16 +136,22 @@ def dashboard(request):
     context = {
         "profile": profile,
         "school_class": school_class,
+
         "lessons": lessons,
         "stories": stories,
         "games": games,
         "subjects": subjects,
+
+        # Count actual published curriculum lessons.
         "lesson_count": lessons.count(),
+
         "story_count": stories.count(),
         "game_count": games.count(),
+
         "completed_count": progress.filter(
             completed=True,
         ).count(),
+
         "recent_progress": progress.select_related(
             "lesson",
             "story",
@@ -128,6 +168,7 @@ def dashboard(request):
 
 @login_required
 def curriculum_subject(request, subject_id):
+
     school_class = _get_nursery_student_class(request)
 
     if school_class is None:
@@ -153,6 +194,7 @@ def curriculum_subject(request, subject_id):
 
 @login_required
 def curriculum_term(request, subject_id, term_id):
+
     school_class = _get_nursery_student_class(request)
 
     if school_class is None:
@@ -190,6 +232,7 @@ def curriculum_week(
     term_id,
     week_id,
 ):
+
     school_class = _get_nursery_student_class(request)
 
     if school_class is None:
