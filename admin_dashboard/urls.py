@@ -16,14 +16,12 @@ from . import (
     exam_views,
     game_views,
     lesson_views,
+    parent_views,
     pricing_views,
     resource_generator_views,
     story_views,
     student_views,
     tech_views,
-    lesson_views,
-    parent_views,
-    pricing_views,
 )
 
 
