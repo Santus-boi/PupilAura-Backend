@@ -111,6 +111,34 @@
         color: white;
     }
 
+    .class-switcher {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.16);
+    }
+
+    .class-switcher label {
+        font-size: 12px;
+        font-weight: 800;
+        color: white;
+    }
+
+    .class-switcher select {
+        max-width: 220px;
+        padding: 8px 30px 8px 12px;
+        border: 0;
+        border-radius: 20px;
+        background: white;
+        color: var(--purple-dark);
+        font-size: 12px;
+        font-weight: 800;
+        outline: none;
+    }
+
     .section-heading {
         display: flex;
         align-items: end;
@@ -464,6 +492,18 @@
         .section-heading h2 {
             font-size: 18px;
         }
+
+        .class-switcher {
+            width: 100%;
+            border-radius: 15px;
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .class-switcher select {
+            width: 100%;
+            max-width: none;
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -501,15 +541,45 @@
 
             <div class="welcome-bottom">
 
-                {% if enrollment %}
+                {% if nursery_class %}
                     <span class="class-pill">
                         <i class="bi bi-mortarboard-fill"></i>
                         {{ nursery_class.name }}
                     </span>
-                {% else %}
+
+                    {% if enrolled_classes|length > 1 %}
+                        <form method="get" class="class-switcher">
+                            <label for="nursery-class">
+                                Switch class:
+                            </label>
+
+                            <select
+                                name="class"
+                                id="nursery-class"
+                                onchange="this.form.submit()"
+                            >
+                                {% for enrolled_class in enrolled_classes %}
+                                    <option
+                                        value="{{ enrolled_class.id }}"
+                                        {% if enrolled_class.id == nursery_class.id %}selected{% endif %}
+                                    >
+                                        {{ enrolled_class.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </form>
+                    {% endif %}
+
+                {% elif enrolled_classes %}
                     <span class="class-pill">
                         <i class="bi bi-info-circle-fill"></i>
-                        Nursery enrollment pending
+                        Select an enrolled class
+                    </span>
+
+                {% else %}
+                    <span class="class-pill">
+                        <i class="bi bi-lock-fill"></i>
+                        No Nursery class enrolled
                     </span>
                 {% endif %}
 
@@ -623,7 +693,13 @@
         <div class="section-heading">
             <div>
                 <h2>My Class Curriculum 🌈</h2>
-                <p>Choose a learning area and explore your weekly lessons.</p>
+                <p>
+                    {% if nursery_class %}
+                        Learning areas for {{ nursery_class.name }}.
+                    {% else %}
+                        Enroll in a Nursery class to unlock its curriculum.
+                    {% endif %}
+                </p>
             </div>
         </div>
 
@@ -660,17 +736,18 @@
             <div class="empty-state">
                 <div class="empty-icon">📚</div>
 
-                {% if not enrollment %}
-                    <h3>Your Nursery class has not been assigned yet!</h3>
+                {% if not nursery_class %}
+                    <h3>No Nursery class enrolled yet</h3>
                     <p>
-                        Ask your parent or administrator to complete
-                        your Nursery enrollment before accessing your curriculum.
+                        Your curriculum, subjects and weekly topics are protected.
+                        Enroll in a Nursery class to unlock its learning materials.
+                        You can still explore available stories and games below.
                     </p>
                 {% else %}
                     <h3>Your curriculum is being prepared!</h3>
                     <p>
                         Your learning areas will appear here when
-                        they are published for your Nursery class.
+                        they are published for {{ nursery_class.name }}.
                     </p>
                 {% endif %}
             </div>
@@ -685,8 +762,11 @@
             <div>
                 <h2>My Lessons 📘</h2>
                 <p>
-                    Published lessons for
-                    {{ nursery_class.name|default:"your class" }}.
+                    {% if nursery_class %}
+                        Published lessons for {{ nursery_class.name }}.
+                    {% else %}
+                        Enroll in a Nursery class to unlock lessons.
+                    {% endif %}
                 </p>
             </div>
         </div>
@@ -723,8 +803,20 @@
 
             <div class="empty-state">
                 <div class="empty-icon">📚</div>
-                <h3>Your lessons are being prepared!</h3>
-                <p>Published lessons for your class will appear here.</p>
+
+                {% if not nursery_class %}
+                    <h3>Enroll to unlock your lessons</h3>
+                    <p>
+                        Lessons are available only after enrollment
+                        in the corresponding Nursery class.
+                    </p>
+                {% else %}
+                    <h3>Your lessons are being prepared!</h3>
+                    <p>
+                        Published lessons for {{ nursery_class.name }}
+                        will appear here.
+                    </p>
+                {% endif %}
             </div>
 
         {% endif %}
