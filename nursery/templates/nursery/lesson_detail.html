@@ -1,0 +1,509 @@
+
+{% extends "nursery/base.html" %}
+
+{% block title %}{{ lesson.title }} | PupilAura Nursery{% endblock %}
+
+{% block extra_css %}
+<style>
+    .lesson-page {
+        max-width: 950px;
+        margin: auto;
+    }
+
+    .lesson-breadcrumb {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 20px;
+        color: #7d879b;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .lesson-breadcrumb a {
+        color: #7058d8;
+    }
+
+    .lesson-hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(25px, 5vw, 45px);
+        border-radius: 25px;
+        background: linear-gradient(125deg, #6650ca, #9277e5);
+        color: white;
+        box-shadow: 0 18px 40px rgba(103,80,202,.15);
+    }
+
+    .lesson-hero::after {
+        content: "🌈";
+        position: absolute;
+        right: 25px;
+        bottom: 5px;
+        font-size: clamp(65px, 12vw, 115px);
+        opacity: .2;
+        transform: rotate(-12deg);
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-label {
+        display: inline-flex;
+        padding: 7px 12px;
+        margin-bottom: 13px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.18);
+        font-size: 10px;
+        font-weight: 900;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+    }
+
+    .lesson-hero h1 {
+        max-width: 720px;
+        margin: 0 0 12px;
+        font-size: clamp(26px, 5vw, 40px);
+        font-weight: 900;
+        line-height: 1.2;
+    }
+
+    .lesson-hero p {
+        max-width: 680px;
+        margin: 0;
+        color: #f2edff;
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 20px;
+    }
+
+    .hero-pill {
+        padding: 8px 12px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.17);
+        font-size: 11px;
+        font-weight: 900;
+    }
+
+    .lesson-body {
+        display: grid;
+        gap: 17px;
+        margin-top: 22px;
+    }
+
+    .lesson-panel {
+        padding: clamp(19px, 4vw, 28px);
+        border: 1px solid #ececf5;
+        border-radius: 21px;
+        background: white;
+        box-shadow: 0 12px 35px rgba(43,39,92,.05);
+    }
+
+    .panel-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        margin-bottom: 15px;
+    }
+
+    .panel-icon {
+        width: 43px;
+        height: 43px;
+        flex: 0 0 43px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: #eeeaff;
+        color: #7058d8;
+        font-size: 20px;
+    }
+
+    .panel-heading h2 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 900;
+    }
+
+    .lesson-text {
+        color: #59657a;
+        font-size: 14px;
+        line-height: 1.95;
+        overflow-wrap: anywhere;
+    }
+
+    .lesson-text p:last-child {
+        margin-bottom: 0;
+    }
+
+    .lesson-image {
+        width: 100%;
+        max-height: 420px;
+        object-fit: contain;
+        border-radius: 17px;
+        background: #f7f7fd;
+    }
+
+    .audio-player {
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    .audio-note {
+        margin: 8px 0 0;
+        color: #7d879b;
+        font-size: 12px;
+    }
+
+    .activity-panel {
+        border-color: #e5defe;
+        background: #faf9ff;
+    }
+
+    .activity-panel .panel-icon {
+        background: #e9e2ff;
+    }
+
+    .practical-panel {
+        border-color: #d9f2e5;
+        background: #f6fff9;
+    }
+
+    .practical-panel .panel-icon {
+        background: #e0f8e9;
+        color: #258a57;
+    }
+
+    .lesson-navigation {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 24px;
+    }
+
+    .nav-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 17px;
+        border: 1px solid #ececf5;
+        border-radius: 13px;
+        background: white;
+        color: #7058d8;
+        font-size: 12px;
+        font-weight: 900;
+        transition: .2s ease;
+    }
+
+    .nav-button:hover {
+        background: #f5f2ff;
+        border-color: #dcd5ff;
+        color: #5942bd;
+        transform: translateY(-2px);
+    }
+
+    .nav-button.primary {
+        border-color: #7058d8;
+        background: #7058d8;
+        color: white;
+    }
+
+    .nav-button.primary:hover {
+        background: #5942bd;
+    }
+
+    .encouragement {
+        margin-top: 22px;
+        padding: 18px;
+        border-radius: 17px;
+        background: #fff8e8;
+        color: #80601d;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 560px) {
+        .lesson-hero {
+            border-radius: 20px;
+        }
+
+        .lesson-navigation {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .nav-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="lesson-page">
+
+    <!-- BREADCRUMB -->
+    <nav class="lesson-breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'nursery:dashboard' %}">Nursery Home</a>
+        <i class="bi bi-chevron-right"></i>
+
+        <a href="{% url 'nursery:curriculum_subject' subject.id %}">
+            {{ subject.name }}
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <a href="{% url 'nursery:curriculum_term' subject.id term.id %}">
+            {{ term.name }}
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <a href="{% url 'nursery:curriculum_week' subject.id term.id week.id %}">
+            Week {{ week.number }}
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+        <span>Lesson</span>
+    </nav>
+
+
+    <!-- LESSON HEADER -->
+    <section class="lesson-hero">
+        <div class="hero-content">
+
+            <span class="hero-label">
+                <i class="bi bi-stars me-1"></i>
+                NURSERY LEARNING LESSON
+            </span>
+
+            <h1>{{ lesson.title }} 🌟</h1>
+
+            {% if lesson.description %}
+                <p>{{ lesson.description|linebreaksbr }}</p>
+            {% else %}
+                <p>
+                    Welcome to this lesson! Read, listen, explore and
+                    enjoy learning something new today.
+                </p>
+            {% endif %}
+
+            <div class="hero-meta">
+                <span class="hero-pill">
+                    <i class="bi bi-book-fill me-1"></i>
+                    {{ subject.name }}
+                </span>
+
+                <span class="hero-pill">
+                    <i class="bi bi-calendar3 me-1"></i>
+                    {{ term.name }}
+                </span>
+
+                <span class="hero-pill">
+                    <i class="bi bi-list-ol me-1"></i>
+                    Week {{ week.number }}
+                </span>
+
+                <span class="hero-pill">
+                    <i class="bi bi-mortarboard-fill me-1"></i>
+                    {{ nursery_class.name }}
+                </span>
+            </div>
+
+        </div>
+    </section>
+
+
+    <div class="lesson-body">
+
+        <!-- LEARNING OBJECTIVES -->
+        {% if lesson.objectives %}
+        <section class="lesson-panel">
+            <div class="panel-heading">
+                <span class="panel-icon">
+                    <i class="bi bi-bullseye"></i>
+                </span>
+                <h2>What You Will Learn 🎯</h2>
+            </div>
+
+            <div class="lesson-text">
+                {{ lesson.objectives|linebreaks }}
+            </div>
+        </section>
+        {% endif %}
+
+
+        <!-- LESSON IMAGE -->
+        {% if lesson.image %}
+        <section class="lesson-panel">
+            <div class="panel-heading">
+                <span class="panel-icon">
+                    <i class="bi bi-image"></i>
+                </span>
+                <h2>Look and Explore 👀</h2>
+            </div>
+
+            <img
+                src="{{ lesson.image.url }}"
+                alt="{{ lesson.title }}"
+                class="lesson-image"
+                loading="lazy"
+            >
+        </section>
+        {% endif %}
+
+
+        <!-- AUDIO -->
+        {% if lesson.audio %}
+        <section class="lesson-panel">
+            <div class="panel-heading">
+                <span class="panel-icon">
+                    <i class="bi bi-volume-up-fill"></i>
+                </span>
+                <h2>Listen to the Lesson 🎧</h2>
+            </div>
+
+            <audio class="audio-player" controls preload="metadata">
+                <source src="{{ lesson.audio.url }}">
+                Your browser does not support audio playback.
+            </audio>
+
+            <p class="audio-note">
+                Press play to listen to the learning audio.
+            </p>
+        </section>
+        {% endif %}
+
+
+        <!-- MAIN CONTENT -->
+        {% if lesson.content %}
+        <section class="lesson-panel">
+            <div class="panel-heading">
+                <span class="panel-icon">
+                    <i class="bi bi-book-half"></i>
+                </span>
+                <h2>Let's Learn 📖</h2>
+            </div>
+
+            <div class="lesson-text">
+                {{ lesson.content|linebreaks }}
+            </div>
+        </section>
+        {% endif %}
+
+
+        <!-- EXAMPLES -->
+        {% if lesson.examples %}
+        <section class="lesson-panel">
+            <div class="panel-heading">
+                <span class="panel-icon">
+                    <i class="bi bi-lightbulb-fill"></i>
+                </span>
+                <h2>Examples 💡</h2>
+            </div>
+
+            <div class="lesson-text">
+                {{ lesson.examples|linebreaks }}
+            </div>
+        </section>
+        {% endif %}
+
+
+        <!-- KEY POINTS -->
+        {% if lesson.key_points %}
+        <section class="lesson-panel">
+            <div class="panel-heading">
+                <span class="panel-icon">
+                    <i class="bi bi-bookmark-star-fill"></i>
+                </span>
+                <h2>Things to Remember ⭐</h2>
+            </div>
+
+            <div class="lesson-text">
+                {{ lesson.key_points|linebreaks }}
+            </div>
+        </section>
+        {% endif %}
+
+
+        <!-- CLASSROOM ACTIVITY -->
+        {% if lesson.activity %}
+        <section class="lesson-panel activity-panel">
+            <div class="panel-heading">
+                <span class="panel-icon">
+                    <i class="bi bi-puzzle-fill"></i>
+                </span>
+                <h2>Let's Practise! 🧩</h2>
+            </div>
+
+            <div class="lesson-text">
+                {{ lesson.activity|linebreaks }}
+            </div>
+        </section>
+        {% endif %}
+
+
+        <!-- PRACTICAL EXERCISE -->
+        {% if lesson.practical %}
+        <section class="lesson-panel practical-panel">
+            <div class="panel-heading">
+                <span class="panel-icon">
+                    <i class="bi bi-pencil-square"></i>
+                </span>
+                <h2>Practical Exercise ✏️</h2>
+            </div>
+
+            <div class="lesson-text">
+                {{ lesson.practical|linebreaks }}
+            </div>
+        </section>
+        {% endif %}
+
+    </div>
+
+
+    <!-- ENCOURAGEMENT -->
+    <div class="encouragement">
+        🌈 Great job! Keep learning, keep practising and keep growing.
+        Every new lesson makes you smarter!
+    </div>
+
+
+    <!-- NAVIGATION -->
+    <div class="lesson-navigation">
+
+        <a
+            href="{% url 'nursery:curriculum_week' subject.id term.id week.id %}"
+            class="nav-button"
+        >
+            <i class="bi bi-arrow-left"></i>
+            Back to Week {{ week.number }}
+        </a>
+
+        {% if next_lesson %}
+        <a
+            href="{% url 'nursery:curriculum_lesson' subject.id term.id week.id next_lesson.id %}"
+            class="nav-button primary"
+        >
+            Next Lesson
+            <i class="bi bi-arrow-right"></i>
+        </a>
+        {% endif %}
+
+    </div>
+
+</div>
+{% endblock %}
