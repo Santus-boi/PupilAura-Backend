@@ -1,0 +1,384 @@
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}Nursery Games | PupilAura Admin{% endblock %}
+{% block page_title %}Nursery Games{% endblock %}
+{% block page_subtitle %}Manage educational games and control their availability to Nursery students.{% endblock %}
+
+{% block extra_css %}
+<style>
+    .nursery-hero {
+        background: linear-gradient(120deg, #047857, #0d9488);
+        color: #fff;
+        padding: 24px;
+        border-radius: 15px;
+        margin-bottom: 22px;
+    }
+
+    .nursery-hero h2 {
+        font-size: 21px;
+        font-weight: 800;
+        margin: 0 0 7px;
+    }
+
+    .nursery-hero p {
+        font-size: 12px;
+        margin: 0;
+        opacity: .9;
+    }
+
+    .nursery-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .nursery-stat,
+    .nursery-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+    }
+
+    .nursery-stat {
+        padding: 17px;
+    }
+
+    .nursery-stat strong {
+        display: block;
+        color: var(--text);
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .nursery-stat span {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .nursery-panel {
+        overflow: hidden;
+    }
+
+    .nursery-panel-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .nursery-panel-header h3 {
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .nursery-panel-header p {
+        color: var(--muted);
+        font-size: 11px;
+        margin: 5px 0 0;
+    }
+
+    .nursery-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .nursery-filters input,
+    .nursery-filters select {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 12px;
+        outline: none;
+    }
+
+    .nursery-filters input {
+        flex: 1;
+        min-width: 180px;
+    }
+
+    .nursery-button {
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 15px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 750;
+        cursor: pointer;
+    }
+
+    .nursery-table-wrap {
+        overflow-x: auto;
+    }
+
+    .nursery-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+    .nursery-table th {
+        background: var(--surface-soft);
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        text-align: left;
+        padding: 13px 16px;
+        white-space: nowrap;
+    }
+
+    .nursery-table td {
+        color: var(--text);
+        font-size: 12px;
+        padding: 15px 16px;
+        border-top: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    .nursery-game-name {
+        font-weight: 800;
+    }
+
+    .nursery-secondary {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+    .nursery-status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .status-published {
+        background: rgba(22, 163, 74, .12);
+        color: #16a34a;
+    }
+
+    .status-draft {
+        background: rgba(217, 119, 6, .12);
+        color: #d97706;
+    }
+
+    .nursery-action {
+        border: 0;
+        border-radius: 7px;
+        padding: 8px 11px;
+        font-size: 10px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .action-publish {
+        background: rgba(22, 163, 74, .12);
+        color: #16a34a;
+    }
+
+    .action-unpublish {
+        background: rgba(220, 38, 38, .12);
+        color: #dc2626;
+    }
+
+    .nursery-empty {
+        padding: 40px 15px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .nursery-empty i {
+        display: block;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 700px) {
+        .nursery-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .nursery-filters {
+            flex-direction: column;
+        }
+
+        .nursery-filters input,
+        .nursery-filters select,
+        .nursery-filters button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-separator">›</span>
+    <a href="{% url 'admin_dashboard:nursery_overview' %}">Nursery</a>
+    <span class="breadcrumb-separator">›</span>
+    <span class="breadcrumb-current">Games</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<section class="nursery-hero">
+    <h2><i class="bi bi-controller"></i> Nursery Educational Games</h2>
+    <p>
+        Review learning games, check their assigned age groups
+        and control which games are available to students.
+    </p>
+</section>
+
+<section class="nursery-stats">
+    <div class="nursery-stat">
+        <strong>{{ game_count }}</strong>
+        <span>Total Games</span>
+    </div>
+
+    <div class="nursery-stat">
+        <strong>{{ published_count }}</strong>
+        <span>Published Games</span>
+    </div>
+
+    <div class="nursery-stat">
+        <strong>{{ draft_count }}</strong>
+        <span>Unpublished Games</span>
+    </div>
+</section>
+
+<section class="nursery-panel">
+
+    <div class="nursery-panel-header">
+        <h3>All Nursery Games</h3>
+        <p>Search games and filter by publication status.</p>
+    </div>
+
+    <form method="get" class="nursery-filters">
+        <input
+            type="search"
+            name="search"
+            value="{{ search }}"
+            placeholder="Search game title or category..."
+        >
+
+        <select name="status">
+            <option value="">All statuses</option>
+            <option value="published" {% if selected_status == "published" %}selected{% endif %}>
+                Published
+            </option>
+            <option value="draft" {% if selected_status == "draft" %}selected{% endif %}>
+                Unpublished
+            </option>
+        </select>
+
+        <button type="submit" class="nursery-button">
+            <i class="bi bi-search"></i> Apply Filters
+        </button>
+    </form>
+
+    <div class="nursery-table-wrap">
+        <table class="nursery-table">
+            <thead>
+                <tr>
+                    <th>Game</th>
+                    <th>Category</th>
+                    <th>Age Range</th>
+                    <th>Assigned Classes</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for game in games %}
+                <tr>
+                    <td>
+                        <span class="nursery-game-name">
+                            {{ game.title }}
+                        </span>
+
+                        {% if game.description %}
+                            <span class="nursery-secondary">
+                                {{ game.description|truncatechars:80 }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ game.category|default:"Uncategorized" }}</td>
+
+                    <td>
+                        {% if game.min_age or game.max_age %}
+                            {{ game.min_age|default:"?" }} – {{ game.max_age|default:"?" }} years
+                        {% else %}
+                            <span class="nursery-secondary">Not specified</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% for nursery_class in game.nursery_classes.all %}
+                            {{ nursery_class.name }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            <span class="nursery-secondary">No class assigned</span>
+                        {% endfor %}
+                    </td>
+
+                    <td>
+                        {% if game.published %}
+                            <span class="nursery-status status-published">Published</span>
+                        {% else %}
+                            <span class="nursery-status status-draft">Unpublished</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <form
+                            method="post"
+                            action="{% url 'admin_dashboard:nursery_content_toggle' 'game' game.id %}"
+                        >
+                            {% csrf_token %}
+
+                            {% if game.published %}
+                                <button type="submit" class="nursery-action action-unpublish">
+                                    Unpublish
+                                </button>
+                            {% else %}
+                                <button type="submit" class="nursery-action action-publish">
+                                    Publish
+                                </button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="nursery-empty">
+                            <i class="bi bi-controller"></i>
+                            No Nursery games found.
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+{% endblock %}
