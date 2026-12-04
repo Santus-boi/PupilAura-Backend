@@ -158,28 +158,47 @@
             .nursery-navbar {
                 min-height: 64px;
                 padding: 9px 4%;
-            }
-
-            .nursery-brand {
-                font-size: 16px;
                 gap: 8px;
             }
 
+            .nursery-brand {
+                font-size: 14px;
+                gap: 6px;
+            }
+
             .nursery-brand-icon {
-                width: 37px;
-                height: 37px;
-                border-radius: 12px;
-                font-size: 20px;
+                width: 34px;
+                height: 34px;
+                border-radius: 11px;
+                font-size: 18px;
+            }
+
+            .nursery-nav-actions {
+                gap: 5px;
             }
 
             .nursery-nav-link {
-                padding: 8px 10px;
-                font-size: 11px;
+                padding: 8px;
+                font-size: 10px;
+                gap: 4px;
             }
 
             .nursery-main {
                 width: 92%;
                 margin-top: 18px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .nursery-nav-link span {
+                display: none;
+            }
+
+            .nursery-nav-link {
+                width: 34px;
+                height: 34px;
+                padding: 0;
+                font-size: 14px;
             }
         }
 
@@ -201,7 +220,8 @@
 <body>
 
 <header class="nursery-navbar">
-    <a href="{% url 'nursery:dashboard' %}" class="nursery-brand">
+
+    <a href="{% url 'nursery:class_catalogue' %}" class="nursery-brand">
         <span class="nursery-brand-icon">
             <i class="bi bi-balloon-heart-fill"></i>
         </span>
@@ -212,16 +232,27 @@
     </a>
 
     <nav class="nursery-nav-actions" aria-label="Nursery navigation">
-        <a href="{% url 'nursery:dashboard' %}" class="nursery-nav-link home">
-            <i class="bi bi-house-heart-fill"></i>
-            <span>Home</span>
+
+        <a href="{% url 'nursery:class_catalogue' %}"
+           class="nursery-nav-link">
+            <i class="bi bi-grid-fill"></i>
+            <span>Classes</span>
         </a>
 
-        <a href="{% url 'accounts:user_logout' %}" class="nursery-nav-link">
+        <a href="{% url 'nursery:dashboard' %}"
+           class="nursery-nav-link home">
+            <i class="bi bi-house-heart-fill"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="{% url 'accounts:user_logout' %}"
+           class="nursery-nav-link">
             <i class="bi bi-box-arrow-right"></i>
             <span>Exit</span>
         </a>
+
     </nav>
+
 </header>
 
 <main class="nursery-main">
