@@ -1,6 +1,10 @@
 from django.contrib import admin
 
-from .models import Enrollment, LessonProgress
+from .models import (
+    Enrollment,
+    LessonProgress,
+    ProgrammeEnrollment,
+)
 
 
 @admin.register(Enrollment)
@@ -31,18 +35,14 @@ class EnrollmentAdmin(admin.ModelAdmin):
         "-enrolled_at",
     )
 
-    @admin.display(
-        description="School Class"
-    )
+    @admin.display(description="School Class")
     def get_school_class(self, obj):
         if obj.subject and obj.subject.school_class:
             return obj.subject.school_class.name
 
         return "-"
 
-    @admin.display(
-        description="Education Level"
-    )
+    @admin.display(description="Education Level")
     def get_education_level(self, obj):
         if (
             obj.subject
@@ -84,9 +84,7 @@ class LessonProgressAdmin(admin.ModelAdmin):
         "-completed_at",
     )
 
-    @admin.display(
-        description="Subject"
-    )
+    @admin.display(description="Subject")
     def get_subject(self, obj):
         if (
             obj.lesson
@@ -98,9 +96,7 @@ class LessonProgressAdmin(admin.ModelAdmin):
 
         return "-"
 
-    @admin.display(
-        description="School Class"
-    )
+    @admin.display(description="School Class")
     def get_school_class(self, obj):
         if (
             obj.lesson
@@ -114,3 +110,85 @@ class LessonProgressAdmin(admin.ModelAdmin):
             )
 
         return "-"
+
+
+@admin.register(ProgrammeEnrollment)
+class ProgrammeEnrollmentAdmin(admin.ModelAdmin):
+    list_display = (
+        "student",
+        "programme_type",
+        "programme_id",
+        "status",
+        "source",
+        "enrolled_at",
+        "access_starts_at",
+        "access_expires_at",
+        "get_access_state",
+    )
+
+    list_filter = (
+        "programme_type",
+        "status",
+        "source",
+        "enrolled_at",
+    )
+
+    search_fields = (
+        "student__email",
+        "student__username",
+        "programme_type",
+        "programme_id",
+        "notes",
+    )
+
+    ordering = (
+        "-enrolled_at",
+    )
+
+    readonly_fields = (
+        "enrolled_at",
+        "created_at",
+        "updated_at",
+        "activated_at",
+    )
+
+    fieldsets = (
+        (
+            "Learner and Programme",
+            {
+                "fields": (
+                    "student",
+                    "programme_type",
+                    "programme_id",
+                )
+            },
+        ),
+        (
+            "Access",
+            {
+                "fields": (
+                    "status",
+                    "source",
+                    "access_starts_at",
+                    "access_expires_at",
+                    "activated_at",
+                    "cancelled_at",
+                )
+            },
+        ),
+        (
+            "Record Information",
+            {
+                "fields": (
+                    "notes",
+                    "enrolled_at",
+                    "created_at",
+                    "updated_at",
+                )
+            },
+        ),
+    )
+
+    @admin.display(description="Access State")
+    def get_access_state(self, obj):
+        return "Active" if obj.is_active else "Not Active"
