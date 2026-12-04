@@ -21,6 +21,9 @@ from . import (
     story_views,
     student_views,
     tech_views,
+    lesson_views,
+    parent_views,
+    pricing_views,
 )
 
 
@@ -44,6 +47,36 @@ urlpatterns = [
         "students/<int:student_id>/",
         student_views.student_detail,
         name="student_detail",
+    ),
+
+    # =========================================================
+    # PARENT MANAGEMENT
+    # =========================================================
+
+    path(
+        "parents/",
+        parent_views.parent_overview,
+        name="parent_overview",
+    ),
+    path(
+        "parents/accounts/",
+        parent_views.parent_accounts,
+        name="parent_accounts",
+    ),
+    path(
+        "parents/connections/",
+        parent_views.parent_connections,
+        name="parent_connections",
+    ),
+    path(
+        "parents/connections/<int:connection_id>/action/",
+        parent_views.parent_connection_action,
+        name="parent_connection_action",
+    ),
+    path(
+        "parents/invitations/",
+        parent_views.parent_invitations,
+        name="parent_invitations",
     ),
 
     # =========================================================
