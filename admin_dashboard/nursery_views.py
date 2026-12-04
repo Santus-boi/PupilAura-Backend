@@ -18,6 +18,18 @@ from nursery.models import (
     NurseryProgress,
 )
 
+from django.views.decorators.http import require_POST, require_http_methods
+
+from .forms import (
+    NurseryClassForm,
+    NurserySubjectForm,
+    NurseryTermForm,
+    NurseryWeekForm,
+    NurseryCurriculumLessonForm,
+    NurseryStoryForm,
+    NurseryGameForm,
+)
+
 from .admin_access import admin_required
 
 
@@ -740,3 +752,618 @@ def nursery_enrollment_revoke(request, enrollment_id):
         )
 
     return redirect("admin_dashboard:nursery_enrollments")
+
+
+# ============================================================
+# NURSERY CRUD — SHARED HELPERS
+# ============================================================
+
+def _nursery_resource_form(
+    request,
+    *,
+    model,
+    form_class,
+    title,
+    list_url,
+    object_id=None,
+):
+    instance = None
+
+    if object_id is not None:
+        instance = get_object_or_404(model, pk=object_id)
+
+    form = form_class(
+        request.POST or None,
+        request.FILES or None,
+        instance=instance,
+    )
+
+    if request.method == "POST" and form.is_valid():
+        obj = form.save()
+
+        if instance:
+            messages.success(request, f"{title} updated successfully.")
+        else:
+            messages.success(request, f"{title} created successfully.")
+
+        return redirect(list_url)
+
+    return render(
+        request,
+        "admin_dashboard/nursery/resource_form.html",
+        {
+            "form": form,
+            "resource_title": title,
+            "is_edit": instance is not None,
+            "resource": instance,
+            "list_url": list_url,
+            "nav_active": "nursery",
+        },
+    )
+
+
+def _nursery_resource_detail(
+    request,
+    *,
+    model,
+    object_id,
+    title,
+    list_url,
+    related_context=None,
+):
+    obj = get_object_or_404(model, pk=object_id)
+
+    context = {
+        "resource": obj,
+        "resource_title": title,
+        "list_url": list_url,
+        "related_context": related_context or {},
+        "nav_active": "nursery",
+    }
+
+    return render(
+        request,
+        "admin_dashboard/nursery/resource_detail.html",
+        context,
+    )
+
+
+def _nursery_resource_delete(
+    request,
+    *,
+    model,
+    object_id,
+    title,
+    list_url,
+    protected_relations=None,
+):
+    obj = get_object_or_404(model, pk=object_id)
+
+    if request.method == "POST":
+        for relation_name, warning in (protected_relations or []):
+            relation = getattr(obj, relation_name)
+
+            if relation.exists():
+                messages.error(request, warning)
+                return redirect(list_url)
+
+        obj.delete()
+
+        messages.success(request, f"{title} deleted successfully.")
+        return redirect(list_url)
+
+    return render(
+        request,
+        "admin_dashboard/nursery/resource_confirm_delete.html",
+        {
+            "resource": obj,
+            "resource_title": title,
+            "list_url": list_url,
+            "nav_active": "nursery",
+        },
+    )
+
+
+# ============================================================
+# NURSERY CLASSES — CREATE, DETAIL, EDIT, DELETE
+# ============================================================
+
+@admin_required
+def nursery_class_create(request):
+    return _nursery_resource_form(
+        request,
+        model=NurseryClass,
+        form_class=NurseryClassForm,
+        title="Nursery Class",
+        list_url="admin_dashboard:nursery_classes",
+    )
+
+
+@admin_required
+def nursery_class_detail(request, class_id):
+    nursery_class = get_object_or_404(NurseryClass, pk=class_id)
+
+    return _nursery_resource_detail(
+        request,
+        model=NurseryClass,
+        object_id=class_id,
+        title="Nursery Class",
+        list_url="admin_dashboard:nursery_classes",
+        related_context={
+            "subjects": nursery_class.subjects.all(),
+            "legacy_enrollments": nursery_class.enrollments.count(),
+            "stories": nursery_class.stories.count(),
+            "games": nursery_class.games.count(),
+        },
+    )
+
+
+@admin_required
+def nursery_class_edit(request, class_id):
+    return _nursery_resource_form(
+        request,
+        model=NurseryClass,
+        form_class=NurseryClassForm,
+        title="Nursery Class",
+        list_url="admin_dashboard:nursery_classes",
+        object_id=class_id,
+    )
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def nursery_class_delete(request, class_id):
+    nursery_class = get_object_or_404(NurseryClass, pk=class_id)
+
+    if request.method == "POST":
+        has_programme_enrollments = ProgrammeEnrollment.objects.filter(
+            programme_type="nursery_class",
+            programme_id=nursery_class.pk,
+        ).exists()
+
+        if (
+            nursery_class.subjects.exists()
+            or nursery_class.enrollments.exists()
+            or nursery_class.stories.exists()
+            or nursery_class.games.exists()
+            or has_programme_enrollments
+        ):
+            messages.error(
+                request,
+                "This class cannot be deleted while it has subjects, "
+                "enrollments, stories or games assigned to it. "
+                "Remove or reassign those records first.",
+            )
+            return redirect("admin_dashboard:nursery_classes")
+
+        nursery_class.delete()
+        messages.success(request, "Nursery class deleted successfully.")
+        return redirect("admin_dashboard:nursery_classes")
+
+    return render(
+        request,
+        "admin_dashboard/nursery/resource_confirm_delete.html",
+        {
+            "resource": nursery_class,
+            "resource_title": "Nursery Class",
+            "list_url": "admin_dashboard:nursery_classes",
+            "nav_active": "nursery",
+        },
+    )
+
+
+# ============================================================
+# NURSERY SUBJECTS — CREATE, DETAIL, EDIT, DELETE
+# ============================================================
+
+@admin_required
+def nursery_subject_create(request):
+    return _nursery_resource_form(
+        request,
+        model=NurserySubject,
+        form_class=NurserySubjectForm,
+        title="Nursery Subject",
+        list_url="admin_dashboard:nursery_subjects",
+    )
+
+
+@admin_required
+def nursery_subject_detail(request, subject_id):
+    return _nursery_resource_detail(
+        request,
+        model=NurserySubject,
+        object_id=subject_id,
+        title="Nursery Subject",
+        list_url="admin_dashboard:nursery_subjects",
+    )
+
+
+@admin_required
+def nursery_subject_edit(request, subject_id):
+    return _nursery_resource_form(
+        request,
+        model=NurserySubject,
+        form_class=NurserySubjectForm,
+        title="Nursery Subject",
+        list_url="admin_dashboard:nursery_subjects",
+        object_id=subject_id,
+    )
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def nursery_subject_delete(request, subject_id):
+    return _nursery_resource_delete(
+        request,
+        model=NurserySubject,
+        object_id=subject_id,
+        title="Nursery Subject",
+        list_url="admin_dashboard:nursery_subjects",
+        protected_relations=[
+            (
+                "terms",
+                "This subject cannot be deleted while it contains terms. "
+                "Delete or move its terms first.",
+            ),
+        ],
+    )
+
+
+# ============================================================
+# NURSERY TERMS — CREATE, DETAIL, EDIT, DELETE
+# ============================================================
+
+@admin_required
+def nursery_term_create(request):
+    return _nursery_resource_form(
+        request,
+        model=NurseryTerm,
+        form_class=NurseryTermForm,
+        title="Nursery Term",
+        list_url="admin_dashboard:nursery_terms",
+    )
+
+
+@admin_required
+def nursery_term_detail(request, term_id):
+    return _nursery_resource_detail(
+        request,
+        model=NurseryTerm,
+        object_id=term_id,
+        title="Nursery Term",
+        list_url="admin_dashboard:nursery_terms",
+        related_context={
+            "weeks": get_object_or_404(
+                NurseryTerm,
+                pk=term_id,
+            ).weeks.all(),
+        },
+    )
+
+
+@admin_required
+def nursery_term_edit(request, term_id):
+    return _nursery_resource_form(
+        request,
+        model=NurseryTerm,
+        form_class=NurseryTermForm,
+        title="Nursery Term",
+        list_url="admin_dashboard:nursery_terms",
+        object_id=term_id,
+    )
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def nursery_term_delete(request, term_id):
+    return _nursery_resource_delete(
+        request,
+        model=NurseryTerm,
+        object_id=term_id,
+        title="Nursery Term",
+        list_url="admin_dashboard:nursery_terms",
+        protected_relations=[
+            (
+                "weeks",
+                "This term cannot be deleted while it contains weeks. "
+                "Delete or move its weeks first.",
+            ),
+        ],
+    )
+
+
+# ============================================================
+# NURSERY WEEKS — CREATE, DETAIL, EDIT, DELETE
+# ============================================================
+
+@admin_required
+def nursery_week_create(request):
+    return _nursery_resource_form(
+        request,
+        model=NurseryWeek,
+        form_class=NurseryWeekForm,
+        title="Nursery Week",
+        list_url="admin_dashboard:nursery_weeks",
+    )
+
+
+@admin_required
+def nursery_week_detail(request, week_id):
+    week = get_object_or_404(
+        NurseryWeek.objects.select_related(
+            "nursery_term",
+            "nursery_term__nursery_subject",
+            "nursery_term__nursery_subject__nursery_class",
+        ),
+        pk=week_id,
+    )
+
+    return _nursery_resource_detail(
+        request,
+        model=NurseryWeek,
+        object_id=week_id,
+        title="Nursery Week",
+        list_url="admin_dashboard:nursery_weeks",
+        related_context={
+            "lessons": week.lessons.all(),
+        },
+    )
+
+
+@admin_required
+def nursery_week_edit(request, week_id):
+    return _nursery_resource_form(
+        request,
+        model=NurseryWeek,
+        form_class=NurseryWeekForm,
+        title="Nursery Week",
+        list_url="admin_dashboard:nursery_weeks",
+        object_id=week_id,
+    )
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def nursery_week_delete(request, week_id):
+    return _nursery_resource_delete(
+        request,
+        model=NurseryWeek,
+        object_id=week_id,
+        title="Nursery Week",
+        list_url="admin_dashboard:nursery_weeks",
+        protected_relations=[
+            (
+                "lessons",
+                "This week cannot be deleted while it contains lessons. "
+                "Delete or move its lessons first.",
+            ),
+        ],
+    )
+
+
+# ============================================================
+# NURSERY CURRICULUM LESSONS — CREATE, DETAIL, EDIT, DELETE
+# ============================================================
+
+@admin_required
+def nursery_lesson_create(request):
+    return _nursery_resource_form(
+        request,
+        model=NurseryCurriculumLesson,
+        form_class=NurseryCurriculumLessonForm,
+        title="Nursery Curriculum Lesson",
+        list_url="admin_dashboard:nursery_lessons",
+    )
+
+
+@admin_required
+def nursery_lesson_detail(request, lesson_id):
+    return _nursery_resource_detail(
+        request,
+        model=NurseryCurriculumLesson,
+        object_id=lesson_id,
+        title="Nursery Curriculum Lesson",
+        list_url="admin_dashboard:nursery_lessons",
+    )
+
+
+@admin_required
+def nursery_lesson_edit(request, lesson_id):
+    return _nursery_resource_form(
+        request,
+        model=NurseryCurriculumLesson,
+        form_class=NurseryCurriculumLessonForm,
+        title="Nursery Curriculum Lesson",
+        list_url="admin_dashboard:nursery_lessons",
+        object_id=lesson_id,
+    )
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def nursery_lesson_delete(request, lesson_id):
+    return _nursery_resource_delete(
+        request,
+        model=NurseryCurriculumLesson,
+        object_id=lesson_id,
+        title="Nursery Curriculum Lesson",
+        list_url="admin_dashboard:nursery_lessons",
+    )
+
+
+# ============================================================
+# NURSERY STORIES — CREATE, DETAIL, EDIT, DELETE
+# ============================================================
+
+@admin_required
+def nursery_story_create(request):
+    return _nursery_resource_form(
+        request,
+        model=NurseryStory,
+        form_class=NurseryStoryForm,
+        title="Nursery Story",
+        list_url="admin_dashboard:nursery_stories",
+    )
+
+
+@admin_required
+def nursery_story_detail(request, story_id):
+    story = get_object_or_404(NurseryStory, pk=story_id)
+
+    return _nursery_resource_detail(
+        request,
+        model=NurseryStory,
+        object_id=story_id,
+        title="Nursery Story",
+        list_url="admin_dashboard:nursery_stories",
+        related_context={
+            "progress_count": story.progress_records.count(),
+            "classes": story.nursery_classes.all(),
+        },
+    )
+
+
+@admin_required
+def nursery_story_edit(request, story_id):
+    return _nursery_resource_form(
+        request,
+        model=NurseryStory,
+        form_class=NurseryStoryForm,
+        title="Nursery Story",
+        list_url="admin_dashboard:nursery_stories",
+        object_id=story_id,
+    )
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def nursery_story_delete(request, story_id):
+    return _nursery_resource_delete(
+        request,
+        model=NurseryStory,
+        object_id=story_id,
+        title="Nursery Story",
+        list_url="admin_dashboard:nursery_stories",
+        protected_relations=[
+            (
+                "progress_records",
+                "This story has learner progress records and cannot be "
+                "deleted. Preserve those records before removing the story.",
+            ),
+        ],
+    )
+
+
+# ============================================================
+# NURSERY GAMES — CREATE, DETAIL, EDIT, DELETE
+# ============================================================
+
+@admin_required
+def nursery_game_create(request):
+    return _nursery_resource_form(
+        request,
+        model=NurseryGame,
+        form_class=NurseryGameForm,
+        title="Nursery Game",
+        list_url="admin_dashboard:nursery_games",
+    )
+
+
+@admin_required
+def nursery_game_detail(request, game_id):
+    game = get_object_or_404(NurseryGame, pk=game_id)
+
+    return _nursery_resource_detail(
+        request,
+        model=NurseryGame,
+        object_id=game_id,
+        title="Nursery Game",
+        list_url="admin_dashboard:nursery_games",
+        related_context={
+            "progress_count": game.progress_records.count(),
+            "classes": game.nursery_classes.all(),
+        },
+    )
+
+
+@admin_required
+def nursery_game_edit(request, game_id):
+    return _nursery_resource_form(
+        request,
+        model=NurseryGame,
+        form_class=NurseryGameForm,
+        title="Nursery Game",
+        list_url="admin_dashboard:nursery_games",
+        object_id=game_id,
+    )
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def nursery_game_delete(request, game_id):
+    return _nursery_resource_delete(
+        request,
+        model=NurseryGame,
+        object_id=game_id,
+        title="Nursery Game",
+        list_url="admin_dashboard:nursery_games",
+        protected_relations=[
+            (
+                "progress_records",
+                "This game has learner progress records and cannot be "
+                "deleted. Preserve those records before removing the game.",
+            ),
+        ],
+    )
+
+
+# ============================================================
+# NURSERY ENROLLMENT DETAIL
+# ============================================================
+
+@admin_required
+def nursery_enrollment_detail(request, enrollment_id):
+    enrollment = get_object_or_404(
+        ProgrammeEnrollment.objects.select_related("student"),
+        pk=enrollment_id,
+        programme_type="nursery_class",
+    )
+
+    nursery_class = NurseryClass.objects.filter(
+        pk=enrollment.programme_id
+    ).first()
+
+    return render(
+        request,
+        "admin_dashboard/nursery/enrollment_detail.html",
+        {
+            "enrollment": enrollment,
+            "nursery_class": nursery_class,
+            "nav_active": "nursery_enrollments",
+        },
+    )
+
+
+# ============================================================
+# NURSERY LEARNER PROGRESS DETAIL
+# ============================================================
+
+@admin_required
+def nursery_progress_detail(request, progress_id):
+    progress = get_object_or_404(
+        NurseryProgress.objects.select_related(
+            "user",
+            "story",
+            "game",
+        ),
+        pk=progress_id,
+    )
+
+    return render(
+        request,
+        "admin_dashboard/nursery/progress_detail.html",
+        {
+            "progress": progress,
+            "nav_active": "nursery_progress",
+        },
+    )
