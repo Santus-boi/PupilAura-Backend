@@ -1474,20 +1474,25 @@ def terms(request, subject_id):
     if student_profile is None:
         return redirect("/")
 
+    # ----------------------------------------------------------
+    # GET SUBJECT
+    # Block Nursery subjects from School Curriculum.
+    # ----------------------------------------------------------
+
     subject = get_object_or_404(
-        Subject.objects.select_related(
+        Subject.objects
+        .select_related(
             "school_class",
             "school_class__education_level",
+        )
+        .exclude(
+            school_class__education_level__level_type=EducationLevel.LevelType.NURSERY
         ),
         id=subject_id,
     )
 
     # ----------------------------------------------------------
     # CHECK PURCHASE ACCESS
-    #
-    # Free subjects and active purchases pass through.
-    # Expired purchases must be renewed through checkout.
-    # Students do not need a saved profile class.
     # ----------------------------------------------------------
 
     access = has_access(
@@ -1547,7 +1552,6 @@ def terms(request, subject_id):
             "access": access,
         },
     )
-
 # ==============================================================
 # CURRICULUM — WEEKS
 # ==============================================================
