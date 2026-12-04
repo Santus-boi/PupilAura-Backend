@@ -1,0 +1,241 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#7058d8">
+
+    <title>{% block title %}Nursery World | PupilAura{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --nursery-purple: #7058d8;
+            --nursery-purple-dark: #5942bd;
+            --nursery-pink: #f28bad;
+            --nursery-yellow: #ffd66b;
+            --nursery-green: #70d6a4;
+            --nursery-blue: #79c9f2;
+            --nursery-ink: #26324b;
+            --nursery-muted: #7d879b;
+            --nursery-page: #f7f7fd;
+            --nursery-white: #ffffff;
+            --nursery-line: #ececf5;
+            --nursery-shadow: 0 12px 35px rgba(43,39,92,.07);
+            --nursery-radius: 22px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--nursery-page);
+            color: var(--nursery-ink);
+            font-family: "Nunito", sans-serif;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input, select, textarea {
+            font: inherit;
+        }
+
+        .nursery-navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            min-height: 72px;
+            padding: 10px clamp(16px, 5vw, 64px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: rgba(255,255,255,.96);
+            border-bottom: 1px solid var(--nursery-line);
+            backdrop-filter: blur(12px);
+        }
+
+        .nursery-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--nursery-ink);
+            font-size: 20px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .nursery-brand-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            background: #eeeaff;
+            color: var(--nursery-purple);
+            font-size: 23px;
+        }
+
+        .nursery-brand-name span {
+            color: var(--nursery-purple);
+        }
+
+        .nursery-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .nursery-nav-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 14px;
+            border: 1px solid var(--nursery-line);
+            border-radius: 13px;
+            background: white;
+            color: var(--nursery-muted);
+            font-size: 12px;
+            font-weight: 900;
+            transition: .2s ease;
+        }
+
+        .nursery-nav-link:hover {
+            background: #f5f2ff;
+            color: var(--nursery-purple);
+            border-color: #e3dcff;
+        }
+
+        .nursery-nav-link.home {
+            background: #f5f2ff;
+            color: var(--nursery-purple);
+            border-color: #e8e1ff;
+        }
+
+        .nursery-main {
+            width: min(1180px, 92%);
+            flex: 1;
+            margin: 28px auto 55px;
+        }
+
+        .nursery-footer {
+            margin-top: auto;
+            padding: 23px 16px;
+            background: white;
+            border-top: 1px solid var(--nursery-line);
+            color: var(--nursery-muted);
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .nursery-footer strong {
+            color: var(--nursery-purple);
+        }
+
+        @media (max-width: 600px) {
+            .nursery-navbar {
+                min-height: 64px;
+                padding: 9px 4%;
+            }
+
+            .nursery-brand {
+                font-size: 16px;
+                gap: 8px;
+            }
+
+            .nursery-brand-icon {
+                width: 37px;
+                height: 37px;
+                border-radius: 12px;
+                font-size: 20px;
+            }
+
+            .nursery-nav-link {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+
+            .nursery-main {
+                width: 92%;
+                margin-top: 18px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *, *::before, *::after {
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<header class="nursery-navbar">
+    <a href="{% url 'nursery:dashboard' %}" class="nursery-brand">
+        <span class="nursery-brand-icon">
+            <i class="bi bi-balloon-heart-fill"></i>
+        </span>
+
+        <span class="nursery-brand-name">
+            PupilAura <span>Nursery</span>
+        </span>
+    </a>
+
+    <nav class="nursery-nav-actions" aria-label="Nursery navigation">
+        <a href="{% url 'nursery:dashboard' %}" class="nursery-nav-link home">
+            <i class="bi bi-house-heart-fill"></i>
+            <span>Home</span>
+        </a>
+
+        <a href="{% url 'accounts:user_logout' %}" class="nursery-nav-link">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Exit</span>
+        </a>
+    </nav>
+</header>
+
+<main class="nursery-main">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="nursery-footer">
+    © {% now "Y" %} <strong>PupilAura Nursery World</strong>.
+    Learn • Play • Grow 🌈
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
