@@ -1,9 +1,11 @@
 from django.contrib import admin
-from django.utils import timezone
+from django.db import transaction
 
 from payments.models import (
+    Gateway,
     PromoToken,
     Purchase,
+    PurchaseSource,
     PurchaseStatus,
     WebhookEvent,
 )
@@ -51,29 +53,75 @@ class PurchaseAdmin(admin.ModelAdmin):
     )
 
     actions = [
-        "mark_as_paid",
+        "approve_manual_transfers",
         "mark_as_refunded",
     ]
 
-    @admin.action(description="Mark selected as paid (90 days)")
-    def mark_as_paid(self, request, queryset):
-        for purchase in queryset:
-            if purchase.status != PurchaseStatus.PAID:
-                purchase.mark_paid(90)
-                grant_access(purchase)
-                self.message_user(
-                    request,
-                    f"Marked {purchase.id} as paid and granted access.",
+    @admin.action(
+        description="Approve selected manual transfers (90 days)"
+    )
+    def approve_manual_transfers(self, request, queryset):
+        approved = 0
+        skipped = 0
+
+        for purchase_id in queryset.values_list("id", flat=True):
+            with transaction.atomic():
+                purchase = (
+                    Purchase.objects
+                    .select_for_update()
+                    .get(pk=purchase_id)
                 )
 
-    @admin.action(description="Refund and revoke access immediately")
-    def mark_as_refunded(self, request, queryset):
-        for purchase in queryset:
-            purchase.mark_refunded(revoke_access=True)
+                # Only pending manual bank transfers can be approved.
+                if (
+                    purchase.status != PurchaseStatus.PENDING
+                    or purchase.gateway != Gateway.MANUAL
+                ):
+                    skipped += 1
+                    continue
+
+                # Record this as an administrator-approved grant.
+                purchase.source = PurchaseSource.ADMIN_GRANT
+                purchase.save(update_fields=["source"])
+
+                purchase.mark_paid(90)
+
+                # Activate central enrollment and legacy access.
+                grant_access(purchase)
+
+                approved += 1
+
+        if approved:
             self.message_user(
                 request,
-                f"Refunded {purchase.id} and revoked access.",
+                f"Approved {approved} manual transfer(s) "
+                "and granted 90-day access.",
             )
+
+        if skipped:
+            self.message_user(
+                request,
+                f"Skipped {skipped} purchase(s). "
+                "Only pending manual bank transfers can be approved.",
+            )
+
+    @admin.action(
+        description="Refund and revoke access immediately"
+    )
+    def mark_as_refunded(self, request, queryset):
+        refunded = 0
+
+        for purchase in queryset:
+            if purchase.status == PurchaseStatus.REFUNDED:
+                continue
+
+            purchase.mark_refunded(revoke_access=True)
+            refunded += 1
+
+        self.message_user(
+            request,
+            f"Refunded {refunded} purchase(s) and revoked access.",
+        )
 
 
 # ==============================================================
