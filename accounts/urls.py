@@ -32,6 +32,18 @@ urlpatterns = [
         name="parent_dashboard",
     ),
 
+    # Optional parent connection
+    path(
+        "parent/create-invitation/",
+        parent_views.create_parent_invitation,
+        name="create_parent_invitation",
+    ),
+    path(
+        "parent/redeem-invitation/",
+        parent_views.redeem_parent_invitation,
+        name="redeem_parent_invitation",
+    ),
+
     # Email verification
     path(
         "verification-pending/",
