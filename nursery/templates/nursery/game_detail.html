@@ -1,0 +1,392 @@
+
+{% extends "nursery/base.html" %}
+
+{% block title %}{{ game.title }} | Nursery Games{% endblock %}
+
+{% block extra_css %}
+<style>
+.game-page{max-width:950px;margin:0 auto 35px}
+.game-hero{padding:30px;border-radius:24px;background:linear-gradient(120deg,#168cba,#43c6ac);color:white}
+.game-hero h1{font-size:clamp(25px,5vw,38px);font-weight:900;margin:12px 0}
+.game-hero p{font-size:14px;line-height:1.8;margin:0}
+.game-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.game-meta span{background:#ffffff26;padding:8px 13px;border-radius:30px;font-size:11px;font-weight:800}
+.game-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.stat-card{padding:17px;border:1px solid #e8edf3;border-radius:17px;background:white;text-align:center}
+.stat-card strong{display:block;font-size:25px;color:#168cba}
+.stat-card small{font-size:11px;color:#788398;font-weight:800}
+.game-card{padding:25px;border:1px solid #e8edf3;border-radius:22px;background:white;box-shadow:0 10px 30px #1725540b}
+.game-heading{text-align:center;margin-bottom:22px}
+.game-heading h2{font-size:20px;font-weight:900}
+.game-heading p{font-size:13px;color:#778398}
+.question-box{padding:25px 15px;border-radius:18px;background:#f1f9ff;text-align:center;margin-bottom:20px}
+.question-box h3{font-size:clamp(22px,5vw,34px);font-weight:900;color:#176c9a;margin:0}
+.question-box p{font-size:13px;color:#64748b;margin:10px 0 0}
+.answer-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.answer-button{min-height:75px;border:2px solid #e4eaf2;border-radius:16px;background:white;font-size:22px;font-weight:900;color:#34445b;cursor:pointer;transition:.2s}
+.answer-button:hover{border-color:#168cba;background:#f0faff}
+.answer-button:disabled{cursor:default;opacity:.8}
+.answer-button.correct{border-color:#22a565;background:#e9fff2;color:#16824b}
+.answer-button.wrong{border-color:#e45b66;background:#fff0f1;color:#c63e4a}
+.feedback{min-height:48px;margin-top:18px;padding:13px;border-radius:13px;text-align:center;font-size:14px;font-weight:900}
+.feedback.success{background:#e8fff1;color:#16824b}
+.feedback.error{background:#fff0f1;color:#c63e4a}
+.feedback.neutral{background:#f1f5f9;color:#64748b}
+.game-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.game-button{border:0;border-radius:13px;padding:13px 21px;background:#168cba;color:white;font-weight:900;font-size:13px;cursor:pointer}
+.game-button:hover{background:#116d94}
+.game-button:disabled{opacity:.5;cursor:not-allowed}
+.game-complete{display:none;margin-top:22px;padding:25px;border-radius:20px;background:#edfff4;border:1px solid #c9f0d8;text-align:center}
+.game-complete h2{color:#16824b;font-weight:900}
+.game-complete p{font-size:14px;color:#527564}
+.finish-button{border:0;border-radius:13px;padding:14px 22px;background:#20a563;color:white;font-weight:900;cursor:pointer}
+.instructions{margin-top:20px;padding:18px;border-radius:16px;background:#fff9e9;border:1px solid #f5e8b9}
+.instructions h3{font-size:14px;font-weight:900;color:#98701b}
+.instructions p{font-size:13px;line-height:1.8;color:#78633b;margin:0}
+@media(max-width:550px){
+.game-stats{gap:7px}
+.stat-card{padding:12px 5px}
+.stat-card strong{font-size:21px}
+.game-card{padding:17px}
+.answer-button{min-height:65px}
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="game-page">
+
+    <nav class="mb-3 small">
+        <a href="{% url 'nursery:dashboard' %}" class="text-decoration-none">
+            Nursery Home
+        </a>
+        <span class="mx-2">/</span>
+        <span>Learning Games</span>
+    </nav>
+
+    <section class="game-hero">
+        <div style="font-size:35px">🎮</div>
+        <h1>{{ game.title }}</h1>
+        <p>{{ game.description|default:"Let's learn, play and have fun together!" }}</p>
+
+        <div class="game-meta">
+            <span>{{ game.get_category_display }}</span>
+            <span>Ages {{ game.min_age }}–{{ game.max_age }}</span>
+        </div>
+    </section>
+
+    {% if game.thumbnail %}
+    <div class="mt-3">
+        <img src="{{ game.thumbnail.url }}"
+             alt="{{ game.title }}"
+             style="width:100%;max-height:260px;object-fit:cover;border-radius:18px">
+    </div>
+    {% endif %}
+
+    <div class="game-stats">
+        <div class="stat-card">
+            <strong id="scoreDisplay">0</strong>
+            <small>POINTS</small>
+        </div>
+        <div class="stat-card">
+            <strong id="questionDisplay">0/10</strong>
+            <small>QUESTIONS</small>
+        </div>
+        <div class="stat-card">
+            <strong id="timeDisplay">0:00</strong>
+            <small>TIME</small>
+        </div>
+    </div>
+
+    <section class="game-card">
+
+        <div class="game-heading">
+            <h2>Let's Play! 🌟</h2>
+            <p>Choose the correct answer to earn points.</p>
+        </div>
+
+        <div class="question-box">
+            <h3 id="questionText">Ready to play?</h3>
+            <p id="questionHint">Press the start button to begin your adventure.</p>
+        </div>
+
+        <div class="answer-grid" id="answerGrid">
+            <button class="answer-button" type="button" disabled>⭐</button>
+            <button class="answer-button" type="button" disabled>🌈</button>
+            <button class="answer-button" type="button" disabled>🎈</button>
+            <button class="answer-button" type="button" disabled>🎨</button>
+        </div>
+
+        <div class="feedback neutral" id="feedback" aria-live="polite">
+            You can do it!
+        </div>
+
+        <div class="game-controls">
+            <button type="button" class="game-button" id="startButton">
+                Start Game 🚀
+            </button>
+
+            <button type="button" class="game-button" id="nextButton" hidden>
+                Next Question →
+            </button>
+        </div>
+
+        <div class="game-complete" id="completionPanel">
+            <div style="font-size:45px">🏆</div>
+            <h2>Wonderful Work!</h2>
+            <p id="finalMessage">You have completed the game.</p>
+
+            <form method="POST" id="completionForm">
+                {% csrf_token %}
+                <input type="hidden" name="score" id="finalScore">
+                <input type="hidden" name="time_spent_seconds" id="finalTime">
+
+                <button type="submit" class="finish-button">
+                    Save My Result 🎉
+                </button>
+            </form>
+        </div>
+
+    </section>
+
+    {% if game.instructions %}
+    <section class="instructions">
+        <h3>📌 Game Instructions</h3>
+        <p>{{ game.instructions|linebreaksbr }}</p>
+    </section>
+    {% endif %}
+
+    <a href="{% url 'nursery:dashboard' %}"
+       class="btn btn-light border mt-4">
+        <i class="bi bi-arrow-left me-2"></i>
+        Back to Nursery
+    </a>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+(() => {
+    "use strict";
+
+    const category = "{{ game.category|escapejs }}";
+
+    const questionSets = {
+        alphabet: [
+            {q:"Which letter comes first in the alphabet?",h:"Choose the correct letter.",a:["A","B","C","D"],c:"A"},
+            {q:"Which letter comes after A?",h:"Think about the alphabet.",a:["C","D","B","E"],c:"B"},
+            {q:"Which letter makes the sound /b/?",h:"Think of the word Ball.",a:["A","B","C","D"],c:"B"},
+            {q:"Which one is a vowel?",h:"There are five main vowels.",a:["B","D","E","G"],c:"E"},
+            {q:"Which letter comes after D?",h:"A, B, C, D...",a:["F","E","G","H"],c:"E"},
+            {q:"Which letter starts Apple?",h:"Apple begins with this letter.",a:["A","O","P","E"],c:"A"},
+            {q:"Which letter comes before C?",h:"Think carefully.",a:["A","B","D","E"],c:"B"},
+            {q:"Which letter starts Dog?",h:"Dog is an animal.",a:["B","D","G","F"],c:"D"},
+            {q:"Which is the last letter of the alphabet?",h:"The alphabet ends here.",a:["X","Y","Z","W"],c:"Z"},
+            {q:"Which letter starts Sun?",h:"Look at the first sound.",a:["S","T","U","N"],c:"S"}
+        ],
+        numbers: [
+            {q:"What is 1 + 1?",h:"Count two objects.",a:["1","2","3","4"],c:"2"},
+            {q:"What number comes after 4?",h:"Count forward.",a:["3","5","6","7"],c:"5"},
+            {q:"How many fingers are on one hand?",h:"Count your fingers.",a:["4","5","6","10"],c:"5"},
+            {q:"What is 2 + 2?",h:"Add the numbers.",a:["3","4","5","6"],c:"4"},
+            {q:"Which number is the biggest?",h:"Compare the numbers.",a:["2","8","4","1"],c:"8"},
+            {q:"What comes before 5?",h:"Count backwards.",a:["3","4","6","7"],c:"4"},
+            {q:"How many legs does a dog have?",h:"Think of a dog.",a:["2","3","4","5"],c:"4"},
+            {q:"What is 3 + 1?",h:"Add one more.",a:["2","3","4","5"],c:"4"},
+            {q:"Which number means nothing?",h:"It is a round number.",a:["0","1","2","3"],c:"0"},
+            {q:"What comes after 9?",h:"Count forward.",a:["8","10","11","12"],c:"10"}
+        ],
+        colors: [
+            {q:"What colour is the sky on a clear day?",h:"Look up at the sky.",a:["Blue","Red","Black","Green"],c:"Blue"},
+            {q:"What colour is a ripe banana?",h:"Think of a banana.",a:["Purple","Yellow","Blue","Black"],c:"Yellow"},
+            {q:"What colour is grass?",h:"Look at the garden.",a:["Green","Pink","Blue","White"],c:"Green"},
+            {q:"What colour is a strawberry?",h:"Think of a ripe strawberry.",a:["Red","Blue","Grey","Purple"],c:"Red"},
+            {q:"What colour is milk?",h:"Look at a glass of milk.",a:["Black","White","Orange","Green"],c:"White"},
+            {q:"Which colour is made from red and yellow?",h:"Mix the two colours.",a:["Orange","Blue","Green","Black"],c:"Orange"},
+            {q:"What colour is a carrot?",h:"Think of the vegetable.",a:["Orange","Blue","Pink","Purple"],c:"Orange"},
+            {q:"What colour is a typical leaf?",h:"Think of a tree.",a:["Green","Red","White","Blue"],c:"Green"},
+            {q:"What colour is coal?",h:"Think of a piece of coal.",a:["White","Black","Yellow","Pink"],c:"Black"},
+            {q:"What colour is a flamingo commonly known for?",h:"It is a bright colour.",a:["Pink","Blue","Brown","Grey"],c:"Pink"}
+        ],
+        shapes: [
+            {q:"Which shape has three sides?",h:"Count the sides.",a:["Circle","Triangle","Square","Oval"],c:"Triangle"},
+            {q:"Which shape has four equal sides?",h:"Think of a square.",a:["Triangle","Circle","Square","Oval"],c:"Square"},
+            {q:"Which shape is round?",h:"It has no corners.",a:["Circle","Square","Triangle","Rectangle"],c:"Circle"},
+            {q:"How many sides does a triangle have?",h:"Count them.",a:["2","3","4","5"],c:"3"},
+            {q:"Which shape looks like a ball?",h:"Think of a round object.",a:["Circle","Square","Rectangle","Triangle"],c:"Circle"},
+            {q:"How many corners does a square have?",h:"Count the corners.",a:["2","3","4","5"],c:"4"},
+            {q:"Which shape has no corners?",h:"It is perfectly round.",a:["Triangle","Circle","Square","Rectangle"],c:"Circle"},
+            {q:"Which shape has two long and two short sides?",h:"Think of a door.",a:["Rectangle","Circle","Triangle","Oval"],c:"Rectangle"},
+            {q:"How many sides does a square have?",h:"Count each side.",a:["3","4","5","6"],c:"4"},
+            {q:"Which shape has five sides?",h:"It is called a pentagon.",a:["Triangle","Pentagon","Circle","Square"],c:"Pentagon"}
+        ],
+        general: [
+            {q:"Which animal says Meow?",h:"Think of a pet.",a:["Dog","Cat","Cow","Goat"],c:"Cat"},
+            {q:"What do we use to see?",h:"Look at your face.",a:["Ears","Eyes","Nose","Hands"],c:"Eyes"},
+            {q:"Which animal gives us milk?",h:"Think of a farm animal.",a:["Cow","Lion","Tiger","Snake"],c:"Cow"},
+            {q:"What do we drink when thirsty?",h:"It is clear and healthy.",a:["Sand","Water","Stone","Paper"],c:"Water"},
+            {q:"Which one is a fruit?",h:"It is sweet and can be eaten.",a:["Chair","Apple","Book","Shoe"],c:"Apple"},
+            {q:"What do we use to hear?",h:"They are on the sides of your head.",a:["Eyes","Ears","Legs","Hands"],c:"Ears"},
+            {q:"Which animal is known as the king of the jungle?",h:"It has a big mane.",a:["Lion","Rabbit","Goat","Duck"],c:"Lion"},
+            {q:"What comes after morning?",h:"Think about the day.",a:["Night","Afternoon","Yesterday","Midnight"],c:"Afternoon"},
+            {q:"Which one can fly?",h:"Think of a bird.",a:["Fish","Bird","Cow","Dog"],c:"Bird"},
+            {q:"How many days are in a week?",h:"Count Monday to Sunday.",a:["5","6","7","8"],c:"7"}
+        ]
+    };
+
+    const questions = questionSets[category] || questionSets.general;
+
+    const questionText = document.getElementById("questionText");
+    const questionHint = document.getElementById("questionHint");
+    const answerGrid = document.getElementById("answerGrid");
+    const feedback = document.getElementById("feedback");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const questionDisplay = document.getElementById("questionDisplay");
+    const timeDisplay = document.getElementById("timeDisplay");
+    const startButton = document.getElementById("startButton");
+    const nextButton = document.getElementById("nextButton");
+    const completionPanel = document.getElementById("completionPanel");
+
+    let index = 0;
+    let score = 0;
+    let seconds = 0;
+    let timer = null;
+    let answered = false;
+    let started = false;
+
+    function updateStats() {
+        scoreDisplay.textContent = score;
+        questionDisplay.textContent = `${index}/${questions.length}`;
+
+        const minutes = Math.floor(seconds / 60);
+        const remaining = seconds % 60;
+
+        timeDisplay.textContent =
+            `${minutes}:${String(remaining).padStart(2, "0")}`;
+    }
+
+    function startTimer() {
+        if (timer) return;
+
+        timer = setInterval(() => {
+            seconds++;
+            updateStats();
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        if (index >= questions.length) {
+            finishGame();
+            return;
+        }
+
+        answered = false;
+
+        const question = questions[index];
+
+        questionText.textContent = question.q;
+        questionHint.textContent = question.h;
+
+        feedback.textContent = "Choose your answer!";
+        feedback.className = "feedback neutral";
+
+        answerGrid.innerHTML = "";
+
+        question.a.forEach(answer => {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "answer-button";
+            button.textContent = answer;
+
+            button.addEventListener("click", () => {
+                checkAnswer(button, answer);
+            });
+
+            answerGrid.appendChild(button);
+        });
+
+        nextButton.hidden = true;
+        updateStats();
+    }
+
+    function checkAnswer(button, answer) {
+        if (answered) return;
+
+        answered = true;
+
+        const question = questions[index];
+        const buttons = answerGrid.querySelectorAll("button");
+
+        buttons.forEach(item => {
+            item.disabled = true;
+
+            if (item.textContent === question.c) {
+                item.classList.add("correct");
+            }
+        });
+
+        if (answer === question.c) {
+            score += 10;
+
+            feedback.textContent = "Excellent! Correct answer! 🎉";
+            feedback.className = "feedback success";
+        } else {
+            button.classList.add("wrong");
+
+            feedback.textContent = `Good try! The correct answer is ${question.c}.`;
+            feedback.className = "feedback error";
+        }
+
+        updateStats();
+        nextButton.hidden = false;
+    }
+
+    function finishGame() {
+        clearInterval(timer);
+        timer = null;
+
+        questionText.textContent = "You did it! 🏆";
+        questionHint.textContent = "Your learning adventure is complete.";
+
+        answerGrid.innerHTML = "";
+
+        feedback.textContent = "Fantastic effort!";
+        feedback.className = "feedback success";
+
+        startButton.hidden = true;
+        nextButton.hidden = true;
+
+        completionPanel.style.display = "block";
+
+        document.getElementById("finalScore").value = score;
+        document.getElementById("finalTime").value = seconds;
+
+        document.getElementById("finalMessage").textContent =
+            `You scored ${score} out of ${questions.length * 10} points.`;
+
+        updateStats();
+    }
+
+    startButton.addEventListener("click", () => {
+        if (started) return;
+
+        started = true;
+        startButton.hidden = true;
+
+        startTimer();
+        loadQuestion();
+    });
+
+    nextButton.addEventListener("click", () => {
+        index++;
+        loadQuestion();
+    });
+
+    updateStats();
+})();
+</script>
+{% endblock %}
