@@ -1329,9 +1329,17 @@ def subjects(request, class_id):
     if student_profile is None:
         return redirect("/")
 
+    # ----------------------------------------------------------
+    # GET SCHOOL CLASS
+    # Nursery classes are excluded from School Curriculum.
+    # Nursery remains available through the independent Nursery app.
+    # ----------------------------------------------------------
+
     school_class = get_object_or_404(
-        SchoolClass.objects.select_related(
-            "education_level"
+        SchoolClass.objects
+        .select_related("education_level")
+        .exclude(
+            education_level__level_type=EducationLevel.LevelType.NURSERY
         ),
         id=class_id,
     )
@@ -1339,7 +1347,7 @@ def subjects(request, class_id):
     # ----------------------------------------------------------
     # SHOW ALL SUBJECTS
     #
-    # Students can explore any available class without
+    # Students can explore any available school class without
     # completing or updating their profile.
     #
     # Paid subjects still require valid access/payment.
@@ -1386,7 +1394,6 @@ def subjects(request, class_id):
             "subjects": subjects,
         },
     )
-
 # ==============================================================
 # CURRICULUM — START SUBJECT
 # ==============================================================
