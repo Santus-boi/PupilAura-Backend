@@ -228,13 +228,18 @@ class NurseryLesson(models.Model):
 
 # ============================================================
 # NURSERY STORIES
-# Legacy class assignment retained during migration.
+# Legacy and independent class assignments are retained.
 # ============================================================
 
 class NurseryStory(models.Model):
     school_classes = models.ManyToManyField(
         "learning.SchoolClass",
         related_name="nursery_stories",
+        blank=True,
+    )
+    nursery_classes = models.ManyToManyField(
+        "nursery.NurseryClass",
+        related_name="stories",
         blank=True,
     )
     title = models.CharField(max_length=200)
@@ -264,7 +269,7 @@ class NurseryStory(models.Model):
 
 # ============================================================
 # NURSERY GAMES
-# Legacy class assignment retained during migration.
+# Legacy and independent class assignments are retained.
 # ============================================================
 
 class NurseryGame(models.Model):
@@ -280,6 +285,11 @@ class NurseryGame(models.Model):
     school_classes = models.ManyToManyField(
         "learning.SchoolClass",
         related_name="nursery_games",
+        blank=True,
+    )
+    nursery_classes = models.ManyToManyField(
+        "nursery.NurseryClass",
+        related_name="games",
         blank=True,
     )
     title = models.CharField(max_length=200)
