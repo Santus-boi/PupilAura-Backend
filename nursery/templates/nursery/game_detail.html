@@ -48,11 +48,10 @@
 .stat-card{padding:12px 5px}
 .stat-card strong{font-size:21px}
 .game-card{padding:17px}
-.answer-button{min-height:65px}
+.answer-button{min-height:65px;font-size:18px}
 }
 </style>
 {% endblock %}
-
 
 {% block content %}
 <div class="game-page">
@@ -90,7 +89,7 @@
             <small>POINTS</small>
         </div>
         <div class="stat-card">
-            <strong id="questionDisplay">0/10</strong>
+            <strong id="questionDisplay">0/6</strong>
             <small>QUESTIONS</small>
         </div>
         <div class="stat-card">
@@ -102,8 +101,8 @@
     <section class="game-card">
 
         <div class="game-heading">
-            <h2>Let's Play! 🌟</h2>
-            <p>Choose the correct answer to earn points.</p>
+            <h2 id="gameHeading">Let's Play! 🌟</h2>
+            <p id="gameSubtitle">Choose the correct answer to earn points.</p>
         </div>
 
         <div class="question-box">
@@ -166,78 +165,170 @@
 </div>
 {% endblock %}
 
-
 {% block extra_js %}
 <script>
 (() => {
     "use strict";
 
-    const category = "{{ game.category|escapejs }}";
+    const gameKey = "{{ game.game_key|escapejs }}";
 
-    const questionSets = {
-        alphabet: [
-            {q:"Which letter comes first in the alphabet?",h:"Choose the correct letter.",a:["A","B","C","D"],c:"A"},
-            {q:"Which letter comes after A?",h:"Think about the alphabet.",a:["C","D","B","E"],c:"B"},
-            {q:"Which letter makes the sound /b/?",h:"Think of the word Ball.",a:["A","B","C","D"],c:"B"},
-            {q:"Which one is a vowel?",h:"There are five main vowels.",a:["B","D","E","G"],c:"E"},
-            {q:"Which letter comes after D?",h:"A, B, C, D...",a:["F","E","G","H"],c:"E"},
-            {q:"Which letter starts Apple?",h:"Apple begins with this letter.",a:["A","O","P","E"],c:"A"},
-            {q:"Which letter comes before C?",h:"Think carefully.",a:["A","B","D","E"],c:"B"},
-            {q:"Which letter starts Dog?",h:"Dog is an animal.",a:["B","D","G","F"],c:"D"},
-            {q:"Which is the last letter of the alphabet?",h:"The alphabet ends here.",a:["X","Y","Z","W"],c:"Z"},
-            {q:"Which letter starts Sun?",h:"Look at the first sound.",a:["S","T","U","N"],c:"S"}
-        ],
-        numbers: [
-            {q:"What is 1 + 1?",h:"Count two objects.",a:["1","2","3","4"],c:"2"},
-            {q:"What number comes after 4?",h:"Count forward.",a:["3","5","6","7"],c:"5"},
-            {q:"How many fingers are on one hand?",h:"Count your fingers.",a:["4","5","6","10"],c:"5"},
-            {q:"What is 2 + 2?",h:"Add the numbers.",a:["3","4","5","6"],c:"4"},
-            {q:"Which number is the biggest?",h:"Compare the numbers.",a:["2","8","4","1"],c:"8"},
-            {q:"What comes before 5?",h:"Count backwards.",a:["3","4","6","7"],c:"4"},
-            {q:"How many legs does a dog have?",h:"Think of a dog.",a:["2","3","4","5"],c:"4"},
-            {q:"What is 3 + 1?",h:"Add one more.",a:["2","3","4","5"],c:"4"},
-            {q:"Which number means nothing?",h:"It is a round number.",a:["0","1","2","3"],c:"0"},
-            {q:"What comes after 9?",h:"Count forward.",a:["8","10","11","12"],c:"10"}
-        ],
-        colors: [
-            {q:"What colour is the sky on a clear day?",h:"Look up at the sky.",a:["Blue","Red","Black","Green"],c:"Blue"},
-            {q:"What colour is a ripe banana?",h:"Think of a banana.",a:["Purple","Yellow","Blue","Black"],c:"Yellow"},
-            {q:"What colour is grass?",h:"Look at the garden.",a:["Green","Pink","Blue","White"],c:"Green"},
-            {q:"What colour is a strawberry?",h:"Think of a ripe strawberry.",a:["Red","Blue","Grey","Purple"],c:"Red"},
-            {q:"What colour is milk?",h:"Look at a glass of milk.",a:["Black","White","Orange","Green"],c:"White"},
-            {q:"Which colour is made from red and yellow?",h:"Mix the two colours.",a:["Orange","Blue","Green","Black"],c:"Orange"},
-            {q:"What colour is a carrot?",h:"Think of the vegetable.",a:["Orange","Blue","Pink","Purple"],c:"Orange"},
-            {q:"What colour is a typical leaf?",h:"Think of a tree.",a:["Green","Red","White","Blue"],c:"Green"},
-            {q:"What colour is coal?",h:"Think of a piece of coal.",a:["White","Black","Yellow","Pink"],c:"Black"},
-            {q:"What colour is a flamingo commonly known for?",h:"It is a bright colour.",a:["Pink","Blue","Brown","Grey"],c:"Pink"}
-        ],
-        shapes: [
-            {q:"Which shape has three sides?",h:"Count the sides.",a:["Circle","Triangle","Square","Oval"],c:"Triangle"},
-            {q:"Which shape has four equal sides?",h:"Think of a square.",a:["Triangle","Circle","Square","Oval"],c:"Square"},
-            {q:"Which shape is round?",h:"It has no corners.",a:["Circle","Square","Triangle","Rectangle"],c:"Circle"},
-            {q:"How many sides does a triangle have?",h:"Count them.",a:["2","3","4","5"],c:"3"},
-            {q:"Which shape looks like a ball?",h:"Think of a round object.",a:["Circle","Square","Rectangle","Triangle"],c:"Circle"},
-            {q:"How many corners does a square have?",h:"Count the corners.",a:["2","3","4","5"],c:"4"},
-            {q:"Which shape has no corners?",h:"It is perfectly round.",a:["Triangle","Circle","Square","Rectangle"],c:"Circle"},
-            {q:"Which shape has two long and two short sides?",h:"Think of a door.",a:["Rectangle","Circle","Triangle","Oval"],c:"Rectangle"},
-            {q:"How many sides does a square have?",h:"Count each side.",a:["3","4","5","6"],c:"4"},
-            {q:"Which shape has five sides?",h:"It is called a pentagon.",a:["Triangle","Pentagon","Circle","Square"],c:"Pentagon"}
-        ],
-        general: [
-            {q:"Which animal says Meow?",h:"Think of a pet.",a:["Dog","Cat","Cow","Goat"],c:"Cat"},
-            {q:"What do we use to see?",h:"Look at your face.",a:["Ears","Eyes","Nose","Hands"],c:"Eyes"},
-            {q:"Which animal gives us milk?",h:"Think of a farm animal.",a:["Cow","Lion","Tiger","Snake"],c:"Cow"},
-            {q:"What do we drink when thirsty?",h:"It is clear and healthy.",a:["Sand","Water","Stone","Paper"],c:"Water"},
-            {q:"Which one is a fruit?",h:"It is sweet and can be eaten.",a:["Chair","Apple","Book","Shoe"],c:"Apple"},
-            {q:"What do we use to hear?",h:"They are on the sides of your head.",a:["Eyes","Ears","Legs","Hands"],c:"Ears"},
-            {q:"Which animal is known as the king of the jungle?",h:"It has a big mane.",a:["Lion","Rabbit","Goat","Duck"],c:"Lion"},
-            {q:"What comes after morning?",h:"Think about the day.",a:["Night","Afternoon","Yesterday","Midnight"],c:"Afternoon"},
-            {q:"Which one can fly?",h:"Think of a bird.",a:["Fish","Bird","Cow","Dog"],c:"Bird"},
-            {q:"How many days are in a week?",h:"Count Monday to Sunday.",a:["5","6","7","8"],c:"7"}
-        ]
+    const makeQuestion = (q, h, a, c) => ({q, h, a, c});
+
+    /*
+     * Each game has its own question set.
+     * Six questions per game, ten different games.
+     */
+    const gameSets = {
+
+        "alphabet-adventure": {
+            heading: "Alphabet Adventure 🔤",
+            subtitle: "Travel through the alphabet!",
+            questions: [
+                makeQuestion("Which letter comes after M?", "Say the alphabet aloud.", ["L","N","O","P"], "N"),
+                makeQuestion("Which letter starts the word Mango?", "Think of a sweet fruit.", ["M","N","A","B"], "M"),
+                makeQuestion("Which letter comes before G?", "Count backwards in the alphabet.", ["E","F","H","I"], "F"),
+                makeQuestion("Which letter is a vowel?", "Remember A, E, I, O, U.", ["B","C","I","D"], "I"),
+                makeQuestion("Which letter starts the word Zebra?", "Think of a striped animal.", ["S","Z","X","Y"], "Z"),
+                makeQuestion("What is the last letter of the alphabet?", "The alphabet ends with this letter.", ["X","Y","Z","W"], "Z")
+            ]
+        },
+
+        "little-letter-stars": {
+            heading: "Little Letter Stars ⭐",
+            subtitle: "Become a star at recognising letters!",
+            questions: [
+                makeQuestion("Which small letter matches A?", "Look for the lowercase letter.", ["b","a","d","e"], "a"),
+                makeQuestion("Which letter comes after b?", "a, b, ...", ["d","e","c","f"], "c"),
+                makeQuestion("Which word starts with B?", "Think about a bouncing ball.", ["Apple","Ball","Cat","Dog"], "Ball"),
+                makeQuestion("Which letter starts the word Fish?", "Listen to the first sound.", ["F","S","P","T"], "F"),
+                makeQuestion("Which pair has the same letter?", "Look carefully at both letters.", ["A and B","C and C","D and E","F and G"], "C and C"),
+                makeQuestion("Which letter comes before Z?", "Think of the last two letters.", ["X","W","Y","V"], "Y")
+            ]
+        },
+
+        "number-counting-fun": {
+            heading: "Number Counting Fun 🔢",
+            subtitle: "Count objects and discover numbers!",
+            questions: [
+                makeQuestion("Count these stars: ⭐ ⭐ ⭐. How many?", "Count each star once.", ["2","3","4","5"], "3"),
+                makeQuestion("Which number comes after 12?", "Keep counting forward.", ["10","11","13","14"], "13"),
+                makeQuestion("How many legs does a chicken have?", "Think about a walking chicken.", ["2","4","6","8"], "2"),
+                makeQuestion("Which number is smaller?", "Compare 6 and 9.", ["9","6","10","12"], "6"),
+                makeQuestion("Count: 🍎 🍎 🍎 🍎. How many apples?", "Count the apples.", ["3","4","5","6"], "4"),
+                makeQuestion("Which number comes before 20?", "Count backwards from 20.", ["18","19","21","22"], "19")
+            ]
+        },
+
+        "little-maths-champions": {
+            heading: "Little Maths Champions 🏆",
+            subtitle: "Solve little maths problems!",
+            questions: [
+                makeQuestion("What is 5 + 2?", "Add five and two.", ["6","7","8","9"], "7"),
+                makeQuestion("What is 8 - 3?", "Take three away from eight.", ["4","5","6","7"], "5"),
+                makeQuestion("You have 2 sweets and get 2 more. How many?", "Add your sweets together.", ["2","3","4","5"], "4"),
+                makeQuestion("Which is the biggest number?", "Compare 12, 5, 9 and 3.", ["5","9","12","3"], "12"),
+                makeQuestion("What is 3 + 3?", "Add three and three.", ["5","6","7","8"], "6"),
+                makeQuestion("If you have 5 oranges and eat 1, how many remain?", "Take one away from five.", ["3","4","5","6"], "4")
+            ]
+        },
+
+        "rainbow-colour-quest": {
+            heading: "Rainbow Colour Quest 🌈",
+            subtitle: "Explore the beautiful colours around you!",
+            questions: [
+                makeQuestion("What colour is the sun often drawn as?", "Think of a bright sunny day.", ["Blue","Yellow","Black","Purple"], "Yellow"),
+                makeQuestion("What colour do red and blue make?", "Mix these two colours.", ["Green","Orange","Purple","White"], "Purple"),
+                makeQuestion("Which colour is a ripe tomato?", "Think of a red tomato.", ["Red","Blue","Pink","Grey"], "Red"),
+                makeQuestion("What colour is a typical orange fruit?", "Look at its name!", ["Green","Orange","Black","Blue"], "Orange"),
+                makeQuestion("Which colour is made by mixing blue and yellow?", "Think of grass.", ["Purple","Green","Pink","Brown"], "Green"),
+                makeQuestion("Which colour is snow?", "Think of a snowy mountain.", ["White","Red","Orange","Black"], "White")
+            ]
+        },
+
+        "colour-detectives": {
+            heading: "Colour Detectives 🕵️",
+            subtitle: "Find colours in everyday objects!",
+            questions: [
+                makeQuestion("Which object is usually green?", "Think about something growing in a garden.", ["Leaf","Coal","Milk","Cloud"], "Leaf"),
+                makeQuestion("Which object is usually black?", "Think of something used for writing.", ["Chalk","Charcoal","Banana","Milk"], "Charcoal"),
+                makeQuestion("Which animal is often pink?", "It has long legs and a curved neck.", ["Flamingo","Lion","Goat","Dog"], "Flamingo"),
+                makeQuestion("Which fruit is often purple?", "It grows in bunches.", ["Grape","Lemon","Coconut","Pawpaw"], "Grape"),
+                makeQuestion("Which item is usually white?", "Think of something used at school.", ["Exercise book","Chalk","Orange","Leaf"], "Chalk"),
+                makeQuestion("Which traffic light colour means stop?", "Remember road safety.", ["Green","Yellow","Red","Blue"], "Red")
+            ]
+        },
+
+        "shape-explorer": {
+            heading: "Shape Explorer 🔷",
+            subtitle: "Discover shapes around you!",
+            questions: [
+                makeQuestion("Which shape has no straight sides?", "It is round.", ["Square","Circle","Triangle","Rectangle"], "Circle"),
+                makeQuestion("How many sides does a rectangle have?", "Count its edges.", ["2","3","4","5"], "4"),
+                makeQuestion("Which shape looks like an egg?", "It is stretched and round.", ["Oval","Square","Triangle","Star"], "Oval"),
+                makeQuestion("Which shape has three corners?", "Count its corners.", ["Circle","Triangle","Rectangle","Oval"], "Triangle"),
+                makeQuestion("Which shape looks like a wheel?", "Think of a bicycle.", ["Square","Circle","Triangle","Diamond"], "Circle"),
+                makeQuestion("How many sides does a square have?", "All its sides are equal.", ["3","4","5","6"], "4")
+            ]
+        },
+
+        "shape-matching-challenge": {
+            heading: "Shape Matching Challenge 🧩",
+            subtitle: "Match shapes with objects!",
+            questions: [
+                makeQuestion("Which shape looks like a clock face?", "Think of a common wall clock.", ["Circle","Triangle","Square","Rectangle"], "Circle"),
+                makeQuestion("Which shape looks like a door?", "Think of a normal house door.", ["Rectangle","Circle","Oval","Triangle"], "Rectangle"),
+                makeQuestion("Which shape looks like a slice of pizza?", "Think of one pizza slice.", ["Triangle","Circle","Square","Oval"], "Triangle"),
+                makeQuestion("Which shape looks like a dice face?", "A dice face has four equal sides.", ["Square","Circle","Oval","Triangle"], "Square"),
+                makeQuestion("Which shape looks like an egg?", "It is not perfectly circular.", ["Oval","Rectangle","Triangle","Square"], "Oval"),
+                makeQuestion("Which shape has five sides?", "It is called a pentagon.", ["Triangle","Pentagon","Circle","Square"], "Pentagon")
+            ]
+        },
+
+        "my-wonderful-world": {
+            heading: "My Wonderful World 🌍",
+            subtitle: "Learn about people, nature and the world!",
+            questions: [
+                makeQuestion("What do plants need to grow?", "Think about what shines in the daytime.", ["Sunlight","Plastic","Shoes","Toys"], "Sunlight"),
+                makeQuestion("Which animal lives in water?", "Think of an animal with fins.", ["Fish","Goat","Dog","Chicken"], "Fish"),
+                makeQuestion("What do we use to brush our teeth?", "It helps keep our teeth clean.", ["Spoon","Toothbrush","Comb","Plate"], "Toothbrush"),
+                makeQuestion("Where do we go to learn with a teacher?", "Children go there to study.", ["Market","School","Farm","Hospital"], "School"),
+                makeQuestion("Which one gives us light during the day?", "Look up in the sky.", ["Moon","Sun","Star","Lamp"], "Sun"),
+                makeQuestion("What should we do with rubbish?", "Keep our environment clean.", ["Throw it anywhere","Put it in a bin","Drop it in water","Leave it on the road"], "Put it in a bin")
+            ]
+        },
+
+        "young-smart-learners": {
+            heading: "Young Smart Learners 🧠",
+            subtitle: "Show what you know!",
+            questions: [
+                makeQuestion("Which body part helps us smell?", "It is on your face.", ["Eyes","Nose","Ears","Hands"], "Nose"),
+                makeQuestion("Which animal barks?", "Think of a common pet.", ["Cat","Dog","Cow","Duck"], "Dog"),
+                makeQuestion("How many days are in a week?", "Count from Monday to Sunday.", ["5","6","7","8"], "7"),
+                makeQuestion("Which food is a fruit?", "It can be red or green.", ["Carrot","Apple","Rice","Bread"], "Apple"),
+                makeQuestion("What should you say when someone helps you?", "Use good manners.", ["Go away","Thank you","Stop","Nothing"], "Thank you"),
+                makeQuestion("Which one is used for reading?", "You find stories inside it.", ["Book","Shoe","Cup","Ball"], "Book")
+            ]
+        }
     };
 
-    const questions = questionSets[category] || questionSets.general;
+    const selectedGame = gameSets[gameKey];
+
+    const questionSetsByCategory = {
+        alphabet: gameSets["alphabet-adventure"],
+        numbers: gameSets["number-counting-fun"],
+        colors: gameSets["rainbow-colour-quest"],
+        shapes: gameSets["shape-explorer"],
+        general: gameSets["young-smart-learners"],
+        memory: gameSets["young-smart-learners"],
+        puzzles: gameSets["shape-matching-challenge"]
+    };
+
+    const fallbackGame = questionSetsByCategory["{{ game.category|escapejs }}"] || gameSets["young-smart-learners"];
+    const activeGame = selectedGame || fallbackGame;
+    const questions = activeGame.questions;
+
+    document.getElementById("gameHeading").textContent = activeGame.heading;
+    document.getElementById("gameSubtitle").textContent = activeGame.subtitle;
 
     const questionText = document.getElementById("questionText");
     const questionHint = document.getElementById("questionHint");
@@ -259,7 +350,7 @@
 
     function updateStats() {
         scoreDisplay.textContent = score;
-        questionDisplay.textContent = `${index}/${questions.length}`;
+        questionDisplay.textContent = `${Math.min(index, questions.length)}/${questions.length}`;
 
         const minutes = Math.floor(seconds / 60);
         const remaining = seconds % 60;
@@ -331,12 +422,10 @@
 
         if (answer === question.c) {
             score += 10;
-
             feedback.textContent = "Excellent! Correct answer! 🎉";
             feedback.className = "feedback success";
         } else {
             button.classList.add("wrong");
-
             feedback.textContent = `Good try! The correct answer is ${question.c}.`;
             feedback.className = "feedback error";
         }
