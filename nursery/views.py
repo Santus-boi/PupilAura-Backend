@@ -3,24 +3,26 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 
 from accounts.models import User
-from learning.models import (
-    EducationLevel,
-    Subject,
-    Term,
-    Week,
-    Lesson as CurriculumLesson,
-)
 
 from .models import (
+    NurseryClass,
+    NurseryEnrollment,
+    NurserySubject,
+    NurseryTerm,
+    NurseryWeek,
+    NurseryCurriculumLesson,
     NurseryGame,
-    NurseryLesson,
     NurseryProgress,
     NurseryStory,
 )
 
 
-def _get_nursery_student_class(request):
-    """Return the student's assigned Nursery class."""
+def _get_nursery_enrollment(request):
+    """
+    Return the authenticated student's active Nursery enrollment.
+    Nursery class assignment is independent of the shared school
+    curriculum and StudentProfile class fields.
+    """
 
     if not request.user.is_authenticated:
         return None
@@ -28,31 +30,16 @@ def _get_nursery_student_class(request):
     if request.user.role != User.Role.STUDENT:
         return None
 
-    profile = getattr(
-        request.user,
-        "student_profile",
-        None,
+    return (
+        NurseryEnrollment.objects
+        .select_related("nursery_class")
+        .filter(
+            user=request.user,
+            is_active=True,
+            nursery_class__is_active=True,
+        )
+        .first()
     )
-
-    if profile is None or profile.curriculum_level is None:
-        return None
-
-    if (
-        profile.curriculum_level.level_type
-        != EducationLevel.LevelType.NURSERY
-    ):
-        return None
-
-    school_class = profile.school_class
-
-    if (
-        school_class is None
-        or school_class.education_level.level_type
-        != EducationLevel.LevelType.NURSERY
-    ):
-        return None
-
-    return school_class
 
 
 @login_required
@@ -61,90 +48,79 @@ def dashboard(request):
     if request.user.role != User.Role.STUDENT:
         return redirect("accounts:user_login")
 
-    profile = getattr(
-        request.user,
-        "student_profile",
-        None,
+    enrollment = _get_nursery_enrollment(request)
+
+    nursery_class = (
+        enrollment.nursery_class
+        if enrollment
+        else None
     )
 
-    if profile is None:
-        return redirect("student_profile")
+    # Empty querysets prevent unrelated classes from appearing
+    # when the student has not yet been enrolled.
+    subjects = NurserySubject.objects.none()
+    lessons = NurseryCurriculumLesson.objects.none()
 
-    if (
-        profile.curriculum_level is None
-        or profile.curriculum_level.level_type
-        != EducationLevel.LevelType.NURSERY
-    ):
-        return redirect("student_portal")
+    if nursery_class:
 
-    school_class = profile.school_class
-
-    if (
-        school_class is None
-        or school_class.education_level.level_type
-        != EducationLevel.LevelType.NURSERY
-    ):
-        school_class = None
-
-    # Start with empty querysets.
-    lessons = CurriculumLesson.objects.none()
-    stories = NurseryStory.objects.none()
-    games = NurseryGame.objects.none()
-    subjects = Subject.objects.none()
-
-    if school_class:
-
-        # NEW: Load lessons from the shared curriculum system.
-        lessons = CurriculumLesson.objects.filter(
-            week__term__subject__school_class=school_class,
-            published=True,
-        ).select_related(
-            "week",
-            "week__term",
-            "week__term__subject",
-        ).order_by(
-            "week__term__order",
-            "week__term__subject__name",
-            "week__number",
-            "order",
+        subjects = (
+            NurserySubject.objects
+            .filter(
+                nursery_class=nursery_class,
+                is_active=True,
+            )
+            .prefetch_related("terms")
+            .order_by("order", "name")
         )
 
-        # Existing Nursery stories.
-        stories = NurseryStory.objects.filter(
-            school_classes=school_class,
-            published=True,
+        lessons = (
+            NurseryCurriculumLesson.objects
+            .filter(
+                nursery_week__nursery_term__nursery_subject__nursery_class=nursery_class,
+                nursery_week__nursery_term__nursery_subject__is_active=True,
+                published=True,
+            )
+            .select_related(
+                "nursery_week",
+                "nursery_week__nursery_term",
+                "nursery_week__nursery_term__nursery_subject",
+            )
+            .order_by(
+                "nursery_week__nursery_term__order",
+                "nursery_week__nursery_term__nursery_subject__order",
+                "nursery_week__number",
+                "order",
+            )
         )
 
-        # Existing Nursery games.
-        games = NurseryGame.objects.filter(
-            school_classes=school_class,
-            published=True,
-        )
+    # Legacy stories and games remain available while their
+    # class assignments are being moved to independent Nursery classes.
+    stories = NurseryStory.objects.filter(
+        published=True,
+    ).order_by("order", "title")
 
-        # Shared curriculum subjects.
-        subjects = Subject.objects.filter(
-            school_class=school_class,
-        ).prefetch_related(
-            "terms",
-        )
+    games = NurseryGame.objects.filter(
+        published=True,
+    ).order_by("order", "title")
 
-    # Existing Nursery progress records.
+    # Preserve existing progress records for legacy lessons,
+    # stories and games.
     progress = NurseryProgress.objects.filter(
         user=request.user,
     )
 
     context = {
-        "profile": profile,
-        "school_class": school_class,
+        "profile": getattr(request.user, "student_profile", None),
+        "enrollment": enrollment,
+        "school_class": nursery_class,
+        "nursery_class": nursery_class,
 
         "lessons": lessons,
         "stories": stories,
         "games": games,
         "subjects": subjects,
 
-        # Count actual published curriculum lessons.
         "lesson_count": lessons.count(),
-
         "story_count": stories.count(),
         "game_count": games.count(),
 
@@ -152,11 +128,13 @@ def dashboard(request):
             completed=True,
         ).count(),
 
-        "recent_progress": progress.select_related(
-            "lesson",
-            "story",
-            "game",
-        )[:5],
+        "recent_progress": (
+            progress.select_related(
+                "lesson",
+                "story",
+                "game",
+            )[:5]
+        ),
     }
 
     return render(
@@ -169,15 +147,18 @@ def dashboard(request):
 @login_required
 def curriculum_subject(request, subject_id):
 
-    school_class = _get_nursery_student_class(request)
+    enrollment = _get_nursery_enrollment(request)
 
-    if school_class is None:
+    if enrollment is None:
         return redirect("nursery:dashboard")
 
+    nursery_class = enrollment.nursery_class
+
     subject = get_object_or_404(
-        Subject,
+        NurserySubject,
         pk=subject_id,
-        school_class=school_class,
+        nursery_class=nursery_class,
+        is_active=True,
     )
 
     return render(
@@ -185,7 +166,8 @@ def curriculum_subject(request, subject_id):
         "nursery/curriculum_page.html",
         {
             "page_type": "subject",
-            "school_class": school_class,
+            "school_class": nursery_class,
+            "nursery_class": nursery_class,
             "subject": subject,
             "terms": subject.terms.all(),
         },
@@ -195,21 +177,24 @@ def curriculum_subject(request, subject_id):
 @login_required
 def curriculum_term(request, subject_id, term_id):
 
-    school_class = _get_nursery_student_class(request)
+    enrollment = _get_nursery_enrollment(request)
 
-    if school_class is None:
+    if enrollment is None:
         return redirect("nursery:dashboard")
 
+    nursery_class = enrollment.nursery_class
+
     subject = get_object_or_404(
-        Subject,
+        NurserySubject,
         pk=subject_id,
-        school_class=school_class,
+        nursery_class=nursery_class,
+        is_active=True,
     )
 
     term = get_object_or_404(
-        Term,
+        NurseryTerm,
         pk=term_id,
-        subject=subject,
+        nursery_subject=subject,
     )
 
     return render(
@@ -217,7 +202,8 @@ def curriculum_term(request, subject_id, term_id):
         "nursery/curriculum_page.html",
         {
             "page_type": "term",
-            "school_class": school_class,
+            "school_class": nursery_class,
+            "nursery_class": nursery_class,
             "subject": subject,
             "term": term,
             "weeks": term.weeks.all(),
@@ -233,47 +219,51 @@ def curriculum_week(
     week_id,
 ):
 
-    school_class = _get_nursery_student_class(request)
+    enrollment = _get_nursery_enrollment(request)
 
-    if school_class is None:
+    if enrollment is None:
         return redirect("nursery:dashboard")
 
+    nursery_class = enrollment.nursery_class
+
     subject = get_object_or_404(
-        Subject,
+        NurserySubject,
         pk=subject_id,
-        school_class=school_class,
+        nursery_class=nursery_class,
+        is_active=True,
     )
 
     term = get_object_or_404(
-        Term,
+        NurseryTerm,
         pk=term_id,
-        subject=subject,
+        nursery_subject=subject,
     )
 
     week = get_object_or_404(
-        Week,
+        NurseryWeek,
         pk=week_id,
-        term=term,
+        nursery_term=term,
     )
 
     lessons = week.lessons.filter(
         published=True,
-    )
+    ).order_by("order", "title")
+
+    # Independent Nursery curriculum materials will be connected
+    # separately. Do not query the shared school curriculum here.
+    material = None
 
     return render(
         request,
         "nursery/curriculum_page.html",
         {
             "page_type": "week",
-            "school_class": school_class,
+            "school_class": nursery_class,
+            "nursery_class": nursery_class,
             "subject": subject,
             "term": term,
             "week": week,
             "lessons": lessons,
-            "material": getattr(
-                week,
-                "curriculum_material",
-                None,
-            ),
+            "material": material,
         },
     )
