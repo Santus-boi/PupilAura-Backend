@@ -47,4 +47,12 @@ urlpatterns = [
         views.curriculum_week,
         name="curriculum_week",
     ),
+
+
+    path(
+        "curriculum/subject/<int:subject_id>/term/<int:term_id>/week/<int:week_id>/lesson/<int:lesson_id>/",
+        views.curriculum_lesson,
+        name="curriculum_lesson",
+    ),
+
 ]
