@@ -8,15 +8,37 @@
 {% block auth_heading %}Create your account{% endblock %}
 
 {% block auth_subheading %}
-Your learning journey starts with one simple step. Create your student account below.
+Choose how you want to use PupilAura and create your account.
 {% endblock %}
 
 {% block auth_content %}
 
-<form method="post" action="{% url 'accounts:register' %}">
+<form method="post" action="{% url 'accounts:register' %}" id="registrationForm">
     {% csrf_token %}
 
-    <div class="mb-3">
+    <!-- Account type -->
+    <div class="mb-4">
+        <label class="form-label fw-semibold" for="account_type">
+            I want to register as
+        </label>
+
+        <select
+            class="form-select"
+            id="account_type"
+            name="account_type"
+            required
+        >
+            <option value="student" selected>Student</option>
+            <option value="parent">Parent / Guardian</option>
+        </select>
+
+        <div class="form-text">
+            Select the account type that best describes you.
+        </div>
+    </div>
+
+    <!-- Student username -->
+    <div class="mb-3" id="usernameGroup">
         <label class="form-label" for="username">
             Username
         </label>
@@ -34,11 +56,81 @@ Your learning journey starts with one simple step. Create your student account b
             required
         >
 
-        <div class="form-text mt-2">
+        <div class="form-text">
             3–30 characters: letters, numbers, dots, underscores or hyphens.
         </div>
     </div>
 
+    <!-- Parent names -->
+    <div id="parentNameGroup" hidden>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label" for="first_name">
+                    First name
+                </label>
+
+                <input
+                    class="form-control"
+                    type="text"
+                    id="first_name"
+                    name="first_name"
+                    placeholder="First name"
+                    autocomplete="given-name"
+                    disabled
+                >
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label class="form-label" for="last_name">
+                    Last name
+                </label>
+
+                <input
+                    class="form-control"
+                    type="text"
+                    id="last_name"
+                    name="last_name"
+                    placeholder="Last name"
+                    autocomplete="family-name"
+                    disabled
+                >
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="occupation">
+                Occupation
+                <span class="text-secondary fw-normal">(Optional)</span>
+            </label>
+
+            <input
+                class="form-control"
+                type="text"
+                id="occupation"
+                name="occupation"
+                placeholder="Your occupation"
+                disabled
+            >
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="address">
+                Residential address
+                <span class="text-secondary fw-normal">(Optional)</span>
+            </label>
+
+            <textarea
+                class="form-control"
+                id="address"
+                name="address"
+                rows="2"
+                placeholder="Enter your address"
+                disabled
+            ></textarea>
+        </div>
+    </div>
+
+    <!-- Email -->
     <div class="mb-3">
         <label class="form-label" for="email">
             Email address
@@ -55,9 +147,11 @@ Your learning journey starts with one simple step. Create your student account b
         >
     </div>
 
+    <!-- Phone -->
     <div class="mb-3">
         <label class="form-label" for="phone_number">
-            Phone number <span class="text-secondary fw-normal">(Optional)</span>
+            Phone number
+            <span class="text-secondary fw-normal">(Optional)</span>
         </label>
 
         <input
@@ -69,11 +163,12 @@ Your learning journey starts with one simple step. Create your student account b
             autocomplete="tel"
         >
 
-        <div class="form-text mt-2">
+        <div class="form-text">
             Use international format if you provide a phone number.
         </div>
     </div>
 
+    <!-- Password -->
     <div class="mb-3">
         <label class="form-label" for="password">
             Create password
@@ -103,6 +198,7 @@ Your learning journey starts with one simple step. Create your student account b
         </div>
     </div>
 
+    <!-- Confirm password -->
     <div class="mb-4">
         <label class="form-label" for="confirm_password">
             Confirm password
@@ -132,23 +228,71 @@ Your learning journey starts with one simple step. Create your student account b
         </div>
     </div>
 
+    <!-- Verification notice -->
     <div class="p-3 rounded-3 mb-4" style="background:#f1f5ff;">
         <div class="d-flex gap-2 align-items-start">
             <span style="color:#4169f5;font-size:1.1rem;">✓</span>
+
             <div class="small text-secondary">
                 <strong class="d-block text-dark mb-1">
                     Email verification required
                 </strong>
-                You must verify your email address after registration before logging in.
+
+                Verify your email address after registration to access
+                your PupilAura account.
             </div>
         </div>
     </div>
 
-    <button type="submit" class="btn btn-primary w-100">
+    <button type="submit" class="btn btn-primary w-100" id="registerButton">
         Create Student Account
     </button>
 
 </form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const accountType = document.getElementById("account_type");
+    const usernameGroup = document.getElementById("usernameGroup");
+    const parentNameGroup = document.getElementById("parentNameGroup");
+
+    const username = document.getElementById("username");
+    const firstName = document.getElementById("first_name");
+    const lastName = document.getElementById("last_name");
+
+    const occupation = document.getElementById("occupation");
+    const address = document.getElementById("address");
+
+    const registerButton = document.getElementById("registerButton");
+
+    function updateRegistrationFields() {
+        const isParent = accountType.value === "parent";
+
+        usernameGroup.hidden = isParent;
+        parentNameGroup.hidden = !isParent;
+
+        username.disabled = isParent;
+        username.required = !isParent;
+
+        firstName.disabled = !isParent;
+        lastName.disabled = !isParent;
+
+        firstName.required = isParent;
+        lastName.required = isParent;
+
+        occupation.disabled = !isParent;
+        address.disabled = !isParent;
+
+        registerButton.textContent = isParent
+            ? "Create Parent Account"
+            : "Create Student Account";
+    }
+
+    accountType.addEventListener("change", updateRegistrationFields);
+
+    updateRegistrationFields();
+});
+</script>
 
 {% endblock %}
 
