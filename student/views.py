@@ -2171,9 +2171,7 @@ def lesson_detail(request, lesson_id):
 @login_required
 def complete_lesson(request, lesson_id):
 
-    student_profile = student_only(
-        request
-    )
+    student_profile = student_only(request)
 
     if student_profile is None:
         return redirect("/")
@@ -2185,21 +2183,33 @@ def complete_lesson(request, lesson_id):
             lesson_id=lesson_id,
         )
 
+    # ----------------------------------------------------------
+    # GET LESSON
+    # Block Nursery lesson completion through School Curriculum.
+    # ----------------------------------------------------------
+
     lesson = get_object_or_404(
-        Lesson.objects.select_related(
+        Lesson.objects
+        .select_related(
             "week",
             "week__term",
             "week__term__subject",
             "week__term__subject__school_class",
+            "week__term__subject__school_class__education_level",
+        )
+        .exclude(
+            week__term__subject__school_class__education_level__level_type=EducationLevel.LevelType.NURSERY
         ),
         id=lesson_id,
         week__term__subject__enrollments__student=student_profile,
         published=True,
     )
 
+    subject = lesson.week.term.subject
+
     if (
         student_profile.school_class_id
-        and lesson.week.term.subject.school_class_id
+        and subject.school_class_id
         != student_profile.school_class_id
     ):
 
@@ -2214,7 +2224,7 @@ def complete_lesson(request, lesson_id):
     access = has_access(
         request.user,
         "subject",
-        lesson.week.term.subject_id,
+        subject.id,
     )
 
     if not access.has_access:
@@ -2222,13 +2232,21 @@ def complete_lesson(request, lesson_id):
         return redirect(
             "payments:checkout",
             content_type="subject",
-            content_id=lesson.week.term.subject_id,
+            content_id=subject.id,
         )
+
+    # ----------------------------------------------------------
+    # GET STUDENT ENROLLMENT
+    # ----------------------------------------------------------
 
     enrollment = get_object_or_404(
         student_profile.enrollments,
-        subject=lesson.week.term.subject,
+        subject=subject,
     )
+
+    # ----------------------------------------------------------
+    # CHECK LESSON QUIZ
+    # ----------------------------------------------------------
 
     quiz = (
         lesson.quizzes
@@ -2265,6 +2283,10 @@ def complete_lesson(request, lesson_id):
                 lesson_id=lesson.id,
             )
 
+    # ----------------------------------------------------------
+    # UPDATE LESSON PROGRESS
+    # ----------------------------------------------------------
+
     progress, created = (
         LessonProgress.objects.get_or_create(
             enrollment=enrollment,
@@ -2274,9 +2296,7 @@ def complete_lesson(request, lesson_id):
 
     progress.completed = True
 
-    progress.completed_at = (
-        timezone.now()
-    )
+    progress.completed_at = timezone.now()
 
     progress.save(
         update_fields=[
@@ -2284,6 +2304,10 @@ def complete_lesson(request, lesson_id):
             "completed_at",
         ]
     )
+
+    # ----------------------------------------------------------
+    # UPDATE ENROLLMENT PROGRESS
+    # ----------------------------------------------------------
 
     calculate_enrollment_progress(
         enrollment
@@ -2295,6 +2319,10 @@ def complete_lesson(request, lesson_id):
         ]
     )
 
+    # ----------------------------------------------------------
+    # SUCCESS MESSAGE
+    # ----------------------------------------------------------
+
     messages.success(
         request,
         f'"{lesson.title}" has been marked as completed.',
@@ -2304,8 +2332,6 @@ def complete_lesson(request, lesson_id):
         "student_lesson_detail",
         lesson_id=lesson.id,
     )
-
-
 # ==============================================================
 # HOME
 # ==============================================================
