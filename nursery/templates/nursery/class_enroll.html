@@ -1,0 +1,323 @@
+
+{% extends "nursery/base.html" %}
+
+{% block title %}Enroll in {{ nursery_class.name }} | PupilAura{% endblock %}
+
+{% block extra_css %}
+<style>
+    .enroll-wrap {
+        max-width: 760px;
+        margin: 0 auto;
+        padding-bottom: 35px;
+    }
+
+    .enroll-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #7058d8;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 20px;
+    }
+
+    .enroll-card {
+        overflow: hidden;
+        border: 1px solid #ececf5;
+        border-radius: 24px;
+        background: #fff;
+        box-shadow: 0 15px 40px rgba(43,39,92,.07);
+    }
+
+    .enroll-header {
+        padding: 30px;
+        color: #fff;
+        background: linear-gradient(120deg, #6650ca, #987ce8);
+    }
+
+    .enroll-header h1 {
+        margin: 0 0 8px;
+        font-size: clamp(24px, 5vw, 34px);
+        font-weight: 900;
+    }
+
+    .enroll-header p {
+        margin: 0;
+        color: #f0ebff;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .enroll-eyebrow {
+        display: inline-block;
+        padding: 7px 12px;
+        margin-bottom: 13px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.18);
+        font-size: 10px;
+        font-weight: 900;
+    }
+
+    .enroll-body {
+        padding: 28px;
+    }
+
+    .enroll-details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin: 22px 0;
+    }
+
+    .detail-box {
+        padding: 15px;
+        border-radius: 15px;
+        background: #f7f6fd;
+    }
+
+    .detail-box span {
+        display: block;
+        margin-bottom: 5px;
+        color: #858ba0;
+        font-size: 10px;
+        font-weight: 900;
+        text-transform: uppercase;
+    }
+
+    .detail-box strong {
+        color: #29334b;
+        font-size: 15px;
+        font-weight: 900;
+    }
+
+    .enroll-description {
+        margin-bottom: 23px;
+        color: #68738a;
+        font-size: 13px;
+        line-height: 1.9;
+    }
+
+    .fee-panel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 18px;
+        margin-bottom: 22px;
+        border: 1px solid #e7e1ff;
+        border-radius: 16px;
+        background: #f7f4ff;
+    }
+
+    .fee-panel span {
+        display: block;
+        color: #77718e;
+        font-size: 11px;
+        font-weight: 800;
+        margin-bottom: 4px;
+    }
+
+    .fee-panel strong {
+        color: #5d45c0;
+        font-size: 25px;
+        font-weight: 900;
+    }
+
+    .fee-icon {
+        width: 45px;
+        height: 45px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: #e9e2ff;
+        color: #7058d8;
+        font-size: 21px;
+    }
+
+    .payment-note {
+        padding: 14px 16px;
+        margin-bottom: 22px;
+        border-radius: 13px;
+        background: #f1f8ff;
+        color: #45627e;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .payment-note i {
+        margin-right: 6px;
+    }
+
+    .enroll-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 11px;
+    }
+
+    .enroll-button,
+    .cancel-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 46px;
+        padding: 12px 18px;
+        border: 0;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 900;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .enroll-button {
+        flex: 1;
+        background: #7058d8;
+        color: #fff;
+    }
+
+    .enroll-button:hover {
+        background: #5942bd;
+        color: #fff;
+    }
+
+    .cancel-button {
+        background: #f0eff6;
+        color: #5d6477;
+    }
+
+    .cancel-button:hover {
+        background: #e7e5ef;
+        color: #343b4d;
+    }
+
+    @media (max-width: 520px) {
+        .enroll-header,
+        .enroll-body {
+            padding: 21px;
+        }
+
+        .enroll-details {
+            grid-template-columns: 1fr;
+        }
+
+        .enroll-actions {
+            flex-direction: column;
+        }
+
+        .enroll-button,
+        .cancel-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="enroll-wrap">
+
+    <a href="{% url 'nursery:class_catalogue' %}" class="enroll-back">
+        <i class="bi bi-arrow-left"></i>
+        Back to Nursery Classes
+    </a>
+
+    <section class="enroll-card">
+
+        <header class="enroll-header">
+            <span class="enroll-eyebrow">
+                <i class="bi bi-stars"></i>
+                PUPILAURA NURSERY ENROLLMENT
+            </span>
+
+            <h1>Confirm Class Enrollment</h1>
+
+            <p>
+                Review the class information and enrollment fee before
+                continuing.
+            </p>
+        </header>
+
+        <div class="enroll-body">
+
+            <h2 style="font-size:22px;font-weight:900;color:#29334b;margin:0 0 7px;">
+                {{ nursery_class.name }}
+            </h2>
+
+            <p style="color:#7058d8;font-size:12px;font-weight:900;margin-bottom:20px;">
+                {{ nursery_class.get_class_type_display }}
+            </p>
+
+            <div class="enroll-details">
+                <div class="detail-box">
+                    <span>Minimum age</span>
+                    <strong>{{ nursery_class.min_age }} years</strong>
+                </div>
+
+                <div class="detail-box">
+                    <span>Maximum age</span>
+                    <strong>{{ nursery_class.max_age }} years</strong>
+                </div>
+            </div>
+
+            <div class="enroll-description">
+                {{ nursery_class.description|default:"A structured learning programme designed to support your child's early development."|linebreaks }}
+            </div>
+
+            <div class="fee-panel">
+                <div>
+                    <span>CLASS ENROLLMENT FEE</span>
+                    <strong>
+                        {% if is_free %}
+                            Free
+                        {% else %}
+                            ₦{{ nursery_class.price|floatformat:2 }}
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div class="fee-icon">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+            </div>
+
+            {% if is_free %}
+                <div class="payment-note">
+                    <i class="bi bi-check-circle-fill"></i>
+                    This class is free. Submitting this form will activate
+                    your enrollment immediately.
+                </div>
+            {% else %}
+                <div class="payment-note">
+                    <i class="bi bi-shield-check"></i>
+                    You will continue to the secure payment checkout.
+                    Your class access will be activated after payment
+                    confirmation.
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="enroll-actions">
+                    <button type="submit" class="enroll-button">
+                        {% if is_free %}
+                            <i class="bi bi-check-circle-fill"></i>
+                            Confirm Free Enrollment
+                        {% else %}
+                            <i class="bi bi-lock-fill"></i>
+                            Continue to Payment
+                        {% endif %}
+                    </button>
+
+                    <a href="{% url 'nursery:class_catalogue' %}"
+                       class="cancel-button">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </section>
+</div>
+{% endblock %}
