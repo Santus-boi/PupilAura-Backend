@@ -2,12 +2,14 @@
 from django.urls import path
 
 from . import views
+from . import library_views
 
 
 app_name = "nursery"
 
 
 urlpatterns = [
+
     # NURSERY WORLD DASHBOARD
     path(
         "",
@@ -28,14 +30,40 @@ urlpatterns = [
         name="class_enroll",
     ),
 
-    # STORY GARDEN
+    # SUBJECT LIBRARY
+    path(
+        "subjects/",
+        library_views.subject_library,
+        name="subject_library",
+    ),
+
+    # LESSON LIBRARY
+    path(
+        "lessons/",
+        library_views.lesson_library,
+        name="lesson_library",
+    ),
+
+    # STORY LIBRARY AND STORY DETAIL
+    path(
+        "stories/",
+        library_views.story_library,
+        name="story_library",
+    ),
+
     path(
         "stories/<int:story_id>/",
         views.story_detail,
         name="story_detail",
     ),
 
-    # PLAY & LEARN
+    # GAME LIBRARY AND GAME DETAIL
+    path(
+        "games/",
+        library_views.game_library,
+        name="game_library",
+    ),
+
     path(
         "games/<int:game_id>/",
         views.game_detail,
