@@ -1,0 +1,412 @@
+
+{% extends "nursery/base.html" %}
+
+{% block title %}Nursery Classes | PupilAura{% endblock %}
+
+{% block extra_css %}
+<style>
+    .catalogue-hero {
+        padding: clamp(25px, 5vw, 48px);
+        border-radius: 26px;
+        background: linear-gradient(120deg, #6650ca, #987ce8);
+        color: white;
+        margin-bottom: 30px;
+    }
+
+    .catalogue-hero h1 {
+        font-size: clamp(27px, 5vw, 40px);
+        font-weight: 900;
+        margin-bottom: 10px;
+    }
+
+    .catalogue-hero p {
+        max-width: 650px;
+        color: #f0ebff;
+        line-height: 1.8;
+        margin: 0;
+    }
+
+    .catalogue-label {
+        display: inline-block;
+        padding: 7px 13px;
+        margin-bottom: 14px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.18);
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: .7px;
+    }
+
+    .catalogue-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .catalogue-heading h2 {
+        font-size: 22px;
+        font-weight: 900;
+        margin: 0 0 5px;
+    }
+
+    .catalogue-heading p {
+        color: #7d879b;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .class-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .class-card {
+        display: flex;
+        flex-direction: column;
+        padding: 23px;
+        border: 1px solid #ececf5;
+        border-radius: 22px;
+        background: white;
+        box-shadow: 0 12px 35px rgba(43,39,92,.06);
+        transition: .2s ease;
+    }
+
+    .class-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 17px 38px rgba(43,39,92,.10);
+        border-color: #dcd5ff;
+    }
+
+    .class-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 17px;
+    }
+
+    .class-icon {
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        border-radius: 17px;
+        background: #eeeaff;
+        color: #7058d8;
+        font-size: 26px;
+    }
+
+    .class-status {
+        padding: 7px 11px;
+        border-radius: 20px;
+        background: #e9fbf2;
+        color: #329b70;
+        font-size: 10px;
+        font-weight: 900;
+    }
+
+    .class-status.enrolled {
+        background: #eeeaff;
+        color: #7058d8;
+    }
+
+    .class-card h3 {
+        font-size: 20px;
+        font-weight: 900;
+        margin: 0 0 7px;
+        color: #26324b;
+    }
+
+    .class-type {
+        display: inline-block;
+        color: #7058d8;
+        font-size: 12px;
+        font-weight: 900;
+        margin-bottom: 10px;
+    }
+
+    .class-description {
+        color: #7d879b;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-bottom: 18px;
+        flex: 1;
+    }
+
+    .class-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 18px;
+    }
+
+    .detail-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 11px;
+        border-radius: 11px;
+        background: #f7f7fd;
+        color: #59647b;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .class-price {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 16px;
+        margin-top: auto;
+        border-top: 1px solid #f0eff6;
+    }
+
+    .price-label {
+        display: block;
+        color: #9299aa;
+        font-size: 10px;
+        font-weight: 800;
+        margin-bottom: 3px;
+    }
+
+    .price-value {
+        color: #26324b;
+        font-size: 20px;
+        font-weight: 900;
+    }
+
+    .class-action {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 16px;
+        border: 0;
+        border-radius: 12px;
+        background: #7058d8;
+        color: white;
+        font-size: 12px;
+        font-weight: 900;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .class-action:hover {
+        background: #5942bd;
+        color: white;
+    }
+
+    .class-action.secondary {
+        background: #eeeaff;
+        color: #7058d8;
+    }
+
+    .class-action.secondary:hover {
+        background: #e2dcff;
+    }
+
+    .empty-catalogue {
+        padding: 45px 20px;
+        border: 1px dashed #d9d5eb;
+        border-radius: 20px;
+        background: white;
+        text-align: center;
+    }
+
+    .empty-catalogue .empty-icon {
+        font-size: 42px;
+        margin-bottom: 10px;
+    }
+
+    .empty-catalogue h3 {
+        font-size: 18px;
+        font-weight: 900;
+    }
+
+    .empty-catalogue p {
+        color: #7d879b;
+        font-size: 13px;
+    }
+
+    @media (max-width: 650px) {
+        .class-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .class-card {
+            padding: 19px;
+        }
+
+        .class-price {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .class-action {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<section class="catalogue-hero">
+    <span class="catalogue-label">
+        <i class="bi bi-stars"></i>
+        PUPILAURA NURSERY WORLD
+    </span>
+
+    <h1>Find the Right Class for Your Child 🌈</h1>
+
+    <p>
+        Give your child a strong learning foundation through
+        interactive lessons, educational games, stories and
+        age-appropriate activities.
+    </p>
+</section>
+
+
+<section>
+    <div class="catalogue-heading">
+        <div>
+            <h2>Available Nursery Classes</h2>
+            <p>Choose a class to view its details and enrollment fee.</p>
+        </div>
+
+        <a href="{% url 'nursery:dashboard' %}"
+           class="class-action secondary">
+            <i class="bi bi-house-heart"></i>
+            My Dashboard
+        </a>
+    </div>
+
+
+    {% if classes %}
+
+        <div class="class-grid">
+
+            {% for nursery_class in classes %}
+
+                <article class="class-card">
+
+                    <div class="class-card-top">
+
+                        <div class="class-icon">
+                            {% if nursery_class.class_type == "playgroup" %}
+                                <i class="bi bi-balloon-heart-fill"></i>
+                            {% elif nursery_class.class_type == "nursery_1" %}
+                                <i class="bi bi-palette-fill"></i>
+                            {% elif nursery_class.class_type == "nursery_2" %}
+                                <i class="bi bi-book-half"></i>
+                            {% else %}
+                                <i class="bi bi-mortarboard-fill"></i>
+                            {% endif %}
+                        </div>
+
+                        {% if nursery_class.id in enrolled_class_ids %}
+                            <span class="class-status enrolled">
+                                <i class="bi bi-check-circle-fill"></i>
+                                Enrolled
+                            </span>
+                        {% else %}
+                            <span class="class-status">
+                                <i class="bi bi-check-circle"></i>
+                                Available
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+
+                    <h3>{{ nursery_class.name }}</h3>
+
+                    <span class="class-type">
+                        {{ nursery_class.get_class_type_display }}
+                    </span>
+
+                    <p class="class-description">
+                        {{ nursery_class.description|default:"A structured learning programme designed to support your child's early development."|truncatewords:35 }}
+                    </p>
+
+
+                    <div class="class-details">
+
+                        <span class="detail-pill">
+                            <i class="bi bi-person-fill"></i>
+                            Ages {{ nursery_class.min_age }}–{{ nursery_class.max_age }}
+                        </span>
+
+                        <span class="detail-pill">
+                            <i class="bi bi-book-fill"></i>
+                            Learning programme
+                        </span>
+
+                    </div>
+
+
+                    <div class="class-price">
+
+                        <div>
+                            <span class="price-label">
+                                ENROLLMENT FEE
+                            </span>
+
+                            <span class="price-value">
+                                {% if nursery_class.is_free %}
+                                    Free
+                                {% else %}
+                                    ₦{{ nursery_class.price|floatformat:2 }}
+                                {% endif %}
+                            </span>
+                        </div>
+
+
+                        {% if nursery_class.id in enrolled_class_ids %}
+
+                            <a href="{% url 'nursery:dashboard' %}?class={{ nursery_class.id }}"
+                               class="class-action secondary">
+                                <i class="bi bi-arrow-right-circle"></i>
+                                Open Class
+                            </a>
+
+                        {% else %}
+
+                            <a href="{% url 'nursery:class_enroll' nursery_class.id %}"
+                               class="class-action">
+                                <i class="bi bi-arrow-right-circle"></i>
+                                View & Enroll
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-catalogue">
+            <div class="empty-icon">🎒</div>
+            <h3>No Classes Available Yet</h3>
+            <p>
+                Nursery classes will appear here when they are
+                published by the administrator.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
