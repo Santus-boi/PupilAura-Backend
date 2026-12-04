@@ -1,0 +1,275 @@
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}Nursery Terms | PupilAura Admin{% endblock %}
+{% block page_title %}Nursery Terms{% endblock %}
+{% block page_subtitle %}Manage the academic terms used to organise the Nursery curriculum.{% endblock %}
+
+{% block extra_css %}
+<style>
+    .nursery-hero {
+        background: linear-gradient(120deg, #0f766e, #0891b2);
+        color: #fff;
+        padding: 24px;
+        border-radius: 15px;
+        margin-bottom: 22px;
+    }
+
+    .nursery-hero h2 {
+        font-size: 21px;
+        font-weight: 800;
+        margin: 0 0 7px;
+    }
+
+    .nursery-hero p {
+        font-size: 12px;
+        margin: 0;
+        opacity: .9;
+    }
+
+    .nursery-stat,
+    .nursery-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+    }
+
+    .nursery-stat {
+        padding: 17px;
+        margin-bottom: 22px;
+    }
+
+    .nursery-stat strong {
+        display: block;
+        color: var(--text);
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .nursery-stat span {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .nursery-panel {
+        overflow: hidden;
+    }
+
+    .nursery-panel-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .nursery-panel-header h3 {
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .nursery-panel-header p {
+        color: var(--muted);
+        font-size: 11px;
+        margin: 5px 0 0;
+    }
+
+    .nursery-filters {
+        display: flex;
+        gap: 10px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .nursery-filters input {
+        flex: 1;
+        min-width: 0;
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 12px;
+        outline: none;
+    }
+
+    .nursery-button {
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 15px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 750;
+        cursor: pointer;
+    }
+
+    .nursery-table-wrap {
+        overflow-x: auto;
+    }
+
+    .nursery-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px;
+    }
+
+    .nursery-table th {
+        background: var(--surface-soft);
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        text-align: left;
+        padding: 13px 16px;
+        white-space: nowrap;
+    }
+
+    .nursery-table td {
+        color: var(--text);
+        font-size: 12px;
+        padding: 15px 16px;
+        border-top: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    .nursery-term-name {
+        font-weight: 800;
+    }
+
+    .nursery-secondary {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+    .nursery-empty {
+        padding: 40px 15px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .nursery-empty i {
+        display: block;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 650px) {
+        .nursery-filters {
+            flex-direction: column;
+        }
+
+        .nursery-filters input,
+        .nursery-filters button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-separator">›</span>
+    <a href="{% url 'admin_dashboard:nursery_overview' %}">Nursery</a>
+    <span class="breadcrumb-separator">›</span>
+    <span class="breadcrumb-current">Terms</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<section class="nursery-hero">
+    <h2><i class="bi bi-calendar3"></i> Nursery Academic Terms</h2>
+    <p>
+        View and monitor the academic terms that organise
+        Nursery subjects and weekly learning activities.
+    </p>
+</section>
+
+<section class="nursery-stat">
+    <strong>{{ term_count }}</strong>
+    <span>Total Academic Terms</span>
+</section>
+
+<section class="nursery-panel">
+
+    <div class="nursery-panel-header">
+        <h3>All Terms</h3>
+        <p>Search the available Nursery academic terms.</p>
+    </div>
+
+    <form method="get" class="nursery-filters">
+        <input
+            type="search"
+            name="search"
+            value="{{ search }}"
+            placeholder="Search term or subject..."
+        >
+
+        <button type="submit" class="nursery-button">
+            <i class="bi bi-search"></i> Search
+        </button>
+    </form>
+
+    <div class="nursery-table-wrap">
+        <table class="nursery-table">
+            <thead>
+                <tr>
+                    <th>Term</th>
+                    <th>Subject</th>
+                    <th>Nursery Class</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for term in terms %}
+                <tr>
+                    <td>
+                        <span class="nursery-term-name">
+                            {{ term.name }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if term.nursery_subject %}
+                            {{ term.nursery_subject.name }}
+                        {% else %}
+                            <span class="nursery-secondary">
+                                No subject assigned
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if term.nursery_subject and term.nursery_subject.nursery_class %}
+                            {{ term.nursery_subject.nursery_class.name }}
+                        {% else %}
+                            <span class="nursery-secondary">
+                                Not assigned
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="3">
+                        <div class="nursery-empty">
+                            <i class="bi bi-calendar-x"></i>
+                            No Nursery terms found.
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+{% endblock %}
