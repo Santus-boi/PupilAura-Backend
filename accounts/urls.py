@@ -4,21 +4,35 @@ from django.urls import path
 
 from . import views
 from . import verification
+from . import parent_views
 
 
 app_name = "accounts"
 
 urlpatterns = [
+    # Student authentication
     path("login/", views.user_login, name="user_login"),
     path("register/", views.register, name="register"),
     path("logout/", views.user_logout, name="user_logout"),
 
+    # Parent authentication
+    path(
+        "parent/register/",
+        parent_views.parent_register,
+        name="parent_register",
+    ),
+    path(
+        "parent/login/",
+        parent_views.parent_login,
+        name="parent_login",
+    ),
+
+    # Email verification
     path(
         "verification-pending/",
         verification.verification_pending,
         name="verification_pending",
     ),
-
     path(
         "verify-email/<str:token>/",
         views.verify_email,
@@ -30,6 +44,7 @@ urlpatterns = [
         name="resend_verification",
     ),
 
+    # Phone verification
     path(
         "send-phone-verification/",
         views.send_phone_verification,
@@ -41,6 +56,7 @@ urlpatterns = [
         name="verify_phone",
     ),
 
+    # Password reset
     path(
         "password-reset/",
         auth_views.PasswordResetView.as_view(
