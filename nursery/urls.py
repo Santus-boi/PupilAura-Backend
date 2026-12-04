@@ -15,6 +15,19 @@ urlpatterns = [
         name="dashboard",
     ),
 
+    # NURSERY CLASS CATALOGUE AND ENROLLMENT
+    path(
+        "classes/",
+        views.class_catalogue,
+        name="class_catalogue",
+    ),
+
+    path(
+        "classes/<int:class_id>/enroll/",
+        views.class_enroll,
+        name="class_enroll",
+    ),
+
     # STORY GARDEN
     path(
         "stories/<int:story_id>/",
@@ -48,11 +61,9 @@ urlpatterns = [
         name="curriculum_week",
     ),
 
-
     path(
         "curriculum/subject/<int:subject_id>/term/<int:term_id>/week/<int:week_id>/lesson/<int:lesson_id>/",
         views.curriculum_lesson,
         name="curriculum_lesson",
     ),
-
 ]
