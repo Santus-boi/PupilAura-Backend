@@ -1,3 +1,4 @@
+
 """
 Central programme enrollment and access-control services.
 
@@ -221,6 +222,7 @@ def activate_verified_payment(purchase, duration_days=None):
         ContentType.EXAM_RESOURCE: "exam_resource",
         ContentType.TECH_COURSE: "tech_course",
         ContentType.TECH_MODULE: "tech_module",
+        ContentType.NURSERY_CLASS: "nursery_class",
     }
 
     programme_type = programme_mapping.get(purchase.content_type)
