@@ -3,12 +3,17 @@ import re
 
 from django.contrib import messages
 from django.contrib.auth import authenticate, login
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
 
-from .models import User, ParentProfile
+from .models import (
+    User,
+    ParentProfile,
+    ParentStudentLink,
+)
 from .services import send_verification_email
 
 
@@ -58,10 +63,7 @@ def parent_register(request):
             request,
             "First name, last name, email and password are required.",
         )
-        return render(
-            request,
-            "accounts/parent_register.html",
-        )
+        return render(request, "accounts/parent_register.html")
 
     if phone_number and not PHONE_PATTERN.fullmatch(phone_number):
         messages.error(
@@ -69,27 +71,18 @@ def parent_register(request):
             "Enter your phone number in international format, "
             "for example +2348012345678.",
         )
-        return render(
-            request,
-            "accounts/parent_register.html",
-        )
+        return render(request, "accounts/parent_register.html")
 
     if password != confirm_password:
         messages.error(request, "Passwords do not match.")
-        return render(
-            request,
-            "accounts/parent_register.html",
-        )
+        return render(request, "accounts/parent_register.html")
 
     if User.objects.filter(email__iexact=email).exists():
         messages.error(
             request,
             "An account with this email already exists.",
         )
-        return render(
-            request,
-            "accounts/parent_register.html",
-        )
+        return render(request, "accounts/parent_register.html")
 
     if phone_number and User.objects.filter(
         phone_number=phone_number
@@ -98,10 +91,7 @@ def parent_register(request):
             request,
             "This phone number is already attached to an account.",
         )
-        return render(
-            request,
-            "accounts/parent_register.html",
-        )
+        return render(request, "accounts/parent_register.html")
 
     try:
         validate_password(password)
@@ -109,10 +99,7 @@ def parent_register(request):
         for message in error.messages:
             messages.error(request, message)
 
-        return render(
-            request,
-            "accounts/parent_register.html",
-        )
+        return render(request, "accounts/parent_register.html")
 
     try:
         with transaction.atomic():
@@ -138,10 +125,7 @@ def parent_register(request):
             request,
             "An account already exists with one of those details.",
         )
-        return render(
-            request,
-            "accounts/parent_register.html",
-        )
+        return render(request, "accounts/parent_register.html")
 
     try:
         send_verification_email(user, request)
@@ -199,10 +183,7 @@ def parent_login(request):
             request,
             "Enter your email or username and password.",
         )
-        return render(
-            request,
-            "accounts/parent_login.html",
-        )
+        return render(request, "accounts/parent_login.html")
 
     user = authenticate(
         request,
@@ -215,20 +196,14 @@ def parent_login(request):
             request,
             "Invalid login details. Check your credentials and try again.",
         )
-        return render(
-            request,
-            "accounts/parent_login.html",
-        )
+        return render(request, "accounts/parent_login.html")
 
     if user.role != User.Role.PARENT:
         messages.error(
             request,
             "This sign-in page is for parent accounts only.",
         )
-        return render(
-            request,
-            "accounts/parent_login.html",
-        )
+        return render(request, "accounts/parent_login.html")
 
     login(request, user)
 
@@ -240,3 +215,62 @@ def parent_login(request):
         return redirect("accounts:verification_pending")
 
     return _parent_dashboard_redirect()
+
+
+@login_required
+def parent_dashboard(request):
+    """
+    Display only children whose parent relationship is approved.
+    """
+
+    user = request.user
+
+    if user.role != User.Role.PARENT:
+        messages.error(
+            request,
+            "You do not have permission to access the Parent Portal.",
+        )
+
+        if user.role == User.Role.ADMIN:
+            return redirect("/admin-dashboard/")
+
+        return redirect("student_dashboard")
+
+    if not user.email_verified:
+        return redirect("accounts:verification_pending")
+
+    parent_profile, _ = ParentProfile.objects.get_or_create(
+        user=user
+    )
+
+    approved_links = (
+        ParentStudentLink.objects.filter(
+            parent=user,
+            status=ParentStudentLink.Status.APPROVED,
+            student__role=User.Role.STUDENT,
+        )
+        .select_related(
+            "student",
+            "student__student_profile",
+        )
+        .order_by("-approved_at", "-created_at")
+    )
+
+    pending_count = ParentStudentLink.objects.filter(
+        parent=user,
+        status=ParentStudentLink.Status.PENDING,
+    ).count()
+
+    context = {
+        "parent": user,
+        "parent_profile": parent_profile,
+        "children": approved_links,
+        "children_count": approved_links.count(),
+        "pending_count": pending_count,
+    }
+
+    return render(
+        request,
+        "parents/dashboard.html",
+        context,
+    )
