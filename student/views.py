@@ -1876,6 +1876,11 @@ def lesson_detail(request, lesson_id):
     if student_profile is None:
         return redirect("/")
 
+    # ----------------------------------------------------------
+    # GET LESSON
+    # Block Nursery lessons from School Curriculum.
+    # ----------------------------------------------------------
+
     lesson = get_object_or_404(
         Lesson.objects
         .select_related(
@@ -1883,12 +1888,16 @@ def lesson_detail(request, lesson_id):
             "week__term",
             "week__term__subject",
             "week__term__subject__school_class",
+            "week__term__subject__school_class__education_level",
         )
         .prefetch_related(
             "videos",
             "images",
             "resources",
             "quizzes",
+        )
+        .exclude(
+            week__term__subject__school_class__education_level__level_type=EducationLevel.LevelType.NURSERY
         ),
         id=lesson_id,
         week__term__subject__enrollments__student=student_profile,
@@ -1899,9 +1908,10 @@ def lesson_detail(request, lesson_id):
     term = week.term
     subject = term.subject
     school_class = subject.school_class
-    # -----------------------------------------------------
+
+    # ----------------------------------------------------------
     # PUBLISHED WEEK / TERM STUDY MATERIALS
-    # ------------------------------------------------------
+    # ----------------------------------------------------------
 
     week_material = (
         CurriculumMaterial.objects
@@ -1932,7 +1942,7 @@ def lesson_detail(request, lesson_id):
             "student_classes"
         )
 
-        # ----------------------------------------------------------
+    # ----------------------------------------------------------
     # CHECK PURCHASE ACCESS
     # ----------------------------------------------------------
 
@@ -2114,56 +2124,45 @@ def lesson_detail(request, lesson_id):
                 ]
             )
 
+    # ----------------------------------------------------------
+    # RENDER LESSON
+    # ----------------------------------------------------------
+
     return render(
         request,
         "student/lesson_detail.html",
         {
             "student": student_profile,
-
             "lesson": lesson,
-
             "school_class": school_class,
-
             "subject": subject,
-
             "term": term,
-
             "week": week,
-
             "enrollment": enrollment,
-
             "progress": progress,
-
             "lesson_completed": lesson_completed,
-
             "quiz": quiz,
             "quiz_passed": quiz_passed,
-
             "published_videos": published_videos,
             "published_images": published_images,
             "published_resources": published_resources,
-
             "has_videos": has_videos,
             "has_images": has_images,
             "has_practical": has_practical,
             "has_assessment": has_assessment,
             "has_resources": has_resources,
-
             "has_objectives": has_objectives,
             "has_examples": has_examples,
             "has_key_points": has_key_points,
             "has_activity": has_activity,
             "has_lesson_content": has_lesson_content,
-
             "previous_lesson": previous_lesson,
             "next_lesson": next_lesson,
-
             "access": access,
             "week_material": week_material,
             "term_material": term_material,
         },
     )
-
 
 # ==============================================================
 # COMPLETE LESSON
