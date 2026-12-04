@@ -1,0 +1,98 @@
+
+{% extends "nursery/base.html" %}
+
+{% block title %}Stories | PupilAura Nursery{% endblock %}
+
+{% block extra_css %}
+<style>
+.story-page {width:100%;}
+.story-hero {
+    padding:30px;border-radius:24px;
+    background:linear-gradient(120deg,#d97706,#f5b942);
+    color:white;margin-bottom:25px;
+}
+.story-hero h1 {font-size:clamp(25px,4vw,34px);font-weight:900;margin:0 0 8px;}
+.story-hero p {margin:0;color:#fff8e8;line-height:1.7;}
+.story-meta {display:flex;gap:9px;flex-wrap:wrap;margin-top:17px;}
+.meta-pill {padding:8px 13px;border-radius:30px;background:#ffffff25;font-size:12px;font-weight:900;}
+.story-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;}
+.story-card {
+    display:flex;flex-direction:column;overflow:hidden;
+    border:1px solid #ececf5;border-radius:20px;background:#fff;
+    color:#26324b;box-shadow:0 10px 28px #29245c0d;
+    transition:.2s ease;text-decoration:none;
+}
+.story-card:hover {transform:translateY(-4px);border-color:#f4d69c;box-shadow:0 15px 32px #29245c16;color:#26324b;}
+.story-cover {height:175px;background:#fff4dc;display:grid;place-items:center;overflow:hidden;}
+.story-cover img {width:100%;height:100%;object-fit:cover;}
+.story-placeholder {font-size:55px;color:#d97706;}
+.story-content {padding:19px;display:flex;flex-direction:column;flex:1;}
+.story-content h2 {font-size:17px;font-weight:900;margin:0 0 8px;}
+.story-content p {font-size:13px;line-height:1.7;color:#7d879b;margin:0;}
+.story-footer {display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:15px;font-size:11px;font-weight:900;color:#d97706;}
+.empty-state {padding:35px 20px;text-align:center;background:#fff;border:1px dashed #e9d7b5;border-radius:19px;}
+.empty-state .empty-icon {font-size:38px;margin-bottom:10px;}
+.empty-state h2 {font-size:18px;font-weight:900;}
+.empty-state p {font-size:13px;color:#7d879b;line-height:1.7;margin:0;}
+.back-link {display:inline-flex;align-items:center;gap:8px;margin-bottom:17px;color:#d97706;font-size:13px;font-weight:900;}
+@media(max-width:850px){.story-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:550px){.story-grid{grid-template-columns:1fr;}.story-hero{padding:23px;border-radius:19px;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="story-page">
+
+    <a href="{% url 'nursery:dashboard' %}" class="back-link">
+        <i class="bi bi-arrow-left"></i> Nursery Dashboard
+    </a>
+
+    <section class="story-hero">
+        <h1>📖 Story Corner</h1>
+        <p>Discover exciting stories, build your imagination and enjoy reading.</p>
+
+        <div class="story-meta">
+            <span class="meta-pill">
+                {{ stories|length }} Stor{{ stories|length|pluralize:"y,ies" }}
+            </span>
+        </div>
+    </section>
+
+    {% if stories %}
+        <div class="story-grid">
+            {% for story in stories %}
+                <a href="{% url 'nursery:story_detail' story.id %}" class="story-card">
+                    <div class="story-cover">
+                        {% if story.cover_image %}
+                            <img src="{{ story.cover_image.url }}" alt="{{ story.title }}">
+                        {% else %}
+                            <div class="story-placeholder">
+                                <i class="bi bi-book-half"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="story-content">
+                        <h2>{{ story.title }}</h2>
+                        <p>
+                            {{ story.summary|default:"Open this story and enjoy a wonderful reading experience."|truncatewords:24 }}
+                        </p>
+
+                        <div class="story-footer">
+                            <span>Read Story</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📚</div>
+            <h2>No stories available yet</h2>
+            <p>Published stories for your enrolled classes will appear here.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
