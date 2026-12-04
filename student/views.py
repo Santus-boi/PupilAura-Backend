@@ -904,8 +904,17 @@ def assessment_result(request, attempt_id):
         .select_related(
             "quiz",
             "quiz__lesson",
+            "quiz__lesson__week",
+            "quiz__lesson__week__term",
+            "quiz__lesson__week__term__subject",
+            "quiz__lesson__week__term__subject__school_class__education_level",
             "quiz__week",
+            "quiz__week__term",
+            "quiz__week__term__subject",
+            "quiz__week__term__subject__school_class__education_level",
             "quiz__term",
+            "quiz__term__subject",
+            "quiz__term__subject__school_class__education_level",
         )
         .prefetch_related(
             "answers__question",
@@ -915,9 +924,31 @@ def assessment_result(request, attempt_id):
         student=request.user,
     )
 
-    answers = list(
-        attempt.answers.all()
-    )
+    quiz = attempt.quiz
+
+    subject = None
+
+    if quiz.lesson_id:
+        subject = quiz.lesson.week.term.subject
+
+    elif quiz.week_id:
+        subject = quiz.week.term.subject
+
+    elif quiz.term_id:
+        subject = quiz.term.subject
+
+    if (
+        subject is None
+        or subject.school_class.education_level.level_type
+        == EducationLevel.LevelType.NURSERY
+    ):
+        messages.warning(
+            request,
+            "This assessment is not available in School Curriculum.",
+        )
+        return redirect("student_assessments")
+
+    answers = list(attempt.answers.all())
 
     has_pending_review = any(
         answer.question.question_type
@@ -937,13 +968,12 @@ def assessment_result(request, attempt_id):
         {
             "student": student_profile,
             "attempt": attempt,
-            "quiz": attempt.quiz,
+            "quiz": quiz,
             "answers": answers,
             "has_pending_review": has_pending_review,
             "all_reviewed": all_reviewed,
         },
     )
-
 
 # ==============================================================
 # CERTIFICATES
