@@ -1,3 +1,4 @@
+
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
@@ -57,6 +58,62 @@ def _get_enrolled_classes(user):
         is_active=True,
     ).order_by("order", "name")
 
+
+def _has_nursery_class_access(user, nursery_class):
+    """
+    Check access to one exact Nursery class.
+
+    Enrollment in another class does not grant access.
+    """
+
+    if not user or not user.is_authenticated:
+        return False
+
+    if not nursery_class or not nursery_class.is_active:
+        return False
+
+    now = timezone.now()
+
+    return ProgrammeEnrollment.objects.filter(
+        student=user,
+        programme_type="nursery_class",
+        programme_id=nursery_class.id,
+        status=ProgrammeEnrollment.Status.ACTIVE,
+    ).filter(
+        Q(access_starts_at__isnull=True)
+        | Q(access_starts_at__lte=now)
+    ).filter(
+        Q(access_expires_at__isnull=True)
+        | Q(access_expires_at__gt=now)
+    ).exists()
+
+
+def _get_selected_class(request, enrolled_classes):
+    """
+    Select a class only from the learner's active enrollments.
+
+    Invalid or unauthorized class IDs are ignored.
+    """
+
+    selected_id = request.GET.get("class")
+
+    if selected_id:
+        try:
+            selected_id = int(selected_id)
+        except (TypeError, ValueError):
+            selected_id = None
+
+    if selected_id:
+        selected_class = enrolled_classes.filter(
+            id=selected_id
+        ).first()
+
+        if selected_class:
+            return selected_class
+
+    return enrolled_classes.first()
+
+
 # ============================================================
 # STORIES AND GAMES
 # ============================================================
@@ -102,7 +159,10 @@ def _get_class_games(enrolled_classes):
 
 
 def _story_is_accessible(user, story):
-    """Global stories are accessible without class enrollment."""
+    """
+    Global stories are accessible without Nursery enrollment.
+    Assigned stories require enrollment in at least one assigned class.
+    """
 
     assigned_class_ids = list(
         story.nursery_classes.values_list("id", flat=True)
@@ -117,7 +177,10 @@ def _story_is_accessible(user, story):
 
 
 def _game_is_accessible(user, game):
-    """Global games are accessible without class enrollment."""
+    """
+    Global games are accessible without Nursery enrollment.
+    Assigned games require enrollment in at least one assigned class.
+    """
 
     assigned_class_ids = list(
         game.nursery_classes.values_list("id", flat=True)
@@ -129,18 +192,6 @@ def _game_is_accessible(user, game):
     return _get_enrolled_classes(user).filter(
         id__in=assigned_class_ids
     ).exists()
-
-
-def _student_or_redirect(request):
-    """
-    Require authentication, but do not require a particular
-    account role to explore Nursery content.
-    """
-
-    if not request.user.is_authenticated:
-        return redirect("accounts:user_login")
-
-    return None
 
 
 # ============================================================
@@ -202,12 +253,10 @@ def dashboard(request):
     context = {
         "profile": getattr(request.user, "student_profile", None),
 
-        # Compatibility with the existing dashboard template.
         "enrollment": nursery_class,
         "school_class": nursery_class,
         "nursery_class": nursery_class,
 
-        # Supports multiple independent Nursery enrollments.
         "enrolled_classes": enrolled_classes,
 
         "subjects": subjects,
