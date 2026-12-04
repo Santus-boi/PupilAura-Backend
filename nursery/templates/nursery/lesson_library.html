@@ -1,0 +1,152 @@
+
+{% extends "nursery/base.html" %}
+
+{% block title %}Lessons | PupilAura Nursery{% endblock %}
+
+{% block extra_css %}
+<style>
+.lesson-page {width:100%;}
+.lesson-hero {
+    padding:30px;border-radius:24px;
+    background:linear-gradient(120deg,#168cba,#55b9d8);
+    color:white;margin-bottom:25px;
+}
+.lesson-hero h1 {font-size:clamp(25px,4vw,34px);font-weight:900;margin:0 0 8px;}
+.lesson-hero p {margin:0;color:#e8faff;line-height:1.7;}
+.hero-meta {display:flex;gap:9px;flex-wrap:wrap;margin-top:17px;}
+.hero-pill {padding:8px 13px;border-radius:30px;background:#ffffff25;font-size:12px;font-weight:900;}
+.lesson-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;}
+.lesson-card {
+    display:flex;align-items:flex-start;gap:14px;
+    padding:19px;border:1px solid #ececf5;border-radius:19px;
+    background:white;color:#26324b;
+    box-shadow:0 10px 28px #29245c0d;transition:.2s ease;
+}
+.lesson-card:hover {transform:translateY(-3px);border-color:#bce8f5;box-shadow:0 15px 32px #29245c15;color:#26324b;}
+.lesson-icon {
+    width:48px;height:48px;flex:0 0 48px;display:grid;
+    place-items:center;border-radius:15px;background:#e9f8fd;
+    color:#168cba;font-size:21px;
+}
+.lesson-info {flex:1;min-width:0;}
+.lesson-info h2 {font-size:15px;font-weight:900;margin:0 0 7px;}
+.lesson-info p {font-size:12px;color:#7d879b;line-height:1.7;margin:0;}
+.lesson-path {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.path-tag {padding:5px 9px;border-radius:20px;background:#f1f6f8;color:#527687;font-size:10px;font-weight:900;}
+.lesson-arrow {color:#168cba;font-size:17px;margin-top:4px;}
+.empty-state {padding:35px 20px;text-align:center;background:#fff;border:1px dashed #d9d5eb;border-radius:19px;}
+.empty-state .empty-icon {font-size:38px;margin-bottom:10px;}
+.empty-state h2 {font-size:18px;font-weight:900;}
+.empty-state p {font-size:13px;color:#7d879b;line-height:1.7;margin:0;}
+.back-link {display:inline-flex;align-items:center;gap:8px;margin-bottom:17px;color:#168cba;font-size:13px;font-weight:900;}
+@media(max-width:700px){.lesson-grid{grid-template-columns:1fr;}}
+@media(max-width:550px){.lesson-hero{padding:23px;border-radius:19px;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="lesson-page">
+
+    <a href="{% url 'nursery:dashboard' %}" class="back-link">
+        <i class="bi bi-arrow-left"></i> Nursery Dashboard
+    </a>
+
+    <section class="lesson-hero">
+        <h1>📝 My Lessons</h1>
+        <p>Choose a lesson and continue learning at your own pace.</p>
+
+        <div class="hero-meta">
+            {% if nursery_class %}
+                <span class="hero-pill">
+                    <i class="bi bi-mortarboard-fill me-1"></i>
+                    {{ nursery_class.name }}
+                </span>
+            {% endif %}
+            <span class="hero-pill">
+                {{ lessons|length }} Lesson{{ lessons|length|pluralize }}
+            </span>
+        </div>
+    </section>
+
+    {% if enrolled_classes|length > 1 %}
+        <form method="get" class="mb-4">
+            <label for="lesson-class" class="form-label fw-bold small">
+                Switch enrolled class
+            </label>
+            <select
+                class="form-select"
+                id="lesson-class"
+                name="class"
+                onchange="this.form.submit()"
+                style="max-width:350px;border-radius:12px;"
+            >
+                {% for enrolled_class in enrolled_classes %}
+                    <option
+                        value="{{ enrolled_class.id }}"
+                        {% if nursery_class.id == enrolled_class.id %}selected{% endif %}
+                    >
+                        {{ enrolled_class.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+    {% endif %}
+
+    {% if lessons %}
+        <div class="lesson-grid">
+            {% for lesson in lessons %}
+                {% with subject=lesson.nursery_week.nursery_term.nursery_subject %}
+                {% with term=lesson.nursery_week.nursery_term %}
+                {% with week=lesson.nursery_week %}
+                    <a
+                        href="{% url 'nursery:curriculum_lesson' subject.id term.id week.id lesson.id %}"
+                        class="lesson-card"
+                    >
+                        <div class="lesson-icon">
+                            <i class="bi bi-journal-text"></i>
+                        </div>
+
+                        <div class="lesson-info">
+                            <h2>{{ lesson.title }}</h2>
+
+                            <p>
+                                {{ lesson.description|default:"Open this lesson to read and complete the learning activities."|truncatewords:20 }}
+                            </p>
+
+                            <div class="lesson-path">
+                                <span class="path-tag">{{ subject.name }}</span>
+                                <span class="path-tag">{{ term.name }}</span>
+                                <span class="path-tag">
+                                    Week {{ week.number }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <i class="bi bi-arrow-right lesson-arrow"></i>
+                    </a>
+                {% endwith %}
+                {% endwith %}
+                {% endwith %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📚</div>
+            <h2>No lessons available yet</h2>
+            <p>
+                {% if nursery_class %}
+                    Published lessons for {{ nursery_class.name }} will appear here when they are added.
+                {% else %}
+                    You need an active Nursery class enrollment before accessing lessons.
+                {% endif %}
+            </p>
+            {% if not nursery_class %}
+                <a href="{% url 'nursery:class_catalogue' %}" class="btn btn-primary mt-3">
+                    Explore Classes
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
