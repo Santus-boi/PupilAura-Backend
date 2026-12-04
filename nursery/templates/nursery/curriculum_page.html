@@ -1,0 +1,1130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#7058d8">
+
+    <title>
+        {% if page_type == "subject" %}
+            {{ subject.name }}
+        {% elif page_type == "term" %}
+            {{ term.name }}
+        {% else %}
+            {{ week.title }}
+        {% endif %}
+        | PupilAura Nursery
+    </title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ink: #26324b;
+            --muted: #7d879b;
+            --purple: #7058d8;
+            --purple-dark: #5942bd;
+            --page: #f7f7fd;
+            --line: #ececf5;
+            --shadow: 0 12px 35px rgba(43,39,92,.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--page);
+            color: var(--ink);
+            font-family: "Nunito", sans-serif;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            min-height: 70px;
+            padding: 10px clamp(16px,5vw,64px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            background: rgba(255,255,255,.96);
+            border-bottom: 1px solid var(--line);
+            backdrop-filter: blur(12px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 19px;
+            font-weight: 900;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: #eeeaff;
+            color: var(--purple);
+            font-size: 21px;
+        }
+
+        .top-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 13px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: white;
+            color: #68738a;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .top-link:hover {
+            background: #f5f2ff;
+            color: var(--purple);
+        }
+
+        .page {
+            width: min(1100px,92%);
+            margin: 28px auto 55px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .breadcrumb a {
+            color: var(--purple);
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(25px,5vw,42px);
+            border-radius: 25px;
+            background: linear-gradient(120deg,#6650ca,#9277e5);
+            color: white;
+            box-shadow: 0 18px 40px rgba(103,80,202,.16);
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            right: -60px;
+            bottom: -140px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.12);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 12px;
+            margin-bottom: 14px;
+            border-radius: 30px;
+            background: rgba(255,255,255,.18);
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 0 0 9px;
+            font-size: clamp(27px,5vw,39px);
+            font-weight: 900;
+        }
+
+        .hero p {
+            max-width: 650px;
+            margin: 0;
+            color: #f2edff;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .hero-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 18px;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 12px;
+            border-radius: 30px;
+            background: rgba(255,255,255,.18);
+            color: white;
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        .section-heading {
+            margin: 30px 0 15px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 21px;
+            font-weight: 900;
+        }
+
+        .section-heading p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .term-grid {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 15px;
+        }
+
+        .term-card {
+            display: block;
+            min-height: 195px;
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: white;
+            box-shadow: var(--shadow);
+            transition: .2s ease;
+        }
+
+        .term-card:hover,
+        .week-card:hover {
+            transform: translateY(-4px);
+            border-color: #dcd5ff;
+            box-shadow: 0 16px 35px rgba(43,39,92,.10);
+        }
+
+        .term-icon {
+            width: 48px;
+            height: 48px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            background: #f2efff;
+            color: var(--purple);
+            font-size: 23px;
+        }
+
+        .term-card h3 {
+            margin: 0 0 6px;
+            font-size: 17px;
+            font-weight: 900;
+        }
+
+        .term-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .card-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 15px;
+            color: var(--purple);
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        .week-list {
+            display: grid;
+            grid-template-columns: repeat(2,1fr);
+            gap: 13px;
+        }
+
+        .week-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: white;
+            box-shadow: var(--shadow);
+            transition: .2s ease;
+        }
+
+        .week-number {
+            width: 48px;
+            height: 48px;
+            flex: 0 0 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            background: #eeeaff;
+            color: var(--purple);
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .week-content {
+            min-width: 0;
+        }
+
+        .week-content small {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--purple);
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .week-content h3 {
+            margin: 0 0 5px;
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .week-content p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .week-content .card-action {
+            margin-top: 10px;
+        }
+
+        .content-panel {
+            margin-top: 20px;
+            padding: clamp(18px,4vw,27px);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: white;
+            box-shadow: var(--shadow);
+        }
+
+        .content-panel h2 {
+            margin: 0 0 13px;
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .content-text {
+            color: #59657a;
+            font-size: 14px;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+
+        .activity-box {
+            padding: 17px;
+            border-radius: 15px;
+            background: #f5f2ff;
+            color: #51418f;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .activity-box h3 {
+            margin: 0 0 8px;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .lesson-list {
+            display: grid;
+            gap: 13px;
+        }
+
+        .lesson-card {
+            padding: 19px;
+            border: 1px solid var(--line);
+            border-radius: 17px;
+            background: white;
+        }
+
+        .lesson-card h3 {
+            margin: 0 0 8px;
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .lesson-card p {
+            color: #59657a;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .lesson-subheading {
+            margin: 15px 0 6px;
+            color: var(--purple-dark);
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .lesson-card ul {
+            padding-left: 20px;
+            margin-bottom: 0;
+            color: #59657a;
+            font-size: 13px;
+            line-height: 1.9;
+        }
+
+        .material-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px;
+            border: 1px solid #e6e0ff;
+            border-radius: 17px;
+            background: #faf9ff;
+        }
+
+        .material-icon {
+            width: 48px;
+            height: 48px;
+            flex: 0 0 48px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: #eeeaff;
+            color: var(--purple);
+            font-size: 22px;
+        }
+
+        .material-card h3 {
+            margin: 0 0 4px;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .material-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .download-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-left: auto;
+            padding: 10px 13px;
+            border-radius: 11px;
+            background: var(--purple);
+            color: white;
+            font-size: 11px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .download-link:hover {
+            background: var(--purple-dark);
+            color: white;
+        }
+
+        .empty-state {
+            padding: 28px 18px;
+            border: 1px dashed #d9d5eb;
+            border-radius: 17px;
+            background: white;
+            text-align: center;
+        }
+
+        .empty-state .empty-icon {
+            margin-bottom: 8px;
+            font-size: 34px;
+        }
+
+        .empty-state h3 {
+            margin: 0 0 6px;
+            font-size: 16px;
+            font-weight: 900;
+        }
+
+        .empty-state p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 25px;
+            padding: 11px 15px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: white;
+            color: var(--purple);
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .back-link:hover {
+            background: #f5f2ff;
+        }
+
+        .footer {
+            padding: 22px;
+            background: white;
+            color: var(--muted);
+            text-align: center;
+            font-size: 12px;
+        }
+
+        @media (max-width: 800px) {
+            .term-grid {
+                grid-template-columns: repeat(2,1fr);
+            }
+
+            .week-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .topbar {
+                min-height: 64px;
+                padding: 9px 4%;
+            }
+
+            .brand {
+                font-size: 16px;
+            }
+
+            .brand-icon {
+                width: 37px;
+                height: 37px;
+            }
+
+            .top-link {
+                padding: 8px 9px;
+                font-size: 10px;
+            }
+
+            .page {
+                width: 92%;
+                margin-top: 18px;
+            }
+
+            .hero {
+                border-radius: 21px;
+            }
+
+            .term-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .material-card {
+                align-items: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .download-link {
+                margin-left: 0;
+            }
+
+            .section-heading h2 {
+                font-size: 19px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <a href="{% url 'nursery:dashboard' %}" class="brand">
+        <span class="brand-icon">
+            <i class="bi bi-balloon-heart-fill"></i>
+        </span>
+
+        <span>
+            PupilAura
+            <span style="color:#7058d8;">Nursery</span>
+        </span>
+    </a>
+
+    <a href="{% url 'student_portal' %}" class="top-link">
+        <i class="bi bi-grid-fill"></i>
+        My Portal
+    </a>
+
+</header>
+
+
+<main class="page">
+
+    <!-- BREADCRUMB -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+
+        <a href="{% url 'nursery:dashboard' %}">
+            Nursery Home
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        {% if page_type == "subject" %}
+
+            <span>{{ subject.name }}</span>
+
+        {% elif page_type == "term" %}
+
+            <a href="{% url 'nursery:curriculum_subject' subject.id %}">
+                {{ subject.name }}
+            </a>
+
+            <i class="bi bi-chevron-right"></i>
+
+            <span>{{ term.name }}</span>
+
+        {% else %}
+
+            <a href="{% url 'nursery:curriculum_subject' subject.id %}">
+                {{ subject.name }}
+            </a>
+
+            <i class="bi bi-chevron-right"></i>
+
+            <a href="{% url 'nursery:curriculum_term' subject.id term.id %}">
+                {{ term.name }}
+            </a>
+
+            <i class="bi bi-chevron-right"></i>
+
+            <span>Week {{ week.number }}</span>
+
+        {% endif %}
+
+    </nav>
+
+
+    <!-- SUBJECT PAGE -->
+    {% if page_type == "subject" %}
+
+        <section class="hero">
+            <div class="hero-content">
+
+                <span class="hero-label">
+                    <i class="bi bi-book-fill"></i>
+                    CURRICULUM LEARNING AREA
+                </span>
+
+                <h1>{{ subject.name }} 📘</h1>
+
+                <p>
+                    Welcome to {{ subject.name }}.
+                    Choose a school term below to explore the weekly
+                    topics and activities prepared for your class.
+                </p>
+
+                <div class="hero-meta">
+
+                    <span class="hero-pill">
+                        <i class="bi bi-mortarboard-fill"></i>
+                        {{ school_class.name }}
+                    </span>
+
+                    <span class="hero-pill">
+                        <i class="bi bi-calendar3"></i>
+                        Three school terms
+                    </span>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <section>
+
+            <div class="section-heading">
+                <h2>Choose Your School Term 📅</h2>
+                <p>Each term contains weekly learning topics.</p>
+            </div>
+
+            {% if terms %}
+
+                <div class="term-grid">
+
+                    {% for term in terms %}
+
+                        <a class="term-card"
+                           href="{% url 'nursery:curriculum_term' subject.id term.id %}">
+
+                            <div class="term-icon">
+                                <i class="bi bi-calendar2-week-fill"></i>
+                            </div>
+
+                            <h3>{{ term.name }}</h3>
+
+                            <p>
+                                Explore the weekly topics, classroom
+                                activities and lessons for this term.
+                            </p>
+
+                            <span class="card-action">
+                                Explore term
+                                <i class="bi bi-arrow-right"></i>
+                            </span>
+
+                        </a>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">📅</div>
+                    <h3>No terms available yet</h3>
+                    <p>School terms will appear here when they are created.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+    <!-- TERM PAGE -->
+    {% elif page_type == "term" %}
+
+        <section class="hero">
+            <div class="hero-content">
+
+                <span class="hero-label">
+                    <i class="bi bi-calendar2-week-fill"></i>
+                    SCHOOL TERM
+                </span>
+
+                <h1>{{ term.name }} 📅</h1>
+
+                <p>
+                    Explore the weekly learning plan for
+                    {{ subject.name }}. Select any week to see its topic,
+                    learning activities and lessons.
+                </p>
+
+                <div class="hero-meta">
+
+                    <span class="hero-pill">
+                        <i class="bi bi-book-fill"></i>
+                        {{ subject.name }}
+                    </span>
+
+                    <span class="hero-pill">
+                        <i class="bi bi-mortarboard-fill"></i>
+                        {{ school_class.name }}
+                    </span>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <section>
+
+            <div class="section-heading">
+                <h2>Weekly Learning Plan 🗓️</h2>
+                <p>Choose a week to start learning.</p>
+            </div>
+
+            {% if weeks %}
+
+                <div class="week-list">
+
+                    {% for week in weeks %}
+
+                        <a class="week-card"
+                           href="{% url 'nursery:curriculum_week' subject.id term.id week.id %}">
+
+                            <span class="week-number">
+                                {{ week.number }}
+                            </span>
+
+                            <span class="week-content">
+
+                                <small>Week {{ week.number }}</small>
+
+                                <h3>{{ week.title }}</h3>
+
+                                <p>
+                                    {{ week.overview|default:"Explore this week's learning topic and activities."|truncatewords:20 }}
+                                </p>
+
+                                <span class="card-action">
+                                    Open week
+                                    <i class="bi bi-arrow-right"></i>
+                                </span>
+
+                            </span>
+
+                        </a>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">📚</div>
+                    <h3>No weekly topics available</h3>
+                    <p>Weekly topics will appear here when they are added.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+    <!-- WEEK PAGE -->
+    {% elif page_type == "week" %}
+
+        <section class="hero">
+            <div class="hero-content">
+
+                <span class="hero-label">
+                    <i class="bi bi-journal-bookmark-fill"></i>
+                    WEEK {{ week.number }} LEARNING PLAN
+                </span>
+
+                <h1>{{ week.title }} 🌟</h1>
+
+                <p>
+                    This is your learning plan for Week {{ week.number }}.
+                    Read the topic, explore the activities and enjoy
+                    your lessons.
+                </p>
+
+                <div class="hero-meta">
+
+                    <span class="hero-pill">
+                        <i class="bi bi-book-fill"></i>
+                        {{ subject.name }}
+                    </span>
+
+                    <span class="hero-pill">
+                        <i class="bi bi-calendar3"></i>
+                        {{ term.name }}
+                    </span>
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- WEEK OVERVIEW -->
+        <section class="content-panel">
+
+            <h2>
+                <i class="bi bi-info-circle-fill text-primary me-2"></i>
+                What We Are Learning
+            </h2>
+
+            <div class="content-text">
+                {% if week.overview %}
+                    {{ week.overview|linebreaks }}
+                {% else %}
+                    Your teacher will introduce this week's topic
+                    and guide you through the learning activities.
+                {% endif %}
+            </div>
+
+        </section>
+
+
+        <!-- WEEK ACTIVITIES -->
+        <section class="content-panel">
+
+            <h2>
+                <i class="bi bi-puzzle-fill text-primary me-2"></i>
+                Learning Activities
+            </h2>
+
+            <div class="activity-box">
+
+                <h3>
+                    <i class="bi bi-stars me-2"></i>
+                    Let's practise!
+                </h3>
+
+                {% if week.activities %}
+                    {{ week.activities|linebreaks }}
+                {% else %}
+                    Listen to your teacher, participate in classroom
+                    activities and practise what you have learned.
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- PUBLISHED LESSONS -->
+        <section>
+
+            <div class="section-heading">
+                <h2>Lessons for This Week 📚</h2>
+                <p>Lessons prepared for this weekly topic.</p>
+            </div>
+
+            {% if lessons %}
+
+                <div class="lesson-list">
+
+                    {% for lesson in lessons %}
+
+                        <article class="lesson-card">
+
+                            <h3>
+                                <i class="bi bi-journal-text text-primary me-2"></i>
+                                {{ lesson.title }}
+                            </h3>
+
+                            {% if lesson.description %}
+                                <p>{{ lesson.description|linebreaks }}</p>
+                            {% endif %}
+
+
+                            {% if lesson.objectives %}
+
+                                <h4 class="lesson-subheading">
+                                    Learning Objectives
+                                </h4>
+
+                                <div class="content-text">
+                                    {{ lesson.objectives|linebreaks }}
+                                </div>
+
+                            {% endif %}
+
+
+                            {% if lesson.content %}
+
+                                <h4 class="lesson-subheading">
+                                    Lesson Content
+                                </h4>
+
+                                <div class="content-text">
+                                    {{ lesson.content|linebreaks }}
+                                </div>
+
+                            {% endif %}
+
+
+                            {% if lesson.examples %}
+
+                                <h4 class="lesson-subheading">
+                                    Examples
+                                </h4>
+
+                                <div class="content-text">
+                                    {{ lesson.examples|linebreaks }}
+                                </div>
+
+                            {% endif %}
+
+
+                            {% if lesson.key_points %}
+
+                                <h4 class="lesson-subheading">
+                                    Important Things to Remember
+                                </h4>
+
+                                <div class="content-text">
+                                    {{ lesson.key_points|linebreaks }}
+                                </div>
+
+                            {% endif %}
+
+
+                            {% if lesson.activity %}
+
+                                <h4 class="lesson-subheading">
+                                    Classroom Activity
+                                </h4>
+
+                                <div class="content-text">
+                                    {{ lesson.activity|linebreaks }}
+                                </div>
+
+                            {% endif %}
+
+
+                            {% if lesson.practical %}
+
+                                <h4 class="lesson-subheading">
+                                    Practical Exercise
+                                </h4>
+
+                                <div class="content-text">
+                                    {{ lesson.practical|linebreaks }}
+                                </div>
+
+                            {% endif %}
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">📖</div>
+                    <h3>Lessons are being prepared</h3>
+                    <p>
+                        Published lessons for this week will appear here.
+                    </p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- CURRICULUM MATERIAL -->
+        {% if material and material.published and material.file %}
+
+            <section class="content-panel">
+
+                <h2>
+                    <i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>
+                    Learning Material
+                </h2>
+
+                <div class="material-card">
+
+                    <span class="material-icon">
+                        <i class="bi bi-file-earmark-pdf-fill"></i>
+                    </span>
+
+                    <div>
+                        <h3>Weekly Curriculum Material</h3>
+                        <p>Download the learning material for this week.</p>
+                    </div>
+
+                    <a href="{{ material.file.url }}"
+                       class="download-link"
+                       target="_blank"
+                       rel="noopener">
+
+                        <i class="bi bi-download"></i>
+                        Open Material
+
+                    </a>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+    {% endif %}
+
+
+    <!-- BACK NAVIGATION -->
+    <div>
+
+        {% if page_type == "subject" %}
+
+            <a href="{% url 'nursery:dashboard' %}" class="back-link">
+                <i class="bi bi-arrow-left"></i>
+                Back to Nursery Home
+            </a>
+
+        {% elif page_type == "term" %}
+
+            <a href="{% url 'nursery:curriculum_subject' subject.id %}"
+               class="back-link">
+
+                <i class="bi bi-arrow-left"></i>
+                Back to {{ subject.name }}
+
+            </a>
+
+        {% elif page_type == "week" %}
+
+            <a href="{% url 'nursery:curriculum_term' subject.id term.id %}"
+               class="back-link">
+
+                <i class="bi bi-arrow-left"></i>
+                Back to {{ term.name }}
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</main>
+
+
+<footer class="footer">
+    © {% now "Y" %} PupilAura Nursery.
+    Learn, play and grow! 🌈
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
