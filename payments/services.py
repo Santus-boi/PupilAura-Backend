@@ -474,7 +474,7 @@ def verify_stripe(session_id):
         if data.get("mode") != "payment":
             raise ValueError("Unexpected Stripe checkout mode.")
 
-        if data.get("currency", "").upper() != purchase.currency.lower():
+        if data.get("currency", "").upper() != purchase.currency.upper():
             raise ValueError("Payment currency does not match the purchase.")
 
         expected_amount = int(purchase.amount * 100)
