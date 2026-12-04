@@ -1290,22 +1290,33 @@ def classes(request):
     education_levels = (
         EducationLevel.objects
         .filter(classes__isnull=False)
+        .exclude(
+            level_type=EducationLevel.LevelType.NURSERY
+        )
         .distinct()
         .prefetch_related(
             Prefetch(
                 "classes",
-                queryset=SchoolClass.objects.order_by("order", "name"),
+                queryset=SchoolClass.objects.order_by(
+                    "order",
+                    "name",
+                ),
             )
         )
-        .order_by("order", "name")
+        .order_by(
+            "order",
+            "name",
+        )
     )
 
-    return render(request, "student/classes.html", {
-        "student": student_profile,
-        "education_levels": education_levels,
-    })
-
-# ==============================================================
+    return render(
+        request,
+        "student/classes.html",
+        {
+            "student": student_profile,
+            "education_levels": education_levels,
+        },
+    ) ==============================================================
 # CURRICULUM — SUBJECTS
 # ==============================================================
 
