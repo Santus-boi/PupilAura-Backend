@@ -731,173 +731,101 @@ def my_progress(request):
 @login_required
 def assessments(request):
 
-    student_profile = student_only(
-        request
-    )
+    student_profile = student_only(request)
 
     if student_profile is None:
         return redirect("/")
 
     enrolled_subject_ids = (
         student_profile.enrollments
-        .exclude(
-            subject_id=None
-        )
-        .values_list(
-            "subject_id",
-            flat=True,
-        )
+        .exclude(subject_id=None)
+        .values_list("subject_id", flat=True)
     )
 
-    # ----------------------------------------------------------
-    # ALL SCHOOL ASSESSMENTS
-    #
-    # A quiz can belong to exactly one of:
-    #
-    #   Lesson
-    #   Week
-    #   Term
-    # ----------------------------------------------------------
+    nursery_level = EducationLevel.LevelType.NURSERY
 
     quizzes = (
         Quiz.objects
+        .filter(published=True)
         .filter(
-            published=True,
-        )
-        .filter(
-            Q(
-                lesson__week__term__subject_id__in=(
-                    enrolled_subject_ids
+            (
+                Q(
+                    lesson__week__term__subject_id__in=enrolled_subject_ids
+                )
+                & ~Q(
+                    lesson__week__term__subject__school_class__education_level__level_type=nursery_level
                 )
             )
             |
-            Q(
-                week__term__subject_id__in=(
-                    enrolled_subject_ids
+            (
+                Q(
+                    week__term__subject_id__in=enrolled_subject_ids
+                )
+                & ~Q(
+                    week__term__subject__school_class__education_level__level_type=nursery_level
                 )
             )
             |
-            Q(
-                term__subject_id__in=(
-                    enrolled_subject_ids
+            (
+                Q(
+                    term__subject_id__in=enrolled_subject_ids
+                )
+                & ~Q(
+                    term__subject__school_class__education_level__level_type=nursery_level
                 )
             )
         )
         .select_related(
-            # Lesson assessment
             "lesson",
             "lesson__week",
             "lesson__week__term",
             "lesson__week__term__subject",
             "lesson__week__term__subject__school_class",
+            "lesson__week__term__subject__school_class__education_level",
 
-            # Week assessment
             "week",
             "week__term",
             "week__term__subject",
             "week__term__subject__school_class",
             "week__term__subject__school_class__education_level",
 
-            # Term assessment
             "term",
             "term__subject",
             "term__subject__school_class",
             "term__subject__school_class__education_level",
         )
-        .prefetch_related(
-            "questions",
-        )
+        .prefetch_related("questions")
         .distinct()
     )
 
-    # Convert QuerySet to a list because we will attach
-    # temporary display information to each Quiz object.
-    quizzes = list(
-        quizzes
-    )
-
-    # ----------------------------------------------------------
-    # NORMALISE ASSESSMENT INFORMATION
-    #
-    # IMPORTANT:
-    # Do NOT assign to quiz.assessment_type.
-    #
-    # Quiz.assessment_type is a read-only property on the
-    # Quiz model.
-    # ----------------------------------------------------------
+    quizzes = list(quizzes)
 
     for quiz in quizzes:
-
-        # These are temporary attributes used by the
-        # student assessment page.
 
         quiz.assessment_subject = None
         quiz.assessment_term = None
         quiz.assessment_week = None
         quiz.assessment_lesson = None
 
-        # ------------------------------------------------------
-        # LESSON ASSESSMENT
-        # ------------------------------------------------------
-
         if quiz.lesson_id:
 
-            quiz.assessment_lesson = (
-                quiz.lesson
-            )
-
-            quiz.assessment_week = (
-                quiz.lesson.week
-            )
-
-            quiz.assessment_term = (
-                quiz.lesson.week.term
-            )
-
-            quiz.assessment_subject = (
-                quiz.lesson.week.term.subject
-            )
-
-        # ------------------------------------------------------
-        # WEEK ASSESSMENT
-        # ------------------------------------------------------
+            quiz.assessment_lesson = quiz.lesson
+            quiz.assessment_week = quiz.lesson.week
+            quiz.assessment_term = quiz.lesson.week.term
+            quiz.assessment_subject = quiz.lesson.week.term.subject
 
         elif quiz.week_id:
 
-            quiz.assessment_week = (
-                quiz.week
-            )
-
-            quiz.assessment_term = (
-                quiz.week.term
-            )
-
-            quiz.assessment_subject = (
-                quiz.week.term.subject
-            )
-
-        # ------------------------------------------------------
-        # TERM ASSESSMENT
-        # ------------------------------------------------------
+            quiz.assessment_week = quiz.week
+            quiz.assessment_term = quiz.week.term
+            quiz.assessment_subject = quiz.week.term.subject
 
         elif quiz.term_id:
 
-            quiz.assessment_term = (
-                quiz.term
-            )
+            quiz.assessment_term = quiz.term
+            quiz.assessment_subject = quiz.term.subject
 
-            quiz.assessment_subject = (
-                quiz.term.subject
-            )
-
-    # ----------------------------------------------------------
-    # STUDENT PASSED STATUS
-    # ----------------------------------------------------------
-
-    quiz_ids = [
-        quiz.id
-        for quiz in quizzes
-    ]
+    quiz_ids = [quiz.id for quiz in quizzes]
 
     passed_quiz_ids = set()
 
@@ -910,103 +838,32 @@ def assessments(request):
                 quiz_id__in=quiz_ids,
                 passed=True,
             )
-            .values_list(
-                "quiz_id",
-                flat=True,
-            )
+            .values_list("quiz_id", flat=True)
         )
 
     for quiz in quizzes:
-
-        quiz.student_passed = (
-            quiz.id in passed_quiz_ids
-        )
-
-    # ----------------------------------------------------------
-    # SORT ASSESSMENTS
-    #
-    # Curriculum order:
-    #
-    # Subject
-    #   ↓
-    # Term
-    #   ↓
-    # Week
-    #   ↓
-    # Lesson / Week / Term assessment
-    # ----------------------------------------------------------
+        quiz.student_passed = quiz.id in passed_quiz_ids
 
     def assessment_sort_key(quiz):
 
-        subject = (
-            quiz.assessment_subject
-        )
+        subject = quiz.assessment_subject
+        term = quiz.assessment_term
+        week = quiz.assessment_week
+        lesson = quiz.assessment_lesson
 
-        term = (
-            quiz.assessment_term
-        )
+        subject_name = subject.name if subject else ""
 
-        week = (
-            quiz.assessment_week
-        )
+        term_order = getattr(term, "order", 0) if term else 0
+        week_number = getattr(week, "number", 0) if week else 0
+        lesson_order = getattr(lesson, "order", 0) if lesson else 0
 
-        lesson = (
-            quiz.assessment_lesson
-        )
-
-        subject_name = (
-            subject.name
-            if subject
-            else ""
-        )
-
-        term_order = (
-            getattr(
-                term,
-                "order",
-                0,
-            )
-            if term
-            else 0
-        )
-
-        week_number = (
-            getattr(
-                week,
-                "number",
-                0,
-            )
-            if week
-            else 0
-        )
-
-        lesson_order = (
-            getattr(
-                lesson,
-                "order",
-                0,
-            )
-            if lesson
-            else 0
-        )
-
-        # Lesson assessments first
         if quiz.lesson_id:
-
             assessment_order = 1
-
-        # Week assessments second
         elif quiz.week_id:
-
             assessment_order = 2
-
-        # Term assessments third
         elif quiz.term_id:
-
             assessment_order = 3
-
         else:
-
             assessment_order = 4
 
         return (
@@ -1018,9 +875,7 @@ def assessments(request):
             quiz.id,
         )
 
-    quizzes.sort(
-        key=assessment_sort_key
-    )
+    quizzes.sort(key=assessment_sort_key)
 
     return render(
         request,
