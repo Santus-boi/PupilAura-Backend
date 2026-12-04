@@ -1,7 +1,9 @@
 """
-Business logic for the payments app.
+Business logic for PupilAura payments.
 
-All views and templates go through these functions.
+Payment verification is performed server-to-server.
+A verified payment activates the matching central programme
+enrollment and preserves legacy enrollment records.
 """
 
 import hashlib
@@ -10,7 +12,9 @@ import logging
 from decimal import Decimal
 
 import requests
+
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
@@ -27,16 +31,15 @@ from payments.models import (
 
 logger = logging.getLogger(__name__)
 
-
-# ==============================================================
-# CONFIG
-# ==============================================================
-
 DEFAULT_DURATION_DAYS = getattr(
     settings,
     "PAYMENT_DEFAULT_DURATION_DAYS",
     90,
 )
+
+PAYSTACK_INIT_URL = "https://api.paystack.co/transaction/initialize"
+PAYSTACK_VERIFY_URL = "https://api.paystack.co/transaction/verify/{}"
+STRIPE_CHECKOUT_URL = "https://api.stripe.com/v1/checkout/sessions"
 
 
 # ==============================================================
@@ -44,9 +47,6 @@ DEFAULT_DURATION_DAYS = getattr(
 # ==============================================================
 
 def _model_for(content_type):
-    """
-    Lazily import so this module doesn't force circular imports.
-    """
     if content_type == ContentType.SUBJECT:
         from learning.models import Subject
         return Subject
@@ -75,15 +75,16 @@ def _model_for(content_type):
 
 
 def get_price(content_type, content_id):
-    """
-    Returns (amount, currency_hint, is_free).
-    """
+    """Return (amount, currency_hint, is_free)."""
+
     Model = _model_for(content_type)
 
     try:
         item = Model.objects.get(pk=content_id)
     except Model.DoesNotExist:
-        raise ValueError(f"{content_type} #{content_id} does not exist.")
+        raise ValueError(
+            f"{content_type} #{content_id} does not exist."
+        )
 
     amount = getattr(item, "price", None) or Decimal("0.00")
     is_free = amount <= Decimal("0.00")
@@ -96,10 +97,6 @@ def get_price(content_type, content_id):
 # ==============================================================
 
 class AccessResult:
-    """
-    Returned by has_access(). Simple struct so templates can use it.
-    """
-
     def __init__(self, has_access, purchase=None, days_remaining=None):
         self.has_access = has_access
         self.purchase = purchase
@@ -111,21 +108,24 @@ class AccessResult:
 
 def has_access(student, content_type, content_id):
     """
-    Is this student currently allowed to open this item?
+    Legacy purchase-based access check.
 
-    Free items (price = 0) always pass.
-    Paid items require an active purchase.
+    Free-item access in this legacy helper is retained temporarily
+    for compatibility. Protected views will be migrated to the
+    central ProgrammeEnrollment service.
     """
-    # Free items always accessible
+
     try:
-        amount, _currency, is_free = get_price(content_type, content_id)
+        _amount, _currency, is_free = get_price(
+            content_type,
+            content_id,
+        )
     except ValueError:
         return AccessResult(False)
 
     if is_free:
         return AccessResult(True)
 
-    # Look for active paid purchase
     purchase = (
         Purchase.objects
         .filter(
@@ -138,10 +138,7 @@ def has_access(student, content_type, content_id):
         .first()
     )
 
-    if not purchase:
-        return AccessResult(False)
-
-    if not purchase.is_active:
+    if not purchase or not purchase.is_active:
         return AccessResult(False)
 
     return AccessResult(
@@ -152,23 +149,33 @@ def has_access(student, content_type, content_id):
 
 
 # ==============================================================
-# CREATE CHECKOUT
+# CHECKOUT
 # ==============================================================
 
 def create_checkout(student, content_type, content_id, currency, gateway):
-    """
-    Creates a pending Purchase and returns the hosted checkout URL.
+    """Create a pending purchase and initialize hosted checkout."""
 
-    The gateway is expected to redirect the user back to
-    /payments/success/?reference=... on completion.
-    """
-    amount, _hint, is_free = get_price(content_type, content_id)
+    amount, _hint, is_free = get_price(
+        content_type,
+        content_id,
+    )
 
     if is_free:
         raise ValueError("This item is free — no checkout required.")
 
-    # Reject if already active
+    if gateway not in (Gateway.PAYSTACK, Gateway.STRIPE):
+        raise ValueError("Unsupported payment gateway.")
+
+    if gateway == Gateway.PAYSTACK:
+        currency = Currency.NGN
+
+    if gateway == Gateway.STRIPE and currency == Currency.NGN:
+        raise ValueError(
+            "Stripe checkout requires a supported foreign currency."
+        )
+
     existing = has_access(student, content_type, content_id)
+
     if existing.has_access:
         raise ValueError("You already have access to this item.")
 
@@ -186,12 +193,14 @@ def create_checkout(student, content_type, content_id, currency, gateway):
     try:
         if gateway == Gateway.PAYSTACK:
             return _paystack_init(purchase)
-        if gateway == Gateway.STRIPE:
-            return _stripe_init(purchase)
-        raise ValueError(f"Unsupported gateway: {gateway}")
+
+        return _stripe_init(purchase)
 
     except Exception as exc:
-        logger.exception("Checkout creation failed for purchase %s", purchase.id)
+        logger.exception(
+            "Checkout creation failed for purchase %s",
+            purchase.id,
+        )
         purchase.mark_failed(str(exc))
         raise
 
@@ -200,18 +209,9 @@ def create_checkout(student, content_type, content_id, currency, gateway):
 # PAYSTACK
 # ==============================================================
 
-PAYSTACK_INIT_URL = "https://api.paystack.co/transaction/initialize"
-PAYSTACK_VERIFY_URL = "https://api.paystack.co/transaction/verify/{}"
-
-
 def _paystack_init(purchase):
-    """
-    Initializes a Paystack transaction.
-
-    Amount is in the smallest currency unit.
-    NGN is in kobo (×100).
-    """
     reference = _build_reference(purchase)
+
     purchase.gateway_reference = reference
     purchase.save(update_fields=["gateway_reference"])
 
@@ -223,7 +223,7 @@ def _paystack_init(purchase):
 
     payload = {
         "email": purchase.student.email,
-        "amount": int(purchase.amount * 100),  # kobo
+        "amount": int(purchase.amount * 100),
         "currency": purchase.currency,
         "reference": reference,
         "callback_url": callback_url,
@@ -233,75 +233,112 @@ def _paystack_init(purchase):
         PAYSTACK_INIT_URL,
         json=payload,
         headers={
-            "Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}",
+            "Authorization": (
+                f"Bearer {settings.PAYSTACK_SECRET_KEY}"
+            ),
             "Content-Type": "application/json",
         },
         timeout=20,
     )
-    response.raise_for_status()
 
+    response.raise_for_status()
     data = response.json()
+
     if not data.get("status"):
         raise ValueError(
-            f"Paystack init failed: {data.get('message', 'unknown error')}"
+            f"Paystack initialization failed: "
+            f"{data.get('message', 'Unknown error')}"
         )
 
-    return data["data"]["authorization_url"]
+    authorization_url = data.get("data", {}).get("authorization_url")
+
+    if not authorization_url:
+        raise ValueError("Paystack did not return a checkout URL.")
+
+    return authorization_url
 
 
 def verify_paystack(reference):
     """
-    Server-to-server verification. Returns the Purchase
-    if the payment was successful.
+    Verify Paystack directly.
+
+    Checks:
+    - Successful gateway response
+    - Exact transaction reference
+    - Expected amount
+    - Expected currency
+    - Correct gateway and pending purchase
     """
+
+    if not reference:
+        raise ValueError("Payment reference is required.")
+
     response = requests.get(
         PAYSTACK_VERIFY_URL.format(reference),
         headers={
-            "Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}",
+            "Authorization": (
+                f"Bearer {settings.PAYSTACK_SECRET_KEY}"
+            ),
         },
         timeout=20,
     )
+
     response.raise_for_status()
-
     data = response.json()
-    if not data.get("status"):
-        raise ValueError(
-            f"Paystack verify failed: {data.get('message', 'unknown error')}"
-        )
 
-    result = data["data"]
+    if not data.get("status"):
+        raise ValueError("Paystack verification failed.")
+
+    result = data.get("data", {})
 
     if result.get("status") != "success":
         raise ValueError(
-            f"Payment not successful. Status: {result.get('status')}"
+            f"Payment not successful: {result.get('status')}"
         )
 
-    purchase = Purchase.objects.filter(gateway_reference=reference).first()
-    if not purchase:
-        raise ValueError(f"No purchase found for reference {reference}")
+    if result.get("reference") != reference:
+        raise ValueError("Payment reference mismatch.")
 
-    if purchase.status == PurchaseStatus.PAID:
-        # Already processed (idempotent)
+    with transaction.atomic():
+        purchase = (
+            Purchase.objects
+            .select_for_update()
+            .filter(gateway_reference=reference)
+            .first()
+        )
+
+        if not purchase:
+            raise ValueError("No purchase matches this reference.")
+
+        if purchase.gateway != Gateway.PAYSTACK:
+            raise ValueError("Payment gateway mismatch.")
+
+        expected_amount = int(purchase.amount * 100)
+
+        if int(result.get("amount", -1)) != expected_amount:
+            raise ValueError("Payment amount does not match the purchase.")
+
+        if result.get("currency", "").upper() != purchase.currency.upper():
+            raise ValueError("Payment currency does not match the purchase.")
+
+        if purchase.status == PurchaseStatus.REFUNDED:
+            raise ValueError("This purchase has been refunded.")
+
+        if purchase.status != PurchaseStatus.PAID:
+            purchase.mark_paid(DEFAULT_DURATION_DAYS)
+
+        grant_access(purchase)
+
         return purchase
-
-    purchase.mark_paid(DEFAULT_DURATION_DAYS)
-    grant_access(purchase)
-
-    return purchase
 
 
 # ==============================================================
 # STRIPE
 # ==============================================================
 
-STRIPE_CHECKOUT_URL = "https://api.stripe.com/v1/checkout/sessions"
-
-
 def _stripe_init(purchase):
-    """
-    Creates a Stripe Checkout session and returns its URL.
-    """
     reference = _build_reference(purchase)
+
     purchase.gateway_reference = reference
     purchase.save(update_fields=["gateway_reference"])
 
@@ -319,17 +356,18 @@ def _stripe_init(purchase):
         + f"?reference={reference}"
     )
 
-    # Stripe expects amount in smallest unit (cents for USD, pence for GBP)
-    unit_amount = int(purchase.amount * 100)
-
     payload = {
         "mode": "payment",
         "success_url": success_url,
         "cancel_url": cancel_url,
         "customer_email": purchase.student.email,
         "client_reference_id": reference,
-        "line_items[0][price_data][currency]": purchase.currency.lower(),
-        "line_items[0][price_data][unit_amount]": unit_amount,
+        "line_items[0][price_data][currency]": (
+            purchase.currency.lower()
+        ),
+        "line_items[0][price_data][unit_amount]": int(
+            purchase.amount * 100
+        ),
         "line_items[0][price_data][product_data][name]": (
             f"PupilAura — {purchase.get_content_type_display()}"
         ),
@@ -340,47 +378,138 @@ def _stripe_init(purchase):
         STRIPE_CHECKOUT_URL,
         data=payload,
         headers={
-            "Authorization": f"Bearer {settings.STRIPE_SECRET_KEY}",
+            "Authorization": (
+                f"Bearer {settings.STRIPE_SECRET_KEY}"
+            ),
         },
         timeout=20,
     )
-    response.raise_for_status()
 
+    response.raise_for_status()
     data = response.json()
-    if "url" not in data:
-        raise ValueError(f"Stripe init failed: {data}")
+
+    if not data.get("url"):
+        raise ValueError("Stripe did not return a checkout URL.")
 
     return data["url"]
 
 
 def verify_stripe(session_id):
     """
-    Called from the success page after Stripe redirects back.
-    Confirms the session is paid and marks the purchase.
+    Verify Stripe directly and compare the returned session
+    against the original purchase.
     """
+
+    if not session_id:
+        raise ValueError("Stripe session ID is required.")
+
     response = requests.get(
-        f"https://api.stripe.com/v1/checkout/sessions/{session_id}",
+        f"{STRIPE_CHECKOUT_URL}/{session_id}",
         headers={
-            "Authorization": f"Bearer {settings.STRIPE_SECRET_KEY}",
+            "Authorization": (
+                f"Bearer {settings.STRIPE_SECRET_KEY}"
+            ),
         },
         timeout=20,
     )
-    response.raise_for_status()
 
+    response.raise_for_status()
     data = response.json()
 
     if data.get("payment_status") != "paid":
-        raise ValueError(
-            f"Payment not complete. Status: {data.get('payment_status')}"
-        )
+        raise ValueError("Stripe payment has not been completed.")
 
     reference = data.get("client_reference_id", "")
-    purchase = Purchase.objects.filter(gateway_reference=reference).first()
-    if not purchase:
-        raise ValueError(f"No purchase found for reference {reference}")
 
-    if purchase.status == PurchaseStatus.PAID:
+    if not reference:
+        raise ValueError("Stripe session has no purchase reference.")
+
+    with transaction.atomic():
+        purchase = (
+            Purchase.objects
+            .select_for_update()
+            .filter(gateway_reference=reference)
+            .first()
+        )
+
+        if not purchase:
+            raise ValueError("No purchase matches this Stripe session.")
+
+        if purchase.gateway != Gateway.STRIPE:
+            raise ValueError("Payment gateway mismatch.")
+
+        if purchase.status == PurchaseStatus.REFUNDED:
+            raise ValueError("This purchase has been refunded.")
+
+        if data.get("mode") != "payment":
+            raise ValueError("Unexpected Stripe checkout mode.")
+
+        if data.get("currency", "").upper() != purchase.currency.lower():
+            raise ValueError("Payment currency does not match the purchase.")
+
+        expected_amount = int(purchase.amount * 100)
+
+        if int(data.get("amount_total", -1)) != expected_amount:
+            raise ValueError("Payment amount does not match the purchase.")
+
+        if purchase.status != PurchaseStatus.PAID:
+            purchase.mark_paid(DEFAULT_DURATION_DAYS)
+
+        grant_access(purchase)
+
         return purchase
+
+
+# ==============================================================
+# PROMO TOKEN REDEMPTION
+# ==============================================================
+
+@transaction.atomic
+def redeem_token(student, code, content_type, content_id):
+    """Redeem a single-use promo token for one programme."""
+
+    code = (code or "").strip().upper()
+
+    if not code:
+        raise ValueError("Enter a valid promo code.")
+
+    try:
+        token = (
+            PromoToken.objects
+            .select_for_update()
+            .get(code=code, student=student)
+        )
+    except PromoToken.DoesNotExist:
+        raise ValueError("This promo code is not valid for your account.")
+
+    if not token.is_valid:
+        raise ValueError(
+            "This promo code has already been used or expired."
+        )
+
+    amount, _currency, _is_free = get_price(
+        content_type,
+        content_id,
+    )
+
+    if (
+        token.max_item_price is not None
+        and amount > token.max_item_price
+    ):
+        raise ValueError(
+            "This item is not eligible for this promo code."
+        )
+
+    existing = has_access(student, content_type, content_id)
+
+    if existing.has_access:
+        raise ValueError("You already have access to this item.")
+
+    purchase = token.redeem(
+        content_type,
+        content_id,
+        amount=amount,
+    )
 
     purchase.mark_paid(DEFAULT_DURATION_DAYS)
     grant_access(purchase)
@@ -389,87 +518,31 @@ def verify_stripe(session_id):
 
 
 # ==============================================================
-# TOKEN REDEMPTION
-# ==============================================================
-
-def redeem_token(student, code, content_type, content_id):
-    """
-    Redeem a promo token for the given content.
-
-    Rules:
-        - token must belong to this student
-        - token must not be used
-        - token must not be expired
-        - if token has max_item_price, the item price must be <= it
-
-    Returns the resulting Purchase.
-    """
-    code = (code or "").strip().upper()
-
-    if not code:
-        raise ValueError("Enter a valid promo code.")
-
-    try:
-        token = PromoToken.objects.get(
-            code=code,
-            student=student,
-        )
-    except PromoToken.DoesNotExist:
-        raise ValueError("This promo code is not valid for your account.")
-
-    if not token.is_valid:
-        raise ValueError("This promo code has already been used or expired.")
-
-    amount, _currency, _is_free = get_price(content_type, content_id)
-
-    if token.max_item_price is not None and amount > token.max_item_price:
-        raise ValueError(
-            "This item is not eligible for this promo code."
-        )
-
-    existing = has_access(student, content_type, content_id)
-    if existing.has_access:
-        raise ValueError("You already have access to this item.")
-
-    with transaction.atomic():
-        purchase = token.redeem(content_type, content_id, amount=amount)
-        purchase.mark_paid(DEFAULT_DURATION_DAYS)
-        grant_access(purchase)
-
-    return purchase
-
-
-# ==============================================================
-# GRANT ACCESS
+# CENTRAL AND LEGACY ACCESS GRANTS
 # ==============================================================
 
 def grant_access(purchase):
     """
-    Called after payment is confirmed (or token redeemed).
+    Activate central ProgrammeEnrollment after a paid purchase.
 
-    Creates an Enrollment (school) or TechEnrollment (tech)
-    so the student sees the item in their dashboard.
-
-    Safe to call twice — enrollment models use unique constraints.
+    Legacy enrollment records are also maintained temporarily
+    for compatibility with existing dashboards and modules.
     """
+
+    if purchase.status != PurchaseStatus.PAID:
+        raise ValidationError(
+            "Cannot grant access for an unpaid purchase."
+        )
+
+    from enrollments.services import activate_verified_payment
+
+    activate_verified_payment(purchase)
+
     if purchase.content_type == ContentType.SUBJECT:
         _grant_subject(purchase)
 
     elif purchase.content_type == ContentType.TECH_COURSE:
         _grant_tech_course(purchase)
-
-    elif purchase.content_type == ContentType.SCHOOL_CLASS:
-        # Unlocks all subjects in that class — no enrollment row.
-        pass
-
-    elif purchase.content_type in (
-        ContentType.EXAM,
-        ContentType.EXAM_RESOURCE,
-        ContentType.TECH_MODULE,
-    ):
-        # These unlock within their own pages —
-        # no separate enrollment model needed.
-        pass
 
 
 def _grant_subject(purchase):
@@ -480,15 +553,18 @@ def _grant_subject(purchase):
     try:
         subject = Subject.objects.get(pk=purchase.content_id)
     except Subject.DoesNotExist:
-        logger.warning("Subject %s not found for purchase %s",
-                       purchase.content_id, purchase.id)
+        logger.warning(
+            "Subject %s not found for purchase %s",
+            purchase.content_id,
+            purchase.id,
+        )
         return
 
     try:
         profile = StudentProfile.objects.get(user=purchase.student)
     except StudentProfile.DoesNotExist:
         logger.warning(
-            "No StudentProfile for %s — cannot enroll",
+            "No StudentProfile for %s",
             purchase.student.email,
         )
         return
@@ -505,8 +581,11 @@ def _grant_tech_course(purchase):
     try:
         course = TechCourse.objects.get(pk=purchase.content_id)
     except TechCourse.DoesNotExist:
-        logger.warning("TechCourse %s not found for purchase %s",
-                       purchase.content_id, purchase.id)
+        logger.warning(
+            "TechCourse %s not found for purchase %s",
+            purchase.content_id,
+            purchase.id,
+        )
         return
 
     TechEnrollment.objects.get_or_create(
@@ -520,9 +599,6 @@ def _grant_tech_course(purchase):
 # ==============================================================
 
 def verify_paystack_signature(raw_body, signature_header):
-    """
-    Paystack uses HMAC-SHA512 of the raw body with your secret key.
-    """
     if not signature_header:
         return False
 
@@ -536,10 +612,6 @@ def verify_paystack_signature(raw_body, signature_header):
 
 
 def verify_stripe_signature(raw_body, signature_header):
-    """
-    Stripe uses a t=timestamp,v1=signature format.
-    We use the stripe library to verify.
-    """
     try:
         import stripe
     except ImportError:
@@ -562,7 +634,4 @@ def verify_stripe_signature(raw_body, signature_header):
 # ==============================================================
 
 def _build_reference(purchase):
-    """
-    Unique, human-readable gateway reference.
-    """
     return f"PA-{purchase.public_id.hex[:16]}"
