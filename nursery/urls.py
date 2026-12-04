@@ -8,8 +8,28 @@ app_name = "nursery"
 
 
 urlpatterns = [
-    path("", views.dashboard, name="dashboard"),
+    # NURSERY WORLD DASHBOARD
+    path(
+        "",
+        views.dashboard,
+        name="dashboard",
+    ),
 
+    # STORY GARDEN
+    path(
+        "stories/<int:story_id>/",
+        views.story_detail,
+        name="story_detail",
+    ),
+
+    # PLAY & LEARN
+    path(
+        "games/<int:game_id>/",
+        views.game_detail,
+        name="game_detail",
+    ),
+
+    # NURSERY CURRICULUM
     path(
         "curriculum/subject/<int:subject_id>/",
         views.curriculum_subject,
