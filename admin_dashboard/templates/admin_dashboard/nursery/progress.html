@@ -1,0 +1,365 @@
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}Nursery Progress | PupilAura Admin{% endblock %}
+{% block page_title %}Nursery Learning Progress{% endblock %}
+{% block page_subtitle %}Monitor Nursery students' learning activities and completion records.{% endblock %}
+
+{% block extra_css %}
+<style>
+    .nursery-hero {
+        background: linear-gradient(120deg, #1e40af, #0e7490);
+        color: #fff;
+        padding: 24px;
+        border-radius: 15px;
+        margin-bottom: 22px;
+    }
+
+    .nursery-hero h2 {
+        font-size: 21px;
+        font-weight: 800;
+        margin: 0 0 7px;
+    }
+
+    .nursery-hero p {
+        font-size: 12px;
+        margin: 0;
+        opacity: .9;
+    }
+
+    .nursery-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 22px;
+    }
+
+    .nursery-stat,
+    .nursery-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+    }
+
+    .nursery-stat {
+        padding: 17px;
+    }
+
+    .nursery-stat strong {
+        display: block;
+        color: var(--text);
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .nursery-stat span {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .nursery-panel {
+        overflow: hidden;
+    }
+
+    .nursery-panel-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .nursery-panel-header h3 {
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .nursery-panel-header p {
+        color: var(--muted);
+        font-size: 11px;
+        margin: 5px 0 0;
+    }
+
+    .nursery-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .nursery-filters input,
+    .nursery-filters select {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 12px;
+        outline: none;
+    }
+
+    .nursery-filters input {
+        flex: 1;
+        min-width: 180px;
+    }
+
+    .nursery-button {
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 15px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 750;
+        cursor: pointer;
+    }
+
+    .nursery-table-wrap {
+        overflow-x: auto;
+    }
+
+    .nursery-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+    .nursery-table th {
+        background: var(--surface-soft);
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        text-align: left;
+        padding: 13px 16px;
+        white-space: nowrap;
+    }
+
+    .nursery-table td {
+        color: var(--text);
+        font-size: 12px;
+        padding: 15px 16px;
+        border-top: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    .nursery-student-name {
+        font-weight: 800;
+    }
+
+    .nursery-secondary {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+    .nursery-status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .status-completed {
+        background: rgba(22, 163, 74, .12);
+        color: #16a34a;
+    }
+
+    .status-incomplete {
+        background: rgba(217, 119, 6, .12);
+        color: #d97706;
+    }
+
+    .nursery-empty {
+        padding: 40px 15px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .nursery-empty i {
+        display: block;
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    @media (max-width: 700px) {
+        .nursery-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .nursery-filters {
+            flex-direction: column;
+        }
+
+        .nursery-filters input,
+        .nursery-filters select,
+        .nursery-filters button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-separator">›</span>
+    <a href="{% url 'admin_dashboard:nursery_overview' %}">Nursery</a>
+    <span class="breadcrumb-separator">›</span>
+    <span class="breadcrumb-current">Learning Progress</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<section class="nursery-hero">
+    <h2><i class="bi bi-graph-up-arrow"></i> Nursery Learning Progress</h2>
+    <p>
+        Monitor student participation, completed activities,
+        scores and learning time across Nursery stories and games.
+    </p>
+</section>
+
+<section class="nursery-stats">
+    <div class="nursery-stat">
+        <strong>{{ progress_count }}</strong>
+        <span>Total Activity Records</span>
+    </div>
+
+    <div class="nursery-stat">
+        <strong>{{ completed_count }}</strong>
+        <span>Completed Activities</span>
+    </div>
+
+    <div class="nursery-stat">
+        <strong>{{ incomplete_count }}</strong>
+        <span>Incomplete Activities</span>
+    </div>
+</section>
+
+<section class="nursery-panel">
+
+    <div class="nursery-panel-header">
+        <h3>Student Activity Records</h3>
+        <p>Search student activity and filter by completion status.</p>
+    </div>
+
+    <form method="get" class="nursery-filters">
+        <input
+            type="search"
+            name="search"
+            value="{{ search }}"
+            placeholder="Search student or activity..."
+        >
+
+        <select name="status">
+            <option value="">All statuses</option>
+            <option value="completed" {% if selected_status == "completed" %}selected{% endif %}>
+                Completed
+            </option>
+            <option value="incomplete" {% if selected_status == "incomplete" %}selected{% endif %}>
+                Incomplete
+            </option>
+        </select>
+
+        <button type="submit" class="nursery-button">
+            <i class="bi bi-search"></i> Apply Filters
+        </button>
+    </form>
+
+    <div class="nursery-table-wrap">
+        <table class="nursery-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Activity</th>
+                    <th>Type</th>
+                    <th>Score</th>
+                    <th>Time Spent</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for record in progress_records %}
+                <tr>
+                    <td>
+                        <span class="nursery-student-name">
+                            {{ record.user.get_full_name|default:record.user.email }}
+                        </span>
+                        <span class="nursery-secondary">
+                            {{ record.user.email }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if record.story %}
+                            {{ record.story.title }}
+                        {% elif record.game %}
+                            {{ record.game.title }}
+                        {% else %}
+                            Unknown activity
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if record.story %}
+                            Story
+                        {% elif record.game %}
+                            Game
+                        {% else %}
+                            Other
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if record.score != None %}
+                            {{ record.score }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if record.time_spent_seconds %}
+                            {{ record.time_spent_seconds }} sec
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if record.completed %}
+                            <span class="nursery-status status-completed">
+                                Completed
+                            </span>
+                        {% else %}
+                            <span class="nursery-status status-incomplete">
+                                Incomplete
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6">
+                        <div class="nursery-empty">
+                            <i class="bi bi-clipboard-data"></i>
+                            No Nursery progress records found.
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+{% endblock %}
