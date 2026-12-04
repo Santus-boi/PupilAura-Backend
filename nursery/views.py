@@ -2,11 +2,11 @@
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
+from django.utils import timezone
 
 from accounts.models import User
 
 from .models import (
-    NurseryClass,
     NurseryEnrollment,
     NurserySubject,
     NurseryTerm,
@@ -19,11 +19,7 @@ from .models import (
 
 
 def _get_nursery_enrollment(request):
-    """
-    Return the authenticated student's active Nursery enrollment.
-    Nursery class assignment is independent of the shared school
-    curriculum and StudentProfile class fields.
-    """
+    """Return the student's active Nursery enrollment."""
 
     if not request.user.is_authenticated:
         return None
@@ -44,13 +40,7 @@ def _get_nursery_enrollment(request):
 
 
 def _get_class_stories(nursery_class):
-    """
-    Return published stories available to the enrolled Nursery class.
-
-    Independent Nursery assignments take priority.
-    Legacy school-class assignments remain supported.
-    Unassigned content is shared across Nursery classes.
-    """
+    """Return published stories available to a Nursery class."""
 
     if nursery_class is None:
         return NurseryStory.objects.none()
@@ -77,20 +67,18 @@ def _get_class_stories(nursery_class):
 
 
 def _get_class_games(nursery_class):
-    """
-    Return published games available to the enrolled Nursery class.
-
-    Independent Nursery assignments take priority.
-    Legacy school-class assignments remain supported.
-    Unassigned content is shared across Nursery classes.
-    """
+    """Return published games available to a Nursery class."""
 
     if nursery_class is None:
         return NurseryGame.objects.none()
 
     return (
         NurseryGame.objects
-        .filter(published=True)
+        .filter(
+            published=True,
+            min_age__lte=nursery_class.min_age,
+            max_age__gte=nursery_class.max_age,
+        )
         .filter(
             Q(nursery_classes=nursery_class)
             |
@@ -107,6 +95,20 @@ def _get_class_games(nursery_class):
         .distinct()
         .order_by("order", "title")
     )
+
+
+def _student_nursery_or_redirect(request):
+    """Return an active enrollment or redirect to the Nursery dashboard."""
+
+    if request.user.role != User.Role.STUDENT:
+        return None, redirect("accounts:user_login")
+
+    enrollment = _get_nursery_enrollment(request)
+
+    if enrollment is None:
+        return None, redirect("nursery:dashboard")
+
+    return enrollment, None
 
 
 @login_required
@@ -170,20 +172,16 @@ def dashboard(request):
         "enrollment": enrollment,
         "school_class": nursery_class,
         "nursery_class": nursery_class,
-
         "lessons": lessons,
         "stories": stories,
         "games": games,
         "subjects": subjects,
-
         "lesson_count": lessons.count(),
         "story_count": stories.count(),
         "game_count": games.count(),
-
         "completed_count": progress.filter(
             completed=True,
         ).count(),
-
         "recent_progress": (
             progress.select_related(
                 "lesson",
@@ -197,6 +195,114 @@ def dashboard(request):
         request,
         "nursery/dashboard.html",
         context,
+    )
+
+
+@login_required
+def story_detail(request, story_id):
+
+    enrollment, response = _student_nursery_or_redirect(request)
+
+    if response:
+        return response
+
+    story = get_object_or_404(
+        _get_class_stories(enrollment.nursery_class),
+        pk=story_id,
+    )
+
+    progress, created = NurseryProgress.objects.get_or_create(
+        user=request.user,
+        story=story,
+    )
+
+    if request.method == "POST":
+        progress.completed = True
+        progress.completed_at = timezone.now()
+        progress.save(
+            update_fields=[
+                "completed",
+                "completed_at",
+                "updated_at",
+            ]
+        )
+
+        return redirect(
+            "nursery:story_detail",
+            story_id=story.id,
+        )
+
+    return render(
+        request,
+        "nursery/story_detail.html",
+        {
+            "nursery_class": enrollment.nursery_class,
+            "story": story,
+            "progress": progress,
+        },
+    )
+
+
+@login_required
+def game_detail(request, game_id):
+
+    enrollment, response = _student_nursery_or_redirect(request)
+
+    if response:
+        return response
+
+    game = get_object_or_404(
+        _get_class_games(enrollment.nursery_class),
+        pk=game_id,
+    )
+
+    progress, created = NurseryProgress.objects.get_or_create(
+        user=request.user,
+        game=game,
+    )
+
+    if request.method == "POST":
+
+        try:
+            score = int(request.POST.get("score", 0))
+            time_spent = int(
+                request.POST.get("time_spent_seconds", 0)
+            )
+        except (TypeError, ValueError):
+            score = 0
+            time_spent = 0
+
+        score = max(0, min(score, 1000))
+        time_spent = max(0, min(time_spent, 86400))
+
+        progress.score = score
+        progress.time_spent_seconds = time_spent
+        progress.completed = True
+        progress.completed_at = timezone.now()
+
+        progress.save(
+            update_fields=[
+                "score",
+                "time_spent_seconds",
+                "completed",
+                "completed_at",
+                "updated_at",
+            ]
+        )
+
+        return redirect(
+            "nursery:game_detail",
+            game_id=game.id,
+        )
+
+    return render(
+        request,
+        "nursery/game_detail.html",
+        {
+            "nursery_class": enrollment.nursery_class,
+            "game": game,
+            "progress": progress,
+        },
     )
 
 
