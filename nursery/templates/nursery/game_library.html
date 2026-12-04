@@ -1,0 +1,115 @@
+
+{% extends "nursery/base.html" %}
+
+{% block title %}Games | PupilAura Nursery{% endblock %}
+
+{% block extra_css %}
+<style>
+.game-page {width:100%;}
+.game-hero {
+    padding:30px;border-radius:24px;
+    background:linear-gradient(120deg,#16834b,#48bd82);
+    color:white;margin-bottom:25px;
+}
+.game-hero h1 {font-size:clamp(25px,4vw,34px);font-weight:900;margin:0 0 8px;}
+.game-hero p {margin:0;color:#eafff2;line-height:1.7;}
+.game-meta {display:flex;gap:9px;flex-wrap:wrap;margin-top:17px;}
+.meta-pill {padding:8px 13px;border-radius:30px;background:#ffffff25;font-size:12px;font-weight:900;}
+.game-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;}
+.game-card {
+    display:flex;flex-direction:column;overflow:hidden;
+    border:1px solid #ececf5;border-radius:20px;background:#fff;
+    color:#26324b;text-decoration:none;
+    box-shadow:0 10px 28px #29245c0d;transition:.2s ease;
+}
+.game-card:hover {transform:translateY(-4px);border-color:#bcebd0;box-shadow:0 15px 32px #29245c16;color:#26324b;}
+.game-cover {height:175px;background:#e9f9ef;display:grid;place-items:center;overflow:hidden;}
+.game-cover img {width:100%;height:100%;object-fit:cover;}
+.game-placeholder {font-size:55px;color:#16834b;}
+.game-content {padding:19px;display:flex;flex-direction:column;flex:1;}
+.game-content h2 {font-size:17px;font-weight:900;margin:0 0 8px;}
+.game-content p {font-size:13px;line-height:1.7;color:#7d879b;margin:0;}
+.game-tags {display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;}
+.game-tag {padding:5px 9px;border-radius:20px;background:#edf8f1;color:#16834b;font-size:10px;font-weight:900;}
+.game-footer {display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:15px;font-size:11px;font-weight:900;color:#16834b;}
+.empty-state {padding:35px 20px;text-align:center;background:#fff;border:1px dashed #cce8d6;border-radius:19px;}
+.empty-state .empty-icon {font-size:38px;margin-bottom:10px;}
+.empty-state h2 {font-size:18px;font-weight:900;}
+.empty-state p {font-size:13px;color:#7d879b;line-height:1.7;margin:0;}
+.back-link {display:inline-flex;align-items:center;gap:8px;margin-bottom:17px;color:#16834b;font-size:13px;font-weight:900;}
+@media(max-width:850px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:550px){.game-grid{grid-template-columns:1fr;}.game-hero{padding:23px;border-radius:19px;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="game-page">
+
+    <a href="{% url 'nursery:dashboard' %}" class="back-link">
+        <i class="bi bi-arrow-left"></i> Nursery Dashboard
+    </a>
+
+    <section class="game-hero">
+        <h1>🎮 Learning Games</h1>
+        <p>Learn through play, practise your skills and enjoy fun educational challenges.</p>
+
+        <div class="game-meta">
+            <span class="meta-pill">
+                {{ games|length }} Game{{ games|length|pluralize }}
+            </span>
+        </div>
+    </section>
+
+    {% if games %}
+        <div class="game-grid">
+            {% for game in games %}
+                <a href="{% url 'nursery:game_detail' game.id %}" class="game-card">
+
+                    <div class="game-cover">
+                        {% if game.thumbnail %}
+                            <img src="{{ game.thumbnail.url }}" alt="{{ game.title }}">
+                        {% else %}
+                            <div class="game-placeholder">
+                                <i class="bi bi-controller"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="game-content">
+                        <h2>{{ game.title }}</h2>
+
+                        <p>
+                            {{ game.description|default:"Open this educational game and challenge yourself."|truncatewords:24 }}
+                        </p>
+
+                        <div class="game-tags">
+                            {% if game.category %}
+                                <span class="game-tag">{{ game.category }}</span>
+                            {% endif %}
+
+                            {% if game.min_age or game.max_age %}
+                                <span class="game-tag">
+                                    Ages {{ game.min_age|default:"?" }}–{{ game.max_age|default:"?" }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="game-footer">
+                            <span>Play Game</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </div>
+                    </div>
+
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🕹️</div>
+            <h2>No games available yet</h2>
+            <p>Published games for your enrolled classes will appear here when they are added.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
