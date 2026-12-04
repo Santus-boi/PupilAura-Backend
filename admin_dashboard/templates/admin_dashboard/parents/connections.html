@@ -1,0 +1,474 @@
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}Parent Connections | PupilAura Admin{% endblock %}
+{% block page_title %}Parent Connections{% endblock %}
+{% block page_subtitle %}Review and manage parent-to-student connection requests{% endblock %}
+
+{% block extra_css %}
+<style>
+    .connection-toolbar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        width: 100%;
+    }
+
+    .connection-search {
+        position: relative;
+        flex: 1;
+        min-width: 220px;
+        max-width: 360px;
+    }
+
+    .connection-search input,
+    .connection-filter select {
+        width: 100%;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        outline: none;
+        background: var(--surface-soft);
+        color: var(--text);
+        font-size: 12px;
+    }
+
+    .connection-search input {
+        padding-left: 36px;
+    }
+
+    .connection-search i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+    }
+
+    .connection-filter {
+        width: 180px;
+    }
+
+    .connection-search input:focus,
+    .connection-filter select:focus {
+        border-color: var(--primary);
+    }
+
+    .connection-table {
+        min-width: 900px;
+    }
+
+    .person-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 150px;
+    }
+
+    .person-cell strong {
+        color: var(--text);
+        font-size: 12px;
+    }
+
+    .person-cell small {
+        color: var(--muted);
+        font-size: 11px;
+        overflow-wrap: anywhere;
+    }
+
+    .connection-badge {
+        display: inline-flex;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 750;
+    }
+
+    .connection-badge.pending {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    .connection-badge.approved {
+        background: #f0fdf4;
+        color: #15803d;
+    }
+
+    .connection-badge.rejected {
+        background: #fef2f2;
+        color: #b91c1c;
+    }
+
+    .connection-badge.revoked {
+        background: var(--surface-soft);
+        color: var(--muted);
+    }
+
+    .connection-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .connection-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 7px 10px;
+        border: 0;
+        border-radius: 7px;
+        font-size: 10px;
+        font-weight: 750;
+        cursor: pointer;
+    }
+
+    .connection-button.approve {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .connection-button.reject {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .connection-button:hover {
+        filter: brightness(0.96);
+    }
+
+    .connection-processed {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .connection-count {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .connection-link {
+        color: var(--primary);
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .connection-link:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 650px) {
+        .connection-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .connection-search,
+        .connection-filter {
+            width: 100%;
+            max-width: none;
+        }
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .connection-badge.pending {
+            background: rgba(234, 88, 12, 0.15);
+            color: #fdba74;
+        }
+
+        .connection-badge.approved {
+            background: rgba(22, 163, 74, 0.15);
+            color: #86efac;
+        }
+
+        .connection-badge.rejected {
+            background: rgba(220, 38, 38, 0.15);
+            color: #fca5a5;
+        }
+
+        .connection-button.approve {
+            background: rgba(22, 163, 74, 0.18);
+            color: #86efac;
+        }
+
+        .connection-button.reject {
+            background: rgba(220, 38, 38, 0.18);
+            color: #fca5a5;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-separator">›</span>
+    <a href="{% url 'admin_dashboard:parent_overview' %}">Parent Management</a>
+    <span class="breadcrumb-separator">›</span>
+    <span class="breadcrumb-current">Parent Connections</span>
+</nav>
+{% endblock %}
+
+{% block hero %}
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-top">
+            <div class="hero-title">
+                <div class="hero-icon">
+                    <i class="bi bi-diagram-3-fill"></i>
+                </div>
+
+                <div>
+                    <h1>Parent Connections</h1>
+                    <p>
+                        Review parent requests to connect their accounts
+                        with student accounts.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-meta">
+            <span class="meta-badge">
+                {{ pending_count }} pending
+            </span>
+            <span class="meta-badge">
+                {{ approved_count }} approved
+            </span>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block content %}
+
+<!-- STATISTICS -->
+<section class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">
+            <i class="bi bi-diagram-3"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ connection_count }}</div>
+            <div class="stat-label">Matching Connections</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">
+            <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ pending_count }}</div>
+            <div class="stat-label">Pending Requests</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">
+            <i class="bi bi-check-circle"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ approved_count }}</div>
+            <div class="stat-label">Approved Connections</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon red">
+            <i class="bi bi-x-circle"></i>
+        </div>
+        <div>
+            <div class="stat-value">{{ rejected_count }}</div>
+            <div class="stat-label">Rejected Connections</div>
+        </div>
+    </div>
+
+</section>
+
+<!-- CONNECTION RECORDS -->
+<section class="section-card">
+
+    <div class="section-header">
+        <div>
+            <div class="section-title">Connection Requests</div>
+            <div class="section-description">
+                Search, filter, approve or reject parent connection requests.
+            </div>
+        </div>
+    </div>
+
+    <form method="get" class="toolbar">
+        <div class="connection-toolbar">
+
+            <div class="connection-search">
+                <i class="bi bi-search"></i>
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search }}"
+                    placeholder="Search parent or student..."
+                    aria-label="Search connections"
+                >
+            </div>
+
+            <div class="connection-filter">
+                <select name="status" aria-label="Filter by connection status">
+                    <option value="">All statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}"
+                            {% if selected_status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="view-button">
+                <i class="bi bi-funnel"></i>
+                Apply
+            </button>
+
+            {% if search or selected_status %}
+                <a href="{% url 'admin_dashboard:parent_connections' %}"
+                   class="connection-link">
+                    Clear filters
+                </a>
+            {% endif %}
+
+        </div>
+    </form>
+
+    {% if connections %}
+        <div class="table-wrapper">
+            <table class="connection-table">
+                <thead>
+                    <tr>
+                        <th>Parent Account</th>
+                        <th>Student Account</th>
+                        <th>Status</th>
+                        <th>Requested</th>
+                        <th>Reviewed By</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for connection in connections %}
+                        <tr>
+                            <td>
+                                <div class="person-cell">
+                                    <strong>
+                                        {{ connection.parent.get_full_name|default:connection.parent.email }}
+                                    </strong>
+                                    <small>{{ connection.parent.email }}</small>
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="person-cell">
+                                    <strong>
+                                        {{ connection.student.get_full_name|default:connection.student.email }}
+                                    </strong>
+                                    <small>{{ connection.student.email }}</small>
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="connection-badge {{ connection.status }}">
+                                    {{ connection.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ connection.created_at|date:"M d, Y" }}
+                            </td>
+
+                            <td>
+                                {% if connection.approved_by %}
+                                    <div class="person-cell">
+                                        <strong>
+                                            {{ connection.approved_by.get_full_name|default:connection.approved_by.email }}
+                                        </strong>
+                                        <small>
+                                            {% if connection.approved_at %}
+                                                {{ connection.approved_at|date:"M d, Y" }}
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                {% else %}
+                                    <span class="connection-count">Not reviewed</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if connection.status == "pending" %}
+                                    <div class="connection-actions">
+
+                                        <form
+                                            method="post"
+                                            action="{% url 'admin_dashboard:parent_connection_action' connection.id %}"
+                                            onsubmit="return confirm('Approve this parent connection request?');"
+                                        >
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="approve">
+
+                                            <button type="submit"
+                                                    class="connection-button approve">
+                                                <i class="bi bi-check-lg"></i>
+                                                Approve
+                                            </button>
+                                        </form>
+
+                                        <form
+                                            method="post"
+                                            action="{% url 'admin_dashboard:parent_connection_action' connection.id %}"
+                                            onsubmit="return confirm('Reject this parent connection request?');"
+                                        >
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="reject">
+
+                                            <button type="submit"
+                                                    class="connection-button reject">
+                                                <i class="bi bi-x-lg"></i>
+                                                Reject
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                {% else %}
+                                    <span class="connection-processed">
+                                        Processed
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+
+            {% if search or selected_status %}
+                <h3>No matching connections</h3>
+                <p>Change your search or status filter and try again.</p>
+            {% else %}
+                <h3>No connection requests yet</h3>
+                <p>
+                    Parent connection requests will appear here
+                    after students invite their parents.
+                </p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</section>
+
+{% endblock %}
