@@ -46,6 +46,7 @@ CONTENT_TYPE_LABELS = {
     ContentType.EXAM_RESOURCE: "Exam Resource",
     ContentType.TECH_COURSE: "Tech Course",
     ContentType.TECH_MODULE: "Tech Module",
+    ContentType.NURSERY_CLASS: "Nursery Class",
 }
 
 PROGRAMME_TYPE_MAPPING = {
@@ -55,6 +56,7 @@ PROGRAMME_TYPE_MAPPING = {
     ContentType.EXAM_RESOURCE: "exam_resource",
     ContentType.TECH_COURSE: "tech_course",
     ContentType.TECH_MODULE: "tech_module",
+    ContentType.NURSERY_CLASS: "nursery_class",
 }
 
 
@@ -247,7 +249,7 @@ def redeem(request):
         return redirect(next_url)
 
     try:
-        purchase = redeem_token(
+        redeem_token(
             request.user,
             code,
             content_type,
@@ -285,9 +287,7 @@ def success(request):
     """
     Verify a gateway payment and display confirmation.
 
-    IMPORTANT:
-    The purchase owner is checked before contacting the verification
-    service. A success URL alone never grants access.
+    A success URL alone never grants access.
     """
 
     gateway = request.GET.get("gateway", "").lower()
@@ -339,7 +339,6 @@ def success(request):
         else:
             raise ValueError("Unsupported payment gateway.")
 
-        # Verify ownership again after server-side verification.
         if verified_purchase.student_id != request.user.id:
             logger.warning(
                 "Payment ownership mismatch for purchase %s.",
