@@ -22,6 +22,7 @@ from . import (
     story_views,
     student_views,
     tech_views,
+    nursery_views,
 )
 
 
@@ -163,6 +164,76 @@ urlpatterns = [
     path("curriculum/courses/<int:course_id>/", course_views.course_detail, name="course_detail"),
     path("curriculum/courses/<int:course_id>/edit/", course_views.course_edit, name="course_edit"),
     path("curriculum/courses/<int:course_id>/delete/", course_views.course_delete, name="course_delete"),
+
+    # =========================================================
+    # NURSERY MANAGEMENT
+    # =========================================================
+
+    path(
+        "nursery/",
+        nursery_views.nursery_overview,
+        name="nursery_overview",
+    ),
+    path(
+        "nursery/classes/",
+        nursery_views.nursery_classes,
+        name="nursery_classes",
+    ),
+    path(
+        "nursery/classes/<int:class_id>/toggle/",
+        nursery_views.nursery_class_toggle,
+        name="nursery_class_toggle",
+    ),
+    path(
+        "nursery/enrollments/",
+        nursery_views.nursery_enrollments,
+        name="nursery_enrollments",
+    ),
+    path(
+        "nursery/enrollments/<int:enrollment_id>/revoke/",
+        nursery_views.nursery_enrollment_revoke,
+        name="nursery_enrollment_revoke",
+    ),
+    path(
+        "nursery/subjects/",
+        nursery_views.nursery_subjects,
+        name="nursery_subjects",
+    ),
+    path(
+        "nursery/terms/",
+        nursery_views.nursery_terms,
+        name="nursery_terms",
+    ),
+    path(
+        "nursery/weeks/",
+        nursery_views.nursery_weeks,
+        name="nursery_weeks",
+    ),
+    path(
+        "nursery/lessons/",
+        nursery_views.nursery_lessons,
+        name="nursery_lessons",
+    ),
+    path(
+        "nursery/stories/",
+        nursery_views.nursery_stories,
+        name="nursery_stories",
+    ),
+    path(
+        "nursery/games/",
+        nursery_views.nursery_games,
+        name="nursery_games",
+    ),
+    path(
+        "nursery/progress/",
+        nursery_views.nursery_progress,
+        name="nursery_progress",
+    ),
+    path(
+        "nursery/content/<str:content_type>/<int:content_id>/toggle/",
+        nursery_views.nursery_content_toggle,
+        name="nursery_content_toggle",
+    ),
 
     # =========================================================
     # TECHNOLOGY COURSES
