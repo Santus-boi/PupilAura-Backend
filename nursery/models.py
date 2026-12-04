@@ -9,6 +9,7 @@ from django.db.models import Q
 # ============================================================
 
 class NurseryClass(models.Model):
+
     class ClassType(models.TextChoices):
         PLAYGROUP = "playgroup", "Playgroup"
         NURSERY_1 = "nursery_1", "Nursery 1"
@@ -16,43 +17,83 @@ class NurseryClass(models.Model):
         NURSERY_3 = "nursery_3", "Nursery 3"
 
     name = models.CharField(max_length=100, unique=True)
+
     class_type = models.CharField(
         max_length=20,
         choices=ClassType.choices,
         unique=True,
     )
+
     description = models.TextField(blank=True)
+
     min_age = models.PositiveSmallIntegerField(default=2)
     max_age = models.PositiveSmallIntegerField(default=6)
+
+    # Class enrollment fee.
+    # Zero means the class is free.
+    # Positive values require payment before access.
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        default=0,
+        help_text=(
+            "Enrollment fee in Nigerian Naira. "
+            "Use 0 for free enrollment."
+        ),
+    )
+
     order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["order", "name"]
+
         constraints = [
             models.CheckConstraint(
                 condition=Q(min_age__lte=models.F("max_age")),
                 name="nursery_class_valid_age_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(price__gte=0),
+                name="nursery_class_price_nonnegative",
             ),
         ]
 
     def __str__(self):
         return self.name
 
+    @property
+    def is_free(self):
+        return self.price <= 0
+
+
+# ============================================================
+# LEGACY NURSERY ENROLLMENT
+# ============================================================
 
 class NurseryEnrollment(models.Model):
+    """
+    Legacy enrollment model.
+
+    Retained for compatibility with existing records.
+    New Nursery enrollments must use ProgrammeEnrollment.
+    """
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="nursery_enrollment",
     )
+
     nursery_class = models.ForeignKey(
         NurseryClass,
         on_delete=models.PROTECT,
         related_name="enrollments",
     )
+
     enrolled_at = models.DateTimeField(auto_now_add=True)
     is_active = models.BooleanField(default=True)
 
@@ -68,11 +109,13 @@ class NurseryEnrollment(models.Model):
 # ============================================================
 
 class NurserySubject(models.Model):
+
     nursery_class = models.ForeignKey(
         NurseryClass,
         on_delete=models.CASCADE,
         related_name="subjects",
     )
+
     name = models.CharField(max_length=150)
     description = models.TextField(blank=True)
     order = models.PositiveIntegerField(default=0)
@@ -80,6 +123,7 @@ class NurserySubject(models.Model):
 
     class Meta:
         ordering = ["order", "name"]
+
         constraints = [
             models.UniqueConstraint(
                 fields=["nursery_class", "name"],
@@ -92,6 +136,7 @@ class NurserySubject(models.Model):
 
 
 class NurseryTerm(models.Model):
+
     class TermType(models.TextChoices):
         FIRST = "first", "First Term"
         SECOND = "second", "Second Term"
@@ -102,15 +147,19 @@ class NurseryTerm(models.Model):
         on_delete=models.CASCADE,
         related_name="terms",
     )
+
     name = models.CharField(max_length=100)
+
     term_type = models.CharField(
         max_length=20,
         choices=TermType.choices,
     )
+
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ["order"]
+
         constraints = [
             models.UniqueConstraint(
                 fields=["nursery_subject", "term_type"],
@@ -126,11 +175,13 @@ class NurseryTerm(models.Model):
 
 
 class NurseryWeek(models.Model):
+
     nursery_term = models.ForeignKey(
         NurseryTerm,
         on_delete=models.CASCADE,
         related_name="weeks",
     )
+
     number = models.PositiveIntegerField()
     title = models.CharField(max_length=200, blank=True)
     overview = models.TextField(blank=True)
@@ -138,6 +189,7 @@ class NurseryWeek(models.Model):
 
     class Meta:
         ordering = ["number"]
+
         constraints = [
             models.UniqueConstraint(
                 fields=["nursery_term", "number"],
@@ -150,11 +202,13 @@ class NurseryWeek(models.Model):
 
 
 class NurseryCurriculumLesson(models.Model):
+
     nursery_week = models.ForeignKey(
         NurseryWeek,
         on_delete=models.CASCADE,
         related_name="lessons",
     )
+
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
     objectives = models.TextField(blank=True)
@@ -163,18 +217,22 @@ class NurseryCurriculumLesson(models.Model):
     key_points = models.TextField(blank=True)
     activity = models.TextField(blank=True)
     practical = models.TextField(blank=True)
+
     image = models.ImageField(
         upload_to="nursery/curriculum/images/",
         blank=True,
         null=True,
     )
+
     audio = models.FileField(
         upload_to="nursery/curriculum/audio/",
         blank=True,
         null=True,
     )
+
     order = models.PositiveIntegerField(default=0)
     published = models.BooleanField(default=False)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -190,26 +248,32 @@ class NurseryCurriculumLesson(models.Model):
 # ============================================================
 
 class NurseryStory(models.Model):
+
     nursery_classes = models.ManyToManyField(
         NurseryClass,
         related_name="stories",
         blank=True,
     )
+
     title = models.CharField(max_length=200)
     summary = models.TextField(blank=True)
     content = models.TextField()
+
     cover_image = models.ImageField(
         upload_to="nursery/stories/covers/",
         blank=True,
         null=True,
     )
+
     audio = models.FileField(
         upload_to="nursery/stories/audio/",
         blank=True,
         null=True,
     )
+
     order = models.PositiveIntegerField(default=0)
     published = models.BooleanField(default=False)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -225,6 +289,7 @@ class NurseryStory(models.Model):
 # ============================================================
 
 class NurseryGame(models.Model):
+
     class Category(models.TextChoices):
         ALPHABET = "alphabet", "Alphabet"
         NUMBERS = "numbers", "Numbers"
@@ -239,29 +304,36 @@ class NurseryGame(models.Model):
         related_name="games",
         blank=True,
     )
+
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
+
     category = models.CharField(
         max_length=20,
         choices=Category.choices,
         default=Category.GENERAL,
     )
+
     game_key = models.SlugField(max_length=100, unique=True)
     instructions = models.TextField(blank=True)
+
     min_age = models.PositiveSmallIntegerField(default=2)
     max_age = models.PositiveSmallIntegerField(default=6)
+
     thumbnail = models.ImageField(
         upload_to="nursery/games/",
         blank=True,
-        null=True,
     )
+
     order = models.PositiveIntegerField(default=0)
     published = models.BooleanField(default=False)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["order", "title"]
+
         constraints = [
             models.CheckConstraint(
                 condition=Q(min_age__lte=models.F("max_age")),
@@ -278,11 +350,13 @@ class NurseryGame(models.Model):
 # ============================================================
 
 class NurseryProgress(models.Model):
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="nursery_progress",
     )
+
     story = models.ForeignKey(
         NurseryStory,
         on_delete=models.CASCADE,
@@ -290,6 +364,7 @@ class NurseryProgress(models.Model):
         null=True,
         blank=True,
     )
+
     game = models.ForeignKey(
         NurseryGame,
         on_delete=models.CASCADE,
@@ -297,15 +372,19 @@ class NurseryProgress(models.Model):
         null=True,
         blank=True,
     )
+
     completed = models.BooleanField(default=False)
     score = models.PositiveIntegerField(null=True, blank=True)
     time_spent_seconds = models.PositiveIntegerField(default=0)
+
     completed_at = models.DateTimeField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["-updated_at"]
+
         constraints = [
             models.CheckConstraint(
                 condition=(
