@@ -2,7 +2,7 @@
 
 {% block title %}Nursery Stories | PupilAura Admin{% endblock %}
 {% block page_title %}Nursery Stories{% endblock %}
-{% block page_subtitle %}Manage educational stories and control their publication status.{% endblock %}
+{% block page_subtitle %}Manage educational stories, audio resources and publication status.{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -65,6 +65,11 @@
     .nursery-panel-header {
         padding: 18px 20px;
         border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
     }
 
     .nursery-panel-header h3 {
@@ -105,6 +110,10 @@
     }
 
     .nursery-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
         border: 0;
         border-radius: 8px;
         padding: 10px 15px;
@@ -113,6 +122,8 @@
         font-size: 11px;
         font-weight: 750;
         cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
     }
 
     .nursery-table-wrap {
@@ -122,7 +133,7 @@
     .nursery-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 800px;
+        min-width: 1150px;
     }
 
     .nursery-table th {
@@ -174,6 +185,44 @@
         color: #d97706;
     }
 
+    .nursery-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .nursery-action-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 7px;
+        padding: 7px 9px;
+        font-size: 10px;
+        font-weight: 750;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .nursery-action-link.details {
+        color: #2563eb;
+        border-color: #bfdbfe;
+    }
+
+    .nursery-action-link.edit {
+        color: #7c3aed;
+        border-color: #ddd6fe;
+    }
+
+    .nursery-action-link.delete {
+        color: #dc2626;
+        border-color: #fecaca;
+    }
+
     .nursery-action {
         border: 0;
         border-radius: 7px;
@@ -220,6 +269,14 @@
         .nursery-filters button {
             width: 100%;
         }
+
+        .nursery-panel-header > * {
+            width: 100%;
+        }
+
+        .nursery-panel-header .nursery-button {
+            width: 100%;
+        }
     }
 </style>
 {% endblock %}
@@ -239,8 +296,8 @@
 <section class="nursery-hero">
     <h2><i class="bi bi-book-half"></i> Nursery Story Library</h2>
     <p>
-        Review educational stories, check their assigned Nursery
-        classes and control which stories students can access.
+        Create educational stories, assign them to Nursery classes,
+        manage audio resources and control student access.
     </p>
 </section>
 
@@ -264,16 +321,23 @@
 <section class="nursery-panel">
 
     <div class="nursery-panel-header">
-        <h3>All Nursery Stories</h3>
-        <p>Search stories and filter by publication status.</p>
+        <div>
+            <h3>All Nursery Stories</h3>
+            <p>Manage story content, assigned classes and publication status.</p>
+        </div>
+
+        <a href="{% url 'admin_dashboard:nursery_story_create' %}" class="nursery-button">
+            <i class="bi bi-plus-circle"></i>
+            Create Story
+        </a>
     </div>
 
     <form method="get" class="nursery-filters">
         <input
             type="search"
-            name="search"
+            name="q"
             value="{{ search }}"
-            placeholder="Search story title..."
+            placeholder="Search story title, summary or content..."
         >
 
         <select name="status">
@@ -287,7 +351,8 @@
         </select>
 
         <button type="submit" class="nursery-button">
-            <i class="bi bi-search"></i> Apply Filters
+            <i class="bi bi-search"></i>
+            Apply Filters
         </button>
     </form>
 
@@ -298,8 +363,10 @@
                     <th>Story</th>
                     <th>Assigned Classes</th>
                     <th>Audio</th>
+                    <th>Display Order</th>
                     <th>Status</th>
-                    <th>Action</th>
+                    <th>Publication</th>
+                    <th>Management</th>
                 </tr>
             </thead>
 
@@ -334,6 +401,8 @@
                         {% endif %}
                     </td>
 
+                    <td>{{ story.order }}</td>
+
                     <td>
                         {% if story.published %}
                             <span class="nursery-status status-published">Published</span>
@@ -360,14 +429,46 @@
                             {% endif %}
                         </form>
                     </td>
+
+                    <td>
+                        <div class="nursery-actions">
+                            <a
+                                href="{% url 'admin_dashboard:nursery_story_detail' story.id %}"
+                                class="nursery-action-link details"
+                            >
+                                <i class="bi bi-eye"></i>
+                                Details
+                            </a>
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_story_edit' story.id %}"
+                                class="nursery-action-link edit"
+                            >
+                                <i class="bi bi-pencil"></i>
+                                Edit
+                            </a>
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_story_delete' story.id %}"
+                                class="nursery-action-link delete"
+                            >
+                                <i class="bi bi-trash"></i>
+                                Delete
+                            </a>
+                        </div>
+                    </td>
                 </tr>
 
                 {% empty %}
                 <tr>
-                    <td colspan="5">
+                    <td colspan="7">
                         <div class="nursery-empty">
                             <i class="bi bi-book"></i>
                             No Nursery stories found.
+                            <br><br>
+                            <a href="{% url 'admin_dashboard:nursery_story_create' %}" class="nursery-button">
+                                Create Your First Story
+                            </a>
                         </div>
                     </td>
                 </tr>
