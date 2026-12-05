@@ -1,0 +1,282 @@
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}Learner Progress Details | PupilAura Admin{% endblock %}
+{% block page_title %}Learner Progress Details{% endblock %}
+{% block page_subtitle %}Review an individual learner's Nursery activity and performance.{% endblock %}
+
+{% block extra_css %}
+<style>
+    .progress-hero {
+        padding: 24px;
+        border-radius: 15px;
+        color: white;
+        background: linear-gradient(120deg, #0f766e, #2563eb);
+        margin-bottom: 22px;
+    }
+
+    .progress-hero h2 {
+        margin: 0 0 7px;
+        font-size: 21px;
+        font-weight: 850;
+    }
+
+    .progress-hero p {
+        margin: 0;
+        font-size: 12px;
+        opacity: .9;
+    }
+
+    .progress-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    .progress-panel-header {
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .progress-panel-header h3 {
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .progress-panel-body {
+        padding: 20px;
+    }
+
+    .progress-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .progress-item.full {
+        grid-column: 1 / -1;
+    }
+
+    .progress-label {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: 6px;
+    }
+
+    .progress-value {
+        color: var(--text);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .progress-status {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .progress-status.completed {
+        background: rgba(22, 163, 74, .12);
+        color: #15803d;
+    }
+
+    .progress-status.incomplete {
+        background: rgba(234, 179, 8, .13);
+        color: #a16207;
+    }
+
+    .progress-actions {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .progress-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 15px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface-soft);
+        color: var(--text);
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    @media (max-width: 600px) {
+        .progress-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .progress-item.full {
+            grid-column: auto;
+        }
+
+        .progress-actions,
+        .progress-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-separator">›</span>
+    <a href="{% url 'admin_dashboard:nursery_overview' %}">Nursery</a>
+    <span class="breadcrumb-separator">›</span>
+    <a href="{% url 'admin_dashboard:nursery_progress' %}">Learner Progress</a>
+    <span class="breadcrumb-separator">›</span>
+    <span class="breadcrumb-current">Details</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<section class="progress-hero">
+    <h2><i class="bi bi-graph-up-arrow"></i> Learner Activity</h2>
+    <p>Detailed record of this learner's Nursery learning activity.</p>
+</section>
+
+<div class="progress-actions">
+    <a href="{% url 'admin_dashboard:nursery_progress' %}"
+       class="progress-button">
+        <i class="bi bi-arrow-left"></i>
+        Back to Learner Progress
+    </a>
+</div>
+
+<section class="progress-panel">
+    <div class="progress-panel-header">
+        <h3>Learner Information</h3>
+    </div>
+
+    <div class="progress-panel-body">
+        <div class="progress-grid">
+
+            <div class="progress-item">
+                <span class="progress-label">Learner Name</span>
+                <div class="progress-value">
+                    {{ progress.user.get_full_name|default:progress.user.email }}
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <span class="progress-label">Email Address</span>
+                <div class="progress-value">{{ progress.user.email }}</div>
+            </div>
+
+            <div class="progress-item">
+                <span class="progress-label">Progress Record ID</span>
+                <div class="progress-value">#{{ progress.id }}</div>
+            </div>
+
+            <div class="progress-item">
+                <span class="progress-label">Completion Status</span>
+                <div class="progress-value">
+                    {% if progress.completed %}
+                        <span class="progress-status completed">Completed</span>
+                    {% else %}
+                        <span class="progress-status incomplete">In Progress</span>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="progress-panel">
+    <div class="progress-panel-header">
+        <h3>Learning Activity</h3>
+    </div>
+
+    <div class="progress-panel-body">
+        <div class="progress-grid">
+
+            <div class="progress-item">
+                <span class="progress-label">Activity Type</span>
+                <div class="progress-value">
+                    {% if progress.story %}
+                        Story
+                    {% elif progress.game %}
+                        Game
+                    {% else %}
+                        Unknown Activity
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <span class="progress-label">Activity Title</span>
+                <div class="progress-value">
+                    {% if progress.story %}
+                        {{ progress.story.title }}
+                    {% elif progress.game %}
+                        {{ progress.game.title }}
+                    {% else %}
+                        Activity unavailable
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <span class="progress-label">Score</span>
+                <div class="progress-value">
+                    {% if progress.score != None %}
+                        {{ progress.score }}
+                    {% else %}
+                        Not recorded
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <span class="progress-label">Time Spent</span>
+                <div class="progress-value">
+                    {% with seconds=progress.time_spent_seconds %}
+                        {% if seconds != None %}
+                            {{ seconds|floatformat:0 }} seconds
+                        {% else %}
+                            Not recorded
+                        {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <span class="progress-label">Completion Date</span>
+                <div class="progress-value">
+                    {% if progress.completed_at %}
+                        {{ progress.completed_at|date:"M d, Y H:i" }}
+                    {% else %}
+                        Not completed
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="progress-item">
+                <span class="progress-label">Last Updated</span>
+                <div class="progress-value">
+                    {{ progress.updated_at|date:"M d, Y H:i" }}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}
