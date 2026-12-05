@@ -2,7 +2,7 @@
 
 {% block title %}Nursery Lessons | PupilAura Admin{% endblock %}
 {% block page_title %}Nursery Lessons{% endblock %}
-{% block page_subtitle %}Review curriculum lessons and control which lessons are published to students.{% endblock %}
+{% block page_subtitle %}Manage curriculum lessons, learning materials and publication status.{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -65,6 +65,11 @@
     .nursery-panel-header {
         padding: 18px 20px;
         border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
     }
 
     .nursery-panel-header h3 {
@@ -105,6 +110,10 @@
     }
 
     .nursery-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
         border: 0;
         border-radius: 8px;
         padding: 10px 15px;
@@ -113,6 +122,8 @@
         font-size: 11px;
         font-weight: 750;
         cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
     }
 
     .nursery-table-wrap {
@@ -122,7 +133,7 @@
     .nursery-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 850px;
+        min-width: 1100px;
     }
 
     .nursery-table th {
@@ -174,6 +185,44 @@
         color: #d97706;
     }
 
+    .nursery-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .nursery-action-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 7px;
+        padding: 7px 9px;
+        font-size: 10px;
+        font-weight: 750;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .nursery-action-link.details {
+        color: #2563eb;
+        border-color: #bfdbfe;
+    }
+
+    .nursery-action-link.edit {
+        color: #7c3aed;
+        border-color: #ddd6fe;
+    }
+
+    .nursery-action-link.delete {
+        color: #dc2626;
+        border-color: #fecaca;
+    }
+
     .nursery-action {
         border: 0;
         border-radius: 7px;
@@ -220,6 +269,14 @@
         .nursery-filters button {
             width: 100%;
         }
+
+        .nursery-panel-header > * {
+            width: 100%;
+        }
+
+        .nursery-panel-header .nursery-button {
+            width: 100%;
+        }
     }
 </style>
 {% endblock %}
@@ -239,7 +296,7 @@
 <section class="nursery-hero">
     <h2><i class="bi bi-journal-text"></i> Nursery Curriculum Lessons</h2>
     <p>
-        Review lesson content, monitor publication status
+        Create lessons, manage learning materials, edit curriculum content
         and control what Nursery students can access.
     </p>
 </section>
@@ -264,16 +321,23 @@
 <section class="nursery-panel">
 
     <div class="nursery-panel-header">
-        <h3>All Curriculum Lessons</h3>
-        <p>Search lessons and filter by publication status.</p>
+        <div>
+            <h3>All Curriculum Lessons</h3>
+            <p>Manage lesson content and publication status.</p>
+        </div>
+
+        <a href="{% url 'admin_dashboard:nursery_lesson_create' %}" class="nursery-button">
+            <i class="bi bi-plus-circle"></i>
+            Create Lesson
+        </a>
     </div>
 
     <form method="get" class="nursery-filters">
         <input
             type="search"
-            name="search"
+            name="q"
             value="{{ search }}"
-            placeholder="Search lesson title..."
+            placeholder="Search lesson title, description or subject..."
         >
 
         <select name="status">
@@ -287,7 +351,8 @@
         </select>
 
         <button type="submit" class="nursery-button">
-            <i class="bi bi-search"></i> Apply Filters
+            <i class="bi bi-search"></i>
+            Apply Filters
         </button>
     </form>
 
@@ -299,8 +364,10 @@
                     <th>Week</th>
                     <th>Term</th>
                     <th>Subject</th>
+                    <th>Class</th>
                     <th>Status</th>
-                    <th>Action</th>
+                    <th>Publication</th>
+                    <th>Management</th>
                 </tr>
             </thead>
 
@@ -311,6 +378,7 @@
                         <span class="nursery-lesson-name">
                             {{ lesson.title }}
                         </span>
+
                         {% if lesson.description %}
                             <span class="nursery-secondary">
                                 {{ lesson.description|truncatechars:80 }}
@@ -320,7 +388,7 @@
 
                     <td>
                         {% if lesson.nursery_week %}
-                            {{ lesson.nursery_week.name }}
+                            Week {{ lesson.nursery_week.number }}
                         {% else %}
                             <span class="nursery-secondary">Not assigned</span>
                         {% endif %}
@@ -337,6 +405,14 @@
                     <td>
                         {% if lesson.nursery_week and lesson.nursery_week.nursery_term and lesson.nursery_week.nursery_term.nursery_subject %}
                             {{ lesson.nursery_week.nursery_term.nursery_subject.name }}
+                        {% else %}
+                            <span class="nursery-secondary">Not assigned</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if lesson.nursery_week and lesson.nursery_week.nursery_term and lesson.nursery_week.nursery_term.nursery_subject and lesson.nursery_week.nursery_term.nursery_subject.nursery_class %}
+                            {{ lesson.nursery_week.nursery_term.nursery_subject.nursery_class.name }}
                         {% else %}
                             <span class="nursery-secondary">Not assigned</span>
                         {% endif %}
@@ -368,14 +444,46 @@
                             {% endif %}
                         </form>
                     </td>
+
+                    <td>
+                        <div class="nursery-actions">
+                            <a
+                                href="{% url 'admin_dashboard:nursery_lesson_detail' lesson.id %}"
+                                class="nursery-action-link details"
+                            >
+                                <i class="bi bi-eye"></i>
+                                Details
+                            </a>
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_lesson_edit' lesson.id %}"
+                                class="nursery-action-link edit"
+                            >
+                                <i class="bi bi-pencil"></i>
+                                Edit
+                            </a>
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_lesson_delete' lesson.id %}"
+                                class="nursery-action-link delete"
+                            >
+                                <i class="bi bi-trash"></i>
+                                Delete
+                            </a>
+                        </div>
+                    </td>
                 </tr>
 
                 {% empty %}
                 <tr>
-                    <td colspan="6">
+                    <td colspan="8">
                         <div class="nursery-empty">
                             <i class="bi bi-journal-x"></i>
                             No Nursery lessons found.
+                            <br><br>
+                            <a href="{% url 'admin_dashboard:nursery_lesson_create' %}" class="nursery-button">
+                                Create Your First Lesson
+                            </a>
                         </div>
                     </td>
                 </tr>
