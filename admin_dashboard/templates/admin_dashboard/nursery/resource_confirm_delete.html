@@ -1,0 +1,195 @@
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}Delete {{ resource_title }} | PupilAura Admin{% endblock %}
+
+{% block page_title %}Delete {{ resource_title }}{% endblock %}
+
+{% block page_subtitle %}
+    Confirm this action before proceeding.
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-panel {
+        max-width: 650px;
+        margin: 20px auto;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .delete-header {
+        padding: 24px;
+        text-align: center;
+        background: rgba(220, 38, 38, .08);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .delete-icon {
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 14px;
+        border-radius: 50%;
+        background: rgba(220, 38, 38, .13);
+        color: #dc2626;
+        font-size: 25px;
+    }
+
+    .delete-header h2 {
+        color: var(--text);
+        font-size: 18px;
+        font-weight: 850;
+        margin: 0 0 8px;
+    }
+
+    .delete-header p {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .delete-body {
+        padding: 24px;
+    }
+
+    .delete-warning {
+        padding: 15px;
+        border: 1px solid rgba(220, 38, 38, .25);
+        background: rgba(220, 38, 38, .07);
+        border-radius: 10px;
+        color: var(--text);
+        font-size: 12px;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+
+    .delete-resource {
+        padding: 15px;
+        border: 1px solid var(--border);
+        background: var(--surface-soft);
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .delete-resource small {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 750;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+    }
+
+    .delete-resource strong {
+        display: block;
+        color: var(--text);
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .delete-actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+    }
+
+    .delete-button {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        padding: 11px 17px;
+        border: 0;
+        border-radius: 8px;
+        background: #dc2626;
+        color: #fff;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .delete-button.cancel {
+        background: var(--surface-soft);
+        color: var(--text);
+        border: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+        .delete-actions {
+            flex-direction: column-reverse;
+        }
+
+        .delete-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-separator">›</span>
+    <a href="{% url 'admin_dashboard:nursery_overview' %}">Nursery</a>
+    <span class="breadcrumb-separator">›</span>
+    <a href="{% url list_url %}">{{ resource_title }} List</a>
+    <span class="breadcrumb-separator">›</span>
+    <span class="breadcrumb-current">Delete</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<section class="delete-panel">
+
+    <div class="delete-header">
+        <div class="delete-icon">
+            <i class="bi bi-trash3"></i>
+        </div>
+
+        <h2>Confirm Deletion</h2>
+
+        <p>
+            You are about to permanently delete this {{ resource_title|lower }}.
+        </p>
+    </div>
+
+    <div class="delete-body">
+
+        <div class="delete-warning">
+            <strong>Warning:</strong>
+            This action cannot be undone. Check the selected record carefully before confirming.
+        </div>
+
+        <div class="delete-resource">
+            <small>{{ resource_title }}</small>
+            <strong>{{ resource }}</strong>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="delete-actions">
+                <a href="{% url list_url %}" class="delete-button cancel">
+                    <i class="bi bi-arrow-left"></i>
+                    Cancel
+                </a>
+
+                <button type="submit" class="delete-button">
+                    <i class="bi bi-trash3"></i>
+                    Yes, Delete Permanently
+                </button>
+            </div>
+        </form>
+
+    </div>
+</section>
+
+{% endblock %}
