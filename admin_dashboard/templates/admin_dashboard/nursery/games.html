@@ -2,7 +2,7 @@
 
 {% block title %}Nursery Games | PupilAura Admin{% endblock %}
 {% block page_title %}Nursery Games{% endblock %}
-{% block page_subtitle %}Manage educational games and control their availability to Nursery students.{% endblock %}
+{% block page_subtitle %}Manage educational games, age groups and student access.{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -65,6 +65,11 @@
     .nursery-panel-header {
         padding: 18px 20px;
         border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
     }
 
     .nursery-panel-header h3 {
@@ -105,6 +110,10 @@
     }
 
     .nursery-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
         border: 0;
         border-radius: 8px;
         padding: 10px 15px;
@@ -113,6 +122,8 @@
         font-size: 11px;
         font-weight: 750;
         cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
     }
 
     .nursery-table-wrap {
@@ -122,7 +133,7 @@
     .nursery-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 850px;
+        min-width: 1150px;
     }
 
     .nursery-table th {
@@ -174,6 +185,44 @@
         color: #d97706;
     }
 
+    .nursery-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .nursery-action-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 7px;
+        padding: 7px 9px;
+        font-size: 10px;
+        font-weight: 750;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .nursery-action-link.details {
+        color: #2563eb;
+        border-color: #bfdbfe;
+    }
+
+    .nursery-action-link.edit {
+        color: #7c3aed;
+        border-color: #ddd6fe;
+    }
+
+    .nursery-action-link.delete {
+        color: #dc2626;
+        border-color: #fecaca;
+    }
+
     .nursery-action {
         border: 0;
         border-radius: 7px;
@@ -220,6 +269,14 @@
         .nursery-filters button {
             width: 100%;
         }
+
+        .nursery-panel-header > * {
+            width: 100%;
+        }
+
+        .nursery-panel-header .nursery-button {
+            width: 100%;
+        }
     }
 </style>
 {% endblock %}
@@ -239,8 +296,8 @@
 <section class="nursery-hero">
     <h2><i class="bi bi-controller"></i> Nursery Educational Games</h2>
     <p>
-        Review learning games, check their assigned age groups
-        and control which games are available to students.
+        Create educational games, assign age groups and Nursery classes,
+        manage game instructions and control student access.
     </p>
 </section>
 
@@ -264,16 +321,23 @@
 <section class="nursery-panel">
 
     <div class="nursery-panel-header">
-        <h3>All Nursery Games</h3>
-        <p>Search games and filter by publication status.</p>
+        <div>
+            <h3>All Nursery Games</h3>
+            <p>Manage games, assigned classes and publication status.</p>
+        </div>
+
+        <a href="{% url 'admin_dashboard:nursery_game_create' %}" class="nursery-button">
+            <i class="bi bi-plus-circle"></i>
+            Create Game
+        </a>
     </div>
 
     <form method="get" class="nursery-filters">
         <input
             type="search"
-            name="search"
+            name="q"
             value="{{ search }}"
-            placeholder="Search game title or category..."
+            placeholder="Search game title, description, key or category..."
         >
 
         <select name="status">
@@ -287,7 +351,8 @@
         </select>
 
         <button type="submit" class="nursery-button">
-            <i class="bi bi-search"></i> Apply Filters
+            <i class="bi bi-search"></i>
+            Apply Filters
         </button>
     </form>
 
@@ -297,10 +362,12 @@
                 <tr>
                     <th>Game</th>
                     <th>Category</th>
+                    <th>Game Key</th>
                     <th>Age Range</th>
                     <th>Assigned Classes</th>
                     <th>Status</th>
-                    <th>Action</th>
+                    <th>Publication</th>
+                    <th>Management</th>
                 </tr>
             </thead>
 
@@ -320,6 +387,12 @@
                     </td>
 
                     <td>{{ game.category|default:"Uncategorized" }}</td>
+
+                    <td>
+                        <span class="nursery-secondary">
+                            {{ game.game_key|default:"Not set" }}
+                        </span>
+                    </td>
 
                     <td>
                         {% if game.min_age or game.max_age %}
@@ -363,14 +436,46 @@
                             {% endif %}
                         </form>
                     </td>
+
+                    <td>
+                        <div class="nursery-actions">
+                            <a
+                                href="{% url 'admin_dashboard:nursery_game_detail' game.id %}"
+                                class="nursery-action-link details"
+                            >
+                                <i class="bi bi-eye"></i>
+                                Details
+                            </a>
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_game_edit' game.id %}"
+                                class="nursery-action-link edit"
+                            >
+                                <i class="bi bi-pencil"></i>
+                                Edit
+                            </a>
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_game_delete' game.id %}"
+                                class="nursery-action-link delete"
+                            >
+                                <i class="bi bi-trash"></i>
+                                Delete
+                            </a>
+                        </div>
+                    </td>
                 </tr>
 
                 {% empty %}
                 <tr>
-                    <td colspan="6">
+                    <td colspan="8">
                         <div class="nursery-empty">
                             <i class="bi bi-controller"></i>
                             No Nursery games found.
+                            <br><br>
+                            <a href="{% url 'admin_dashboard:nursery_game_create' %}" class="nursery-button">
+                                Create Your First Game
+                            </a>
                         </div>
                     </td>
                 </tr>
