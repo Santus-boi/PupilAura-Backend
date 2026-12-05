@@ -1,0 +1,256 @@
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}Enrollment Details | PupilAura Admin{% endblock %}
+{% block page_title %}Enrollment Details{% endblock %}
+{% block page_subtitle %}Inspect a learner's Nursery enrollment and access status.{% endblock %}
+
+{% block extra_css %}
+<style>
+    .enrollment-hero {
+        padding: 24px;
+        border-radius: 15px;
+        color: white;
+        background: linear-gradient(120deg, #7c3aed, #4f46e5);
+        margin-bottom: 22px;
+    }
+
+    .enrollment-hero h2 {
+        margin: 0 0 7px;
+        font-size: 21px;
+        font-weight: 850;
+    }
+
+    .enrollment-hero p {
+        margin: 0;
+        font-size: 12px;
+        opacity: .9;
+    }
+
+    .enrollment-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    .enrollment-panel-header {
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .enrollment-panel-header h3 {
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .enrollment-panel-body {
+        padding: 20px;
+    }
+
+    .enrollment-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .enrollment-item.full {
+        grid-column: 1 / -1;
+    }
+
+    .enrollment-label {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: 6px;
+    }
+
+    .enrollment-value {
+        color: var(--text);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .enrollment-status {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        background: var(--surface-soft);
+        color: var(--text);
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .enrollment-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .enrollment-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 15px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface-soft);
+        color: var(--text);
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .enrollment-button.danger {
+        background: #dc2626;
+        border-color: #dc2626;
+        color: white;
+    }
+
+    @media (max-width: 600px) {
+        .enrollment-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .enrollment-item.full {
+            grid-column: auto;
+        }
+
+        .enrollment-actions {
+            flex-direction: column;
+        }
+
+        .enrollment-button {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-separator">›</span>
+    <a href="{% url 'admin_dashboard:nursery_overview' %}">Nursery</a>
+    <span class="breadcrumb-separator">›</span>
+    <a href="{% url 'admin_dashboard:nursery_enrollments' %}">Enrollments</a>
+    <span class="breadcrumb-separator">›</span>
+    <span class="breadcrumb-current">Details</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<section class="enrollment-hero">
+    <h2><i class="bi bi-person-check"></i> Learner Enrollment</h2>
+    <p>Review the learner's account, assigned class and enrollment status.</p>
+</section>
+
+<div class="enrollment-actions">
+    <a href="{% url 'admin_dashboard:nursery_enrollments' %}"
+       class="enrollment-button">
+        <i class="bi bi-arrow-left"></i> Back to Enrollments
+    </a>
+
+    {% if enrollment.status != "revoked" %}
+    <form method="post"
+          action="{% url 'admin_dashboard:nursery_enrollment_revoke' enrollment.id %}"
+          onsubmit="return confirm('Are you sure you want to revoke this learner’s Nursery access?');">
+        {% csrf_token %}
+        <button type="submit" class="enrollment-button danger">
+            <i class="bi bi-shield-lock"></i> Revoke Access
+        </button>
+    </form>
+    {% endif %}
+</div>
+
+<section class="enrollment-panel">
+    <div class="enrollment-panel-header">
+        <h3>Enrollment Information</h3>
+    </div>
+
+    <div class="enrollment-panel-body">
+        <div class="enrollment-grid">
+
+            <div class="enrollment-item">
+                <span class="enrollment-label">Enrollment ID</span>
+                <div class="enrollment-value">#{{ enrollment.id }}</div>
+            </div>
+
+            <div class="enrollment-item">
+                <span class="enrollment-label">Status</span>
+                <div class="enrollment-value">
+                    <span class="enrollment-status">{{ enrollment.get_status_display }}</span>
+                </div>
+            </div>
+
+            <div class="enrollment-item">
+                <span class="enrollment-label">Enrollment Date</span>
+                <div class="enrollment-value">
+                    {{ enrollment.enrolled_at|date:"M d, Y H:i" }}
+                </div>
+            </div>
+
+            <div class="enrollment-item">
+                <span class="enrollment-label">Programme Type</span>
+                <div class="enrollment-value">{{ enrollment.programme_type }}</div>
+            </div>
+
+            <div class="enrollment-item full">
+                <span class="enrollment-label">Assigned Nursery Class</span>
+                <div class="enrollment-value">
+                    {% if nursery_class %}
+                        {{ nursery_class.name }}
+                    {% else %}
+                        Class record unavailable
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="enrollment-panel">
+    <div class="enrollment-panel-header">
+        <h3>Learner Account</h3>
+    </div>
+
+    <div class="enrollment-panel-body">
+        <div class="enrollment-grid">
+
+            <div class="enrollment-item">
+                <span class="enrollment-label">Full Name</span>
+                <div class="enrollment-value">
+                    {{ enrollment.student.get_full_name|default:enrollment.student.email }}
+                </div>
+            </div>
+
+            <div class="enrollment-item">
+                <span class="enrollment-label">Email Address</span>
+                <div class="enrollment-value">{{ enrollment.student.email }}</div>
+            </div>
+
+            <div class="enrollment-item">
+                <span class="enrollment-label">First Name</span>
+                <div class="enrollment-value">{{ enrollment.student.first_name|default:"—" }}</div>
+            </div>
+
+            <div class="enrollment-item">
+                <span class="enrollment-label">Last Name</span>
+                <div class="enrollment-value">{{ enrollment.student.last_name|default:"—" }}</div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}
