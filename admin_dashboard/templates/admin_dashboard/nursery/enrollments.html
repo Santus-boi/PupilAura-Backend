@@ -33,10 +33,14 @@
         margin-bottom: 22px;
     }
 
-    .nursery-stat {
+    .nursery-stat,
+    .nursery-panel {
         background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: 12px;
+        border-radius: 14px;
+    }
+
+    .nursery-stat {
         padding: 17px;
     }
 
@@ -55,9 +59,6 @@
     }
 
     .nursery-panel {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 14px;
         overflow: hidden;
         margin-bottom: 22px;
     }
@@ -122,7 +123,7 @@
     .nursery-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 760px;
+        min-width: 950px;
     }
 
     .nursery-table th {
@@ -187,6 +188,28 @@
         background: #e2e8f0;
     }
 
+    .nursery-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .nursery-detail-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: 1px solid #bfdbfe;
+        color: #2563eb;
+        background: transparent;
+        border-radius: 7px;
+        padding: 7px 10px;
+        font-size: 10px;
+        font-weight: 750;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
     .nursery-action-button {
         border: 1px solid #fecaca;
         background: transparent;
@@ -236,29 +259,6 @@
             width: 100%;
         }
     }
-
-    @media (prefers-color-scheme: dark) {
-        .nursery-status.active {
-            color: #86efac;
-            background: rgba(22, 163, 74, .15);
-        }
-
-        .nursery-status.pending {
-            color: #fdba74;
-            background: rgba(234, 88, 12, .15);
-        }
-
-        .nursery-status.revoked,
-        .nursery-status.rejected {
-            color: #fca5a5;
-            background: rgba(220, 38, 38, .15);
-        }
-
-        .nursery-status.legacy {
-            color: #cbd5e1;
-            background: rgba(148, 163, 184, .15);
-        }
-    }
 </style>
 {% endblock %}
 
@@ -277,15 +277,15 @@
 <section class="nursery-hero">
     <h2><i class="bi bi-person-plus"></i> Nursery Enrollment Management</h2>
     <p>
-        Monitor Nursery learner registrations, check enrollment
-        statuses and revoke access when necessary.
+        Monitor Nursery learner registrations, inspect enrollment
+        details and revoke programme access when necessary.
     </p>
 </section>
 
 <section class="nursery-stats">
     <div class="nursery-stat">
         <strong>{{ enrollment_count }}</strong>
-        <span>Total Current Enrollments</span>
+        <span>Filtered Enrollments</span>
     </div>
 
     <div class="nursery-stat">
@@ -309,14 +309,13 @@
     <form method="get" class="nursery-filters">
         <input
             type="search"
-            name="search"
+            name="q"
             value="{{ search }}"
             placeholder="Search learner email or name..."
         >
 
         <select name="status">
             <option value="">All statuses</option>
-
             {% for value, label in status_choices %}
                 <option value="{{ value }}"
                     {% if selected_status == value %}selected{% endif %}>
@@ -326,7 +325,8 @@
         </select>
 
         <button type="submit" class="nursery-button">
-            <i class="bi bi-search"></i> Apply Filters
+            <i class="bi bi-search"></i>
+            Apply Filters
         </button>
     </form>
 
@@ -338,7 +338,7 @@
                     <th>Nursery Class</th>
                     <th>Enrollment Date</th>
                     <th>Status</th>
-                    <th>Action</th>
+                    <th>Management</th>
                 </tr>
             </thead>
 
@@ -364,9 +364,7 @@
                         {% if enrollment.nursery_class %}
                             {{ enrollment.nursery_class.name }}
                         {% else %}
-                            <span class="nursery-secondary">
-                                Class unavailable
-                            </span>
+                            <span class="nursery-secondary">Class unavailable</span>
                         {% endif %}
                     </td>
 
@@ -393,20 +391,27 @@
                     </td>
 
                     <td>
-                        {% if enrollment.status == "active" or enrollment.status == "pending" %}
-                            <form
-                                method="post"
-                                action="{% url 'admin_dashboard:nursery_enrollment_revoke' enrollment.id %}"
-                                onsubmit="return confirm('Are you sure you want to revoke this learner enrollment?');"
+                        <div class="nursery-actions">
+                            <a
+                                href="{% url 'admin_dashboard:nursery_enrollment_detail' enrollment.id %}"
+                                class="nursery-detail-link"
                             >
-                                {% csrf_token %}
-                                <button type="submit" class="nursery-action-button">
-                                    Revoke Access
-                                </button>
-                            </form>
-                        {% else %}
-                            <span class="nursery-secondary">No action</span>
-                        {% endif %}
+                                <i class="bi bi-eye"></i>
+                                Details
+                            </a>
+
+                            {% if enrollment.status == "active" or enrollment.status == "pending" %}
+                                <form
+                                    method="post"
+                                    action="{% url 'admin_dashboard:nursery_enrollment_revoke' enrollment.id %}"
+                                >
+                                    {% csrf_token %}
+                                    <button type="submit" class="nursery-action-button">
+                                        Revoke Access
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
                     </td>
                 </tr>
 
