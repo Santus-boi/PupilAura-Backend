@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -813,10 +814,60 @@ def _nursery_resource_detail(
 ):
     obj = get_object_or_404(model, pk=object_id)
 
+    route_config = {
+        NurseryClass: (
+            "admin_dashboard:nursery_class_edit",
+            "admin_dashboard:nursery_class_delete",
+            "class_id",
+        ),
+        NurserySubject: (
+            "admin_dashboard:nursery_subject_edit",
+            "admin_dashboard:nursery_subject_delete",
+            "subject_id",
+        ),
+        NurseryTerm: (
+            "admin_dashboard:nursery_term_edit",
+            "admin_dashboard:nursery_term_delete",
+            "term_id",
+        ),
+        NurseryWeek: (
+            "admin_dashboard:nursery_week_edit",
+            "admin_dashboard:nursery_week_delete",
+            "week_id",
+        ),
+        NurseryCurriculumLesson: (
+            "admin_dashboard:nursery_lesson_edit",
+            "admin_dashboard:nursery_lesson_delete",
+            "lesson_id",
+        ),
+        NurseryStory: (
+            "admin_dashboard:nursery_story_edit",
+            "admin_dashboard:nursery_story_delete",
+            "story_id",
+        ),
+        NurseryGame: (
+            "admin_dashboard:nursery_game_edit",
+            "admin_dashboard:nursery_game_delete",
+            "game_id",
+        ),
+    }
+
+    edit_url = None
+    delete_url = None
+
+    if model in route_config:
+        edit_route, delete_route, id_parameter = route_config[model]
+        url_kwargs = {id_parameter: object_id}
+
+        edit_url = reverse(edit_route, kwargs=url_kwargs)
+        delete_url = reverse(delete_route, kwargs=url_kwargs)
+
     context = {
         "resource": obj,
         "resource_title": title,
         "list_url": list_url,
+        "edit_url": edit_url,
+        "delete_url": delete_url,
         "related_context": related_context or {},
         "nav_active": "nursery",
     }
@@ -826,7 +877,6 @@ def _nursery_resource_detail(
         "admin_dashboard/nursery/resource_detail.html",
         context,
     )
-
 
 def _nursery_resource_delete(
     request,
