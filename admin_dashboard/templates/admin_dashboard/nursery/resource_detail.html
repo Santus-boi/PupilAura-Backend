@@ -5,7 +5,7 @@
 {% block page_title %}{{ resource_title }} Details{% endblock %}
 
 {% block page_subtitle %}
-    View and inspect this Nursery resource.
+    View and manage this Nursery resource.
 {% endblock %}
 
 {% block extra_css %}
@@ -130,12 +130,18 @@
         background: var(--primary);
         color: #fff;
         border: 0;
+        cursor: pointer;
     }
 
     .detail-button.secondary {
         background: var(--surface-soft);
         color: var(--text);
         border: 1px solid var(--border);
+    }
+
+    .detail-button.danger {
+        background: #dc2626;
+        color: #fff;
     }
 
     .detail-table {
@@ -171,6 +177,7 @@
     .detail-media {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
         gap: 12px;
     }
 
@@ -180,6 +187,10 @@
         object-fit: cover;
         border-radius: 10px;
         border: 1px solid var(--border);
+    }
+
+    .detail-media audio {
+        max-width: 100%;
     }
 
     @media (max-width: 650px) {
@@ -235,10 +246,26 @@
 </section>
 
 <div class="detail-actions">
+
     <a href="{% url list_url %}" class="detail-button secondary">
         <i class="bi bi-arrow-left"></i>
         Back to List
     </a>
+
+    {% if edit_url %}
+        <a href="{{ edit_url }}" class="detail-button">
+            <i class="bi bi-pencil-square"></i>
+            Edit {{ resource_title }}
+        </a>
+    {% endif %}
+
+    {% if delete_url %}
+        <a href="{{ delete_url }}" class="detail-button danger">
+            <i class="bi bi-trash"></i>
+            Delete {{ resource_title }}
+        </a>
+    {% endif %}
+
 </div>
 
 <section class="detail-panel">
@@ -587,19 +614,31 @@
 
         {% if related_context.subjects %}
             <h4 style="font-size:12px;color:var(--text);font-weight:800;">Subjects</h4>
+
             <div class="detail-table-wrap">
                 <table class="detail-table">
                     <thead>
-                        <tr><th>Subject</th><th>Status</th></tr>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Status</th>
+                        </tr>
                     </thead>
                     <tbody>
                         {% for item in related_context.subjects %}
                             <tr>
                                 <td>{{ item.name }}</td>
-                                <td>{% if item.is_active %}Active{% else %}Inactive{% endif %}</td>
+                                <td>
+                                    {% if item.is_active %}
+                                        Active
+                                    {% else %}
+                                        Inactive
+                                    {% endif %}
+                                </td>
                             </tr>
                         {% empty %}
-                            <tr><td colspan="2">No subjects found.</td></tr>
+                            <tr>
+                                <td colspan="2">No subjects found.</td>
+                            </tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -608,10 +647,14 @@
 
         {% if related_context.weeks %}
             <h4 style="font-size:12px;color:var(--text);font-weight:800;">Weeks</h4>
+
             <div class="detail-table-wrap">
                 <table class="detail-table">
                     <thead>
-                        <tr><th>Week</th><th>Title</th></tr>
+                        <tr>
+                            <th>Week</th>
+                            <th>Title</th>
+                        </tr>
                     </thead>
                     <tbody>
                         {% for item in related_context.weeks %}
@@ -620,7 +663,9 @@
                                 <td>{{ item.title }}</td>
                             </tr>
                         {% empty %}
-                            <tr><td colspan="2">No weeks found.</td></tr>
+                            <tr>
+                                <td colspan="2">No weeks found.</td>
+                            </tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -629,19 +674,31 @@
 
         {% if related_context.lessons %}
             <h4 style="font-size:12px;color:var(--text);font-weight:800;">Lessons</h4>
+
             <div class="detail-table-wrap">
                 <table class="detail-table">
                     <thead>
-                        <tr><th>Lesson</th><th>Status</th></tr>
+                        <tr>
+                            <th>Lesson</th>
+                            <th>Status</th>
+                        </tr>
                     </thead>
                     <tbody>
                         {% for item in related_context.lessons %}
                             <tr>
                                 <td>{{ item.title }}</td>
-                                <td>{% if item.published %}Published{% else %}Draft{% endif %}</td>
+                                <td>
+                                    {% if item.published %}
+                                        Published
+                                    {% else %}
+                                        Draft
+                                    {% endif %}
+                                </td>
                             </tr>
                         {% empty %}
-                            <tr><td colspan="2">No lessons found.</td></tr>
+                            <tr>
+                                <td colspan="2">No lessons found.</td>
+                            </tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -650,6 +707,7 @@
 
         {% if related_context.classes %}
             <h4 style="font-size:12px;color:var(--text);font-weight:800;">Assigned Classes</h4>
+
             <ul>
                 {% for item in related_context.classes %}
                     <li class="detail-value">{{ item.name }}</li>
@@ -670,6 +728,20 @@
             <div class="detail-item">
                 <span class="detail-label">Legacy Enrollments</span>
                 <div class="detail-value">{{ related_context.legacy_enrollments }}</div>
+            </div>
+        {% endif %}
+
+        {% if related_context.stories != None %}
+            <div class="detail-item">
+                <span class="detail-label">Assigned Stories</span>
+                <div class="detail-value">{{ related_context.stories }}</div>
+            </div>
+        {% endif %}
+
+        {% if related_context.games != None %}
+            <div class="detail-item">
+                <span class="detail-label">Assigned Games</span>
+                <div class="detail-value">{{ related_context.games }}</div>
             </div>
         {% endif %}
 
