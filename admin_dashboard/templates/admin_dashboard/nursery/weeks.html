@@ -2,7 +2,7 @@
 
 {% block title %}Nursery Weeks | PupilAura Admin{% endblock %}
 {% block page_title %}Nursery Curriculum Weeks{% endblock %}
-{% block page_subtitle %}Monitor the weekly structure of the Nursery curriculum.{% endblock %}
+{% block page_subtitle %}Create and manage the weekly structure of the Nursery curriculum.{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -59,6 +59,11 @@
     .nursery-panel-header {
         padding: 18px 20px;
         border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
     }
 
     .nursery-panel-header h3 {
@@ -76,6 +81,7 @@
 
     .nursery-filters {
         display: flex;
+        flex-wrap: wrap;
         gap: 10px;
         padding: 16px 20px;
         border-bottom: 1px solid var(--border);
@@ -83,7 +89,7 @@
 
     .nursery-filters input {
         flex: 1;
-        min-width: 0;
+        min-width: 170px;
         background: var(--surface);
         color: var(--text);
         border: 1px solid var(--border);
@@ -94,6 +100,10 @@
     }
 
     .nursery-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
         border: 0;
         border-radius: 8px;
         padding: 10px 15px;
@@ -102,6 +112,8 @@
         font-size: 11px;
         font-weight: 750;
         cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
     }
 
     .nursery-table-wrap {
@@ -111,7 +123,7 @@
     .nursery-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 650px;
+        min-width: 950px;
     }
 
     .nursery-table th {
@@ -145,6 +157,44 @@
         margin-top: 4px;
     }
 
+    .nursery-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .nursery-action-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 7px;
+        padding: 7px 9px;
+        font-size: 10px;
+        font-weight: 750;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .nursery-action-link.details {
+        color: #2563eb;
+        border-color: #bfdbfe;
+    }
+
+    .nursery-action-link.edit {
+        color: #7c3aed;
+        border-color: #ddd6fe;
+    }
+
+    .nursery-action-link.delete {
+        color: #dc2626;
+        border-color: #fecaca;
+    }
+
     .nursery-empty {
         padding: 40px 15px;
         text-align: center;
@@ -167,6 +217,14 @@
         .nursery-filters button {
             width: 100%;
         }
+
+        .nursery-panel-header > * {
+            width: 100%;
+        }
+
+        .nursery-panel-header .nursery-button {
+            width: 100%;
+        }
     }
 </style>
 {% endblock %}
@@ -186,8 +244,8 @@
 <section class="nursery-hero">
     <h2><i class="bi bi-calendar-week"></i> Weekly Curriculum Structure</h2>
     <p>
-        Review the weeks assigned to Nursery academic terms
-        and monitor how learning content is organised.
+        Create and manage the weeks assigned to Nursery academic terms.
+        Organise learning content in a structured sequence.
     </p>
 </section>
 
@@ -199,20 +257,28 @@
 <section class="nursery-panel">
 
     <div class="nursery-panel-header">
-        <h3>All Curriculum Weeks</h3>
-        <p>Search by week name, term or subject.</p>
+        <div>
+            <h3>All Curriculum Weeks</h3>
+            <p>Manage weekly topics, academic terms and related lessons.</p>
+        </div>
+
+        <a href="{% url 'admin_dashboard:nursery_week_create' %}" class="nursery-button">
+            <i class="bi bi-plus-circle"></i>
+            Create Week
+        </a>
     </div>
 
     <form method="get" class="nursery-filters">
         <input
             type="search"
-            name="search"
+            name="q"
             value="{{ search }}"
-            placeholder="Search curriculum weeks..."
+            placeholder="Search week, term, subject or class..."
         >
 
         <button type="submit" class="nursery-button">
-            <i class="bi bi-search"></i> Search
+            <i class="bi bi-search"></i>
+            Search
         </button>
     </form>
 
@@ -221,9 +287,11 @@
             <thead>
                 <tr>
                     <th>Week</th>
+                    <th>Week Title</th>
                     <th>Academic Term</th>
                     <th>Subject</th>
                     <th>Nursery Class</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
 
@@ -232,8 +300,12 @@
                 <tr>
                     <td>
                         <span class="nursery-week-name">
-                            {{ week.name }}
+                            Week {{ week.number }}
                         </span>
+                    </td>
+
+                    <td>
+                        {{ week.title|default:"Untitled week" }}
                     </td>
 
                     <td>
@@ -259,14 +331,48 @@
                             <span class="nursery-secondary">Not assigned</span>
                         {% endif %}
                     </td>
+
+                    <td>
+                        <div class="nursery-actions">
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_week_detail' week.id %}"
+                                class="nursery-action-link details"
+                            >
+                                <i class="bi bi-eye"></i>
+                                Details
+                            </a>
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_week_edit' week.id %}"
+                                class="nursery-action-link edit"
+                            >
+                                <i class="bi bi-pencil"></i>
+                                Edit
+                            </a>
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_week_delete' week.id %}"
+                                class="nursery-action-link delete"
+                            >
+                                <i class="bi bi-trash"></i>
+                                Delete
+                            </a>
+
+                        </div>
+                    </td>
                 </tr>
 
                 {% empty %}
                 <tr>
-                    <td colspan="4">
+                    <td colspan="6">
                         <div class="nursery-empty">
                             <i class="bi bi-calendar-x"></i>
                             No curriculum weeks found.
+                            <br><br>
+                            <a href="{% url 'admin_dashboard:nursery_week_create' %}" class="nursery-button">
+                                Create Your First Week
+                            </a>
                         </div>
                     </td>
                 </tr>
