@@ -58,6 +58,11 @@
     .nursery-panel-header {
         padding: 18px 20px;
         border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
     }
 
     .nursery-panel-header h3 {
@@ -98,6 +103,10 @@
     }
 
     .nursery-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
         border: 0;
         border-radius: 8px;
         padding: 10px 15px;
@@ -106,6 +115,7 @@
         font-size: 11px;
         font-weight: 750;
         cursor: pointer;
+        text-decoration: none;
     }
 
     .nursery-table-wrap {
@@ -115,7 +125,7 @@
     .nursery-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 650px;
+        min-width: 950px;
     }
 
     .nursery-table th {
@@ -149,6 +159,62 @@
         margin-top: 4px;
     }
 
+    .nursery-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .nursery-action-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 7px;
+        padding: 7px 9px;
+        font-size: 10px;
+        font-weight: 750;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .nursery-action-link.details {
+        color: #2563eb;
+        border-color: #bfdbfe;
+    }
+
+    .nursery-action-link.edit {
+        color: #7c3aed;
+        border-color: #ddd6fe;
+    }
+
+    .nursery-action-link.delete {
+        color: #dc2626;
+        border-color: #fecaca;
+    }
+
+    .nursery-status {
+        display: inline-flex;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 750;
+    }
+
+    .nursery-status.active {
+        color: #15803d;
+        background: #dcfce7;
+    }
+
+    .nursery-status.inactive {
+        color: #b91c1c;
+        background: #fee2e2;
+    }
+
     .nursery-empty {
         padding: 40px 15px;
         text-align: center;
@@ -172,6 +238,26 @@
         .nursery-filters button {
             width: 100%;
         }
+
+        .nursery-panel-header > * {
+            width: 100%;
+        }
+
+        .nursery-panel-header .nursery-button {
+            width: 100%;
+        }
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .nursery-status.active {
+            color: #86efac;
+            background: rgba(22, 163, 74, .15);
+        }
+
+        .nursery-status.inactive {
+            color: #fca5a5;
+            background: rgba(220, 38, 38, .15);
+        }
     }
 </style>
 {% endblock %}
@@ -191,7 +277,7 @@
 <section class="nursery-hero">
     <h2><i class="bi bi-journal-bookmark"></i> Nursery Curriculum Subjects</h2>
     <p>
-        View subjects assigned to Nursery classes and monitor
+        View subjects assigned to Nursery classes and manage
         the structure of the learning curriculum.
     </p>
 </section>
@@ -204,8 +290,15 @@
 <section class="nursery-panel">
 
     <div class="nursery-panel-header">
-        <h3>All Subjects</h3>
-        <p>Search subjects or filter them by Nursery class.</p>
+        <div>
+            <h3>All Subjects</h3>
+            <p>Search, create, edit and manage Nursery subjects.</p>
+        </div>
+
+        <a href="{% url 'admin_dashboard:nursery_subject_create' %}" class="nursery-button">
+            <i class="bi bi-plus-circle"></i>
+            Create Subject
+        </a>
     </div>
 
     <form method="get" class="nursery-filters">
@@ -229,7 +322,8 @@
         </select>
 
         <button type="submit" class="nursery-button">
-            <i class="bi bi-search"></i> Apply Filters
+            <i class="bi bi-search"></i>
+            Apply Filters
         </button>
 
     </form>
@@ -241,6 +335,9 @@
                     <th>Subject</th>
                     <th>Nursery Class</th>
                     <th>Description</th>
+                    <th>Display Order</th>
+                    <th>Status</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
 
@@ -270,14 +367,58 @@
                             </span>
                         {% endif %}
                     </td>
+
+                    <td>{{ subject.order }}</td>
+
+                    <td>
+                        {% if subject.is_active %}
+                            <span class="nursery-status active">Active</span>
+                        {% else %}
+                            <span class="nursery-status inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="nursery-actions">
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_subject_detail' subject.id %}"
+                                class="nursery-action-link details"
+                            >
+                                <i class="bi bi-eye"></i>
+                                Details
+                            </a>
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_subject_edit' subject.id %}"
+                                class="nursery-action-link edit"
+                            >
+                                <i class="bi bi-pencil"></i>
+                                Edit
+                            </a>
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_subject_delete' subject.id %}"
+                                class="nursery-action-link delete"
+                            >
+                                <i class="bi bi-trash"></i>
+                                Delete
+                            </a>
+
+                        </div>
+                    </td>
                 </tr>
 
                 {% empty %}
                 <tr>
-                    <td colspan="3">
+                    <td colspan="6">
                         <div class="nursery-empty">
                             <i class="bi bi-journal-x"></i>
                             No Nursery subjects found.
+                            <br><br>
+                            <a href="{% url 'admin_dashboard:nursery_subject_create' %}" class="nursery-button">
+                                Create Your First Subject
+                            </a>
                         </div>
                     </td>
                 </tr>
