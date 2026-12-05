@@ -174,67 +174,72 @@ urlpatterns = [
         nursery_views.nursery_overview,
         name="nursery_overview",
     ),
-    path(
-        "nursery/classes/",
-        nursery_views.nursery_classes,
-        name="nursery_classes",
-    ),
-    path(
-        "nursery/classes/<int:class_id>/toggle/",
-        nursery_views.nursery_class_toggle,
-        name="nursery_class_toggle",
-    ),
-    path(
-        "nursery/enrollments/",
-        nursery_views.nursery_enrollments,
-        name="nursery_enrollments",
-    ),
-    path(
-        "nursery/enrollments/<int:enrollment_id>/revoke/",
-        nursery_views.nursery_enrollment_revoke,
-        name="nursery_enrollment_revoke",
-    ),
-    path(
-        "nursery/subjects/",
-        nursery_views.nursery_subjects,
-        name="nursery_subjects",
-    ),
-    path(
-        "nursery/terms/",
-        nursery_views.nursery_terms,
-        name="nursery_terms",
-    ),
-    path(
-        "nursery/weeks/",
-        nursery_views.nursery_weeks,
-        name="nursery_weeks",
-    ),
-    path(
-        "nursery/lessons/",
-        nursery_views.nursery_lessons,
-        name="nursery_lessons",
-    ),
-    path(
-        "nursery/stories/",
-        nursery_views.nursery_stories,
-        name="nursery_stories",
-    ),
-    path(
-        "nursery/games/",
-        nursery_views.nursery_games,
-        name="nursery_games",
-    ),
-    path(
-        "nursery/progress/",
-        nursery_views.nursery_progress,
-        name="nursery_progress",
-    ),
+
+    # NURSERY CLASSES
+    path("nursery/classes/", nursery_views.nursery_classes, name="nursery_classes"),
+    path("nursery/classes/create/", nursery_views.nursery_class_create, name="nursery_class_create"),
+    path("nursery/classes/<int:class_id>/", nursery_views.nursery_class_detail, name="nursery_class_detail"),
+    path("nursery/classes/<int:class_id>/edit/", nursery_views.nursery_class_edit, name="nursery_class_edit"),
+    path("nursery/classes/<int:class_id>/delete/", nursery_views.nursery_class_delete, name="nursery_class_delete"),
+    path("nursery/classes/<int:class_id>/toggle/", nursery_views.nursery_class_toggle, name="nursery_class_toggle"),
+
+    # ENROLLMENTS
+    path("nursery/enrollments/", nursery_views.nursery_enrollments, name="nursery_enrollments"),
+    path("nursery/enrollments/<int:enrollment_id>/", nursery_views.nursery_enrollment_detail, name="nursery_enrollment_detail"),
+    path("nursery/enrollments/<int:enrollment_id>/revoke/", nursery_views.nursery_enrollment_revoke, name="nursery_enrollment_revoke"),
+
+    # SUBJECTS
+    path("nursery/subjects/", nursery_views.nursery_subjects, name="nursery_subjects"),
+    path("nursery/subjects/create/", nursery_views.nursery_subject_create, name="nursery_subject_create"),
+    path("nursery/subjects/<int:subject_id>/", nursery_views.nursery_subject_detail, name="nursery_subject_detail"),
+    path("nursery/subjects/<int:subject_id>/edit/", nursery_views.nursery_subject_edit, name="nursery_subject_edit"),
+    path("nursery/subjects/<int:subject_id>/delete/", nursery_views.nursery_subject_delete, name="nursery_subject_delete"),
+
+    # TERMS
+    path("nursery/terms/", nursery_views.nursery_terms, name="nursery_terms"),
+    path("nursery/terms/create/", nursery_views.nursery_term_create, name="nursery_term_create"),
+    path("nursery/terms/<int:term_id>/", nursery_views.nursery_term_detail, name="nursery_term_detail"),
+    path("nursery/terms/<int:term_id>/edit/", nursery_views.nursery_term_edit, name="nursery_term_edit"),
+    path("nursery/terms/<int:term_id>/delete/", nursery_views.nursery_term_delete, name="nursery_term_delete"),
+
+    # WEEKS
+    path("nursery/weeks/", nursery_views.nursery_weeks, name="nursery_weeks"),
+    path("nursery/weeks/create/", nursery_views.nursery_week_create, name="nursery_week_create"),
+    path("nursery/weeks/<int:week_id>/", nursery_views.nursery_week_detail, name="nursery_week_detail"),
+    path("nursery/weeks/<int:week_id>/edit/", nursery_views.nursery_week_edit, name="nursery_week_edit"),
+    path("nursery/weeks/<int:week_id>/delete/", nursery_views.nursery_week_delete, name="nursery_week_delete"),
+
+    # CURRICULUM LESSONS
+    path("nursery/lessons/", nursery_views.nursery_lessons, name="nursery_lessons"),
+    path("nursery/lessons/create/", nursery_views.nursery_lesson_create, name="nursery_lesson_create"),
+    path("nursery/lessons/<int:lesson_id>/", nursery_views.nursery_lesson_detail, name="nursery_lesson_detail"),
+    path("nursery/lessons/<int:lesson_id>/edit/", nursery_views.nursery_lesson_edit, name="nursery_lesson_edit"),
+    path("nursery/lessons/<int:lesson_id>/delete/", nursery_views.nursery_lesson_delete, name="nursery_lesson_delete"),
+
+    # STORIES
+    path("nursery/stories/", nursery_views.nursery_stories, name="nursery_stories"),
+    path("nursery/stories/create/", nursery_views.nursery_story_create, name="nursery_story_create"),
+    path("nursery/stories/<int:story_id>/", nursery_views.nursery_story_detail, name="nursery_story_detail"),
+    path("nursery/stories/<int:story_id>/edit/", nursery_views.nursery_story_edit, name="nursery_story_edit"),
+    path("nursery/stories/<int:story_id>/delete/", nursery_views.nursery_story_delete, name="nursery_story_delete"),
+
+    # GAMES
+    path("nursery/games/", nursery_views.nursery_games, name="nursery_games"),
+    path("nursery/games/create/", nursery_views.nursery_game_create, name="nursery_game_create"),
+    path("nursery/games/<int:game_id>/", nursery_views.nursery_game_detail, name="nursery_game_detail"),
+    path("nursery/games/<int:game_id>/edit/", nursery_views.nursery_game_edit, name="nursery_game_edit"),
+    path("nursery/games/<int:game_id>/delete/", nursery_views.nursery_game_delete, name="nursery_game_delete"),
+
+    # LEARNER PROGRESS
+    path("nursery/progress/", nursery_views.nursery_progress, name="nursery_progress"),
+    path("nursery/progress/<int:progress_id>/", nursery_views.nursery_progress_detail, name="nursery_progress_detail"),
+
+    # PUBLISHING ACTIONS
     path(
         "nursery/content/<str:content_type>/<int:content_id>/toggle/",
         nursery_views.nursery_content_toggle,
         name="nursery_content_toggle",
     ),
-
     # =========================================================
     # TECHNOLOGY COURSES
     # =========================================================
