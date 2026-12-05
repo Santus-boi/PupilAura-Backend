@@ -59,6 +59,11 @@
     .nursery-panel-header {
         padding: 18px 20px;
         border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
     }
 
     .nursery-panel-header h3 {
@@ -76,6 +81,7 @@
 
     .nursery-filters {
         display: flex;
+        flex-wrap: wrap;
         gap: 10px;
         padding: 16px 20px;
         border-bottom: 1px solid var(--border);
@@ -83,7 +89,7 @@
 
     .nursery-filters input {
         flex: 1;
-        min-width: 0;
+        min-width: 170px;
         background: var(--surface);
         color: var(--text);
         border: 1px solid var(--border);
@@ -94,6 +100,10 @@
     }
 
     .nursery-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
         border: 0;
         border-radius: 8px;
         padding: 10px 15px;
@@ -102,6 +112,8 @@
         font-size: 11px;
         font-weight: 750;
         cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
     }
 
     .nursery-table-wrap {
@@ -111,7 +123,7 @@
     .nursery-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 600px;
+        min-width: 950px;
     }
 
     .nursery-table th {
@@ -145,6 +157,44 @@
         margin-top: 4px;
     }
 
+    .nursery-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .nursery-action-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 7px;
+        padding: 7px 9px;
+        font-size: 10px;
+        font-weight: 750;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .nursery-action-link.details {
+        color: #2563eb;
+        border-color: #bfdbfe;
+    }
+
+    .nursery-action-link.edit {
+        color: #7c3aed;
+        border-color: #ddd6fe;
+    }
+
+    .nursery-action-link.delete {
+        color: #dc2626;
+        border-color: #fecaca;
+    }
+
     .nursery-empty {
         padding: 40px 15px;
         text-align: center;
@@ -167,6 +217,14 @@
         .nursery-filters button {
             width: 100%;
         }
+
+        .nursery-panel-header > * {
+            width: 100%;
+        }
+
+        .nursery-panel-header .nursery-button {
+            width: 100%;
+        }
     }
 </style>
 {% endblock %}
@@ -186,7 +244,7 @@
 <section class="nursery-hero">
     <h2><i class="bi bi-calendar3"></i> Nursery Academic Terms</h2>
     <p>
-        View and monitor the academic terms that organise
+        Create and manage the academic terms that organise
         Nursery subjects and weekly learning activities.
     </p>
 </section>
@@ -199,8 +257,15 @@
 <section class="nursery-panel">
 
     <div class="nursery-panel-header">
-        <h3>All Terms</h3>
-        <p>Search the available Nursery academic terms.</p>
+        <div>
+            <h3>All Terms</h3>
+            <p>Manage academic terms within the Nursery curriculum.</p>
+        </div>
+
+        <a href="{% url 'admin_dashboard:nursery_term_create' %}" class="nursery-button">
+            <i class="bi bi-plus-circle"></i>
+            Create Term
+        </a>
     </div>
 
     <form method="get" class="nursery-filters">
@@ -212,7 +277,8 @@
         >
 
         <button type="submit" class="nursery-button">
-            <i class="bi bi-search"></i> Search
+            <i class="bi bi-search"></i>
+            Search
         </button>
     </form>
 
@@ -221,8 +287,11 @@
             <thead>
                 <tr>
                     <th>Term</th>
+                    <th>Term Type</th>
                     <th>Subject</th>
                     <th>Nursery Class</th>
+                    <th>Display Order</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
 
@@ -236,12 +305,18 @@
                     </td>
 
                     <td>
+                        {% if term.get_term_type_display %}
+                            {{ term.get_term_type_display }}
+                        {% else %}
+                            {{ term.term_type|default:"Not specified" }}
+                        {% endif %}
+                    </td>
+
+                    <td>
                         {% if term.nursery_subject %}
                             {{ term.nursery_subject.name }}
                         {% else %}
-                            <span class="nursery-secondary">
-                                No subject assigned
-                            </span>
+                            <span class="nursery-secondary">No subject assigned</span>
                         {% endif %}
                     </td>
 
@@ -249,19 +324,53 @@
                         {% if term.nursery_subject and term.nursery_subject.nursery_class %}
                             {{ term.nursery_subject.nursery_class.name }}
                         {% else %}
-                            <span class="nursery-secondary">
-                                Not assigned
-                            </span>
+                            <span class="nursery-secondary">Not assigned</span>
                         {% endif %}
+                    </td>
+
+                    <td>{{ term.order }}</td>
+
+                    <td>
+                        <div class="nursery-actions">
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_term_detail' term.id %}"
+                                class="nursery-action-link details"
+                            >
+                                <i class="bi bi-eye"></i>
+                                Details
+                            </a>
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_term_edit' term.id %}"
+                                class="nursery-action-link edit"
+                            >
+                                <i class="bi bi-pencil"></i>
+                                Edit
+                            </a>
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_term_delete' term.id %}"
+                                class="nursery-action-link delete"
+                            >
+                                <i class="bi bi-trash"></i>
+                                Delete
+                            </a>
+
+                        </div>
                     </td>
                 </tr>
 
                 {% empty %}
                 <tr>
-                    <td colspan="3">
+                    <td colspan="6">
                         <div class="nursery-empty">
                             <i class="bi bi-calendar-x"></i>
                             No Nursery terms found.
+                            <br><br>
+                            <a href="{% url 'admin_dashboard:nursery_term_create' %}" class="nursery-button">
+                                Create Your First Term
+                            </a>
                         </div>
                     </td>
                 </tr>
