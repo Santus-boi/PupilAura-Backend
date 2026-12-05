@@ -64,6 +64,11 @@
     .nursery-panel-header {
         padding: 18px 20px;
         border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        flex-wrap: wrap;
     }
 
     .nursery-panel-header h3 {
@@ -104,6 +109,10 @@
     }
 
     .nursery-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
         border: 0;
         border-radius: 8px;
         padding: 10px 15px;
@@ -112,6 +121,13 @@
         font-size: 11px;
         font-weight: 750;
         cursor: pointer;
+        text-decoration: none;
+    }
+
+    .nursery-button.secondary {
+        background: var(--surface-soft);
+        color: var(--text);
+        border: 1px solid var(--border);
     }
 
     .nursery-table-wrap {
@@ -121,7 +137,7 @@
     .nursery-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 720px;
+        min-width: 950px;
     }
 
     .nursery-table th {
@@ -175,19 +191,44 @@
         background: #fee2e2;
     }
 
-    .nursery-action-form {
-        display: inline;
+    .nursery-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
     }
 
+    .nursery-action-link,
     .nursery-action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
         border: 1px solid var(--border);
         background: var(--surface);
         color: var(--text);
         border-radius: 7px;
-        padding: 7px 10px;
+        padding: 7px 9px;
         font-size: 10px;
         font-weight: 750;
+        text-decoration: none;
         cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .nursery-action-link.details {
+        color: #2563eb;
+        border-color: #bfdbfe;
+    }
+
+    .nursery-action-link.edit {
+        color: #7c3aed;
+        border-color: #ddd6fe;
+    }
+
+    .nursery-action-link.delete {
+        color: #dc2626;
+        border-color: #fecaca;
     }
 
     .nursery-action-button.deactivate {
@@ -198,6 +239,10 @@
     .nursery-action-button.activate {
         color: #15803d;
         border-color: #bbf7d0;
+    }
+
+    .nursery-action-form {
+        display: inline;
     }
 
     .nursery-empty {
@@ -225,6 +270,14 @@
         .nursery-filters input,
         .nursery-filters select,
         .nursery-filters button {
+            width: 100%;
+        }
+
+        .nursery-panel-header > * {
+            width: 100%;
+        }
+
+        .nursery-panel-header .nursery-button {
             width: 100%;
         }
     }
@@ -283,8 +336,15 @@
 <section class="nursery-panel">
 
     <div class="nursery-panel-header">
-        <h3>All Nursery Classes</h3>
-        <p>Search and manage the availability of Nursery programmes.</p>
+        <div>
+            <h3>All Nursery Classes</h3>
+            <p>Search, create and manage Nursery programmes.</p>
+        </div>
+
+        <a href="{% url 'admin_dashboard:nursery_class_create' %}" class="nursery-button">
+            <i class="bi bi-plus-circle"></i>
+            Create Nursery Class
+        </a>
     </div>
 
     <form method="get" class="nursery-filters">
@@ -308,7 +368,8 @@
         </select>
 
         <button type="submit" class="nursery-button">
-            <i class="bi bi-search"></i> Apply Filters
+            <i class="bi bi-search"></i>
+            Apply Filters
         </button>
     </form>
 
@@ -322,7 +383,7 @@
                     <th>Programme Fee</th>
                     <th>Display Order</th>
                     <th>Status</th>
-                    <th>Action</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
 
@@ -374,30 +435,58 @@
                     </td>
 
                     <td>
-                        <form
-                            method="post"
-                            action="{% url 'admin_dashboard:nursery_class_toggle' nursery_class.id %}"
-                            class="nursery-action-form"
-                            onsubmit="return confirm('Are you sure you want to change this class availability?');"
-                        >
-                            {% csrf_token %}
+                        <div class="nursery-actions">
 
-                            {% if nursery_class.is_active %}
-                                <button
-                                    type="submit"
-                                    class="nursery-action-button deactivate"
-                                >
-                                    Deactivate
-                                </button>
-                            {% else %}
-                                <button
-                                    type="submit"
-                                    class="nursery-action-button activate"
-                                >
-                                    Activate
-                                </button>
-                            {% endif %}
-                        </form>
+                            <a
+                                href="{% url 'admin_dashboard:nursery_class_detail' nursery_class.id %}"
+                                class="nursery-action-link details"
+                            >
+                                <i class="bi bi-eye"></i>
+                                Details
+                            </a>
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_class_edit' nursery_class.id %}"
+                                class="nursery-action-link edit"
+                            >
+                                <i class="bi bi-pencil"></i>
+                                Edit
+                            </a>
+
+                            <a
+                                href="{% url 'admin_dashboard:nursery_class_delete' nursery_class.id %}"
+                                class="nursery-action-link delete"
+                            >
+                                <i class="bi bi-trash"></i>
+                                Delete
+                            </a>
+
+                            <form
+                                method="post"
+                                action="{% url 'admin_dashboard:nursery_class_toggle' nursery_class.id %}"
+                                class="nursery-action-form"
+                                onsubmit="return confirm('Are you sure you want to change this class availability?');"
+                            >
+                                {% csrf_token %}
+
+                                {% if nursery_class.is_active %}
+                                    <button
+                                        type="submit"
+                                        class="nursery-action-button deactivate"
+                                    >
+                                        Deactivate
+                                    </button>
+                                {% else %}
+                                    <button
+                                        type="submit"
+                                        class="nursery-action-button activate"
+                                    >
+                                        Activate
+                                    </button>
+                                {% endif %}
+                            </form>
+
+                        </div>
                     </td>
                 </tr>
 
@@ -407,6 +496,10 @@
                         <div class="nursery-empty">
                             <i class="bi bi-house-heart"></i>
                             No Nursery classes found.
+                            <br><br>
+                            <a href="{% url 'admin_dashboard:nursery_class_create' %}" class="nursery-button">
+                                Create Your First Class
+                            </a>
                         </div>
                     </td>
                 </tr>
