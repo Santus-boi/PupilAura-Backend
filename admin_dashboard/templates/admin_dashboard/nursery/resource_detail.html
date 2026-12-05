@@ -1,0 +1,680 @@
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}{{ resource_title }} Details | PupilAura Admin{% endblock %}
+
+{% block page_title %}{{ resource_title }} Details{% endblock %}
+
+{% block page_subtitle %}
+    View and inspect this Nursery resource.
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-hero {
+        background: linear-gradient(120deg, #7c3aed, #4f46e5);
+        color: #fff;
+        padding: 23px;
+        border-radius: 15px;
+        margin-bottom: 22px;
+    }
+
+    .detail-hero h2 {
+        font-size: 21px;
+        font-weight: 800;
+        margin: 0 0 7px;
+    }
+
+    .detail-hero p {
+        font-size: 12px;
+        margin: 0;
+        opacity: .9;
+    }
+
+    .detail-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    .detail-panel-header {
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .detail-panel-header h3 {
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .detail-panel-body {
+        padding: 20px;
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .detail-item {
+        min-width: 0;
+    }
+
+    .detail-item.full {
+        grid-column: 1 / -1;
+    }
+
+    .detail-label {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 750;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: 6px;
+    }
+
+    .detail-value {
+        color: var(--text);
+        font-size: 13px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+    }
+
+    .detail-muted {
+        color: var(--muted);
+    }
+
+    .detail-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        background: var(--surface-soft);
+        color: var(--text);
+    }
+
+    .detail-status.active {
+        color: #15803d;
+        background: rgba(22, 163, 74, .12);
+    }
+
+    .detail-status.inactive {
+        color: #dc2626;
+        background: rgba(220, 38, 38, .10);
+    }
+
+    .detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .detail-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 10px 15px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 800;
+        background: var(--primary);
+        color: #fff;
+        border: 0;
+    }
+
+    .detail-button.secondary {
+        background: var(--surface-soft);
+        color: var(--text);
+        border: 1px solid var(--border);
+    }
+
+    .detail-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .detail-table th,
+    .detail-table td {
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        font-size: 11px;
+        color: var(--text);
+    }
+
+    .detail-table th {
+        color: var(--muted);
+        font-size: 10px;
+        text-transform: uppercase;
+    }
+
+    .detail-table tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .detail-empty {
+        color: var(--muted);
+        font-size: 12px;
+        padding: 15px 0;
+    }
+
+    .detail-media {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .detail-media img {
+        max-width: 220px;
+        max-height: 160px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+    }
+
+    @media (max-width: 650px) {
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .detail-item.full {
+            grid-column: auto;
+        }
+
+        .detail-actions {
+            flex-direction: column;
+        }
+
+        .detail-button {
+            width: 100%;
+        }
+
+        .detail-table {
+            min-width: 500px;
+        }
+
+        .detail-table-wrap {
+            overflow-x: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
+    <span class="breadcrumb-separator">›</span>
+    <a href="{% url 'admin_dashboard:nursery_overview' %}">Nursery</a>
+    <span class="breadcrumb-separator">›</span>
+    <a href="{% url list_url %}">{{ resource_title }} List</a>
+    <span class="breadcrumb-separator">›</span>
+    <span class="breadcrumb-current">Details</span>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<section class="detail-hero">
+    <h2>
+        <i class="bi bi-info-circle"></i>
+        {{ resource }}
+    </h2>
+    <p>
+        Detailed information and related records for this {{ resource_title|lower }}.
+    </p>
+</section>
+
+<div class="detail-actions">
+    <a href="{% url list_url %}" class="detail-button secondary">
+        <i class="bi bi-arrow-left"></i>
+        Back to List
+    </a>
+</div>
+
+<section class="detail-panel">
+    <div class="detail-panel-header">
+        <h3>Resource Information</h3>
+    </div>
+
+    <div class="detail-panel-body">
+        <div class="detail-grid">
+
+            {% if resource_title == "Nursery Class" %}
+
+                <div class="detail-item">
+                    <span class="detail-label">Class Name</span>
+                    <div class="detail-value">{{ resource.name }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Class Type</span>
+                    <div class="detail-value">{{ resource.class_type }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Minimum Age</span>
+                    <div class="detail-value">{{ resource.min_age }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Maximum Age</span>
+                    <div class="detail-value">{{ resource.max_age }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Price</span>
+                    <div class="detail-value">{{ resource.price }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Display Order</span>
+                    <div class="detail-value">{{ resource.order }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Status</span>
+                    <div class="detail-value">
+                        {% if resource.is_active %}
+                            <span class="detail-status active">Active</span>
+                        {% else %}
+                            <span class="detail-status inactive">Inactive</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Description</span>
+                    <div class="detail-value">{{ resource.description|default:"No description provided." }}</div>
+                </div>
+
+            {% elif resource_title == "Nursery Subject" %}
+
+                <div class="detail-item">
+                    <span class="detail-label">Subject Name</span>
+                    <div class="detail-value">{{ resource.name }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Nursery Class</span>
+                    <div class="detail-value">{{ resource.nursery_class }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Display Order</span>
+                    <div class="detail-value">{{ resource.order }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Status</span>
+                    <div class="detail-value">
+                        {% if resource.is_active %}
+                            <span class="detail-status active">Active</span>
+                        {% else %}
+                            <span class="detail-status inactive">Inactive</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Description</span>
+                    <div class="detail-value">{{ resource.description|default:"No description provided." }}</div>
+                </div>
+
+            {% elif resource_title == "Nursery Term" %}
+
+                <div class="detail-item">
+                    <span class="detail-label">Term Name</span>
+                    <div class="detail-value">{{ resource.name }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Subject</span>
+                    <div class="detail-value">{{ resource.nursery_subject }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Term Type</span>
+                    <div class="detail-value">{{ resource.term_type }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Display Order</span>
+                    <div class="detail-value">{{ resource.order }}</div>
+                </div>
+
+            {% elif resource_title == "Nursery Week" %}
+
+                <div class="detail-item">
+                    <span class="detail-label">Week Number</span>
+                    <div class="detail-value">{{ resource.number }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Week Title</span>
+                    <div class="detail-value">{{ resource.title }}</div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Term</span>
+                    <div class="detail-value">{{ resource.nursery_term }}</div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Overview</span>
+                    <div class="detail-value">{{ resource.overview|default:"No overview provided." }}</div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Activities</span>
+                    <div class="detail-value">{{ resource.activities|default:"No activities provided." }}</div>
+                </div>
+
+            {% elif resource_title == "Nursery Curriculum Lesson" %}
+
+                <div class="detail-item">
+                    <span class="detail-label">Lesson Title</span>
+                    <div class="detail-value">{{ resource.title }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Week</span>
+                    <div class="detail-value">{{ resource.nursery_week }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Display Order</span>
+                    <div class="detail-value">{{ resource.order }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Publishing Status</span>
+                    <div class="detail-value">
+                        {% if resource.published %}
+                            <span class="detail-status active">Published</span>
+                        {% else %}
+                            <span class="detail-status inactive">Draft</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Description</span>
+                    <div class="detail-value">{{ resource.description|default:"—" }}</div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Objectives</span>
+                    <div class="detail-value">{{ resource.objectives|default:"—" }}</div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Lesson Content</span>
+                    <div class="detail-value">{{ resource.content|default:"—" }}</div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Examples</span>
+                    <div class="detail-value">{{ resource.examples|default:"—" }}</div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Key Points</span>
+                    <div class="detail-value">{{ resource.key_points|default:"—" }}</div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Activity</span>
+                    <div class="detail-value">{{ resource.activity|default:"—" }}</div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Practical Work</span>
+                    <div class="detail-value">{{ resource.practical|default:"—" }}</div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Media</span>
+                    <div class="detail-media">
+                        {% if resource.image %}
+                            <img src="{{ resource.image.url }}" alt="Lesson image">
+                        {% endif %}
+
+                        {% if resource.audio %}
+                            <audio controls src="{{ resource.audio.url }}"></audio>
+                        {% endif %}
+
+                        {% if not resource.image and not resource.audio %}
+                            <span class="detail-muted">No media uploaded.</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+            {% elif resource_title == "Nursery Story" %}
+
+                <div class="detail-item">
+                    <span class="detail-label">Story Title</span>
+                    <div class="detail-value">{{ resource.title }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Display Order</span>
+                    <div class="detail-value">{{ resource.order }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Publishing Status</span>
+                    <div class="detail-value">
+                        {% if resource.published %}
+                            <span class="detail-status active">Published</span>
+                        {% else %}
+                            <span class="detail-status inactive">Draft</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Summary</span>
+                    <div class="detail-value">{{ resource.summary|default:"—" }}</div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Story Content</span>
+                    <div class="detail-value">{{ resource.content|default:"—" }}</div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Cover Image and Audio</span>
+                    <div class="detail-media">
+                        {% if resource.cover_image %}
+                            <img src="{{ resource.cover_image.url }}" alt="Story cover">
+                        {% endif %}
+
+                        {% if resource.audio %}
+                            <audio controls src="{{ resource.audio.url }}"></audio>
+                        {% endif %}
+
+                        {% if not resource.cover_image and not resource.audio %}
+                            <span class="detail-muted">No media uploaded.</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+            {% elif resource_title == "Nursery Game" %}
+
+                <div class="detail-item">
+                    <span class="detail-label">Game Title</span>
+                    <div class="detail-value">{{ resource.title }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Category</span>
+                    <div class="detail-value">{{ resource.category }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Game Key</span>
+                    <div class="detail-value">{{ resource.game_key }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Display Order</span>
+                    <div class="detail-value">{{ resource.order }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Minimum Age</span>
+                    <div class="detail-value">{{ resource.min_age }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Maximum Age</span>
+                    <div class="detail-value">{{ resource.max_age }}</div>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Publishing Status</span>
+                    <div class="detail-value">
+                        {% if resource.published %}
+                            <span class="detail-status active">Published</span>
+                        {% else %}
+                            <span class="detail-status inactive">Draft</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Description</span>
+                    <div class="detail-value">{{ resource.description|default:"—" }}</div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Instructions</span>
+                    <div class="detail-value">{{ resource.instructions|default:"—" }}</div>
+                </div>
+
+                <div class="detail-item full">
+                    <span class="detail-label">Thumbnail</span>
+                    {% if resource.thumbnail %}
+                        <img src="{{ resource.thumbnail.url }}" alt="Game thumbnail" style="max-width:220px;border-radius:10px;">
+                    {% else %}
+                        <span class="detail-muted">No thumbnail uploaded.</span>
+                    {% endif %}
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+</section>
+
+{% if related_context %}
+<section class="detail-panel">
+    <div class="detail-panel-header">
+        <h3>Related Records</h3>
+    </div>
+
+    <div class="detail-panel-body">
+
+        {% if related_context.subjects %}
+            <h4 style="font-size:12px;color:var(--text);font-weight:800;">Subjects</h4>
+            <div class="detail-table-wrap">
+                <table class="detail-table">
+                    <thead>
+                        <tr><th>Subject</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in related_context.subjects %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>{% if item.is_active %}Active{% else %}Inactive{% endif %}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="2">No subjects found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        {% if related_context.weeks %}
+            <h4 style="font-size:12px;color:var(--text);font-weight:800;">Weeks</h4>
+            <div class="detail-table-wrap">
+                <table class="detail-table">
+                    <thead>
+                        <tr><th>Week</th><th>Title</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in related_context.weeks %}
+                            <tr>
+                                <td>{{ item.number }}</td>
+                                <td>{{ item.title }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="2">No weeks found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        {% if related_context.lessons %}
+            <h4 style="font-size:12px;color:var(--text);font-weight:800;">Lessons</h4>
+            <div class="detail-table-wrap">
+                <table class="detail-table">
+                    <thead>
+                        <tr><th>Lesson</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in related_context.lessons %}
+                            <tr>
+                                <td>{{ item.title }}</td>
+                                <td>{% if item.published %}Published{% else %}Draft{% endif %}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="2">No lessons found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        {% if related_context.classes %}
+            <h4 style="font-size:12px;color:var(--text);font-weight:800;">Assigned Classes</h4>
+            <ul>
+                {% for item in related_context.classes %}
+                    <li class="detail-value">{{ item.name }}</li>
+                {% empty %}
+                    <li class="detail-muted">No classes assigned.</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {% if related_context.progress_count != None %}
+            <div class="detail-item">
+                <span class="detail-label">Learner Progress Records</span>
+                <div class="detail-value">{{ related_context.progress_count }}</div>
+            </div>
+        {% endif %}
+
+        {% if related_context.legacy_enrollments != None %}
+            <div class="detail-item">
+                <span class="detail-label">Legacy Enrollments</span>
+                <div class="detail-value">{{ related_context.legacy_enrollments }}</div>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}
