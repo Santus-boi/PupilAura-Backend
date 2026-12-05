@@ -1585,6 +1585,20 @@
             <span>Students</span>
         </a>
 
+        <!-- PARENT MANAGEMENT -->
+        <a href="{% url 'admin_dashboard:parent_overview' %}"
+           class="sidebar-link {% if nav_active == 'parents' %}active{% endif %}">
+            <i class="bi bi-person-hearts"></i>
+            <span>Parents</span>
+        </a>
+
+        <!-- NURSERY MANAGEMENT -->
+        <a href="{% url 'admin_dashboard:nursery_overview' %}"
+           class="sidebar-link {% if nav_active == 'nursery' %}active{% endif %}">
+            <i class="bi bi-house-heart-fill"></i>
+            <span>Nursery</span>
+        </a>
+
         <a href="{% url 'admin_dashboard:community' %}"
            class="sidebar-link {% if nav_active == 'community' %}active{% endif %}">
             <i class="bi bi-people"></i>
