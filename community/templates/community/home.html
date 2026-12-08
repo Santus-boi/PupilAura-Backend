@@ -593,13 +593,15 @@
                 </span>
             </a>
 
-            <a href="{% url 'community:my_groups' %}" class="cd-nav-card">
-                <span class="cd-nav-icon"><i class="bi bi-people-fill"></i></span>
-                <span>
-                    <strong>My Groups</strong>
-                    <small>Your joined communities</small>
-                </span>
-            </a>
+            
+<a href="{% url 'community:private_message_inbox' %}" class="cd-nav-card">
+    <span class="cd-nav-icon"><i class="bi bi-chat-dots-fill"></i></span>
+    <span>
+        <strong>Inbox</strong>
+        <small>Your private and group conversations</small>
+    </span>
+</a>
+
 
             <a href="{% url 'community:study_buddy_discover' %}" class="cd-nav-card">
                 <span class="cd-nav-icon"><i class="bi bi-person-hearts"></i></span>
