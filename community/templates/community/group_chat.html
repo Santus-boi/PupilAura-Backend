@@ -13,11 +13,6 @@
 
 {% block extra_css %}
 <style>
-/* =====================================================
-   PUPILAURA — SHARED PRIVATE + GROUP CHAT UI
-   Same visual system as messaging/conversation.html
-===================================================== */
-
 .pa-chat-page,
 .pa-chat-page * {
     box-sizing: border-box;
@@ -44,13 +39,9 @@
     font-family: inherit;
 }
 
-/* Hide navigation because chat occupies the screen */
-
 .pa-chat-navigation {
     display: none !important;
 }
-
-/* Main chat */
 
 .pa-chat-card {
     display: flex;
@@ -65,8 +56,6 @@
     background: #fff;
     box-shadow: none;
 }
-
-/* Header — same as private chat */
 
 .pa-chat-header {
     position: relative;
@@ -168,8 +157,6 @@
     color: var(--chat-primary);
 }
 
-/* Message area — same as private chat */
-
 .pa-chat-body {
     display: flex;
     flex: 1 1 auto;
@@ -192,8 +179,6 @@
     background: #cbd5e1;
 }
 
-/* Conversation label */
-
 .pa-chat-date {
     width: fit-content;
     max-width: 90%;
@@ -207,8 +192,6 @@
     font-size: 10px;
     font-weight: 600;
 }
-
-/* Message rows */
 
 .pa-message-row {
     display: flex;
@@ -224,8 +207,6 @@
     justify-content: flex-start;
 }
 
-/* Message content wrapper */
-
 .pa-group-message-content {
     display: flex;
     flex: 0 1 auto;
@@ -239,8 +220,6 @@
     align-items: flex-end;
 }
 
-/* Sender name — group-specific information */
-
 .pa-group-sender {
     margin: 0 0 4px 4px;
     color: #64748b;
@@ -248,8 +227,6 @@
     font-weight: 750;
     overflow-wrap: anywhere;
 }
-
-/* Message bubbles — same as private chat */
 
 .pa-message-bubble {
     position: relative;
@@ -285,8 +262,6 @@
     word-break: normal;
 }
 
-/* Reply preview */
-
 .pa-group-reply-preview {
     display: block;
     margin-bottom: 7px;
@@ -318,8 +293,6 @@
     overflow-wrap: anywhere;
 }
 
-/* Message metadata */
-
 .pa-message-meta {
     display: flex;
     align-items: center;
@@ -333,8 +306,6 @@
 .pa-message-meta i {
     font-size: 12px;
 }
-
-/* Group-specific message actions */
 
 .pa-group-message-actions {
     display: flex;
@@ -372,8 +343,6 @@
     color: #2563eb;
 }
 
-/* Existing reactions */
-
 .pa-group-reactions {
     display: flex;
     flex-wrap: wrap;
@@ -396,8 +365,6 @@
     font-size: 11px;
     cursor: pointer;
 }
-
-/* Reply indicator */
 
 .pa-group-replying {
     display: none;
@@ -448,8 +415,6 @@
     cursor: pointer;
 }
 
-/* Empty state */
-
 .pa-chat-empty {
     width: 100%;
     max-width: 340px;
@@ -487,8 +452,6 @@
     font-size: 12px;
     line-height: 1.7;
 }
-
-/* Composer — same as private chat */
 
 .pa-chat-composer {
     flex: 0 0 auto;
@@ -565,8 +528,6 @@
 .pa-chat-footer-note {
     display: none;
 }
-
-/* Responsive */
 
 @media (max-width: 576px) {
     .pa-chat-header {
@@ -759,7 +720,7 @@
                                             {{ reaction.emoji }}
                                         </button>
                                     </form>
-   
+                                {% endfor %}
 
                             </div>
                         {% endif %}
@@ -773,7 +734,6 @@
                                 <i class="bi bi-reply"></i>
                                 Reply
                             </button>
-                            {% endfor %}
 
                             <form method="POST"
                                   action="{% url 'community:toggle_chat_reaction' group.slug message.id %}"
