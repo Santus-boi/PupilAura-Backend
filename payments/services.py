@@ -651,6 +651,80 @@ def _grant_tech_course(purchase):
     )
 
 
+
+def revoke_access(purchase, reason="Purchase refunded"):
+    """
+    Revoke the central programme enrollment after a refund.
+
+    If another valid paid purchase still grants access to the
+    same item, preserve access and synchronize its expiry.
+    """
+
+    from django.db.models import Q
+    from django.utils import timezone
+    from enrollments.models import ProgrammeEnrollment
+
+    programme_mapping = {
+        ContentType.SUBJECT: "school_subject",
+        ContentType.SCHOOL_CLASS: "school_class",
+        ContentType.EXAM: "exam",
+        ContentType.EXAM_RESOURCE: "exam_resource",
+        ContentType.TECH_COURSE: "tech_course",
+        ContentType.TECH_MODULE: "tech_module",
+        ContentType.NURSERY_CLASS: "nursery_class",
+    }
+
+    programme_type = programme_mapping.get(purchase.content_type)
+
+    if not programme_type:
+        return
+
+    now = timezone.now()
+
+    other_paid = Purchase.objects.filter(
+        student=purchase.student,
+        content_type=purchase.content_type,
+        content_id=purchase.content_id,
+        status=PurchaseStatus.PAID,
+    ).exclude(pk=purchase.pk).filter(
+        Q(access_expires_at__isnull=True)
+        | Q(access_expires_at__gt=now)
+    )
+
+    enrollment = ProgrammeEnrollment.objects.filter(
+        student=purchase.student,
+        programme_type=programme_type,
+        programme_id=purchase.content_id,
+    ).first()
+
+    if not enrollment:
+        return
+
+    # Do not revoke access granted independently by an admin
+    # or promo token.
+    if enrollment.source != ProgrammeEnrollment.Source.PAYMENT:
+        return
+
+    remaining = other_paid.order_by("-access_expires_at").first()
+
+    if remaining:
+        enrollment.status = ProgrammeEnrollment.Status.ACTIVE
+        enrollment.access_starts_at = now
+        enrollment.access_expires_at = remaining.access_expires_at
+        enrollment.cancelled_at = None
+
+        enrollment.save(update_fields=[
+            "status",
+            "access_starts_at",
+            "access_expires_at",
+            "cancelled_at",
+            "updated_at",
+        ])
+        return
+
+    enrollment.revoke(reason)
+
+
 # ==============================================================
 # WEBHOOK SIGNATURE VERIFICATION
 # ==============================================================
