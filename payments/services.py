@@ -178,8 +178,9 @@ def has_access(student, content_type, content_id):
 # CHECKOUT
 # ==============================================================
 
+
 def create_checkout(student, content_type, content_id, currency, gateway):
-    """Create a pending purchase and initialize hosted checkout."""
+    """Create or reuse a pending hosted checkout session."""
 
     amount, _hint, is_free = get_price(
         content_type,
@@ -200,14 +201,30 @@ def create_checkout(student, content_type, content_id, currency, gateway):
             "Stripe checkout requires a supported foreign currency."
         )
 
-    existing = has_access(
-        student,
-        content_type,
-        content_id,
-    )
+    existing = has_access(student, content_type, content_id)
 
     if existing.has_access:
         raise ValueError("You already have access to this item.")
+
+    # Reuse an existing pending checkout for the same purchase.
+    pending_purchases = Purchase.objects.filter(
+        student=student,
+        content_type=content_type,
+        content_id=content_id,
+        gateway=gateway,
+        currency=currency,
+        status=PurchaseStatus.PENDING,
+        source=PurchaseSource.PAYMENT,
+    ).order_by("-created_at")
+
+    for pending in pending_purchases:
+        if pending.checkout_url:
+            return pending.checkout_url
+
+        # Old or incomplete pending records have no reusable URL.
+        pending.mark_failed(
+            "Previous checkout session could not be reused."
+        )
 
     purchase = Purchase.objects.create(
         student=student,
@@ -235,9 +252,11 @@ def create_checkout(student, content_type, content_id, currency, gateway):
         raise
 
 
+
 # ==============================================================
 # PAYSTACK
 # ==============================================================
+
 
 def _paystack_init(purchase):
     reference = _build_reference(purchase)
@@ -285,8 +304,10 @@ def _paystack_init(purchase):
     if not authorization_url:
         raise ValueError("Paystack did not return a checkout URL.")
 
-    return authorization_url
+    purchase.checkout_url = authorization_url
+    purchase.save(update_fields=["checkout_url"])
 
+    return authorization_url
 
 def verify_paystack(reference):
     """
@@ -366,6 +387,7 @@ def verify_paystack(reference):
 # STRIPE
 # ==============================================================
 
+
 def _stripe_init(purchase):
     reference = _build_reference(purchase)
 
@@ -418,10 +440,15 @@ def _stripe_init(purchase):
     response.raise_for_status()
     data = response.json()
 
-    if not data.get("url"):
+    checkout_url = data.get("url")
+
+    if not checkout_url:
         raise ValueError("Stripe did not return a checkout URL.")
 
-    return data["url"]
+    purchase.checkout_url = checkout_url
+    purchase.save(update_fields=["checkout_url"])
+
+    return checkout_url
 
 
 def verify_stripe(session_id):
