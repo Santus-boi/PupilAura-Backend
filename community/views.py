@@ -1636,7 +1636,6 @@ def private_message_inbox(request):
         CommunityGroup.objects
         .filter(
             review_status=CommunityGroup.ReviewStatus.APPROVED,
-            is_discoverable=True,
         )
         .select_related(
             "created_by",
