@@ -1187,6 +1187,58 @@
     }
 }
 
+/* FINAL FIX: COMPACT GROUP MESSAGE BUBBLES */
+
+.group-chat-page .gc-message {
+    width: 100% !important;
+    max-width: 100% !important;
+    align-items: flex-end !important;
+}
+
+.group-chat-page .gc-message-content {
+    display: flex !important;
+    flex: 0 1 auto !important;
+    flex-direction: column !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: min(78%, 560px) !important;
+}
+
+.group-chat-page .gc-message.mine .gc-message-content {
+    align-items: flex-end !important;
+}
+
+.group-chat-page .gc-bubble {
+    display: inline-block !important;
+    flex: 0 1 auto !important;
+    width: fit-content !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: auto !important;
+    padding: 6px 10px !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+}
+
+.group-chat-page .gc-message.mine .gc-bubble {
+    width: fit-content !important;
+    max-width: 100% !important;
+}
+
+@media (max-width: 800px) {
+    .group-chat-page .gc-message-content {
+        max-width: min(82%, 520px) !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .group-chat-page .gc-message-content {
+        max-width: 84% !important;
+    }
+}
+
 </style>
 {% endblock %}
 
