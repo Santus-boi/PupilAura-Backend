@@ -1,4 +1,7 @@
+import logging
 
+from asgiref.sync import async_to_sync
+from channels.layers import get_channel_layer
 from django.utils import timezone
 from django.db import transaction
 from django.db.models import Q, Prefetch
@@ -30,6 +33,26 @@ from .models import (
     PrivateMessage,
 )
 
+logger = logging.getLogger(__name__)
+
+
+def broadcast_chat_event(room_name, event):
+    """
+    Broadcast a saved message to connected WebSocket clients.
+    Database saving must not fail if broadcasting is temporarily unavailable.
+    """
+    channel_layer = get_channel_layer()
+
+    if channel_layer is None:
+        return
+
+    try:
+        async_to_sync(channel_layer.group_send)(
+            room_name,
+            event,
+        )
+    except Exception:
+        logger.exception("Failed to broadcast community chat message.")
 
 # ==========================================================
 # PERMISSION HELPERS
@@ -970,17 +993,11 @@ def send_chat_message(request, slug):
     content = request.POST.get("content", "").strip()
 
     if not content:
-        messages.warning(
-            request,
-            "You cannot send an empty message.",
-        )
+        messages.warning(request, "You cannot send an empty message.")
         return redirect("community:group_chat", slug=slug)
 
     if len(content) > 5000:
-        messages.error(
-            request,
-            "Your message cannot exceed 5,000 characters.",
-        )
+        messages.error(request, "Your message cannot exceed 5,000 characters.")
         return redirect("community:group_chat", slug=slug)
 
     reply_to = None
@@ -1010,6 +1027,38 @@ def send_chat_message(request, slug):
         chat_message.full_clean()
         chat_message.save()
 
+        sender_name = (
+            request.user.get_full_name()
+            or request.user.username
+        )
+
+        reply_sender = ""
+        reply_content = ""
+
+        if reply_to:
+            reply_sender = (
+                reply_to.sender.get_full_name()
+                or reply_to.sender.username
+            )
+            reply_content = reply_to.content
+
+        broadcast_chat_event(
+            f"community_group_{group.id}",
+            {
+                "type": "chat_message",
+                "message_id": chat_message.id,
+                "sender_id": request.user.id,
+                "sender_name": sender_name,
+                "content": chat_message.content,
+                "created_at": timezone.localtime(
+                    chat_message.created_at
+                ).strftime("%I:%M %p"),
+                "reply_to_id": reply_to.id if reply_to else None,
+                "reply_to_sender": reply_sender,
+                "reply_to_content": reply_content,
+            },
+        )
+
         messages.success(request, "Message sent.")
 
     except ValidationError as error:
@@ -1017,7 +1066,6 @@ def send_chat_message(request, slug):
             messages.error(request, error_message)
 
     return redirect("community:group_chat", slug=slug)
-
 
 # ==========================================================
 # CHAT MESSAGE REACTIONS
@@ -1687,44 +1735,67 @@ def private_message_inbox(request):
 # ==========================================================
 # START PRIVATE CONVERSATION
 # ==========================================================
-
 @login_required
 @require_POST
-def start_private_conversation(request, request_id):
+def send_private_message(request, conversation_id):
     if not student_required(request):
         return redirect("community:dashboard")
 
-    buddy_request = get_object_or_404(
-        StudyBuddyRequest,
-        Q(from_user=request.user) | Q(to_user=request.user),
-        pk=request_id,
-        status=StudyBuddyRequest.Status.ACCEPTED,
+    conversation = get_object_or_404(
+        PrivateConversation.objects.select_related("buddy_request"),
+        Q(buddy_request__from_user=request.user)
+        | Q(buddy_request__to_user=request.user),
+        pk=conversation_id,
+        buddy_request__status=StudyBuddyRequest.Status.ACCEPTED,
     )
 
-    try:
-        with transaction.atomic():
-            conversation, created = (
-                PrivateConversation.objects.get_or_create(
-                    buddy_request=buddy_request,
-                )
+    content = request.POST.get("content", "").strip()
+
+    if not content:
+        messages.error(request, "Message cannot be empty.")
+
+    elif len(content) > 5000:
+        messages.error(request, "Message cannot exceed 5,000 characters.")
+
+    else:
+        try:
+            private_message = PrivateMessage(
+                conversation=conversation,
+                sender=request.user,
+                content=content,
             )
 
-            if created:
-                conversation.full_clean()
-                conversation.save()
+            private_message.full_clean()
+            private_message.save()
 
-    except ValidationError:
-        messages.error(
-            request,
-            "This private conversation could not be created.",
-        )
-        return redirect("community:study_buddy_partners")
+            sender_name = (
+                request.user.get_full_name()
+                or request.user.username
+            )
+
+            broadcast_chat_event(
+                f"private_conversation_{conversation.id}",
+                {
+                    "type": "chat_message",
+                    "message_id": private_message.id,
+                    "sender_id": request.user.id,
+                    "sender_name": sender_name,
+                    "content": private_message.content,
+                    "created_at": timezone.localtime(
+                        private_message.created_at
+                    ).strftime("%I:%M %p"),
+                },
+            )
+
+            messages.success(request, "Message sent.")
+
+        except ValidationError as error:
+            messages.error(request, "; ".join(error.messages))
 
     return redirect(
         "community:private_conversation_detail",
         conversation_id=conversation.pk,
     )
-
 
 # ==========================================================
 # PRIVATE CONVERSATION DETAIL
