@@ -1,0 +1,848 @@
+
+{% extends "community/base.html" %}
+
+{% block title %}
+    {% if details_type == "group" %}
+        {{ group.name }} | PupilAura
+    {% else %}
+        Study Buddy Profile | PupilAura
+    {% endif %}
+{% endblock %}
+
+{% block community_breadcrumb %}
+<a href="{% url 'community:private_message_inbox' %}">Inbox</a>
+<span class="mx-2">/</span>
+<strong>
+    {% if details_type == "group" %}
+        {{ group.name }}
+    {% else %}
+        Study Details
+    {% endif %}
+</strong>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.details-page {
+    --d-primary: #2563eb;
+    --d-primary-dark: #1d4ed8;
+    --d-ink: #172033;
+    --d-muted: #748096;
+    --d-border: #e8edf4;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-bottom: 35px;
+    color: var(--d-ink);
+}
+
+.details-page * {
+    box-sizing: border-box;
+}
+
+.d-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 10px 15px;
+    border: 1px solid var(--d-border);
+    border-radius: 10px;
+    background: #fff;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.d-back:hover {
+    color: var(--d-primary);
+    border-color: #bfdbfe;
+    background: #f8fbff;
+}
+
+.d-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(25px, 5vw, 42px);
+    border-radius: 22px;
+    background: linear-gradient(125deg, #111827, #26364f 60%, #1e40af);
+    color: #fff;
+}
+
+.d-hero::after {
+    position: absolute;
+    top: -100px;
+    right: -45px;
+    width: 260px;
+    height: 260px;
+    border: 35px solid rgba(255,255,255,.07);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+}
+
+.d-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 30px;
+    background: rgba(255,255,255,.1);
+    color: #dbeafe;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+
+.d-hero h1 {
+    position: relative;
+    z-index: 1;
+    margin: 17px 0 10px;
+    color: #fff;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: clamp(26px, 5vw, 40px);
+    font-weight: 850;
+    letter-spacing: -1px;
+    overflow-wrap: anywhere;
+}
+
+.d-hero-description {
+    position: relative;
+    z-index: 1;
+    max-width: 750px;
+    margin: 0;
+    color: #dbe4f0;
+    font-size: 13px;
+    line-height: 1.9;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.d-meta {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 22px;
+}
+
+.d-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 12px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 9px;
+    background: rgba(255,255,255,.09);
+    color: #e5e7eb;
+    font-size: 11px;
+}
+
+.d-section {
+    margin-top: 20px;
+    padding: clamp(19px, 3vw, 27px);
+    border: 1px solid var(--d-border);
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(15,23,42,.03);
+}
+
+.d-section h2 {
+    margin: 0 0 7px;
+    color: var(--d-ink);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 17px;
+    font-weight: 850;
+}
+
+.d-subtitle {
+    margin: 0;
+    color: var(--d-muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.d-membership {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 18px;
+    padding: 17px;
+    border: 1px solid;
+    border-radius: 13px;
+}
+
+.d-membership strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #1f2937;
+    font-size: 13px;
+}
+
+.d-membership p {
+    margin: 0;
+    color: #718096;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.d-active {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+}
+
+.d-pending {
+    border-color: #fde68a;
+    background: #fffbeb;
+}
+
+.d-restricted {
+    border-color: #fecdd3;
+    background: #fff1f2;
+}
+
+.d-available {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+}
+
+.d-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--d-primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 850;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.d-button:hover {
+    background: var(--d-primary-dark);
+    color: #fff;
+}
+
+.d-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.d-button-secondary {
+    border: 1px solid var(--d-border);
+    background: #fff;
+    color: #475569;
+}
+
+.d-button-secondary:hover {
+    background: #f8fafc;
+    color: var(--d-primary);
+}
+
+.d-manager-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.d-manager-badge {
+    padding: 8px 12px;
+    border: 1px solid #bfdbfe;
+    border-radius: 30px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 10px;
+    font-weight: 850;
+}
+
+.d-subheading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 18px 0 12px;
+}
+
+.d-subheading h3 {
+    margin: 0;
+    color: #263247;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.d-count {
+    display: inline-grid;
+    min-width: 25px;
+    height: 25px;
+    padding: 0 7px;
+    place-items: center;
+    border-radius: 30px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 850;
+}
+
+.d-member {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 9px;
+    padding: 13px;
+    border: 1px solid #edf0f5;
+    border-radius: 12px;
+    background: #fafbfc;
+}
+
+.d-member-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.d-avatar {
+    display: grid;
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 16px;
+    font-weight: 850;
+}
+
+.d-member-name {
+    color: #253047;
+    font-size: 12px;
+    font-weight: 850;
+    overflow-wrap: anywhere;
+}
+
+.d-member-date {
+    display: block;
+    margin-top: 4px;
+    color: #94a0b1;
+    font-size: 10px;
+}
+
+.d-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.d-actions form {
+    margin: 0;
+}
+
+.d-actions button {
+    min-height: 34px;
+    padding: 7px 11px;
+    border: 1px solid #dbe2ea;
+    border-radius: 8px;
+    background: #fff;
+    color: #475569;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.d-actions button:hover {
+    border-color: #bfdbfe;
+    color: var(--d-primary);
+}
+
+.d-actions .danger {
+    border-color: #fecaca;
+    color: #dc2626;
+}
+
+.d-empty {
+    padding: 17px;
+    border: 1px dashed #dce2ec;
+    border-radius: 11px;
+    background: #fafbfe;
+    color: #8792a5;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.d-profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.d-info-card {
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid var(--d-border);
+    border-radius: 13px;
+    background: #fbfcfe;
+}
+
+.d-info-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 9px;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 850;
+    text-transform: uppercase;
+}
+
+.d-info-card h3 i {
+    color: var(--d-primary);
+    font-size: 15px;
+}
+
+.d-info-card p {
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.8;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.d-request-form {
+    margin-top: 18px;
+}
+
+.d-request-form label {
+    display: block;
+    margin-bottom: 8px;
+    color: #344054;
+    font-size: 11px;
+    font-weight: 850;
+}
+
+.d-request-form textarea {
+    width: 100%;
+    min-height: 105px;
+    padding: 12px;
+    border: 1px solid #dfe5ed;
+    border-radius: 10px;
+    color: #172033;
+    font-size: 12px;
+    resize: vertical;
+}
+
+.d-request-form textarea:focus {
+    border-color: #60a5fa;
+    outline: 3px solid rgba(37,99,235,.09);
+}
+
+.d-status-note {
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px solid #dbeafe;
+    border-radius: 11px;
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.d-divider {
+    margin: 22px 0;
+    border-color: #edf0f5;
+}
+
+@media (max-width: 650px) {
+    .details-page {
+        padding-bottom: 22px;
+    }
+
+    .d-hero {
+        padding: 24px 19px;
+        border-radius: 17px;
+    }
+
+    .d-section {
+        margin-top: 15px;
+        padding: 17px;
+        border-radius: 14px;
+    }
+
+    .d-membership {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .d-membership form,
+    .d-membership form button {
+        width: 100%;
+    }
+
+    .d-profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .d-member {
+        align-items: flex-start;
+    }
+
+    .d-actions {
+        width: 100%;
+    }
+
+    .d-actions form {
+        flex: 1;
+    }
+
+    .d-actions button {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block community_content %}
+<div class="details-page">
+
+    {% if details_type == "group" %}
+
+        <a href="{% url 'community:private_message_inbox' %}" class="d-back">
+            <i class="bi bi-arrow-left"></i>
+            Back to Inbox
+        </a>
+
+        <section class="d-hero">
+            <span class="d-eyebrow">
+                <i class="bi bi-people-fill"></i>
+                {{ group.get_group_type_display }}
+            </span>
+
+            <h1>{{ group.name }}</h1>
+
+            <p class="d-hero-description">
+                {{ group.description|default:"No group description has been provided." }}
+            </p>
+
+            <div class="d-meta">
+                <span>
+                    <i class="bi bi-person-circle"></i>
+                    {{ group.created_by.first_name|default:group.created_by.email }}
+                </span>
+
+                <span>
+                    <i class="bi bi-calendar3"></i>
+                    Created {{ group.created_at|date:"M d, Y" }}
+                </span>
+
+                <span>
+                    <i class="bi bi-people"></i>
+                    {{ member_count }} active members
+                </span>
+
+                {% if group.school_class %}
+                    <span>
+                        <i class="bi bi-mortarboard"></i>
+                        {{ group.school_class.name }}
+                    </span>
+                {% elif group.exam %}
+                    <span>
+                        <i class="bi bi-journal-bookmark"></i>
+                        {{ group.exam.name }}
+                        {% if group.exam_subject %}
+                            · {{ group.exam_subject.name }}
+                        {% endif %}
+                    </span>
+                {% elif group.tech_course %}
+                    <span>
+                        <i class="bi bi-code-slash"></i>
+                        {{ group.tech_course.title }}
+                    </span>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="d-section">
+            <h2>Your Membership</h2>
+            <p class="d-subtitle">
+                Your membership determines your participation and access to this group.
+            </p>
+
+            {% if is_member %}
+                <div class="d-membership d-active">
+                    <div>
+                        <strong><i class="bi bi-check-circle-fill text-success me-1"></i> Active member</strong>
+                        <p>You can participate in this group's activities and discussions.</p>
+                    </div>
+                    <span class="badge bg-success-subtle text-success px-3 py-2">Active</span>
+                </div>
+
+            {% elif membership and membership.status == "pending" %}
+                <div class="d-membership d-pending">
+                    <div>
+                        <strong><i class="bi bi-clock-history text-warning me-1"></i> Request pending</strong>
+                        <p>Your membership request is awaiting approval.</p>
+                    </div>
+                    <span class="badge bg-warning-subtle text-warning px-3 py-2">Pending</span>
+                </div>
+
+            {% elif membership and membership.status == "banned" %}
+                <div class="d-membership d-restricted">
+                    <div>
+                        <strong><i class="bi bi-shield-lock-fill text-danger me-1"></i> Membership restricted</strong>
+                        <p>Your access to this group has been restricted.</p>
+                    </div>
+                    <span class="badge bg-danger-subtle text-danger px-3 py-2">Restricted</span>
+                </div>
+
+            {% else %}
+                <div class="d-membership d-available">
+                    <div>
+                        <strong>Join this learning community</strong>
+                        <p>Request membership to participate in this group's activities.</p>
+                    </div>
+
+                    <form method="POST" action="{% url 'community:request_to_join' group.slug %}">
+                        {% csrf_token %}
+                        <button type="submit" class="d-button">
+                            <i class="bi bi-person-plus-fill"></i>
+                            Request to Join
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+        </section>
+
+        {% if can_manage_memberships %}
+            <section class="d-section">
+                <div class="d-manager-heading">
+                    <div>
+                        <h2>Membership Management</h2>
+                        <p class="d-subtitle">Review requests and manage group access.</p>
+                    </div>
+
+                    <span class="d-manager-badge">
+                        <i class="bi bi-shield-check"></i>
+                        Authorized Manager
+                    </span>
+                </div>
+
+                <div class="d-subheading">
+                    <h3>Pending Requests</h3>
+                    <span class="d-count">{{ pending_memberships|length }}</span>
+                </div>
+
+                {% for member in pending_memberships %}
+                    <div class="d-member">
+                        <div class="d-member-info">
+                            <div class="d-avatar"><i class="bi bi-person-fill"></i></div>
+                            <div>
+                                <div class="d-member-name">
+                                    {{ member.user.first_name|default:member.user.email }}
+                                </div>
+                                <small class="d-member-date">
+                                    Requested {{ member.joined_at|date:"M d, Y" }}
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="d-actions">
+                            <form method="POST" action="{% url 'community:manage_membership' group.slug member.id 'approve' %}">
+                                {% csrf_token %}
+                                <button type="submit"> <i class="bi bi-check-lg"></i> Approve</button>
+                            </form>
+
+                            <form method="POST" action="{% url 'community:manage_membership' group.slug member.id 'reject' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="danger"><i class="bi bi-x-lg"></i> Reject</button>
+                            </form>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="d-empty">There are no pending membership requests.</div>
+                {% endfor %}
+
+                <hr class="d-divider">
+
+                <div class="d-subheading">
+                    <h3>Active Members</h3>
+                    <span class="d-count">{{ active_memberships|length }}</span>
+                </div>
+
+                {% for member in active_memberships %}
+                    <div class="d-member">
+                        <div class="d-member-info">
+                            <div class="d-avatar"><i class="bi bi-person-check-fill"></i></div>
+                            <div>
+                                <div class="d-member-name">
+                                    {{ member.user.first_name|default:member.user.email }}
+                                </div>
+                                <small class="d-member-date">
+                                    Joined {{ member.joined_at|date:"M d, Y" }}
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="d-actions">
+                            <form method="POST"
+                                  action="{% url 'community:manage_membership' group.slug member.id 'ban' %}"
+                                  onsubmit="return confirm('Restrict this member from participating in the group?');">
+                                {% csrf_token %}
+                                <button type="submit" class="danger">
+                                    <i class="bi bi-lock"></i> Restrict
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="d-empty">There are no other active members to display.</div>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+    {% elif details_type == "study-buddy" %}
+
+        <a href="{% url 'community:study_buddy_discover' %}" class="d-back">
+            <i class="bi bi-arrow-left"></i>
+            Back to Study Buddies
+        </a>
+
+        <section class="d-hero">
+            <span class="d-eyebrow">
+                <i class="bi bi-person-hearts"></i>
+                Study Buddy Profile
+            </span>
+
+            <h1>
+                {{ profile.user.get_full_name|default:profile.user.first_name|default:profile.user.username }}
+            </h1>
+
+            <p class="d-hero-description">
+                {{ profile.bio|default:"This student has not added a personal introduction yet." }}
+            </p>
+
+            <div class="d-meta">
+                <span>
+                    <i class="bi bi-book"></i>
+                    {{ profile.get_study_mode_display }}
+                </span>
+
+                <span>
+                    <i class="bi bi-calendar-check"></i>
+                    {{ profile.availability|default:"Availability not specified" }}
+                </span>
+
+                <span>
+                    <i class="bi bi-person-check"></i>
+                    Study Buddy
+                </span>
+            </div>
+        </section>
+
+        <section class="d-section">
+            <h2>Study Details</h2>
+            <p class="d-subtitle">
+                Subjects, interests and study preferences.
+            </p>
+
+            <div class="d-profile-grid">
+                <div class="d-info-card">
+                    <h3><i class="bi bi-journal-bookmark"></i> Subjects</h3>
+                    <p>{{ profile.subjects|default:"No subjects listed yet." }}</p>
+                </div>
+
+                <div class="d-info-card">
+                    <h3><i class="bi bi-stars"></i> Interests</h3>
+                    <p>{{ profile.interests|default:"No interests listed yet." }}</p>
+                </div>
+
+                <div class="d-info-card">
+                    <h3><i class="bi bi-camera-video"></i> Study Mode</h3>
+                    <p>{{ profile.get_study_mode_display }}</p>
+                </div>
+
+                <div class="d-info-card">
+                    <h3><i class="bi bi-clock"></i> Availability</h3>
+                    <p>{{ profile.availability|default:"Not specified." }}</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="d-section">
+            <h2>Study Connection</h2>
+            <p class="d-subtitle">
+                Connect with this student to explore studying together.
+            </p>
+
+            {% if profile.user_id == request.user.id %}
+                <div class="d-status-note">
+                    This is your Study Buddy profile.
+                </div>
+
+                <a href="{% url 'community:study_buddy_profile' %}" class="d-button mt-3">
+                    <i class="bi bi-pencil-square"></i>
+                    Edit My Study Profile
+                </a>
+
+            {% elif existing_request %}
+                {% if existing_request.status == "pending" %}
+                    <div class="d-status-note">
+                        <i class="bi bi-hourglass-split"></i>
+                        A study request between you and this student is currently pending.
+                    </div>
+                {% elif existing_request.status == "accepted" %}
+                    <div class="d-status-note">
+                        <i class="bi bi-check-circle-fill"></i>
+                        You are connected as study partners.
+                    </div>
+                {% endif %}
+
+            {% elif can_send_request %}
+                <form method="POST"
+                      action="{% url 'community:send_study_buddy_request' profile.user.id %}"
+                      class="d-request-form">
+                    {% csrf_token %}
+
+                    <label for="study-request-message">Introduce yourself</label>
+                    {{ request_form.message }}
+
+                    {% if request_form.message.errors %}
+                        <div class="text-danger small mt-2">
+                            {{ request_form.message.errors }}
+                        </div>
+                    {% endif %}
+
+                    <button type="submit" class="d-button mt-3">
+                        <i class="bi bi-person-plus-fill"></i>
+                        Send Study Request
+                    </button>
+                </form>
+
+            {% else %}
+                <div class="d-status-note">
+                    Complete your Study Buddy profile and make it discoverable before sending study requests.
+                </div>
+            {% endif %}
+        </section>
+
+    {% endif %}
+
+</div>
+{% endblock %}
