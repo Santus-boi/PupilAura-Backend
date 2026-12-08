@@ -9,8 +9,7 @@ from payments.models import (
     PurchaseStatus,
     WebhookEvent,
 )
-from payments.services import grant_access
-
+from payments.services import grant_access, revoke_access
 
 # ==============================================================
 # PURCHASE
@@ -105,23 +104,53 @@ class PurchaseAdmin(admin.ModelAdmin):
                 "Only pending manual bank transfers can be approved.",
             )
 
+    
     @admin.action(
-        description="Refund and revoke access immediately"
+        description="Mark as refunded and revoke access"
     )
     def mark_as_refunded(self, request, queryset):
         refunded = 0
+        skipped = 0
 
-        for purchase in queryset:
-            if purchase.status == PurchaseStatus.REFUNDED:
-                continue
+        for purchase_id in queryset.values_list("id", flat=True):
+            with transaction.atomic():
+                purchase = (
+                    Purchase.objects
+                    .select_for_update()
+                    .get(pk=purchase_id)
+                )
 
-            purchase.mark_refunded(revoke_access=True)
-            refunded += 1
+                if (
+                    purchase.status != PurchaseStatus.PAID
+                    or purchase.source != PurchaseSource.PAYMENT
+                ):
+                    skipped += 1
+                    continue
+
+                purchase.mark_refunded(revoke_access=True)
+
+                revoke_access(
+                    purchase,
+                    reason=(
+                        f"Purchase {purchase.gateway_reference} "
+                        "was refunded."
+                    ),
+                )
+
+                refunded += 1
 
         self.message_user(
             request,
-            f"Refunded {refunded} purchase(s) and revoked access.",
+            f"Marked {refunded} purchase(s) as refunded "
+            "and updated programme access."
         )
+
+        if skipped:
+            self.message_user(
+                request,
+                f"Skipped {skipped} purchase(s). "
+                "Only paid purchases from the payment source qualify."
+            )
 
 
 # ==============================================================
