@@ -1595,204 +1595,23 @@ def study_buddy_partners(request):
 # PRIVATE STUDENT MESSAGING
 # ==========================================================
 
-
 @login_required
 def private_message_inbox(request):
-    if not student_required(request):
-        return redirect("community:dashboard")
-
-    conversations = (
-        PrivateConversation.objects
-        .filter(
-            Q(buddy_request__from_user=request.user)
-            | Q(buddy_request__to_user=request.user),
-            buddy_request__status=StudyBuddyRequest.Status.ACCEPTED,
-        )
-        .select_related(
-            "buddy_request",
-            "buddy_request__from_user",
-            "buddy_request__to_user",
-        )
-        .prefetch_related("messages")
-        .order_by("-last_message_at", "-created_at")
-    )
-
-    chat_items = []
-
-    # PRIVATE CONVERSATIONS
-    for conversation in conversations:
-        other_user = conversation.other_participant(request.user)
-
-        if not other_user:
-            continue
-
-        last_message = conversation.messages.order_by(
-            "-created_at"
-        ).first()
-
-        unread_count = conversation.messages.filter(
-            is_read=False
-        ).exclude(
-            sender=request.user
-        ).count()
-
-        chat_items.append({
-            "kind": "private",
-            "conversation": conversation,
-            "other_user": other_user,
-            "last_message": last_message,
-            "unread_count": unread_count,
-            "sort_at": (
-                last_message.created_at
-                if last_message
-                else conversation.created_at
-            ),
-        })
-
-    # JOINED GROUP CHATS
-    memberships = (
-        GroupMembership.objects
-        .filter(
-            user=request.user,
-            status=GroupMembership.Status.ACTIVE,
-            group__review_status=CommunityGroup.ReviewStatus.APPROVED,
-        )
-        .select_related("group")
-    )
-
-    for membership in memberships:
-        group = membership.group
-
-        last_message = (
-            ChatMessage.objects
-            .filter(group=group)
-            .select_related("sender")
-            .order_by("-created_at")
-            .first()
-        )
-
-        chat_items.append({
-            "kind": "group",
-            "group": group,
-            "last_message": last_message,
-            "unread_count": 0,
-            "sort_at": (
-                last_message.created_at
-                if last_message
-                else group.created_at
-            ),
-        })
-
-    # SORT PRIVATE AND GROUP CONVERSATIONS
-    chat_items.sort(
-        key=lambda item: item["sort_at"],
-        reverse=True,
-    )
-
-    # DISCOVERABLE GROUPS — NOW INSIDE INBOX
-    discoverable_groups = (
-        CommunityGroup.objects
-        .filter(
-            review_status=CommunityGroup.ReviewStatus.APPROVED,
-        )
-        .select_related(
-            "created_by",
-            "school_class",
-            "exam",
-            "exam_subject",
-            "tech_course",
-        )
-        .order_by("-created_at")
-    )
-
-    # ATTACH EACH USER'S MEMBERSHIP STATUS
-    membership_statuses = {
-        membership.group_id: membership.status
-        for membership in GroupMembership.objects.filter(
-            user=request.user,
-            group__in=discoverable_groups,
-        ).only("group_id", "status")
-    }
-
-    for group in discoverable_groups:
-        group.current_membership_status = membership_statuses.get(
-            group.id
-        )
-
-    return render(
-        request,
-        "community/messaging/inbox.html",
-        {
-            "chat_items": chat_items,
-            "private_count": sum(
-                1 for item in chat_items
-                if item["kind"] == "private"
-            ),
-            "group_count": sum(
-                1 for item in chat_items
-                if item["kind"] == "group"
-            ),
-            "unread_total": sum(
-                item["unread_count"]
-                for item in chat_items
-            ),
-            "discoverable_groups": discoverable_groups,
-            "discoverable_group_count": discoverable_groups.count(),
-            "nav_active": "messages",
-        },
-    )
-
-
-# ==========================================================
-# PRIVATE STUDENT MESSAGING
-# ==========================================================
-
-@login_required
-def start_private_conversation(request, request_id):
     """
-    Open or create a private conversation for an accepted
-    Study Buddy request.
+    Central Inbox for:
+    - Private conversations
+    - Group conversations
+    - Incoming Study Buddy requests
+    - Discoverable community groups
     """
-    if not student_required(request):
-        return redirect("/")
-
-    buddy_request = get_object_or_404(
-        StudyBuddyRequest.objects.select_related(
-            "from_user",
-            "to_user",
-        ),
-        pk=request_id,
-        status=StudyBuddyRequest.Status.ACCEPTED,
-    )
-
-    if request.user.id not in (
-        buddy_request.from_user_id,
-        buddy_request.to_user_id,
-    ):
-        messages.error(
-            request,
-            "You are not authorized to access this conversation.",
-        )
-        return redirect("community:private_message_inbox")
-
-    conversation, created = PrivateConversation.objects.get_or_create(
-        buddy_request=buddy_request
-    )
-
-    return redirect(
-        "community:private_conversation_detail",
-        conversation_id=conversation.pk,
-    )
-
-
-@login_required
-def private_message_inbox(request):
     if not student_required(request):
         return redirect("community:dashboard")
 
     user = request.user
 
-    # Incoming friend/study requests.
+    # ------------------------------------------------------
+    # INCOMING STUDY BUDDY REQUESTS
+    # ------------------------------------------------------
     received_requests = (
         StudyBuddyRequest.objects
         .filter(
@@ -1803,14 +1622,16 @@ def private_message_inbox(request):
         .order_by("-created_at")
     )
 
-    # Repair conversations for accepted partnerships created
-    # before automatic conversation creation was implemented.
+    # ------------------------------------------------------
+    # ENSURE ACCEPTED PARTNERSHIPS HAVE CONVERSATIONS
+    # ------------------------------------------------------
     accepted_requests = (
         StudyBuddyRequest.objects
         .filter(
             Q(from_user=user) | Q(to_user=user),
             status=StudyBuddyRequest.Status.ACCEPTED,
         )
+        .select_related("from_user", "to_user")
     )
 
     for buddy_request in accepted_requests.iterator():
@@ -1818,6 +1639,9 @@ def private_message_inbox(request):
             buddy_request=buddy_request
         )
 
+    # ------------------------------------------------------
+    # PRIVATE CONVERSATIONS
+    # ------------------------------------------------------
     conversations = (
         PrivateConversation.objects
         .filter(
@@ -1868,13 +1692,17 @@ def private_message_inbox(request):
             ),
         })
 
-    # Active group conversations.
+    # ------------------------------------------------------
+    # ACTIVE GROUP CONVERSATIONS
+    # ------------------------------------------------------
     memberships = (
         GroupMembership.objects
         .filter(
             user=user,
             status=GroupMembership.Status.ACTIVE,
-            group__review_status=CommunityGroup.ReviewStatus.APPROVED,
+            group__review_status=(
+                CommunityGroup.ReviewStatus.APPROVED
+            ),
         )
         .select_related("group")
     )
@@ -1902,12 +1730,17 @@ def private_message_inbox(request):
             ),
         })
 
+    # ------------------------------------------------------
+    # SORT ALL CONVERSATIONS BY RECENT ACTIVITY
+    # ------------------------------------------------------
     chat_items.sort(
         key=lambda item: item["sort_at"],
         reverse=True,
     )
 
-    # Discover groups inside Inbox.
+    # ------------------------------------------------------
+    # DISCOVER GROUPS INSIDE INBOX
+    # ------------------------------------------------------
     discoverable_groups = (
         CommunityGroup.objects
         .filter(
@@ -1932,10 +1765,13 @@ def private_message_inbox(request):
     }
 
     for group in discoverable_groups:
-        group.current_membership_status = membership_statuses.get(
-            group.id
+        group.current_membership_status = (
+            membership_statuses.get(group.id)
         )
 
+    # ------------------------------------------------------
+    # INBOX COUNTS
+    # ------------------------------------------------------
     private_count = sum(
         1 for item in chat_items
         if item["kind"] == "private"
@@ -1951,6 +1787,9 @@ def private_message_inbox(request):
         for item in chat_items
     )
 
+    # ------------------------------------------------------
+    # RENDER INBOX
+    # ------------------------------------------------------
     return render(
         request,
         "community/messaging/inbox.html",
@@ -1962,9 +1801,55 @@ def private_message_inbox(request):
             "received_requests": received_requests,
             "received_requests_count": received_requests.count(),
             "discoverable_groups": discoverable_groups,
-            "discoverable_group_count": discoverable_groups.count(),
+            "discoverable_group_count": (
+                discoverable_groups.count()
+            ),
             "nav_active": "messages",
         },
+    )
+
+
+# ==========================================================
+# START PRIVATE CONVERSATION
+# ==========================================================
+
+@login_required
+def start_private_conversation(request, request_id):
+    """
+    Open or create a conversation for an accepted
+    Study Buddy partnership.
+    """
+    if not student_required(request):
+        return redirect("community:dashboard")
+
+    buddy_request = get_object_or_404(
+        StudyBuddyRequest.objects.select_related(
+            "from_user",
+            "to_user",
+        ),
+        pk=request_id,
+        status=StudyBuddyRequest.Status.ACCEPTED,
+    )
+
+    if request.user.id not in (
+        buddy_request.from_user_id,
+        buddy_request.to_user_id,
+    ):
+        messages.error(
+            request,
+            "You are not authorized to access this conversation.",
+        )
+        return redirect("community:private_message_inbox")
+
+    conversation, created = (
+        PrivateConversation.objects.get_or_create(
+            buddy_request=buddy_request
+        )
+    )
+
+    return redirect(
+        "community:private_conversation_detail",
+        conversation_id=conversation.pk,
     )
 
 
@@ -1974,6 +1859,10 @@ def private_message_inbox(request):
 
 @login_required
 def private_conversation_detail(request, conversation_id):
+    """
+    Display a private conversation and mark incoming
+    messages as read.
+    """
     if not student_required(request):
         return redirect("community:dashboard")
 
@@ -1998,6 +1887,7 @@ def private_conversation_detail(request, conversation_id):
         )
         return redirect("community:private_message_inbox")
 
+    # Mark incoming messages as read.
     PrivateMessage.objects.filter(
         conversation=conversation,
         is_read=False,
@@ -2033,6 +1923,12 @@ def private_conversation_detail(request, conversation_id):
 @login_required
 @require_POST
 def send_private_message(request, conversation_id):
+    """
+    Save a private message and broadcast it to connected
+    participants through Django Channels.
+    Supports normal form submissions and AJAX requests.
+    """
+
     is_ajax = (
         request.headers.get("X-Requested-With")
         == "XMLHttpRequest"
@@ -2049,13 +1945,17 @@ def send_private_message(request, conversation_id):
             )
 
         messages.error(request, message)
+
         return redirect(
             "community:private_conversation_detail",
             conversation_id=conversation_id,
         )
 
     if not student_required(request):
-        return respond_error("Authentication required.", 403)
+        return respond_error(
+            "Authentication required.",
+            403,
+        )
 
     conversation = get_object_or_404(
         PrivateConversation.objects.select_related(
@@ -2085,7 +1985,8 @@ def send_private_message(request, conversation_id):
             sender=request.user,
             content=content,
         )
-        private_message.full_clean()
+
+        # PrivateMessage.save() already performs full_clean().
         private_message.save()
 
     except ValidationError as error:
@@ -2107,6 +2008,7 @@ def send_private_message(request, conversation_id):
         ).strftime("%I:%M %p"),
     }
 
+    # Broadcast to both connected participants.
     broadcast_chat_event(
         f"private_conversation_{conversation.id}",
         event,
