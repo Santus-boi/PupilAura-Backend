@@ -597,16 +597,16 @@ def preparation_topic(request, topic_id):
         return redirect("/")
 
     topic = _get_published_preparation_topic(topic_id)
-       
-     exam = topic.syllabus.year_subject.subject.exam
 
-access_redirect = _require_exam_access(
-    request,
-    exam,
-)
+    exam = topic.syllabus.year_subject.subject.exam
 
-if access_redirect:
-    return access_redirect
+    access_redirect = _require_exam_access(
+        request,
+        exam,
+    )
+
+    if access_redirect:
+        return access_redirect
 
     progress, created = TopicProgress.objects.get_or_create(
         student=student,
@@ -664,6 +664,8 @@ if access_redirect:
     )
 
 
+
+
 # ==============================================================
 # PREPARATION LESSON
 # ==============================================================
@@ -696,13 +698,13 @@ def preparation_lesson(request, lesson_id):
 
     exam = lesson.topic.syllabus.year_subject.subject.exam
 
-access_redirect = _require_exam_access(
-    request,
-    exam,
-)
+    access_redirect = _require_exam_access(
+        request,
+        exam,
+    )
 
-if access_redirect:
-    return access_redirect
+    if access_redirect:
+        return access_redirect
 
     progress, created = LessonProgress.objects.get_or_create(
         student=student,
@@ -726,7 +728,6 @@ if access_redirect:
         if action == "complete":
             progress.completed = True
             progress.completed_at = timezone.now()
-
         else:
             progress.completed = False
             progress.completed_at = None
@@ -755,7 +756,6 @@ if access_redirect:
         if total_lessons > 0 and completed_count == total_lessons:
             topic_progress.status = "completed"
             topic_progress.completed_at = timezone.now()
-
         else:
             topic_progress.status = "in_progress"
             topic_progress.completed_at = None
@@ -821,7 +821,6 @@ if access_redirect:
             "lessons": lessons,
         },
     )
-
 
 # ==============================================================
 # RESOURCE DETAIL
