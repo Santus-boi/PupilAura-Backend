@@ -1103,79 +1103,92 @@
                      id="paNavbarMenu"
                      aria-label="Main navigation">
 
-                    <ul class="pa-nav-links">
+                  
+<ul class="pa-nav-links">
 
-                        <li>
-                            <a class="pa-nav-link" href="{% url 'home' %}">
-                                <i class="bi bi-house-door" aria-hidden="true"></i>
-                                Main Homepage
-                            </a>
-                        </li>
+    <li>
+        <a class="pa-nav-link" href="{% url 'home' %}">
+            <i class="bi bi-house-door" aria-hidden="true"></i>
+            Main Homepage
+        </a>
+    </li>
 
-                        <li>
-                            <a class="pa-nav-link" href="{% url 'student_dashboard' %}">
-                                <i class="bi bi-grid" aria-hidden="true"></i>
-                                Dashboard
-                            </a>
-                        </li>
+    {% if request.user.is_authenticated %}
+        <li>
+            <a class="pa-nav-link" href="{% url 'student_dashboard' %}">
+                <i class="bi bi-grid" aria-hidden="true"></i>
+                Dashboard
+            </a>
+        </li>
 
-                        <li>
-                            <a class="pa-nav-link" href="{% url 'student_classes' %}">
-                                <i class="bi bi-collection" aria-hidden="true"></i>
-                                My Classes
-                            </a>
-                        </li>
+        <li>
+            <a class="pa-nav-link" href="{% url 'student_classes' %}">
+                <i class="bi bi-collection" aria-hidden="true"></i>
+                My Classes
+            </a>
+        </li>
 
-                        <li>
-                            <a class="pa-nav-link" href="{% url 'my_courses' %}">
-                                <i class="bi bi-book" aria-hidden="true"></i>
-                                Courses
-                            </a>
-                        </li>
+        <li>
+            <a class="pa-nav-link" href="{% url 'my_courses' %}">
+                <i class="bi bi-book" aria-hidden="true"></i>
+                Courses
+            </a>
+        </li>
 
-                        <li>
-                            <a class="pa-nav-link" href="{% url 'tech:tech_home' %}">
-                                <i class="bi bi-code-slash" aria-hidden="true"></i>
-                                Tech Academy
-                            </a>
-                        </li>
+        <li>
+            <a class="pa-nav-link" href="{% url 'tech:tech_home' %}">
+                <i class="bi bi-code-slash" aria-hidden="true"></i>
+                Tech Academy
+            </a>
+        </li>
 
-                        <li>
-                            <a class="pa-nav-link" href="{% url 'play_learn:home' %}">
-                                <i class="bi bi-controller" aria-hidden="true"></i>
-                                Play &amp; Learn
-                            </a>
-                        </li>
+        <li>
+            <a class="pa-nav-link" href="{% url 'play_learn:home' %}">
+                <i class="bi bi-controller" aria-hidden="true"></i>
+                Play &amp; Learn
+            </a>
+        </li>
 
-                        <li>
-                            <a class="pa-nav-link" href="{% url 'community:home' %}">
-                                <i class="bi bi-people" aria-hidden="true"></i>
-                                Community
-                            </a>
-                        </li>
+        <li>
+            <a class="pa-nav-link" href="{% url 'community:home' %}">
+                <i class="bi bi-people" aria-hidden="true"></i>
+                Community
+            </a>
+        </li>
+    {% endif %}
 
-                        <li>
-                            <a class="pa-nav-link active" href="{% url 'exam_prep:home' %}">
-                                <i class="bi bi-journal-check" aria-hidden="true"></i>
-                                Exam Prep
-                            </a>
-                        </li>
+    <li>
+        <a class="pa-nav-link active" href="{% url 'exam_prep:home' %}">
+            <i class="bi bi-journal-check" aria-hidden="true"></i>
+            Exam Prep
+        </a>
+    </li>
 
-                    </ul>
+</ul>
 
-                    <div class="pa-nav-actions">
+<div class="pa-nav-actions">
 
-                        <a class="pa-nav-home" href="{% url 'exam_prep:history' %}">
-                            <i class="bi bi-clock-history" aria-hidden="true"></i>
-                            Exam History
-                        </a>
+    {% if request.user.is_authenticated %}
+        <a class="pa-nav-home" href="{% url 'exam_prep:history' %}">
+            <i class="bi bi-clock-history" aria-hidden="true"></i>
+            Exam History
+        </a>
 
-                        <a class="pa-nav-logout" href="{% url 'accounts:user_logout' %}">
-                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-                            Logout
-                        </a>
+        <a class="pa-nav-logout" href="{% url 'accounts:user_logout' %}">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+            Logout
+        </a>
+    {% else %}
+        <a class="pa-nav-home" href="{% url 'accounts:user_login' %}">
+            Login
+        </a>
 
-                    </div>
+        <a class="pa-nav-logout" href="{% url 'accounts:register' %}">
+            Create Account
+        </a>
+    {% endif %}
+
+</div>
 
                 </nav>
             </div>
