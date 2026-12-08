@@ -990,9 +990,9 @@ def send_chat_message(request, slug):
 
         messages.error(request, message)
         return redirect(
-            redirect_url or "community:group_chat",
-            **({"slug": slug} if not redirect_url else {}),
-        )
+    redirect_url or "community:group_chat",
+    slug=slug,
+)
 
     if not student_required(request):
         return respond_error("Authentication required.", 403)
