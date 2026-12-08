@@ -1,0 +1,51 @@
+
+name: PupilAura Migration Audit
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/migration-audit.yml"
+
+jobs:
+  generate-migrations:
+    runs-on: ubuntu-latest
+
+    env:
+      SECRET_KEY: github-actions-temporary-key
+      DEBUG: "False"
+      DATABASE_URL: sqlite:///ci.sqlite3
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate migration files
+        run: |
+          python manage.py makemigrations accounts nursery payments play_learn --noinput --verbosity 2
+
+      - name: Check for remaining model changes
+        run: |
+          python manage.py makemigrations --check --dry-run
+
+      - name: Upload generated migration files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pupilaura-migration-audit
+          path: |
+            accounts/migrations/0*.py
+            nursery/migrations/0*.py
+            payments/migrations/0*.py
+            play_learn/migrations/0*.py
+          if-no-files-found: warn
