@@ -13,1495 +13,883 @@
 
 {% block extra_css %}
 <style>
+/* =====================================================
+   PUPILAURA — SHARED PRIVATE + GROUP CHAT UI
+   Same visual system as messaging/conversation.html
+===================================================== */
 
-/* =========================================================
-   PUPILAURA — COMPLETE GROUP CHAT STYLESHEET
-   Full-screen layout | Compact messages | Mobile responsive
-========================================================= */
-
-.group-chat-page,
-.group-chat-page * {
+.pa-chat-page,
+.pa-chat-page * {
     box-sizing: border-box;
 }
 
-.group-chat-page {
-    --gc-primary: #dc2626;
-    --gc-primary-dark: #b91c1c;
-    --gc-border: #e5e7eb;
-    --gc-muted: #8993a5;
+.pa-chat-page {
+    --chat-primary: #2563eb;
+    --chat-text: #172033;
+    --chat-muted: #64748b;
+    --chat-border: #e8edf4;
 
     position: fixed;
     inset: 0;
     z-index: 1100;
-
-    display: flex;
-    flex-direction: column;
-
     width: 100%;
     height: 100vh;
     height: 100dvh;
-
     max-width: none;
     margin: 0;
-    padding: 0;
-
+    padding: 0 !important;
     overflow: hidden;
     background: #efeae2;
-    color: #172033;
+    color: var(--chat-text);
+    font-family: inherit;
 }
 
-.gc-back {
+/* Hide navigation because chat occupies the screen */
+
+.pa-chat-navigation {
     display: none !important;
 }
 
-/* =========================================================
-   MAIN LAYOUT
-========================================================= */
+/* Main chat */
 
-.gc-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 280px;
-
-    flex: 1;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-
-    margin: 0;
-    gap: 0;
-}
-
-.gc-main {
+.pa-chat-card {
     display: flex;
     flex-direction: column;
-
     width: 100%;
     height: 100%;
-    min-width: 0;
     min-height: 0;
-
+    max-height: none;
     overflow: hidden;
-
     border: 0;
     border-radius: 0;
     background: #fff;
     box-shadow: none;
 }
 
-/* =========================================================
-   CHAT HEADER
-========================================================= */
+/* Header — same as private chat */
 
-.gc-header {
+.pa-chat-header {
     position: relative;
-    z-index: 5;
-
+    z-index: 2;
     display: flex;
+    flex: 0 0 auto;
+    min-height: 62px;
     align-items: center;
     justify-content: space-between;
-
-    flex: 0 0 auto;
-
-    min-height: 76px;
-    padding: 10px 18px;
-
     gap: 12px;
-
-    border-bottom: 1px solid #e5e7eb;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--chat-border);
     background: #f0f2f5;
 }
 
-.gc-header-left {
+.pa-chat-user {
     display: flex;
-    align-items: center;
-
     min-width: 0;
+    align-items: center;
     gap: 12px;
 }
 
-.gc-group-avatar {
-    display: flex;
+.pa-chat-back {
+    display: inline-flex;
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-
-    flex-shrink: 0;
-
-    width: 48px;
-    height: 48px;
-
-    border: 1px solid #fecaca;
-    border-radius: 14px;
-
-    background: linear-gradient(145deg, #fff1f2, #fecaca);
-    color: #dc2626;
-
-    font-size: 21px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: #475569;
+    text-decoration: none;
 }
 
-.gc-header-info {
+.pa-chat-back:hover {
+    background: #e2e8f0;
+    color: var(--chat-primary);
+}
+
+.pa-chat-avatar {
+    display: flex;
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #eff6ff;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    color: #1d4ed8;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.pa-chat-user-info {
     min-width: 0;
 }
 
-.gc-header h2 {
-    margin: 0;
-
-    color: #172033;
-    font-size: 16px;
-    font-weight: 800;
-
+.pa-chat-user-info h6 {
     overflow-wrap: anywhere;
+    margin: 0 0 4px;
+    color: #172033;
+    font-size: 14px;
+    font-weight: 750;
 }
 
-.gc-header p {
-    margin: 5px 0 0;
-
-    color: #8993a5;
-    font-size: 11px;
-}
-
-.gc-header-actions {
+.pa-chat-user-status {
     display: flex;
     align-items: center;
-
-    flex-shrink: 0;
-    gap: 8px;
+    gap: 5px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 600;
 }
 
-.gc-icon-btn {
+.pa-chat-user-status i {
+    font-size: 8px;
+}
+
+.pa-chat-header-action {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-
-    width: 42px;
-    height: 42px;
-
-    border: 0;
-    border-radius: 12px;
-
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1px solid #e5eaf1;
+    border-radius: 9px;
     background: #fff;
-    color: #64748b;
-
-    font-size: 17px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 650;
     text-decoration: none;
-
     transition: .2s ease;
 }
 
-.gc-icon-btn:hover {
-    background: #fff1f2;
-    color: #dc2626;
+.pa-chat-header-action:hover {
+    border-color: #cbdcff;
+    background: #f8fafc;
+    color: var(--chat-primary);
 }
 
-/* =========================================================
-   MESSAGE AREA
-========================================================= */
+/* Message area — same as private chat */
 
-.gc-messages {
+.pa-chat-body {
     display: flex;
-    flex-direction: column;
-
     flex: 1 1 auto;
+    flex-direction: column;
     min-height: 0;
-
     overflow-x: hidden;
     overflow-y: auto;
-
-    padding: 18px clamp(12px, 3vw, 42px);
-
-    background: #efeae2;
-
     overscroll-behavior: contain;
+    padding: 15px clamp(12px, 4vw, 54px);
+    background: #efeae2;
     scroll-behavior: smooth;
-
-    scrollbar-width: thin;
-    scrollbar-color: #c9c9c9 transparent;
 }
 
-.gc-messages::-webkit-scrollbar {
-    width: 5px;
+.pa-chat-body::-webkit-scrollbar {
+    width: 6px;
 }
 
-.gc-messages::-webkit-scrollbar-thumb {
+.pa-chat-body::-webkit-scrollbar-thumb {
     border-radius: 20px;
-    background: #c9c9c9;
+    background: #cbd5e1;
 }
 
-.gc-messages::-webkit-scrollbar-track {
-    background: transparent;
-}
+/* Conversation label */
 
-/* Date divider */
-
-.gc-date-divider {
-    display: flex;
-    justify-content: center;
-
-    margin-bottom: 22px;
-}
-
-.gc-date-divider span {
-    padding: 7px 13px;
-
-    border-radius: 12px;
-    background: #ffffffd9;
-
+.pa-chat-date {
+    width: fit-content;
+    max-width: 90%;
+    margin: 0 auto 20px;
+    padding: 8px 15px;
+    border: 1px solid #edf0f5;
+    border-radius: 30px;
+    background: #fdf8ef;
     color: #64748b;
+    text-align: center;
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 600;
 }
 
-/* =========================================================
-   MESSAGE ROWS
-========================================================= */
+/* Message rows */
 
-.gc-message {
+.pa-message-row {
     display: flex;
-    align-items: flex-end;
-
     width: 100%;
-    max-width: 100%;
-
-    margin: 0 0 12px;
-    gap: 7px;
+    margin-bottom: 8px;
 }
 
-.gc-message.mine {
-    flex-direction: row-reverse;
-    margin-left: auto;
+.pa-message-row.sent {
+    justify-content: flex-end;
 }
 
-/* Avatars */
+.pa-message-row.received {
+    justify-content: flex-start;
+}
 
-.gc-message-avatar {
+/* Message content wrapper */
+
+.pa-group-message-content {
     display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex: 0 0 30px;
-
-    width: 30px;
-    height: 30px;
-
-    border: 1px solid #fecaca;
-    border-radius: 10px;
-
-    background: linear-gradient(135deg, #fee2e2, #fecaca);
-    color: #b91c1c;
-
-    font-size: 12px;
-    font-weight: 800;
-}
-
-.gc-message.mine .gc-message-avatar {
-    border-color: #bfdbfe;
-    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-    color: #2563eb;
-}
-
-/* =========================================================
-   MESSAGE CONTENT AND BUBBLES
-========================================================= */
-
-.gc-message-content {
-    display: flex;
+    flex: 0 1 auto;
     flex-direction: column;
     align-items: flex-start;
-
-    flex: 0 1 auto;
-
-    width: fit-content;
     min-width: 0;
-
-    max-width: min(78%, 560px);
+    max-width: min(78%, 680px);
 }
 
-.gc-message.mine .gc-message-content {
+.pa-message-row.sent .pa-group-message-content {
     align-items: flex-end;
 }
 
-/* Sender name */
+/* Sender name — group-specific information */
 
-.gc-sender {
-    margin: 0 0 5px 4px;
-
+.pa-group-sender {
+    margin: 0 0 4px 4px;
     color: #64748b;
     font-size: 10px;
-    font-weight: 800;
-
+    font-weight: 750;
     overflow-wrap: anywhere;
 }
 
-/* Actual message bubble */
+/* Message bubbles — same as private chat */
 
-.gc-bubble {
+.pa-message-bubble {
+    position: relative;
     display: inline-block;
-
-    flex: 0 1 auto;
-
-    width: fit-content !important;
+    width: fit-content;
     min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    padding: 7px 10px 5px;
+    border-radius: 5px 12px 12px 12px;
+    box-shadow: 0 1px 1px rgba(0,0,0,.10);
+}
 
-    max-width: 100% !important;
+.pa-message-row.sent .pa-message-bubble {
+    border: 1px solid #d5f5c8;
+    border-radius: 12px 5px 12px 12px;
+    background: #d9fdd3;
+    color: #202c33;
+}
 
-    height: auto;
-
-    padding: 8px 11px;
-
-    border: 1px solid #e5e7eb;
-    border-radius: 14px 14px 14px 3px;
-
+.pa-message-row.received .pa-message-bubble {
+    border: 1px solid #f0f0f0;
+    border-radius: 5px 12px 12px 12px;
     background: #fff;
-    color: #263449;
+    color: #202c33;
+}
 
-    font-size: 14px;
-    font-weight: 400;
+.pa-message-content {
+    font-size: 13px;
     line-height: 1.45;
-
-    text-align: left;
-
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-
-    box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+    word-break: normal;
 }
 
-.gc-message.mine .gc-bubble {
-    align-self: flex-end;
+/* Reply preview */
 
-    width: fit-content !important;
-    max-width: 100% !important;
-
-    border-color: #c9efc1;
-    border-radius: 14px 14px 3px 14px;
-
-    background: #d9fdd3;
-    color: #263449;
-}
-
-/* Reply preview inside a message */
-
-.gc-reply-preview {
+.pa-group-reply-preview {
     display: block;
-
     margin-bottom: 7px;
-    padding: 8px 10px;
-
+    padding: 7px 9px;
     border-left: 3px solid #dc6262;
     border-radius: 7px;
-
     background: #f1f3f5;
     color: #64748b;
-
     font-size: 11px;
 }
 
-.gc-message.mine .gc-reply-preview {
+.pa-message-row.sent .pa-group-reply-preview {
     background: #c6edbd;
 }
 
-.gc-reply-preview strong,
-.gc-reply-preview span {
+.pa-group-reply-preview strong,
+.pa-group-reply-preview span {
     display: block;
 }
 
-.gc-reply-preview strong {
+.pa-group-reply-preview strong {
     margin-bottom: 3px;
-
     color: #475569;
-    font-weight: 800;
+    font-weight: 750;
 }
 
-.gc-reply-preview span {
+.pa-group-reply-preview span {
     line-height: 1.5;
     overflow-wrap: anywhere;
 }
 
-/* Message time */
+/* Message metadata */
 
-.gc-message-meta {
+.pa-message-meta {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-
-    gap: 6px;
-    margin-top: 4px;
-
-    color: #8993a5;
+    gap: 5px;
+    margin-top: 3px;
+    color: #667781;
     font-size: 9px;
 }
 
-/* =========================================================
-   REACTIONS AND ACTION BUTTONS
-========================================================= */
+.pa-message-meta i {
+    font-size: 12px;
+}
 
-.gc-reactions,
-.gc-message-actions {
+/* Group-specific message actions */
+
+.pa-group-message-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-
+    gap: 5px;
     max-width: 100%;
-
-    gap: 5px;
-    margin-top: 7px;
+    margin-top: 5px;
 }
 
-.gc-reaction-form {
+.pa-group-action-form {
     display: inline-flex;
-    flex-shrink: 0;
     margin: 0;
 }
 
-.gc-reaction-btn,
-.gc-action-btn {
+.pa-group-action-btn {
     display: inline-flex;
+    min-height: 27px;
     align-items: center;
     justify-content: center;
-
-    min-height: 30px;
-    padding: 5px 9px;
-
+    gap: 4px;
+    padding: 4px 8px;
     border: 1px solid #e5e7eb;
     border-radius: 9px;
-
-    background: #fff;
+    background: rgba(255,255,255,.9);
     color: #64748b;
-
-    font-size: 11px;
+    font-size: 10px;
     cursor: pointer;
-
     transition: .2s ease;
 }
 
-.gc-reaction-btn:hover,
-.gc-action-btn:hover {
-    border-color: #fecaca;
-    background: #fff1f2;
-    color: #dc2626;
+.pa-group-action-btn:hover {
+    border-color: #cbdcff;
+    background: #eff6ff;
+    color: #2563eb;
 }
 
-.gc-action-btn {
+/* Existing reactions */
+
+.pa-group-reactions {
+    display: flex;
+    flex-wrap: wrap;
     gap: 5px;
+    margin-top: 5px;
 }
 
-/* =========================================================
-   REPLY INDICATOR
-========================================================= */
-
-.gc-replying {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-
-    flex: 0 0 auto;
-
-    gap: 10px;
-    padding: 10px 15px;
-
-    border-top: 1px solid #e5e7eb;
-    background: #fff8f8;
+.pa-group-reaction-form {
+    display: inline-flex;
+    margin: 0;
 }
 
-.gc-replying.active {
-    display: flex;
-}
-
-.gc-replying-info {
-    min-width: 0;
-}
-
-.gc-replying-info strong {
-    display: block;
-    margin-bottom: 4px;
-
-    color: #dc2626;
-    font-size: 11px;
-}
-
-.gc-replying-info span {
-    display: block;
-
-    overflow: hidden;
-
-    color: #64748b;
-    font-size: 11px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.gc-reply-cancel {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-
-    width: 32px;
-    height: 32px;
-
-    border: 0;
-    border-radius: 9px;
-
-    background: #fee2e2;
-    color: #dc2626;
-
-    cursor: pointer;
-}
-
-/* =========================================================
-   MESSAGE COMPOSER
-========================================================= */
-
-.gc-composer {
-    display: flex;
-    align-items: flex-end;
-
-    flex: 0 0 auto;
-
-    width: 100%;
-    gap: 10px;
-
-    padding: 12px 16px;
-
-    border-top: 1px solid #e5e7eb;
-    background: #f0f2f5;
-}
-
-.gc-composer textarea {
-    display: block;
-
-    flex: 1 1 auto;
-
-    width: 100%;
-    min-width: 0;
-    min-height: 46px;
-    max-height: 120px;
-
-    resize: none;
-
-    padding: 12px 15px;
-
+.pa-group-reaction-btn {
+    min-height: 25px;
+    padding: 3px 8px;
     border: 1px solid #e5e7eb;
-    border-radius: 25px;
-
-    outline: none;
-
-    background: #fff;
-    color: #263449;
-
-    font-family: inherit;
-    font-size: 14px;
-    line-height: 1.5;
-
-    overflow-y: auto;
-
-    transition: border-color .2s ease;
-}
-
-.gc-composer textarea:focus {
-    border-color: #cbd5e1;
-    outline: none;
-    box-shadow: none;
-}
-
-.gc-composer textarea::placeholder {
-    color: #9ca3af;
-}
-
-.gc-send-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex: 0 0 48px;
-
-    width: 48px;
-    height: 48px;
-
-    border: 0;
-    border-radius: 50%;
-
-    background: #dc2626;
-    color: #fff;
-
-    font-size: 17px;
-    cursor: pointer;
-
-    transition: .2s ease;
-}
-
-.gc-send-btn:hover {
-    background: #b91c1c;
-}
-
-.gc-send-btn:active {
-    transform: scale(.95);
-}
-
-.gc-composer-hint {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    flex: 0 0 auto;
-
-    gap: 10px;
-    padding: 0 17px 8px;
-
-    background: #f0f2f5;
-    color: #9ca3af;
-
-    font-size: 9px;
-}
-
-/* =========================================================
-   EMPTY STATE
-========================================================= */
-
-.gc-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-
-    min-height: 300px;
-    padding: 25px;
-
-    text-align: center;
-}
-
-.gc-empty-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 70px;
-    height: 70px;
-
-    margin-bottom: 16px;
-
     border-radius: 20px;
-    background: #fff1f2;
-    color: #dc6262;
-
-    font-size: 28px;
+    background: #fff;
+    color: #475569;
+    font-size: 11px;
+    cursor: pointer;
 }
 
-.gc-empty h3 {
-    margin-bottom: 8px;
+/* Reply indicator */
 
-    color: #263449;
-    font-size: 17px;
-    font-weight: 800;
-}
-
-.gc-empty p {
-    max-width: 320px;
-    margin: 0;
-
-    color: #8993a5;
-    font-size: 12px;
-    line-height: 1.7;
-}
-
-/* =========================================================
-   SIDEBAR
-========================================================= */
-
-.gc-sidebar {
-    display: flex;
-    flex-direction: column;
-
-    min-width: 0;
-    gap: 14px;
-
-    padding: 16px;
-
-    overflow-y: auto;
-
-    border-left: 1px solid #e5e7eb;
+.pa-group-replying {
+    display: none;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    border-top: 1px solid #e5e7eb;
     background: #f8fafc;
 }
 
-.gc-sidebar-card {
-    padding: 17px;
-
-    border: 1px solid #e5e7eb;
-    border-radius: 15px;
-
-    background: #fff;
-}
-
-.gc-sidebar-heading {
+.pa-group-replying.active {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 10px;
-    margin-bottom: 16px;
 }
 
-.gc-sidebar-heading h3 {
-    display: flex;
-    align-items: center;
-
-    gap: 8px;
-    margin: 0;
-
-    color: #263449;
-    font-size: 13px;
-    font-weight: 800;
-}
-
-.gc-sidebar-heading h3 i {
-    color: #dc6262;
-}
-
-.gc-member-count {
-    padding: 5px 9px;
-
-    border-radius: 20px;
-    background: #fff1f2;
-
-    color: #dc2626;
-    font-size: 10px;
-    font-weight: 800;
-}
-
-/* Members */
-
-.gc-member-list {
-    display: flex;
-    flex-direction: column;
-
-    gap: 12px;
-    max-height: 410px;
-
-    overflow-y: auto;
-}
-
-.gc-member {
-    display: flex;
-    align-items: center;
-
-    min-width: 0;
-    gap: 10px;
-}
-
-.gc-member-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex-shrink: 0;
-
-    width: 37px;
-    height: 37px;
-
-    border: 1px solid #e5e7eb;
-    border-radius: 11px;
-
-    background: #f1f5f9;
-    color: #475569;
-
-    font-size: 12px;
-    font-weight: 800;
-}
-
-.gc-member-info {
+.pa-group-replying-info {
     min-width: 0;
 }
 
-.gc-member-name {
-    overflow: hidden;
-
-    color: #344054;
+.pa-group-replying-info strong {
+    display: block;
+    margin-bottom: 3px;
+    color: #2563eb;
     font-size: 11px;
-    font-weight: 800;
+}
 
+.pa-group-replying-info span {
+    display: block;
+    overflow: hidden;
+    color: #64748b;
+    font-size: 11px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.gc-member-role {
-    margin-top: 3px;
-
-    color: #9ca3af;
-    font-size: 9px;
-}
-
-/* Guidelines */
-
-.gc-about-card {
-    background:
-        radial-gradient(circle at 100% 0%, rgba(220, 38, 38, .07), transparent 40%),
-        #fff;
-}
-
-.gc-about-icon {
+.pa-group-reply-cancel {
     display: flex;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
     align-items: center;
     justify-content: center;
-
-    width: 43px;
-    height: 43px;
-
-    margin-bottom: 13px;
-
-    border-radius: 12px;
-    background: #fff1f2;
-    color: #dc2626;
-
-    font-size: 18px;
+    border: 0;
+    border-radius: 9px;
+    background: #e2e8f0;
+    color: #475569;
+    cursor: pointer;
 }
 
-.gc-about-card h4 {
+/* Empty state */
+
+.pa-chat-empty {
+    width: 100%;
+    max-width: 340px;
+    margin: 65px auto;
+    padding: 25px 20px;
+    border: 1px solid #edf0f5;
+    border-radius: 17px;
+    background: rgba(255,255,255,.85);
+    text-align: center;
+}
+
+.pa-chat-empty-icon {
+    display: flex;
+    width: 65px;
+    height: 65px;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 27px;
+}
+
+.pa-chat-empty h6 {
     margin-bottom: 8px;
-
-    color: #263449;
-    font-size: 13px;
-    font-weight: 800;
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 750;
 }
 
-.gc-about-card p {
-    margin-bottom: 13px;
-
-    color: #8993a5;
-    font-size: 11px;
+.pa-chat-empty p {
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
     line-height: 1.7;
 }
 
-.gc-about-link {
-    display: inline-flex;
+/* Composer — same as private chat */
+
+.pa-chat-composer {
+    flex: 0 0 auto;
+    padding: 9px 10px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--chat-border);
+    background: #f0f2f5;
+}
+
+.pa-chat-form {
+    display: flex;
+    max-width: 100%;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.pa-chat-input-wrapper {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.pa-chat-input {
+    display: block;
+    width: 100%;
+    min-height: 43px;
+    max-height: 115px;
+    resize: none;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 22px;
+    outline: none;
+    background: #fff;
+    color: #202c33;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-y: auto;
+}
+
+.pa-chat-input::placeholder {
+    color: #94a3b8;
+}
+
+.pa-chat-input:focus {
+    border-color: #cbd5e1;
+    background: #fff;
+    box-shadow: none;
+}
+
+.pa-send-btn {
+    display: flex;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
     align-items: center;
-
-    gap: 7px;
-
-    color: #dc2626;
-    font-size: 11px;
-    font-weight: 800;
-    text-decoration: none;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: #2563eb;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: .2s ease;
 }
 
-/* =========================================================
-   TABLET
-========================================================= */
-
-@media (max-width: 900px) {
-    .gc-layout {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .gc-sidebar {
-        display: none;
-    }
+.pa-send-btn:hover {
+    background: #1d4ed8;
 }
 
-/* =========================================================
-   MOBILE
-========================================================= */
+.pa-send-btn:active {
+    transform: scale(.96);
+}
+
+.pa-chat-footer-note {
+    display: none;
+}
+
+/* Responsive */
 
 @media (max-width: 576px) {
-    .gc-header {
-        min-height: 70px;
-        padding: 9px 12px;
+    .pa-chat-header {
+        min-height: 59px;
+        padding: 7px 10px;
     }
 
-    .gc-header-left {
+    .pa-chat-avatar {
+        width: 39px;
+        height: 39px;
+        font-size: 16px;
+    }
+
+    .pa-chat-user {
         gap: 9px;
     }
 
-    .gc-group-avatar {
-        width: 42px;
-        height: 42px;
-        border-radius: 12px;
-        font-size: 18px;
+    .pa-chat-user-info h6 {
+        font-size: 12px;
     }
 
-    .gc-header h2 {
+    .pa-chat-user-status {
+        font-size: 10px;
+    }
+
+    .pa-chat-body {
+        padding: 13px 9px;
+    }
+
+    .pa-group-message-content {
+        max-width: 84%;
+    }
+
+    .pa-message-bubble {
+        max-width: 100%;
+        padding: 7px 10px 5px;
+    }
+
+    .pa-message-content {
+        font-size: 13px;
+    }
+
+    .pa-chat-composer {
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .pa-chat-input {
+        min-height: 43px;
         font-size: 14px;
     }
 
-    .gc-header p {
-        font-size: 10px;
+    .pa-send-btn {
+        width: 43px;
+        height: 43px;
     }
 
-    .gc-icon-btn {
-        width: 38px;
-        height: 38px;
-    }
-
-    .gc-messages {
-        padding: 14px 9px;
-    }
-
-    .gc-message {
-        gap: 6px;
-        margin-bottom: 10px;
-    }
-
-    .gc-message-avatar {
-        flex-basis: 27px;
-        width: 27px;
-        height: 27px;
-        border-radius: 9px;
-    }
-
-    .gc-message-content {
-        max-width: min(76%, 460px);
-    }
-
-    .gc-bubble {
-        padding: 7px 10px;
-        font-size: 13px;
-        line-height: 1.4;
-    }
-
-    .gc-message-meta {
-        font-size: 8px;
-    }
-
-    .gc-reactions,
-    .gc-message-actions {
-        gap: 4px;
-    }
-
-    .gc-action-btn,
-    .gc-reaction-btn {
-        min-height: 28px;
-        padding: 4px 7px;
-        font-size: 10px;
-    }
-
-    .gc-composer {
-        gap: 8px;
-        padding: 9px 10px;
-    }
-
-    .gc-composer textarea {
-        min-height: 44px;
-        max-height: 100px;
-        padding: 11px 13px;
-        font-size: 13px;
-    }
-
-    .gc-send-btn {
-        flex-basis: 44px;
-        width: 44px;
-        height: 44px;
-        font-size: 15px;
-    }
-
-    .gc-composer-hint {
-        padding: 0 12px 8px;
-        font-size: 8px;
-    }
-
-    .gc-replying {
-        padding: 8px 11px;
-    }
-
-    .gc-empty {
-        min-height: 250px;
-    }
-}
-
-@media (max-width: 380px) {
-    .gc-header {
-        padding: 8px 9px;
-    }
-
-    .gc-header h2 {
-        font-size: 13px;
-    }
-
-    .gc-header p {
-        font-size: 9px;
-    }
-
-    .gc-header-actions {
-        gap: 5px;
-    }
-
-    .gc-icon-btn {
-        width: 34px;
-        height: 34px;
-    }
-
-    .gc-message-content {
-        max-width: 76%;
-    }
-
-    .gc-composer {
-        gap: 6px;
-        padding-right: 8px;
-        padding-left: 8px;
-    }
-}
-
-/* =========================================================
-   KEYBOARD / SMALL VIEWPORT SUPPORT
-========================================================= */
-
-@media (max-height: 500px) {
-    .gc-header {
-        min-height: 55px;
-        padding-top: 5px;
-        padding-bottom: 5px;
-    }
-
-    .gc-group-avatar {
-        width: 35px;
-        height: 35px;
-    }
-
-    .gc-composer {
-        padding-top: 6px;
-        padding-bottom: 6px;
-    }
-
-    .gc-composer-hint {
+    .pa-chat-header-action {
         display: none;
     }
+
+    .pa-group-action-btn {
+        min-height: 25px;
+        padding: 3px 7px;
+        font-size: 9px;
+    }
 }
 
-/* Accessibility */
+@media (max-width: 360px) {
+    .pa-group-message-content {
+        max-width: 88%;
+    }
+
+    .pa-chat-user-info h6 {
+        font-size: 11px;
+    }
+}
 
 @media (prefers-reduced-motion: reduce) {
-    .group-chat-page *,
-    .group-chat-page *::before,
-    .group-chat-page *::after {
+    .pa-chat-page *,
+    .pa-chat-page *::before,
+    .pa-chat-page *::after {
         scroll-behavior: auto !important;
         transition: none !important;
     }
 }
-
 </style>
 {% endblock %}
 
 {% block community_content %}
 
-<div class="group-chat-page">
+<div class="pa-chat-page">
 
-    <!-- Back Navigation -->
-    <a href="{% url 'community:group_detail' group.slug %}" class="gc-back">
-        <i class="bi bi-arrow-left"></i>
-        Back to Group
-    </a>
+    <div class="pa-chat-card">
 
-    <div class="gc-layout">
+        <!-- GROUP HEADER -->
+        <header class="pa-chat-header">
 
-        <!-- =========================================
-             MAIN CHAT PANEL
-        ========================================== -->
+            <div class="pa-chat-user">
 
-        <section class="gc-main">
+                <a href="{% url 'community:private_message_inbox' %}"
+                   class="pa-chat-back"
+                   aria-label="Back to inbox">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
 
-            <!-- Header -->
-            <header class="gc-header">
+                <div class="pa-chat-avatar">
+                    <i class="bi bi-people-fill"></i>
+                </div>
 
-                <div class="gc-header-left">
+                <div class="pa-chat-user-info">
 
-                    <div class="gc-group-avatar">
+                    <h6>{{ group.name }}</h6>
+
+                    <div class="pa-chat-user-status">
                         <i class="bi bi-people-fill"></i>
-                    </div>
-
-                    <div class="gc-header-info">
-                        <h2>{{ group.name }}</h2>
-
-                        <p>
-                            <i class="bi bi-people me-1"></i>
-                            {{ member_count }} member{{ member_count|pluralize }}
-                            <span class="mx-1">·</span>
-                            Group conversation
-                        </p>
+                        {{ member_count }} member{{ member_count|pluralize }} · Group chat
                     </div>
 
                 </div>
 
-                <div class="gc-header-actions">
+            </div>
 
-                    <a href="{% url 'community:group_detail' group.slug %}"
-                       class="gc-icon-btn"
-                       title="Group information"
-                       aria-label="Group information">
+            <a href="{% url 'community:group_detail' group.slug %}"
+               class="pa-chat-header-action">
+                <i class="bi bi-info-circle"></i>
+                Group details
+            </a>
 
-                        <i class="bi bi-info-lg"></i>
+        </header>
 
-                    </a>
+        <!-- GROUP MESSAGES -->
+        <main class="pa-chat-body" id="group-chat-messages">
 
-                </div>
+            <div class="pa-chat-date">
+                <i class="bi bi-people-fill me-1"></i>
+                Messages in {{ group.name }}
+            </div>
 
-            </header>
+            {% for message in chat_messages %}
 
-            <!-- Messages -->
-            <div class="gc-messages" id="chatMessages">
+                <div class="pa-message-row {% if message.sender_id == request.user.id %}sent{% else %}received{% endif %}"
+                     id="message-{{ message.id }}">
 
-                {% if chat_messages %}
+                    <div class="pa-group-message-content">
 
-                    <div class="gc-date-divider">
-                        <span>
-                            <i class="bi bi-chat-square-text me-1"></i>
-                            Conversation messages
-                        </span>
-                    </div>
-
-                    {% for message in chat_messages %}
-
-                        <article class="gc-message {% if message.sender_id == request.user.id %}mine{% endif %}"
-                                 id="message-{{ message.id }}">
-
-                            <!-- Avatar -->
-                            <div class="gc-message-avatar">
-                                {{ message.sender.first_name|default:message.sender.email|first|upper }}
+                        {% if message.sender_id != request.user.id %}
+                            <div class="pa-group-sender">
+                                {{ message.sender.first_name|default:message.sender.email }}
                             </div>
+                        {% endif %}
 
-                            <!-- Message Content -->
-                            <div class="gc-message-content">
+                        <div class="pa-message-bubble">
 
-                                {% if message.sender_id != request.user.id %}
-
-                                    <div class="gc-sender">
-                                        {{ message.sender.first_name|default:message.sender.email }}
-                                    </div>
-
-                                {% endif %}
-
-                                <div class="gc-bubble">
-
-                                    {% if message.reply_to %}
-
-                                        <div class="gc-reply-preview">
-
-                                            <strong>
-                                                {{ message.reply_to.sender.first_name|default:message.reply_to.sender.email }}
-                                            </strong>
-
-                                            <span>
-                                                {{ message.reply_to.content|truncatechars:100 }}
-                                            </span>
-
-                                        </div>
-
-                                    {% endif %}
-
-                                    {{ message.content }}
-
-                                </div>
-
-                                <!-- Metadata -->
-                                <div class="gc-message-meta">
-
+                            {% if message.reply_to %}
+                                <div class="pa-group-reply-preview">
+                                    <strong>
+                                        {{ message.reply_to.sender.first_name|default:message.reply_to.sender.email }}
+                                    </strong>
                                     <span>
-                                        {{ message.created_at|date:"g:i A" }}
+                                        {{ message.reply_to.content|truncatechars:100 }}
                                     </span>
-
-                                    {% if message.is_edited %}
-                                        <span>Edited</span>
-                                    {% endif %}
-
                                 </div>
+                            {% endif %}
 
-                                <!-- Existing Reactions -->
-                                {% if message.reactions.all %}
+                            <div class="pa-message-content">{{ message.content }}</div>
 
-                                    <div class="gc-reactions">
-
-                                        {% for reaction in message.reactions.all %}
-
-                                            <form method="POST"
-                                                  action="{% url 'community:toggle_chat_reaction' group.slug message.id %}"
-                                                  class="gc-reaction-form">
-
-                                                {% csrf_token %}
-
-                                                <input type="hidden"
-                                                       name="emoji"
-                                                       value="{{ reaction.emoji }}">
-
-                                                <button type="submit"
-                                                        class="gc-reaction-btn"
-                                                        title="Toggle reaction">
-
-                                                    {{ reaction.emoji }}
-
-                                                </button>
-
-                                            </form>
-
-                                        {% endfor %}
-
-                                    </div>
-
+                            <div class="pa-message-meta">
+                                {% if message.is_edited %}
+                                    <span>Edited</span>
                                 {% endif %}
-
-                                <!-- Message Actions -->
-                                <div class="gc-message-actions">
-
-                                    <button type="button"
-                                            class="gc-action-btn"
-                                            onclick="setReply('{{ message.id }}', '{{ message.sender.first_name|default:message.sender.email|escapejs }}', '{{ message.content|truncatechars:100|escapejs }}')">
-
-                                        <i class="bi bi-reply"></i>
-                                        Reply
-
-                                    </button>
-
-                                    <form method="POST"
-                                          action="{% url 'community:toggle_chat_reaction' group.slug message.id %}"
-                                          class="gc-reaction-form">
-
-                                        {% csrf_token %}
-
-                                        <input type="hidden" name="emoji" value="👍">
-
-                                        <button type="submit"
-                                                class="gc-action-btn"
-                                                title="Like">
-                                            👍
-                                        </button>
-
-                                    </form>
-
-                                    <form method="POST"
-                                          action="{% url 'community:toggle_chat_reaction' group.slug message.id %}"
-                                          class="gc-reaction-form">
-
-                                        {% csrf_token %}
-
-                                        <input type="hidden" name="emoji" value="❤️">
-
-                                        <button type="submit"
-                                                class="gc-action-btn"
-                                                title="Love">
-                                            ❤️
-                                        </button>
-
-                                    </form>
-
-                                    <form method="POST"
-                                          action="{% url 'community:toggle_chat_reaction' group.slug message.id %}"
-                                          class="gc-reaction-form">
-
-                                        {% csrf_token %}
-
-                                        <input type="hidden" name="emoji" value="😂">
-
-                                        <button type="submit"
-                                                class="gc-action-btn"
-                                                title="Laugh">
-                                            😂
-                                        </button>
-
-                                    </form>
-
-                                </div>
-
+                                <span>{{ message.created_at|date:"h:i A" }}</span>
                             </div>
 
-                        </article>
-
-                    {% endfor %}
-
-                {% else %}
-
-                    <!-- Empty State -->
-                    <div class="gc-empty">
-
-                        <div class="gc-empty-icon">
-                            <i class="bi bi-chat-heart"></i>
                         </div>
 
-                        <h3>Start the conversation</h3>
+                        <!-- Existing reactions -->
+                        {% if message.reactions.all %}
+                            <div class="pa-group-reactions">
 
-                        <p>
-                            There are no messages in this group yet.
-                            Share an idea, ask a question or welcome
-                            other members by sending the first message.
-                        </p>
+                                {% for reaction in message.reactions.all %}
+                                    <form method="POST"
+                                          action="{% url 'community:toggle_chat_reaction' group.slug message.id %}"
+                                          class="pa-group-reaction-form">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="emoji" value="{{ reaction.emoji }}">
+
+                                        <button type="submit"
+                                                class="pa-group-reaction-btn"
+                                                title="Toggle reaction">
+                                            {{ reaction.emoji }}
+                                        </button>
+                                    </form>
+                                {% endfor %}
+
+                            </div>
+                        {% endif %}
+
+                        <!-- Group-specific actions -->
+                        <div class="pa-group-message-actions">
+
+                            <button type="button"
+                                    class="pa-group-action-btn"
+                                    onclick="setGroupReply('{{ message.id }}', '{{ message.sender.first_name|default:message.sender.email|escapejs }}', '{{ message.content|truncatechars:100|escapejs }}')">
+                                <i class="bi bi-reply"></i>
+                                Reply
+                            </button>
+
+                            {% for emoji in "👍,❤️,😂"|cut:" "|split:"," %}
+                            {% endfor %}
+
+                            <form method="POST"
+                                  action="{% url 'community:toggle_chat_reaction' group.slug message.id %}"
+                                  class="pa-group-action-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="emoji" value="👍">
+                                <button type="submit" class="pa-group-action-btn" title="Like">👍</button>
+                            </form>
+
+                            <form method="POST"
+                                  action="{% url 'community:toggle_chat_reaction' group.slug message.id %}"
+                                  class="pa-group-action-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="emoji" value="❤️">
+                                <button type="submit" class="pa-group-action-btn" title="Love">❤️</button>
+                            </form>
+
+                            <form method="POST"
+                                  action="{% url 'community:toggle_chat_reaction' group.slug message.id %}"
+                                  class="pa-group-action-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="emoji" value="😂">
+                                <button type="submit" class="pa-group-action-btn" title="Laugh">😂</button>
+                            </form>
+
+                        </div>
 
                     </div>
 
-                {% endif %}
-
-            </div>
-
-            <!-- Reply Indicator -->
-            <div class="gc-replying" id="replyingTo">
-
-                <div class="gc-replying-info">
-
-                    <strong>
-                        <i class="bi bi-reply-fill me-1"></i>
-                        Replying to <span id="replySender"></span>
-                    </strong>
-
-                    <span id="replyContent"></span>
-
                 </div>
 
-                <button type="button"
-                        class="gc-reply-cancel"
-                        onclick="clearReply()"
-                        aria-label="Cancel reply">
+            {% empty %}
 
-                    <i class="bi bi-x-lg"></i>
+                <div class="pa-chat-empty">
+                    <div class="pa-chat-empty-icon">
+                        <i class="bi bi-chat-heart"></i>
+                    </div>
 
-                </button>
+                    <h6>Start the conversation</h6>
 
+                    <p>
+                        There are no messages in this group yet.
+                        Share an idea, ask a question or welcome
+                        other members by sending the first message.
+                    </p>
+                </div>
+
+            {% endfor %}
+
+        </main>
+
+        <!-- REPLY INDICATOR -->
+        <div class="pa-group-replying" id="groupReplying">
+
+            <div class="pa-group-replying-info">
+                <strong>
+                    <i class="bi bi-reply-fill me-1"></i>
+                    Replying to <span id="groupReplySender"></span>
+                </strong>
+                <span id="groupReplyContent"></span>
             </div>
 
-            <!-- Message Composer -->
+            <button type="button"
+                    class="pa-group-reply-cancel"
+                    onclick="clearGroupReply()"
+                    aria-label="Cancel reply">
+                <i class="bi bi-x-lg"></i>
+            </button>
+
+        </div>
+
+        <!-- GROUP MESSAGE COMPOSER -->
+        <footer class="pa-chat-composer">
+
             <form method="POST"
                   action="{% url 'community:send_chat_message' group.slug %}"
-                  class="gc-composer"
-                  id="chatComposer">
+                  class="pa-chat-form"
+                  id="group-message-form">
 
                 {% csrf_token %}
 
                 <input type="hidden"
                        name="reply_to"
-                       id="replyToInput"
+                       id="group-reply-to"
                        value="">
 
-                <textarea name="content"
-                          id="chatInput"
-                          placeholder="Write something to your group..."
-                          maxlength="5000"
-                          required
-                          rows="1"
-                          aria-label="Write a group message"></textarea>
+                <div class="pa-chat-input-wrapper">
+
+                    <textarea
+                        name="content"
+                        id="group-message-input"
+                        class="pa-chat-input"
+                        rows="1"
+                        maxlength="5000"
+                        placeholder="Write a message..."
+                        aria-label="Write a group message"
+                        required></textarea>
+
+                </div>
 
                 <button type="submit"
-                        class="gc-send-btn"
+                        class="pa-send-btn"
                         aria-label="Send message"
                         title="Send message">
-
                     <i class="bi bi-send-fill"></i>
-
                 </button>
 
             </form>
 
-            <div class="gc-composer-hint">
-                <span>
-                    <i class="bi bi-keyboard me-1"></i>
-                    Enter to send · Shift + Enter for a new line
-                </span>
-
-                <span>
-                    <i class="bi bi-shield-check me-1"></i>
-                    Group chat
-                </span>
+            <div class="pa-chat-footer-note">
+                Group conversation
             </div>
 
-        </section>
-
-        <!-- =========================================
-             SIDEBAR
-        ========================================== -->
-
-        <aside class="gc-sidebar">
-
-            <!-- Members Card -->
-            <section class="gc-sidebar-card">
-
-                <div class="gc-sidebar-heading">
-
-                    <h3>
-                        <i class="bi bi-people-fill"></i>
-                        Group Members
-                    </h3>
-
-                    <span class="gc-member-count">
-                        {{ member_count }}
-                    </span>
-
-                </div>
-
-                <div class="gc-member-list">
-
-                    {% for member in members %}
-
-                        <div class="gc-member">
-
-                            <div class="gc-member-avatar">
-
-                                {{ member.user.first_name|default:member.user.email|first|upper }}
-
-                            </div>
-
-                            <div class="gc-member-info">
-
-                                <div class="gc-member-name">
-
-                                    {{ member.user.first_name|default:member.user.email }}
-
-                                    {% if member.user_id == request.user.id %}
-                                        (You)
-                                    {% endif %}
-
-                                </div>
-
-                                <div class="gc-member-role">
-
-                                    {% if member.role == "caretaker" %}
-                                        <i class="bi bi-shield-check me-1"></i>
-                                        Group Caretaker
-
-                                    {% elif member.user_id == group.created_by_id %}
-                                        <i class="bi bi-star-fill me-1"></i>
-                                        Group Creator
-
-                                    {% else %}
-                                        <i class="bi bi-person me-1"></i>
-                                        Member
-                                    {% endif %}
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    {% empty %}
-
-                        <p class="text-muted small mb-0">
-                            No active members found.
-                        </p>
-
-                    {% endfor %}
-
-                </div>
-
-            </section>
-
-            <!-- Community Guidelines -->
-            <section class="gc-sidebar-card gc-about-card">
-
-                <div class="gc-about-icon">
-                    <i class="bi bi-shield-check"></i>
-                </div>
-
-                <h4>Community Guidelines</h4>
-
-                <p>
-                    Keep conversations respectful, educational and useful.
-                    Respect other members, avoid sharing private information
-                    and help maintain a positive learning environment.
-                </p>
-
-                <a href="{% url 'community:group_detail' group.slug %}"
-                   class="gc-about-link">
-
-                    View Group Details
-                    <i class="bi bi-arrow-right"></i>
-
-                </a>
-
-            </section>
-
-        </aside>
+        </footer>
 
     </div>
 
@@ -1514,92 +902,78 @@
 (function () {
     "use strict";
 
-    const chatMessages = document.getElementById("chatMessages");
-    const chatInput = document.getElementById("chatInput");
-    const chatComposer = document.getElementById("chatComposer");
+    const chatBox = document.getElementById("group-chat-messages");
+    const input = document.getElementById("group-message-input");
+    const form = document.getElementById("group-message-form");
 
-    const replyContainer = document.getElementById("replyingTo");
-    const replyToInput = document.getElementById("replyToInput");
-    const replySender = document.getElementById("replySender");
-    const replyContent = document.getElementById("replyContent");
+    const replyContainer = document.getElementById("groupReplying");
+    const replyToInput = document.getElementById("group-reply-to");
+    const replySender = document.getElementById("groupReplySender");
+    const replyContent = document.getElementById("groupReplyContent");
 
     /* Scroll to the latest message */
-    function scrollChatToBottom() {
-        if (chatMessages) {
-            chatMessages.scrollTop = chatMessages.scrollHeight;
+    function scrollToLatestMessage() {
+        if (chatBox) {
+            chatBox.scrollTop = chatBox.scrollHeight;
         }
     }
 
-    window.addEventListener("load", scrollChatToBottom);
+    window.addEventListener("load", scrollToLatestMessage);
 
     /* Select a message to reply to */
-    window.setReply = function (messageId, sender, content) {
-
+    window.setGroupReply = function (messageId, sender, content) {
         if (!replyToInput || !replyContainer) return;
 
         replyToInput.value = messageId;
-
         replySender.textContent = sender;
         replyContent.textContent = content;
 
         replyContainer.classList.add("active");
 
-        if (chatInput) {
-            chatInput.focus();
+        if (input) {
+            input.focus();
         }
-
     };
 
     /* Cancel reply */
-    window.clearReply = function () {
-
+    window.clearGroupReply = function () {
         if (!replyToInput || !replyContainer) return;
 
         replyToInput.value = "";
-
         replyContainer.classList.remove("active");
 
         replySender.textContent = "";
         replyContent.textContent = "";
 
-        if (chatInput) {
-            chatInput.focus();
+        if (input) {
+            input.focus();
         }
-
     };
 
-    /* Automatically resize the message input */
-    if (chatInput) {
-
-        chatInput.addEventListener("input", function () {
-
+    /* Auto-resize composer */
+    if (input) {
+        input.addEventListener("input", function () {
             this.style.height = "auto";
-
-            this.style.height =
-                Math.min(this.scrollHeight, 130) + "px";
-
+            this.style.height = Math.min(this.scrollHeight, 115) + "px";
         });
 
-        /* Enter sends, Shift + Enter creates a new line */
-        chatInput.addEventListener("keydown", function (event) {
-
+        /* Enter sends; Shift + Enter creates a new line */
+        input.addEventListener("keydown", function (event) {
             if (
                 event.key === "Enter" &&
                 !event.shiftKey &&
                 !event.isComposing
             ) {
-
                 event.preventDefault();
 
-                if (this.value.trim() && chatComposer) {
-                    chatComposer.requestSubmit();
+                if (this.value.trim() && form) {
+                    form.requestSubmit();
                 }
-
             }
-
         });
-
     }
+
+    scrollToLatestMessage();
 
 })();
 </script>
