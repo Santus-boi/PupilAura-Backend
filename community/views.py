@@ -263,40 +263,7 @@ def community_home(request):
     if not student_required(request):
         return redirect("/")
 
-    groups = (
-        CommunityGroup.objects
-        .filter(
-            review_status=CommunityGroup.ReviewStatus.APPROVED,
-        )
-        .select_related(
-            "created_by",
-            "school_class",
-            "exam",
-            "exam_subject",
-            "tech_course",
-        )
-        .order_by("-created_at")
-    )
-
-    memberships = {
-        membership.group_id: membership.status
-        for membership in GroupMembership.objects.filter(
-            user=request.user,
-        ).only("group_id", "status")
-    }
-
-    for group in groups:
-        group.current_membership_status = memberships.get(group.id)
-
-    return render(
-        request,
-        "community/home.html",
-        {
-            "groups": groups,
-            "nav_active": "community",
-        },
-    )
-
+    return redirect("community:private_message_inbox")
 
 # ==========================================================
 # CREATE COMMUNITY GROUP
@@ -1407,6 +1374,7 @@ def study_buddy_partners(request):
 # ==========================================================
 
 
+@login_required
 def private_message_inbox(request):
     if not student_required(request):
         return redirect("community:dashboard")
@@ -1459,7 +1427,7 @@ def private_message_inbox(request):
             ),
         })
 
-    # ACTIVE GROUP CHATS
+    # JOINED GROUP CHATS
     memberships = (
         GroupMembership.objects
         .filter(
@@ -1493,11 +1461,42 @@ def private_message_inbox(request):
             ),
         })
 
-    # COMBINE BOTH TYPES AND SORT BY LATEST ACTIVITY
+    # SORT PRIVATE AND GROUP CONVERSATIONS
     chat_items.sort(
         key=lambda item: item["sort_at"],
         reverse=True,
     )
+
+    # DISCOVERABLE GROUPS — NOW INSIDE INBOX
+    discoverable_groups = (
+        CommunityGroup.objects
+        .filter(
+            review_status=CommunityGroup.ReviewStatus.APPROVED,
+            is_discoverable=True,
+        )
+        .select_related(
+            "created_by",
+            "school_class",
+            "exam",
+            "exam_subject",
+            "tech_course",
+        )
+        .order_by("-created_at")
+    )
+
+    # ATTACH EACH USER'S MEMBERSHIP STATUS
+    membership_statuses = {
+        membership.group_id: membership.status
+        for membership in GroupMembership.objects.filter(
+            user=request.user,
+            group__in=discoverable_groups,
+        ).only("group_id", "status")
+    }
+
+    for group in discoverable_groups:
+        group.current_membership_status = membership_statuses.get(
+            group.id
+        )
 
     return render(
         request,
@@ -1516,10 +1515,11 @@ def private_message_inbox(request):
                 item["unread_count"]
                 for item in chat_items
             ),
+            "discoverable_groups": discoverable_groups,
+            "discoverable_group_count": discoverable_groups.count(),
             "nav_active": "messages",
         },
     )
-
 
 # ==========================================================
 # START PRIVATE CONVERSATION
