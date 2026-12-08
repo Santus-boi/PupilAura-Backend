@@ -1,5 +1,5 @@
 import logging
-
+from django.http import JsonResponse
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from django.utils import timezone
@@ -975,30 +975,44 @@ def group_chat(request, slug):
 # SEND GROUP CHAT MESSAGE
 # ==========================================================
 
+
 @login_required
 @require_POST
 def send_chat_message(request, slug):
+    is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+    def respond_error(message, status=400, redirect_url=None):
+        if is_ajax:
+            return JsonResponse(
+                {"success": False, "error": message},
+                status=status,
+            )
+
+        messages.error(request, message)
+        return redirect(
+            redirect_url or "community:group_chat",
+            **({"slug": slug} if not redirect_url else {}),
+        )
+
     if not student_required(request):
-        return redirect("/")
+        return respond_error("Authentication required.", 403)
 
     group = get_approved_group(slug)
 
     if not active_membership(group, request.user):
-        messages.error(
-            request,
+        return respond_error(
             "You must be an active member to send messages.",
+            403,
+            "community:group_detail",
         )
-        return redirect("community:group_detail", slug=slug)
 
     content = request.POST.get("content", "").strip()
 
     if not content:
-        messages.warning(request, "You cannot send an empty message.")
-        return redirect("community:group_chat", slug=slug)
+        return respond_error("You cannot send an empty message.")
 
     if len(content) > 5000:
-        messages.error(request, "Your message cannot exceed 5,000 characters.")
-        return redirect("community:group_chat", slug=slug)
+        return respond_error("Your message cannot exceed 5,000 characters.")
 
     reply_to = None
     reply_to_id = request.POST.get("reply_to", "").strip()
@@ -1010,11 +1024,9 @@ def send_chat_message(request, slug):
                 group=group,
             )
         except (ValueError, ChatMessage.DoesNotExist):
-            messages.error(
-                request,
-                "The message you are replying to could not be found.",
+            return respond_error(
+                "The message you are replying to could not be found."
             )
-            return redirect("community:group_chat", slug=slug)
 
     try:
         chat_message = ChatMessage(
@@ -1027,44 +1039,50 @@ def send_chat_message(request, slug):
         chat_message.full_clean()
         chat_message.save()
 
-        sender_name = (
-            request.user.get_full_name()
-            or request.user.username
-        )
-
-        reply_sender = ""
-        reply_content = ""
-
-        if reply_to:
-            reply_sender = (
-                reply_to.sender.get_full_name()
-                or reply_to.sender.username
-            )
-            reply_content = reply_to.content
-
-        broadcast_chat_event(
-            f"community_group_{group.id}",
-            {
-                "type": "chat_message",
-                "message_id": chat_message.id,
-                "sender_id": request.user.id,
-                "sender_name": sender_name,
-                "content": chat_message.content,
-                "created_at": timezone.localtime(
-                    chat_message.created_at
-                ).strftime("%I:%M %p"),
-                "reply_to_id": reply_to.id if reply_to else None,
-                "reply_to_sender": reply_sender,
-                "reply_to_content": reply_content,
-            },
-        )
-
-        messages.success(request, "Message sent.")
-
     except ValidationError as error:
-        for error_message in error.messages:
-            messages.error(request, error_message)
+        return respond_error("; ".join(error.messages))
 
+    sender_name = (
+        request.user.get_full_name()
+        or request.user.username
+    )
+
+    reply_sender = ""
+    reply_content = ""
+
+    if reply_to:
+        reply_sender = (
+            reply_to.sender.get_full_name()
+            or reply_to.sender.username
+        )
+        reply_content = reply_to.content
+
+    event = {
+        "type": "chat_message",
+        "message_id": chat_message.id,
+        "sender_id": request.user.id,
+        "sender_name": sender_name,
+        "content": chat_message.content,
+        "created_at": timezone.localtime(
+            chat_message.created_at
+        ).strftime("%I:%M %p"),
+        "reply_to_id": reply_to.id if reply_to else None,
+        "reply_to_sender": reply_sender,
+        "reply_to_content": reply_content,
+    }
+
+    broadcast_chat_event(
+        f"community_group_{group.id}",
+        event,
+    )
+
+    if is_ajax:
+        return JsonResponse({
+            "success": True,
+            "message": event,
+        })
+
+    messages.success(request, "Message sent.")
     return redirect("community:group_chat", slug=slug)
 
 # ==========================================================
