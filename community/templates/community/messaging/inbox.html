@@ -3,823 +3,992 @@
 
 {% block title %}Messages | PupilAura{% endblock %}
 
-{% block community_breadcrumb %}
-    <a href="{% url 'community:dashboard' %}" class="text-decoration-none">
-        Community
-    </a>
-    <span class="mx-2">/</span>
-    <span class="fw-semibold">Messages</span>
-{% endblock %}
-
 {% block community_content %}
 
 <style>
 /* =====================================================
-   PUPILAURA PRIVATE MESSAGING INBOX
+   PUPILAURA CHAT INBOX — WHATSAPP INSPIRED
 ===================================================== */
 
-.pa-inbox {
-    --inbox-primary: #2563eb;
-    --inbox-primary-dark: #1d4ed8;
-    --inbox-primary-soft: #eff6ff;
-    --inbox-text: #172033;
-    --inbox-muted: #64748b;
-    --inbox-border: #e8edf4;
+.pa-chat-inbox,
+.pa-chat-inbox * {
+    box-sizing: border-box;
+}
+
+.pa-chat-inbox {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+
+    display: flex;
+    flex-direction: column;
 
     width: 100%;
-    max-width: 1120px;
-    margin: 0 auto;
-    padding-bottom: 30px;
-    color: var(--inbox-text);
+    height: 100vh;
+    height: 100dvh;
+
+    overflow: hidden;
+
+    background: #fff;
+    color: #172033;
+
+    font-family: inherit;
 }
 
-/* Navigation */
+/* Hide the long workspace navigation behind inbox */
 
-.pa-inbox-nav {
+body:has(.pa-chat-inbox) {
+    overflow: hidden;
+}
+
+body:has(.pa-chat-inbox) .pa-sidebar,
+body:has(.pa-chat-inbox) .pa-header,
+body:has(.pa-chat-inbox) .pa-global-nav-wrapper,
+body:has(.pa-chat-inbox) .pa-footer {
+    display: none !important;
+}
+
+body:has(.pa-chat-inbox) .pa-main {
+    margin: 0 !important;
+    min-height: 100vh;
+}
+
+body:has(.pa-chat-inbox) .pa-content-wrapper {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body:has(.pa-chat-inbox) .community-content {
+    padding: 0 !important;
+}
+
+/* HEADER */
+
+.pa-inbox-top {
     display: flex;
     align-items: center;
-    gap: 9px;
-    flex-wrap: wrap;
-    margin-bottom: 23px;
+    justify-content: space-between;
+
+    flex: 0 0 auto;
+
+    padding: 17px 20px 13px;
+
+    background: #fff;
 }
 
-.pa-inbox-nav a {
+.pa-inbox-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pa-inbox-brand h1 {
+    margin: 0;
+
+    color: #172033;
+    font-size: 25px;
+    font-weight: 850;
+    letter-spacing: -.8px;
+}
+
+.pa-inbox-brand span {
+    color: #dc2626;
+}
+
+.pa-inbox-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pa-inbox-top-actions a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: 50%;
+
+    background: #f3f4f6;
+    color: #263449;
+
+    font-size: 18px;
+    text-decoration: none;
+}
+
+/* SEARCH */
+
+.pa-inbox-search {
+    flex: 0 0 auto;
+    padding: 7px 18px 15px;
+    background: #fff;
+}
+
+.pa-inbox-search-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    height: 49px;
+    padding: 0 16px;
+
+    border: 1px solid #edf0f3;
+    border-radius: 28px;
+
+    background: #f1f3f5;
+    color: #8993a5;
+}
+
+.pa-inbox-search-box i {
+    font-size: 18px;
+}
+
+.pa-inbox-search-box input {
+    width: 100%;
+    min-width: 0;
+
+    border: 0;
+    outline: none;
+
+    background: transparent;
+    color: #263449;
+
+    font-size: 14px;
+}
+
+.pa-inbox-search-box input::placeholder {
+    color: #8993a5;
+}
+
+/* FILTER TABS */
+
+.pa-inbox-filters {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+
+    gap: 9px;
+    padding: 7px 18px 15px;
+
+    overflow-x: auto;
+
+    background: #fff;
+
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.pa-inbox-filters::-webkit-scrollbar {
+    display: none;
+}
+
+.pa-inbox-filter {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 9px 14px;
-    border: 1px solid #e5edfc;
-    border-radius: 10px;
-    background: #f8faff;
-    color: #315ca8;
-    text-decoration: none;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    min-height: 38px;
+    padding: 0 16px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 25px;
+
+    background: #fff;
+    color: #64748b;
+
     font-size: 12px;
     font-weight: 650;
+
+    cursor: pointer;
     transition: .2s ease;
 }
 
-.pa-inbox-nav a:hover {
-    background: #eaf1ff;
-    border-color: #cbdcff;
-    color: #1d4ed8;
-    transform: translateY(-1px);
+.pa-inbox-filter.active {
+    border-color: #dc2626;
+    background: #dc2626;
+    color: #fff;
 }
 
-/* Header */
+.pa-inbox-filter-count {
+    margin-left: 6px;
+    font-size: 10px;
+    opacity: .8;
+}
 
-.pa-inbox-header {
+/* SPECIAL LINKS */
+
+.pa-inbox-shortcuts {
+    flex: 0 0 auto;
+
+    padding: 3px 18px 10px;
+
+    background: #fff;
+}
+
+.pa-inbox-shortcut {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 17px;
-    margin-bottom: 23px;
+
+    min-height: 58px;
+    gap: 15px;
+
+    color: inherit;
+    text-decoration: none;
 }
 
-.pa-inbox-heading {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.pa-inbox-heading-icon {
-    width: 52px;
-    height: 52px;
+.pa-inbox-shortcut-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    border-radius: 15px;
-    background: linear-gradient(135deg, #eff6ff, #dbeafe);
-    color: #2563eb;
-    font-size: 23px;
-}
 
-.pa-inbox-heading h2 {
-    margin: 0 0 5px;
-    font-size: clamp(21px, 3vw, 27px);
-    font-weight: 800;
-    letter-spacing: -.7px;
-    color: #172033;
-}
+    flex: 0 0 43px;
 
-.pa-inbox-heading p {
-    margin: 0;
+    width: 43px;
+    height: 43px;
+
+    border-radius: 13px;
+
+    background: #f1f3f5;
     color: #64748b;
-    font-size: 12px;
-    line-height: 1.5;
+
+    font-size: 19px;
 }
 
-/* New Conversation Button */
-
-.pa-inbox-new-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 11px 17px;
-    border: none;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-    color: #fff;
-    text-decoration: none;
-    font-size: 12px;
-    font-weight: 700;
-    box-shadow: 0 4px 12px rgba(37,99,235,.18);
-    transition: .2s ease;
-}
-
-.pa-inbox-new-btn:hover {
-    background: linear-gradient(135deg, #2563eb, #1e40af);
-    color: #fff;
-    transform: translateY(-2px);
-    box-shadow: 0 7px 16px rgba(37,99,235,.23);
-}
-
-/* Inbox Card */
-
-.pa-inbox-card {
-    overflow: hidden;
-    border: 1px solid var(--inbox-border);
-    border-radius: 17px;
-    background: #fff;
-    box-shadow: 0 8px 28px rgba(15,23,42,.045);
-}
-
-/* Card Heading */
-
-.pa-inbox-title {
-    min-height: 69px;
-    padding: 15px 21px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    border-bottom: 1px solid var(--inbox-border);
-    background: #fff;
-}
-
-.pa-inbox-title-left {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-}
-
-.pa-inbox-title-icon {
-    width: 37px;
-    height: 37px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 11px;
-    background: #eff6ff;
-    color: #2563eb;
-    font-size: 16px;
-}
-
-.pa-inbox-title h6 {
-    margin: 0;
-    color: #1e293b;
-    font-size: 13px;
-    font-weight: 750;
-}
-
-.pa-inbox-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 23px;
-    height: 23px;
-    padding: 0 7px;
-    border-radius: 20px;
-    background: #eff6ff;
-    color: #2563eb;
-    font-size: 10px;
-    font-weight: 750;
-}
-
-.pa-inbox-title-label {
-    color: #94a3b8;
-    font-size: 10px;
-}
-
-/* Conversation */
-
-.pa-conversation {
-    display: flex;
-    align-items: center;
-    gap: 14px;
+.pa-inbox-shortcut-text {
+    flex: 1;
     min-width: 0;
-    padding: 17px 21px;
-    border-bottom: 1px solid #f0f3f8;
+
+    color: #344054;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.pa-inbox-shortcut-arrow {
+    color: #a0a8b4;
+    font-size: 13px;
+}
+
+/* CHAT LIST */
+
+.pa-inbox-list {
+    flex: 1 1 auto;
+    min-height: 0;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    background: #fff;
+
+    scrollbar-width: thin;
+    scrollbar-color: #d1d5db transparent;
+}
+
+.pa-inbox-section-label {
+    padding: 11px 19px;
+
+    border-top: 1px solid #f1f2f4;
+
+    background: #fafafa;
+    color: #8993a5;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+}
+
+.pa-inbox-chat {
+    display: flex;
+    align-items: center;
+
+    min-width: 0;
+    gap: 12px;
+
+    padding: 12px 17px;
+
+    border-bottom: 1px solid #f1f2f4;
+
     background: #fff;
     color: inherit;
     text-decoration: none;
-    transition: background .2s ease;
+
+    transition: background .15s ease;
 }
 
-.pa-conversation:last-child {
-    border-bottom: none;
-}
-
-.pa-conversation:hover {
-    background: #f8faff;
+.pa-inbox-chat:hover {
+    background: #f8fafc;
     color: inherit;
 }
 
-.pa-conversation.unread {
-    background: #f7faff;
+.pa-inbox-chat[hidden] {
+    display: none !important;
 }
 
-.pa-conversation.unread:hover {
-    background: #eff6ff;
-}
+/* AVATAR */
 
-/* Avatar */
-
-.pa-inbox-avatar {
+.pa-chat-avatar {
     position: relative;
-    width: 51px;
-    height: 51px;
-    flex-shrink: 0;
+
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid #eff6ff;
+
+    flex: 0 0 53px;
+
+    width: 53px;
+    height: 53px;
+
+    overflow: hidden;
+
+    border: 1px solid #e5e7eb;
     border-radius: 50%;
-    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
-    color: #1d4ed8;
+
+    background: linear-gradient(145deg, #fee2e2, #fecaca);
+    color: #b91c1c;
+
     font-size: 19px;
     font-weight: 800;
     text-transform: uppercase;
 }
 
-.pa-conversation.unread .pa-inbox-avatar {
-    border-color: #bfdbfe;
+.pa-chat-avatar.group {
+    border-radius: 17px;
+
+    background: linear-gradient(145deg, #fff1f2, #fecaca);
+    color: #dc2626;
 }
 
-/* Conversation Content */
+/* CHAT DETAILS */
 
-.pa-conversation-content {
+.pa-chat-details {
     flex: 1;
     min-width: 0;
 }
 
-.pa-conversation-top {
+.pa-chat-details-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+
+    gap: 9px;
     margin-bottom: 6px;
 }
 
-.pa-conversation-name {
+.pa-chat-name {
     min-width: 0;
     overflow: hidden;
+
+    margin: 0;
+
+    color: #172033;
+    font-size: 14px;
+    font-weight: 750;
+
     text-overflow: ellipsis;
     white-space: nowrap;
-    margin: 0;
-    color: #1e293b;
-    font-size: 13px;
-    font-weight: 750;
 }
 
-.pa-conversation.unread .pa-conversation-name {
-    color: #0f172a;
-    font-weight: 800;
-}
-
-.pa-conversation-time {
+.pa-chat-time {
     flex-shrink: 0;
-    color: #94a3b8;
+
+    color: #8993a5;
     font-size: 10px;
     white-space: nowrap;
 }
 
-.pa-conversation-preview {
+.pa-chat-preview-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+
     min-width: 0;
+    gap: 8px;
 }
 
-.pa-last-message {
+.pa-chat-preview {
     flex: 1;
     min-width: 0;
     overflow: hidden;
+
     margin: 0;
-    color: #64748b;
-    font-size: 11px;
-    line-height: 1.6;
+
+    color: #8993a5;
+    font-size: 12px;
+    line-height: 1.5;
+
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.pa-conversation.unread .pa-last-message {
-    color: #334155;
-    font-weight: 600;
+.pa-chat-type {
+    display: inline-block;
+
+    margin-right: 5px;
+    padding: 2px 6px;
+
+    border-radius: 5px;
+
+    background: #f1f5f9;
+    color: #64748b;
+
+    font-size: 9px;
+    font-weight: 750;
+    text-transform: uppercase;
 }
 
-.pa-last-message i {
-    font-size: 12px;
-}
-
-/* Unread Badge */
-
-.pa-unread-badge {
-    min-width: 21px;
-    height: 21px;
-    padding: 0 6px;
+.pa-chat-unread {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
     flex-shrink: 0;
+
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+
     border-radius: 20px;
-    background: #2563eb;
+
+    background: #16b96b;
     color: #fff;
+
     font-size: 10px;
     font-weight: 800;
-    box-shadow: 0 2px 5px rgba(37,99,235,.15);
 }
 
-/* Arrow */
-
-.pa-conversation-arrow {
-    flex-shrink: 0;
-    color: #cbd5e1;
-    font-size: 13px;
-    transition: .2s ease;
+.pa-chat-unread[hidden] {
+    display: none !important;
 }
 
-.pa-conversation:hover .pa-conversation-arrow {
-    color: #2563eb;
-    transform: translateX(3px);
-}
+/* EMPTY STATES */
 
-/* Empty State */
+.pa-inbox-empty {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 
-.pa-empty-state {
-    padding: 65px 22px;
+    min-height: 280px;
+    padding: 30px 20px;
+
     text-align: center;
+}
+
+.pa-inbox-empty.visible {
+    display: flex;
+}
+
+.pa-inbox-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 65px;
+    height: 65px;
+
+    margin-bottom: 15px;
+
+    border-radius: 20px;
+
+    background: #fff1f2;
+    color: #dc2626;
+
+    font-size: 27px;
+}
+
+.pa-inbox-empty h3 {
+    margin: 0 0 7px;
+
+    color: #263449;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.pa-inbox-empty p {
+    max-width: 290px;
+    margin: 0;
+
+    color: #8993a5;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* BOTTOM NAVIGATION */
+
+.pa-inbox-bottom {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+
+    flex: 0 0 auto;
+
+    padding: 9px 8px calc(9px + env(safe-area-inset-bottom));
+
+    border-top: 1px solid #edf0f3;
+
     background: #fff;
 }
 
-.pa-empty-icon {
-    width: 78px;
-    height: 78px;
-    margin: 0 auto 19px;
+.pa-inbox-bottom a {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    border: 1px solid #dbeafe;
-    border-radius: 23px;
-    background: linear-gradient(135deg, #eff6ff, #dbeafe);
-    color: #2563eb;
-    font-size: 30px;
+
+    min-height: 55px;
+    gap: 5px;
+
+    color: #8993a5;
+    font-size: 10px;
+    font-weight: 650;
+
+    text-decoration: none;
 }
 
-.pa-empty-state h5 {
-    margin-bottom: 9px;
-    color: #1e293b;
-    font-size: 17px;
+.pa-inbox-bottom a i {
+    font-size: 21px;
+}
+
+.pa-inbox-bottom a.active {
+    color: #dc2626;
+}
+
+.pa-inbox-bottom a.active i {
     font-weight: 800;
 }
 
-.pa-empty-state p {
-    max-width: 370px;
-    margin: 0 auto 21px;
-    color: #64748b;
-    font-size: 12px;
-    line-height: 1.8;
-}
+/* RESPONSIVE */
 
-.pa-empty-action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border-radius: 10px;
-    background: #2563eb;
-    color: #fff;
-    text-decoration: none;
-    font-size: 12px;
-    font-weight: 700;
-    transition: .2s ease;
-}
-
-.pa-empty-action:hover {
-    background: #1d4ed8;
-    color: #fff;
-    transform: translateY(-1px);
-}
-
-/* Privacy Notice */
-
-.pa-inbox-privacy {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    margin-top: 17px;
-    color: #94a3b8;
-    font-size: 10px;
-    text-align: center;
-}
-
-.pa-inbox-privacy i {
-    color: #16a34a;
-}
-
-/* Responsive */
-
-@media (max-width: 768px) {
-    .pa-inbox-header {
-        align-items: flex-start;
-    }
-
-    .pa-conversation {
-        padding: 15px 16px;
-    }
-
-    .pa-inbox-title {
-        padding: 14px 16px;
+@media (min-width: 800px) {
+    .pa-chat-inbox {
+        max-width: 760px;
+        margin: 0 auto;
+        border-right: 1px solid #edf0f3;
+        border-left: 1px solid #edf0f3;
     }
 }
 
-@media (max-width: 576px) {
-    .pa-inbox {
-        padding-bottom: 20px;
+@media (max-width: 420px) {
+    .pa-inbox-top {
+        padding: 14px 15px 10px;
     }
 
-    .pa-inbox-nav {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        padding-bottom: 5px;
-        scrollbar-width: none;
-        margin-bottom: 18px;
+    .pa-inbox-brand h1 {
+        font-size: 23px;
     }
 
-    .pa-inbox-nav::-webkit-scrollbar {
-        display: none;
+    .pa-inbox-search {
+        padding-right: 13px;
+        padding-left: 13px;
     }
 
-    .pa-inbox-nav a {
-        flex-shrink: 0;
-        padding: 8px 11px;
-        font-size: 11px;
+    .pa-inbox-filters {
+        padding-right: 13px;
+        padding-left: 13px;
     }
 
-    .pa-inbox-header {
-        gap: 13px;
-        margin-bottom: 18px;
+    .pa-inbox-shortcuts {
+        padding-right: 14px;
+        padding-left: 14px;
     }
 
-    .pa-inbox-heading {
+    .pa-inbox-chat {
         gap: 10px;
+        padding: 11px 13px;
     }
 
-    .pa-inbox-heading-icon {
-        width: 43px;
-        height: 43px;
-        border-radius: 12px;
-        font-size: 19px;
+    .pa-chat-avatar {
+        flex-basis: 49px;
+        width: 49px;
+        height: 49px;
     }
 
-    .pa-inbox-heading h2 {
-        font-size: 21px;
+    .pa-chat-name {
+        font-size: 13px;
     }
 
-    .pa-inbox-heading p {
+    .pa-chat-preview {
         font-size: 11px;
-    }
-
-    .pa-inbox-new-btn {
-        padding: 10px 12px;
-        font-size: 11px;
-        white-space: nowrap;
-    }
-
-    .pa-inbox-card {
-        border-radius: 13px;
-    }
-
-    .pa-inbox-title {
-        min-height: 60px;
-        padding: 12px;
-    }
-
-    .pa-inbox-title-icon {
-        width: 33px;
-        height: 33px;
-    }
-
-    .pa-inbox-title h6 {
-        font-size: 12px;
-    }
-
-    .pa-inbox-title-label {
-        display: none;
-    }
-
-    .pa-conversation {
-        gap: 10px;
-        padding: 14px 12px;
-    }
-
-    .pa-inbox-avatar {
-        width: 44px;
-        height: 44px;
-        font-size: 16px;
-    }
-
-    .pa-conversation-name {
-        font-size: 12px;
-    }
-
-    .pa-conversation-time {
-        font-size: 9px;
-    }
-
-    .pa-last-message {
-        font-size: 10px;
-    }
-
-    .pa-conversation-top {
-        gap: 7px;
-    }
-
-    .pa-conversation-preview {
-        gap: 7px;
-    }
-
-    .pa-empty-state {
-        padding: 50px 17px;
-    }
-
-    .pa-empty-icon {
-        width: 68px;
-        height: 68px;
-        font-size: 26px;
-    }
-
-    .pa-empty-state h5 {
-        font-size: 15px;
-    }
-
-    .pa-empty-state p {
-        font-size: 11px;
-    }
-}
-
-@media (max-width: 360px) {
-    .pa-inbox-header {
-        align-items: flex-start;
-    }
-
-    .pa-inbox-heading {
-        gap: 8px;
-    }
-
-    .pa-inbox-heading-icon {
-        width: 37px;
-        height: 37px;
-        font-size: 17px;
-    }
-
-    .pa-inbox-heading h2 {
-        font-size: 19px;
-    }
-
-    .pa-inbox-new-btn {
-        padding: 9px 10px;
-        font-size: 10px;
-    }
-
-    .pa-inbox-new-btn i {
-        display: none;
-    }
-
-    .pa-conversation {
-        gap: 8px;
-        padding: 12px 9px;
-    }
-
-    .pa-inbox-avatar {
-        width: 40px;
-        height: 40px;
-    }
-
-    .pa-conversation-arrow {
-        display: none;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .pa-inbox *,
-    .pa-inbox *::before,
-    .pa-inbox *::after {
-        transition: none !important;
     }
 }
 </style>
 
-<div class="container-fluid py-3 pa-inbox">
+<div class="pa-chat-inbox">
 
-    <!-- Navigation -->
-    <nav class="pa-inbox-nav">
+    <!-- TOP HEADER -->
+    <header class="pa-inbox-top">
 
-        <a href="{% url 'community:dashboard' %}">
-            <i class="bi bi-house-door"></i>
-            Community
-        </a>
+        <div class="pa-inbox-brand">
+            <h1>Pupil<span>Aura</span></h1>
+        </div>
 
-        <a href="{% url 'community:study_buddy_discover' %}">
-            <i class="bi bi-search"></i>
-            Discover
-        </a>
+        <div class="pa-inbox-top-actions">
 
-        <a href="{% url 'community:study_buddy_partners' %}">
-            <i class="bi bi-people"></i>
-            Study Partners
-        </a>
+            <a href="{% url 'community:study_buddy_partners' %}"
+               aria-label="Start a new conversation"
+               title="New conversation">
+                <i class="bi bi-pencil-square"></i>
+            </a>
 
-        <a href="{% url 'community:study_buddy_requests' %}">
-            <i class="bi bi-person-plus"></i>
-            Requests
-        </a>
-
-    </nav>
-
-    <!-- Page Heading -->
-    <div class="pa-inbox-header">
-
-        <div class="pa-inbox-heading">
-
-            <div class="pa-inbox-heading-icon">
-                <i class="bi bi-chat-square-dots-fill"></i>
-            </div>
-
-            <div>
-                <h2>Messages</h2>
-                <p>Connect privately and learn together.</p>
-            </div>
+            <a href="{% url 'community:home' %}"
+               aria-label="Community home"
+               title="Community">
+                <i class="bi bi-three-dots-vertical"></i>
+            </a>
 
         </div>
 
-        <a href="{% url 'community:study_buddy_partners' %}"
-           class="pa-inbox-new-btn">
+    </header>
 
-            <i class="bi bi-plus-lg"></i>
-            New Conversation
+    <!-- SEARCH -->
+    <div class="pa-inbox-search">
 
-        </a>
+        <label class="pa-inbox-search-box">
+            <i class="bi bi-search"></i>
+
+            <input
+                type="search"
+                id="paChatSearch"
+                placeholder="Search people or groups..."
+                autocomplete="off"
+                aria-label="Search conversations">
+        </label>
 
     </div>
 
-    <!-- Conversations Card -->
-    <section class="pa-inbox-card">
+    <!-- FILTER TABS -->
+    <nav class="pa-inbox-filters" aria-label="Message filters">
 
-        <!-- Card Header -->
-        <div class="pa-inbox-title">
+        <button type="button"
+                class="pa-inbox-filter active"
+                data-filter="all">
+            All
+        </button>
 
-            <div class="pa-inbox-title-left">
+        <button type="button"
+                class="pa-inbox-filter"
+                data-filter="unread">
+            Unread
+            <span class="pa-inbox-filter-count">
+                {{ unread_total }}
+            </span>
+        </button>
 
-                <div class="pa-inbox-title-icon">
-                    <i class="bi bi-chat-dots-fill"></i>
-                </div>
+        <button type="button"
+                class="pa-inbox-filter"
+                data-filter="private">
+            Private
+            <span class="pa-inbox-filter-count">
+                {{ private_count }}
+            </span>
+        </button>
 
-                <h6>Your Conversations</h6>
+        <button type="button"
+                class="pa-inbox-filter"
+                data-filter="group">
+            Groups
+            <span class="pa-inbox-filter-count">
+                {{ group_count }}
+            </span>
+        </button>
 
-                <span class="pa-inbox-count">
-                    {{ conversation_items|length }}
-                </span>
+    </nav>
 
-            </div>
+    <!-- SHORTCUTS -->
+    <section class="pa-inbox-shortcuts">
 
-            <span class="pa-inbox-title-label">
-                Your private study partner chats
+        <a href="{% url 'community:my_groups' %}"
+           class="pa-inbox-shortcut">
+
+            <span class="pa-inbox-shortcut-icon">
+                <i class="bi bi-people-fill"></i>
             </span>
 
+            <span class="pa-inbox-shortcut-text">
+                My Groups
+            </span>
+
+            <i class="bi bi-chevron-right pa-inbox-shortcut-arrow"></i>
+
+        </a>
+
+        <a href="{% url 'community:study_buddy_partners' %}"
+           class="pa-inbox-shortcut">
+
+            <span class="pa-inbox-shortcut-icon">
+                <i class="bi bi-person-plus-fill"></i>
+            </span>
+
+            <span class="pa-inbox-shortcut-text">
+                Start a private conversation
+            </span>
+
+            <i class="bi bi-chevron-right pa-inbox-shortcut-arrow"></i>
+
+        </a>
+
+    </section>
+
+    <!-- CONVERSATION LIST -->
+    <main class="pa-inbox-list" id="paChatList">
+
+        <div class="pa-inbox-section-label">
+            Recent conversations
         </div>
 
-        <!-- Conversation List -->
-        {% if conversation_items %}
+        {% for item in chat_items %}
 
-            {% for item in conversation_items %}
+            {% if item.kind == "private" %}
+
+                {% firstof item.other_user.get_full_name item.other_user.username "Student" as display_name %}
 
                 <a href="{% url 'community:private_conversation_detail' item.conversation.id %}"
-                   class="pa-conversation {% if item.unread_count %}unread{% endif %}">
+                   class="pa-inbox-chat"
+                   data-kind="private"
+                   data-unread="{% if item.unread_count %}yes{% else %}no{% endif %}"
+                   data-search="{{ display_name|lower }}">
 
-                    <!-- Avatar -->
-                    <div class="pa-inbox-avatar">
-
-                        {% firstof item.other_user.first_name item.other_user.username "S" as avatar_name %}
-                        {{ avatar_name|slice:":1"|upper }}
-
+                    <div class="pa-chat-avatar">
+                        {{ display_name|slice:":1"|upper }}
                     </div>
 
-                    <!-- Conversation Details -->
-                    <div class="pa-conversation-content">
+                    <div class="pa-chat-details">
 
-                        <div class="pa-conversation-top">
+                        <div class="pa-chat-details-top">
 
-                            <h6 class="pa-conversation-name">
-                                {% firstof item.other_user.get_full_name item.other_user.username "Student" %}
-                            </h6>
+                            <h3 class="pa-chat-name">
+                                {{ display_name }}
+                            </h3>
 
-                            <span class="pa-conversation-time">
-
+                            <span class="pa-chat-time">
                                 {% if item.last_message %}
-                                    {{ item.last_message.created_at|date:"M d, h:i A" }}
+                                    {{ item.last_message.created_at|date:"H:i" }}
                                 {% else %}
-                                    New chat
+                                    New
                                 {% endif %}
-
                             </span>
 
                         </div>
 
-                        <div class="pa-conversation-preview">
+                        <div class="pa-chat-preview-row">
 
-                            <p class="pa-last-message">
+                            <p class="pa-chat-preview">
 
                                 {% if item.last_message %}
 
                                     {% if item.last_message.sender_id == request.user.id %}
-                                        <i class="bi bi-check2-all text-primary me-1"></i>
                                         You:
                                     {% endif %}
 
-                                    {{ item.last_message.content|default:"Message"|truncatechars:75 }}
+                                    {{ item.last_message.content|default:"Message"|truncatechars:65 }}
 
                                 {% else %}
-
-                                    Start a conversation with your study partner.
-
+                                    Start a conversation.
                                 {% endif %}
 
                             </p>
 
-                            {% if item.unread_count %}
-                                <span class="pa-unread-badge">
-                                    {{ item.unread_count }}
-                                </span>
-                            {% endif %}
+                            <span class="pa-chat-unread"
+                                  {% if not item.unread_count %}hidden{% endif %}>
+                                {{ item.unread_count }}
+                            </span>
 
                         </div>
 
                     </div>
 
-                    <!-- Arrow -->
-                    <i class="bi bi-chevron-right pa-conversation-arrow"></i>
+                </a>
+
+            {% elif item.kind == "group" %}
+
+                <a href="{% url 'community:group_chat' item.group.slug %}"
+                   class="pa-inbox-chat"
+                   data-kind="group"
+                   data-unread="no"
+                   data-search="{{ item.group.name|lower }}">
+
+                    <div class="pa-chat-avatar group">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                    <div class="pa-chat-details">
+
+                        <div class="pa-chat-details-top">
+
+                            <h3 class="pa-chat-name">
+                                {{ item.group.name }}
+                            </h3>
+
+                            <span class="pa-chat-time">
+                                {% if item.last_message %}
+                                    {{ item.last_message.created_at|date:"H:i" }}
+                                {% else %}
+                                    Group
+                                {% endif %}
+                            </span>
+
+                        </div>
+
+                        <div class="pa-chat-preview-row">
+
+                            <p class="pa-chat-preview">
+
+                                {% if item.last_message %}
+
+                                    {{ item.last_message.sender.username }}:
+                                    {{ item.last_message.content|default:"Message"|truncatechars:65 }}
+
+                                {% else %}
+                                    Your group conversation.
+                                {% endif %}
+
+                            </p>
+
+                            <span class="pa-chat-type">Group</span>
+
+                        </div>
+
+                    </div>
 
                 </a>
 
-            {% endfor %}
+            {% endif %}
 
-        {% else %}
+        {% empty %}
 
-            <!-- Empty State -->
-            <div class="pa-empty-state">
-
-                <div class="pa-empty-icon">
+            <div class="pa-inbox-empty visible" id="paNoChats">
+                <div class="pa-inbox-empty-icon">
                     <i class="bi bi-chat-heart"></i>
                 </div>
 
-                <h5>No conversations yet</h5>
+                <h3>No conversations yet</h3>
 
                 <p>
-                    Your private conversations with accepted study
-                    partners will appear here. Connect with a study
-                    partner and start exchanging ideas, asking
-                    questions and learning together.
+                    Your private conversations and active group chats
+                    will appear here when you connect with people.
                 </p>
-
-                <a href="{% url 'community:study_buddy_partners' %}"
-                   class="pa-empty-action">
-
-                    <i class="bi bi-people-fill"></i>
-                    View Study Partners
-
-                </a>
-
             </div>
 
-        {% endif %}
+        {% endfor %}
 
-    </section>
+        <div class="pa-inbox-empty" id="paNoResults">
+            <div class="pa-inbox-empty-icon">
+                <i class="bi bi-search"></i>
+            </div>
 
-    <!-- Privacy Notice -->
-    <div class="pa-inbox-privacy">
+            <h3>No matching conversations</h3>
 
-        <i class="bi bi-shield-lock-fill"></i>
+            <p>
+                Try another name or change your conversation filter.
+            </p>
+        </div>
 
-        Your conversations are private to their participants.
+    </main>
 
-    </div>
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="pa-inbox-bottom" aria-label="Community navigation">
+
+        <a href="{% url 'community:private_message_inbox' %}"
+           class="active">
+            <i class="bi bi-chat-square-dots-fill"></i>
+            <span>Chats</span>
+        </a>
+
+        <a href="{% url 'community:home' %}">
+            <i class="bi bi-compass"></i>
+            <span>Discover</span>
+        </a>
+
+        <a href="{% url 'community:my_groups' %}">
+            <i class="bi bi-people-fill"></i>
+            <span>Groups</span>
+        </a>
+
+        <a href="{% url 'community:study_buddy_partners' %}">
+            <i class="bi bi-person-hearts"></i>
+            <span>Partners</span>
+        </a>
+
+    </nav>
 
 </div>
+
+<script>
+(function () {
+    const searchInput = document.getElementById("paChatSearch");
+    const filterButtons = document.querySelectorAll(".pa-inbox-filter");
+    const chatRows = Array.from(
+        document.querySelectorAll(".pa-inbox-chat")
+    );
+
+    const noResults = document.getElementById("paNoResults");
+    const noChats = document.getElementById("paNoChats");
+
+    let activeFilter = "all";
+
+    function updateChatList() {
+        const query = (searchInput.value || "").trim().toLowerCase();
+        let visibleCount = 0;
+
+        chatRows.forEach(function (row) {
+            const kind = row.dataset.kind;
+            const unread = row.dataset.unread === "yes";
+            const searchText = row.dataset.search || "";
+
+            const matchesFilter =
+                activeFilter === "all" ||
+                (activeFilter === "unread" && unread) ||
+                (activeFilter === "private" && kind === "private") ||
+                (activeFilter === "group" && kind === "group");
+
+            const matchesSearch = searchText.includes(query);
+            const visible = matchesFilter && matchesSearch;
+
+            row.hidden = !visible;
+
+            if (visible) {
+                visibleCount++;
+            }
+        });
+
+        if (noResults) {
+            noResults.classList.toggle(
+                "visible",
+                chatRows.length > 0 && visibleCount === 0
+            );
+        }
+
+        if (noChats) {
+            noChats.classList.toggle(
+                "visible",
+                chatRows.length === 0
+            );
+        }
+    }
+
+    filterButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            filterButtons.forEach(function (item) {
+                item.classList.remove("active");
+            });
+
+            button.classList.add("active");
+            activeFilter = button.dataset.filter;
+
+            updateChatList();
+        });
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener("input", updateChatList);
+    }
+
+    updateChatList();
+})();
+</script>
 
 {% endblock %}
