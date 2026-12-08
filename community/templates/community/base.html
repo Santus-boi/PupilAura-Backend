@@ -635,11 +635,13 @@
                 <span>Discover Groups</span>
             </a>
 
-            <a class="pa-nav-link {% if nav_active == 'my_groups' %}active{% endif %}"
-               href="{% url 'community:my_groups' %}">
-                <i class="bi bi-people"></i>
-                <span>My Groups</span>
-            </a>
+            
+<a class="pa-nav-link {% if nav_active == 'messages' %}active{% endif %}"
+   href="{% url 'community:private_message_inbox' %}">
+    <i class="bi bi-chat-dots"></i>
+    <span>Inbox</span>
+</a>
+
 
             <a class="pa-nav-link {% if nav_active == 'create_group' %}active{% endif %}"
                href="{% url 'community:create_group' %}">
