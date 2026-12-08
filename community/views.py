@@ -357,7 +357,7 @@ def create_group(request):
                     "Your group has been submitted for administrative review.",
                 )
 
-                return redirect("community:my_groups")
+                return redirect("community:private_message_inbox")
 
             except ValidationError as error:
                 if hasattr(error, "message_dict"):
@@ -397,26 +397,11 @@ def create_group(request):
 
 @login_required
 def my_groups(request):
-    if not student_required(request):
-        return redirect("/")
-
-    memberships = (
-        GroupMembership.objects
-        .filter(user=request.user)
-        .select_related("group")
-        .order_by("-joined_at")
-    )
-
-    return render(
-        request,
-        "community/my_groups.html",
-        {
-            "memberships": memberships,
-            "nav_active": "community",
-        },
-    )
-
-
+    """
+    Keep the old URL working while directing users
+    to the unified inbox.
+    """
+    return redirect("community:private_message_inbox")
 # ==========================================================
 # GROUP DETAILS
 # ==========================================================
