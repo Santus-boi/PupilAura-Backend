@@ -185,12 +185,9 @@ def _get_published_preparation_topic(topic_id):
 # EXAM HOME
 # ==============================================================
 
-@login_required
+
 def exam_home(request):
     student = student_only(request)
-
-    if student is None:
-        return redirect("/")
 
     exams = Exam.objects.filter(
         published=True,
@@ -208,17 +205,13 @@ def exam_home(request):
         },
     )
 
-
 # ==============================================================
 # EXAM DETAIL
 # ==============================================================
 
-@login_required
+
 def exam_detail(request, exam_id):
     student = student_only(request)
-
-    if student is None:
-        return redirect("/")
 
     exam = get_object_or_404(
         Exam,
@@ -226,10 +219,10 @@ def exam_detail(request, exam_id):
         published=True,
     )
 
-    exam_access = _has_exam_access(
-        request,
-        exam,
-    )
+    if student:
+        exam_access = _has_exam_access(request, exam)
+    else:
+        exam_access = {"has_access": False}
 
     subjects = ExamSubject.objects.filter(
         exam=exam,
@@ -250,6 +243,7 @@ def exam_detail(request, exam_id):
             "exam_free": _exam_is_free(exam),
         },
     )
+
 
 
 # ==============================================================
