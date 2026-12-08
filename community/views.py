@@ -369,6 +369,170 @@ def my_groups(request):
     to the unified inbox.
     """
     return redirect("community:private_message_inbox")
+
+
+@login_required
+def community_details(request, item_type, identifier):
+    """
+    Shared details page for Community Groups and Study Buddy profiles.
+    The item_type determines which details are loaded.
+    """
+    if not student_required(request):
+        return redirect("/")
+
+    # ======================================================
+    # GROUP DETAILS
+    # ======================================================
+    if item_type == "group":
+        group = get_approved_group(identifier)
+
+        membership = GroupMembership.objects.filter(
+            group=group,
+            user=request.user,
+        ).first()
+
+        is_member = (
+            membership is not None
+            and membership.status == GroupMembership.Status.ACTIVE
+        )
+
+        can_manage_memberships = can_manage_group_memberships(
+            group,
+            request.user,
+        )
+
+        pending_memberships = GroupMembership.objects.none()
+        active_memberships = GroupMembership.objects.none()
+
+        if can_manage_memberships:
+            pending_memberships = (
+                GroupMembership.objects
+                .filter(
+                    group=group,
+                    status=GroupMembership.Status.PENDING,
+                    role=GroupMembership.Role.MEMBER,
+                )
+                .select_related("user")
+                .order_by("joined_at")
+            )
+
+            active_memberships = (
+                GroupMembership.objects
+                .filter(
+                    group=group,
+                    status=GroupMembership.Status.ACTIVE,
+                    role=GroupMembership.Role.MEMBER,
+                )
+                .select_related("user")
+                .order_by("joined_at")
+            )
+
+        posts = (
+            GroupPost.objects
+            .filter(group=group)
+            .select_related("author")
+            .prefetch_related(
+                Prefetch(
+                    "comments",
+                    queryset=GroupComment.objects.select_related("author"),
+                )
+            )
+            .order_by("-created_at")
+            if is_member
+            else GroupPost.objects.none()
+        )
+
+        return render(
+            request,
+            "community/details.html",
+            {
+                "details_type": "group",
+                "group": group,
+                "membership": membership,
+                "is_member": is_member,
+                "posts": posts,
+                "post_form": GroupPostForm(),
+                "comment_form": GroupCommentForm(),
+                "can_manage_memberships": can_manage_memberships,
+                "pending_memberships": pending_memberships,
+                "active_memberships": active_memberships,
+                "member_count": GroupMembership.objects.filter(
+                    group=group,
+                    status=GroupMembership.Status.ACTIVE,
+                ).count(),
+                "nav_active": "messages",
+            },
+        )
+
+    # ======================================================
+    # STUDY BUDDY DETAILS
+    # ======================================================
+    if item_type == "study-buddy":
+        try:
+            user_id = int(identifier)
+        except (TypeError, ValueError):
+            return redirect("community:study_buddy_discover")
+
+        profile = get_object_or_404(
+            StudyBuddyProfile.objects.select_related("user"),
+            user_id=user_id,
+            user__role="student",
+        )
+
+        # Other students can only view discoverable profiles.
+        if (
+            not profile.is_discoverable
+            and profile.user_id != request.user.id
+        ):
+            return redirect("community:study_buddy_discover")
+
+        existing_request = (
+            StudyBuddyRequest.objects
+            .filter(
+                Q(
+                    from_user=request.user,
+                    to_user=profile.user,
+                )
+                | Q(
+                    from_user=profile.user,
+                    to_user=request.user,
+                ),
+                status__in=[
+                    StudyBuddyRequest.Status.PENDING,
+                    StudyBuddyRequest.Status.ACCEPTED,
+                ],
+            )
+            .select_related("from_user", "to_user")
+            .first()
+        )
+
+        sender_profile = StudyBuddyProfile.objects.filter(
+            user=request.user,
+            is_discoverable=True,
+        ).first()
+
+        can_send_request = (
+            profile.user_id != request.user.id
+            and sender_profile is not None
+            and existing_request is None
+        )
+
+        return render(
+            request,
+            "community/details.html",
+            {
+                "details_type": "study-buddy",
+                "profile": profile,
+                "existing_request": existing_request,
+                "can_send_request": can_send_request,
+                "request_form": StudyBuddyRequestForm(),
+                "nav_active": "study_buddies",
+            },
+        )
+
+    return redirect("community:private_message_inbox")
+
+
 # ==========================================================
 # GROUP DETAILS
 # ==========================================================
