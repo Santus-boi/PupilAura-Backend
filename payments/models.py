@@ -136,6 +136,11 @@ class Purchase(models.Model):
         db_index=True,
     )
 
+    checkout_url = models.URLField(
+        max_length=1000,
+        blank=True,
+    )
+
     promo_token = models.ForeignKey(
         "payments.PromoToken",
         on_delete=models.SET_NULL,
