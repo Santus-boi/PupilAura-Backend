@@ -11,11 +11,18 @@ urlpatterns = [
     path("dashboard/", views.community_dashboard, name="dashboard"),
 
     # Groups
-    path("create/", views.create_group, name="create_group"),
-    path("my-groups/", views.my_groups, name="my_groups"),
+path("create/", views.create_group, name="create_group"),
+path("my-groups/", views.my_groups, name="my_groups"),
 
-    # Group details and membership
-    path("group/<slug:slug>/", views.group_detail, name="group_detail"),
+# Shared Community Details
+path(
+    "details/<str:item_type>/<str:identifier>/",
+    views.community_details,
+    name="community_details",
+),
+
+# Group details and membership
+path("group/<slug:slug>/", views.group_detail, name="group_detail"),
     path("group/<slug:slug>/join/", views.request_to_join, name="request_to_join"),
 
     path(
