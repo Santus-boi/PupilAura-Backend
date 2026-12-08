@@ -521,8 +521,19 @@
     background: #1d4ed8;
 }
 
+.pa-send-btn:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
 .pa-send-btn:active {
     transform: scale(.96);
+}
+
+#group-send-error {
+    min-height: 0;
+    padding: 0 5px;
+    font-size: 11px;
 }
 
 .pa-chat-footer-note {
@@ -622,7 +633,6 @@
 
     <div class="pa-chat-card">
 
-        <!-- GROUP HEADER -->
         <header class="pa-chat-header">
 
             <div class="pa-chat-user">
@@ -658,12 +668,12 @@
 
         </header>
 
-        <!-- GROUP MESSAGES -->
         <main class="pa-chat-body" id="group-chat-messages">
 
-<div id="group-ws-status" class="small text-muted text-end mb-2">
-    Connecting...
-</div>
+            <div id="group-ws-status"
+                 class="small text-muted text-end mb-2">
+                Connecting...
+            </div>
 
             <div class="pa-chat-date">
                 <i class="bi bi-people-fill me-1"></i>
@@ -707,7 +717,6 @@
 
                         </div>
 
-                        <!-- Existing reactions -->
                         {% if message.reactions.all %}
                             <div class="pa-group-reactions">
 
@@ -729,7 +738,6 @@
                             </div>
                         {% endif %}
 
-                        <!-- Group-specific actions -->
                         <div class="pa-group-message-actions">
 
                             <button type="button"
@@ -789,7 +797,6 @@
 
         </main>
 
-        <!-- REPLY INDICATOR -->
         <div class="pa-group-replying" id="groupReplying">
 
             <div class="pa-group-replying-info">
@@ -809,7 +816,6 @@
 
         </div>
 
-        <!-- GROUP MESSAGE COMPOSER -->
         <footer class="pa-chat-composer">
 
             <form method="POST"
@@ -847,6 +853,11 @@
 
             </form>
 
+            <div id="group-send-error"
+                 class="small text-danger mt-2"
+                 role="status"
+                 aria-live="polite"></div>
+
             <div class="pa-chat-footer-note">
                 Group conversation
             </div>
@@ -874,6 +885,7 @@
     const replySender = document.getElementById("groupReplySender");
     const replyContent = document.getElementById("groupReplyContent");
     const status = document.getElementById("group-ws-status");
+    const sendError = document.getElementById("group-send-error");
 
     const currentUserId = Number("{{ request.user.id }}");
     const socketPath = "/ws/community/group/{{ group.slug }}/";
@@ -882,6 +894,7 @@
     let reconnectTimer = null;
     let reconnectDelay = 1000;
     let manuallyClosed = false;
+    let sendingMessage = false;
 
     function scrollToLatestMessage() {
         if (chatBox) {
@@ -940,6 +953,7 @@
 
         socket.onerror = function () {
             setStatus("Connection interrupted");
+
             if (socket) {
                 socket.close();
             }
@@ -1030,7 +1044,9 @@
     }
 
     window.setGroupReply = function (messageId, sender, content) {
-        if (!replyToInput || !replyContainer) return;
+        if (!replyToInput || !replyContainer) {
+            return;
+        }
 
         replyToInput.value = messageId;
         replySender.textContent = sender;
@@ -1044,7 +1060,9 @@
     };
 
     window.clearGroupReply = function () {
-        if (!replyToInput || !replyContainer) return;
+        if (!replyToInput || !replyContainer) {
+            return;
+        }
 
         replyToInput.value = "";
         replyContainer.classList.remove("active");
@@ -1057,7 +1075,97 @@
         }
     };
 
-    if (input && form) {
+    /*
+     * AJAX MESSAGE SENDING
+     * Saves the message through Django without refreshing the page.
+     * The WebSocket broadcasts the saved message to other group members.
+     */
+    if (form && input) {
+        form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            if (sendingMessage) {
+                return;
+            }
+
+            const content = input.value.trim();
+
+            if (!content) {
+                input.focus();
+                return;
+            }
+
+            const sendButton = form.querySelector(
+                'button[type="submit"]'
+            );
+
+            sendingMessage = true;
+
+            if (sendButton) {
+                sendButton.disabled = true;
+            }
+
+            if (sendError) {
+                sendError.textContent = "";
+            }
+
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    body: new FormData(form),
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest",
+                        "Accept": "application/json"
+                    }
+                });
+
+                let data;
+
+                try {
+                    data = await response.json();
+                } catch (parseError) {
+                    throw new Error(
+                        "The server returned an unexpected response. Please reload and try again."
+                    );
+                }
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.error || "Message could not be sent."
+                    );
+                }
+
+                /*
+                 * The WebSocket may deliver this same message first.
+                 * appendIncomingMessage checks the message ID to prevent duplicates.
+                 */
+                appendIncomingMessage(data.message);
+
+                input.value = "";
+                input.style.height = "auto";
+
+                window.clearGroupReply();
+
+                scrollToLatestMessage();
+
+            } catch (error) {
+                if (sendError) {
+                    sendError.textContent =
+                        error.message ||
+                        "Unable to send message. Please try again.";
+                }
+
+            } finally {
+                sendingMessage = false;
+
+                if (sendButton) {
+                    sendButton.disabled = false;
+                }
+
+                input.focus();
+            }
+        });
+
         input.addEventListener("input", function () {
             this.style.height = "auto";
             this.style.height =
