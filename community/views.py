@@ -1421,7 +1421,7 @@ def study_buddy_partners(request):
 # PRIVATE STUDENT MESSAGING
 # ==========================================================
 
-@login_required
+
 def private_message_inbox(request):
     if not student_required(request):
         return redirect("community:dashboard")
@@ -1442,8 +1442,9 @@ def private_message_inbox(request):
         .order_by("-last_message_at", "-created_at")
     )
 
-    conversation_items = []
+    chat_items = []
 
+    # PRIVATE CONVERSATIONS
     for conversation in conversations:
         other_user = conversation.other_participant(request.user)
 
@@ -1460,18 +1461,76 @@ def private_message_inbox(request):
             sender=request.user
         ).count()
 
-        conversation_items.append({
+        chat_items.append({
+            "kind": "private",
             "conversation": conversation,
             "other_user": other_user,
             "last_message": last_message,
             "unread_count": unread_count,
+            "sort_at": (
+                last_message.created_at
+                if last_message
+                else conversation.created_at
+            ),
         })
+
+    # ACTIVE GROUP CHATS
+    memberships = (
+        GroupMembership.objects
+        .filter(
+            user=request.user,
+            status=GroupMembership.Status.ACTIVE,
+            group__review_status=CommunityGroup.ReviewStatus.APPROVED,
+        )
+        .select_related("group")
+    )
+
+    for membership in memberships:
+        group = membership.group
+
+        last_message = (
+            ChatMessage.objects
+            .filter(group=group)
+            .select_related("sender")
+            .order_by("-created_at")
+            .first()
+        )
+
+        chat_items.append({
+            "kind": "group",
+            "group": group,
+            "last_message": last_message,
+            "unread_count": 0,
+            "sort_at": (
+                last_message.created_at
+                if last_message
+                else group.created_at
+            ),
+        })
+
+    # COMBINE BOTH TYPES AND SORT BY LATEST ACTIVITY
+    chat_items.sort(
+        key=lambda item: item["sort_at"],
+        reverse=True,
+    )
 
     return render(
         request,
         "community/messaging/inbox.html",
         {
-            "conversation_items": conversation_items,
+            "chat_items": chat_items,
+            "private_count": sum(
+                1 for item in chat_items
+                if item["kind"] == "private"
+            ),
+            "group_count": sum(
+                1 for item in chat_items
+                if item["kind"] == "group"
+            ),
+            "unread_total": sum(
+                item["unread_count"]
+                for item in chat_items
+            ),
             "nav_active": "messages",
         },
     )
