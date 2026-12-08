@@ -52,6 +52,23 @@ def _has_exam_access(request, exam):
     )
 
 
+def _require_exam_access(request, exam):
+    """
+    Allow access to free exams and students with valid paid access.
+    Redirect everyone else to the exam checkout page.
+    """
+    exam_access = _has_exam_access(request, exam)
+
+    if exam_access.has_access:
+        return None
+
+    return redirect(
+        "payments:checkout",
+        content_type=ContentType.EXAM,
+        content_id=exam.id,
+    )
+
+
 def _has_resource_access(request, resource):
     return has_access(
         request.user,
@@ -293,6 +310,7 @@ def exam_practice(request, exam_id):
 # EXAM PREPARATION ENTRY
 # ==============================================================
 
+
 @login_required
 def exam_preparation(request, exam_id):
     student = student_only(request)
@@ -305,6 +323,14 @@ def exam_preparation(request, exam_id):
         id=exam_id,
         published=True,
     )
+
+    access_redirect = _require_exam_access(
+        request,
+        exam,
+    )
+
+    if access_redirect:
+        return access_redirect
 
     subjects = ExamSubject.objects.filter(
         exam=exam,
@@ -446,6 +472,14 @@ def preparation_subject(request, subject_id):
         exam__published=True,
     )
 
+    access_redirect = _require_exam_access(
+        request,
+        subject.exam,
+    )
+
+    if access_redirect:
+        return access_redirect
+
     years = _get_published_preparation_years(subject)
 
     return render(
@@ -462,6 +496,7 @@ def preparation_subject(request, subject_id):
 # ==============================================================
 # PREPARATION YEAR
 # ==============================================================
+
 
 @login_required
 def preparation_year(request, subject_id, year_id):
@@ -483,6 +518,14 @@ def preparation_year(request, subject_id, year_id):
         exam=subject.exam,
         published=True,
     )
+
+    access_redirect = _require_exam_access(
+        request,
+        subject.exam,
+    )
+
+    if access_redirect:
+        return access_redirect
 
     year_subject = get_object_or_404(
         ExamYearSubject.objects.select_related(
@@ -521,9 +564,6 @@ def preparation_year(request, subject_id, year_id):
         }
 
         for topic in topics:
-            # Do not assign to topic.student_progress.
-            # That name is a reverse relationship manager
-            # defined by TopicProgress.topic.
             topic.progress_record = progress_records.get(
                 topic.id
             )
@@ -545,7 +585,6 @@ def preparation_year(request, subject_id, year_id):
         },
     )
 
-
 # ==============================================================
 # PREPARATION TOPIC
 # ==============================================================
@@ -558,6 +597,16 @@ def preparation_topic(request, topic_id):
         return redirect("/")
 
     topic = _get_published_preparation_topic(topic_id)
+       
+     exam = topic.syllabus.year_subject.subject.exam
+
+access_redirect = _require_exam_access(
+    request,
+    exam,
+)
+
+if access_redirect:
+    return access_redirect
 
     progress, created = TopicProgress.objects.get_or_create(
         student=student,
@@ -644,6 +693,16 @@ def preparation_lesson(request, lesson_id):
         topic__syllabus__year_subject__subject__published=True,
         topic__syllabus__year_subject__subject__exam__published=True,
     )
+
+    exam = lesson.topic.syllabus.year_subject.subject.exam
+
+access_redirect = _require_exam_access(
+    request,
+    exam,
+)
+
+if access_redirect:
+    return access_redirect
 
     progress, created = LessonProgress.objects.get_or_create(
         student=student,
