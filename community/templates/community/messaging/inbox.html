@@ -891,8 +891,8 @@ body:has(.pa-chat-inbox) .community-content {
 
                     <!-- GROUP PROFILE: CLICK AVATAR OR NAME -->
 
-                    <a href="{% url 'community:group_detail' item.group.slug %}"
-                       class="pa-group-identity"
+                    <a href="{% url 'community:community_details' 'group' item.group.slug %}"
+   class="pa-group-identity"
                        aria-label="View {{ item.group.name }} profile">
 
                         <div class="pa-chat-avatar group">
@@ -1022,8 +1022,8 @@ body:has(.pa-chat-inbox) .community-content {
 
                     </div>
 
-                    <a href="{% url 'community:group_detail' group.slug %}"
-                       class="pa-discover-action">
+                    <a href="{% url 'community:community_details' 'group' group.slug %}"
+   class="pa-discover-action">
 
                         {% if group.current_membership_status == "active" %}
                             View Profile
