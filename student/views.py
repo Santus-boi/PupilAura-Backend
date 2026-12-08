@@ -8,8 +8,16 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from assessments.models import Quiz, QuizAttempt
-from enrollments.models import Enrollment, LessonProgress
-from exam_prep.models import ExamAttempt
+from enrollments.models import (
+    Enrollment,
+    LessonProgress,
+    ProgrammeEnrollment,
+)
+
+from exam_prep.models import (
+    Exam,
+    ExamAttempt,
+)
 from learning.models import (
     EducationLevel,
     Lesson,
@@ -536,15 +544,18 @@ def dashboard(request):
 # MY COURSES
 # ==============================================================
 
+
 @login_required
 def my_courses(request):
 
-    student_profile = student_only(
-        request
-    )
+    student_profile = student_only(request)
 
     if student_profile is None:
         return redirect("/")
+
+    # ======================================================
+    # SCHOOL CURRICULUM ENROLLMENTS
+    # ======================================================
 
     enrollments = (
         student_profile.enrollments
@@ -559,10 +570,11 @@ def my_courses(request):
     )
 
     for enrollment in enrollments:
+        calculate_enrollment_progress(enrollment)
 
-        calculate_enrollment_progress(
-            enrollment
-        )
+    # ======================================================
+    # TECH ACADEMY ENROLLMENTS
+    # ======================================================
 
     tech_enrollments = (
         TechEnrollment.objects
@@ -578,26 +590,67 @@ def my_courses(request):
             "course__modules__lessons",
             "lesson_progress",
         )
-        .order_by(
-            "-enrolled_at"
-        )
+        .order_by("-enrolled_at")
     )
 
     for enrollment in tech_enrollments:
+        calculate_tech_enrollment_progress(enrollment)
 
-        calculate_tech_enrollment_progress(
-            enrollment
+    # ======================================================
+    # EXAM PREPARATION ENROLLMENTS
+    # ======================================================
+
+    now = timezone.now()
+
+    active_exam_enrollments = (
+        ProgrammeEnrollment.objects
+        .filter(
+            student=request.user,
+            programme_type="exam",
+            status=ProgrammeEnrollment.Status.ACTIVE,
+            access_starts_at__lte=now,
         )
+        .filter(
+            Q(access_expires_at__isnull=True)
+            | Q(access_expires_at__gt=now)
+        )
+        .order_by("-enrolled_at")
+    )
+
+    exam_enrollment_map = {
+        enrollment.programme_id: enrollment
+        for enrollment in active_exam_enrollments
+    }
+
+    exam_enrollments = Exam.objects.filter(
+        id__in=exam_enrollment_map.keys(),
+        published=True,
+    ).order_by("order", "name")
+
+    # Attach the actual enrollment record to each exam.
+    for exam in exam_enrollments:
+        exam.student_enrollment = (
+            exam_enrollment_map[exam.id]
+        )
+
+    # ======================================================
+    # RENDER MY COURSES
+    # ======================================================
 
     return render(
         request,
         "student/my_courses.html",
         {
             "student": student_profile,
+
             "enrollments": enrollments,
+
             "tech_enrollments": tech_enrollments,
+
+            "exam_enrollments": exam_enrollments,
         },
     )
+
 
 
 # ==============================================================
