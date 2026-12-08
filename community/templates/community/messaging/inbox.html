@@ -1,13 +1,13 @@
 
 {% extends "community/base.html" %}
 
-{% block title %}Messages | PupilAura{% endblock %}
+{% block title %}Inbox | PupilAura{% endblock %}
 
 {% block community_content %}
 
 <style>
 /* =====================================================
-   PUPILAURA CHAT INBOX — WHATSAPP INSPIRED
+   PUPILAURA — COMPLETE MESSAGING INBOX
 ===================================================== */
 
 .pa-chat-inbox,
@@ -19,23 +19,16 @@
     position: fixed;
     inset: 0;
     z-index: 1200;
-
     display: flex;
     flex-direction: column;
-
     width: 100%;
     height: 100vh;
     height: 100dvh;
-
     overflow: hidden;
-
     background: #fff;
     color: #172033;
-
     font-family: inherit;
 }
-
-/* Hide the long workspace navigation behind inbox */
 
 body:has(.pa-chat-inbox) {
     overflow: hidden;
@@ -69,11 +62,8 @@ body:has(.pa-chat-inbox) .community-content {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     flex: 0 0 auto;
-
     padding: 17px 20px 13px;
-
     background: #fff;
 }
 
@@ -85,7 +75,6 @@ body:has(.pa-chat-inbox) .community-content {
 
 .pa-inbox-brand h1 {
     margin: 0;
-
     color: #172033;
     font-size: 25px;
     font-weight: 850;
@@ -106,15 +95,11 @@ body:has(.pa-chat-inbox) .community-content {
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 40px;
     height: 40px;
-
     border-radius: 50%;
-
     background: #f3f4f6;
     color: #263449;
-
     font-size: 18px;
     text-decoration: none;
 }
@@ -131,13 +116,10 @@ body:has(.pa-chat-inbox) .community-content {
     display: flex;
     align-items: center;
     gap: 12px;
-
     height: 49px;
     padding: 0 16px;
-
     border: 1px solid #edf0f3;
     border-radius: 28px;
-
     background: #f1f3f5;
     color: #8993a5;
 }
@@ -149,13 +131,10 @@ body:has(.pa-chat-inbox) .community-content {
 .pa-inbox-search-box input {
     width: 100%;
     min-width: 0;
-
     border: 0;
     outline: none;
-
     background: transparent;
     color: #263449;
-
     font-size: 14px;
 }
 
@@ -163,20 +142,16 @@ body:has(.pa-chat-inbox) .community-content {
     color: #8993a5;
 }
 
-/* FILTER TABS */
+/* FILTERS */
 
 .pa-inbox-filters {
     display: flex;
     align-items: center;
     flex: 0 0 auto;
-
     gap: 9px;
     padding: 7px 18px 15px;
-
     overflow-x: auto;
-
     background: #fff;
-
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
 }
@@ -189,21 +164,15 @@ body:has(.pa-chat-inbox) .community-content {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     flex-shrink: 0;
-
     min-height: 38px;
     padding: 0 16px;
-
     border: 1px solid #e5e7eb;
     border-radius: 25px;
-
     background: #fff;
     color: #64748b;
-
     font-size: 12px;
     font-weight: 650;
-
     cursor: pointer;
     transition: .2s ease;
 }
@@ -220,23 +189,19 @@ body:has(.pa-chat-inbox) .community-content {
     opacity: .8;
 }
 
-/* SPECIAL LINKS */
+/* SHORTCUTS */
 
 .pa-inbox-shortcuts {
     flex: 0 0 auto;
-
     padding: 3px 18px 10px;
-
     background: #fff;
 }
 
 .pa-inbox-shortcut {
     display: flex;
     align-items: center;
-
     min-height: 58px;
     gap: 15px;
-
     color: inherit;
     text-decoration: none;
 }
@@ -245,24 +210,18 @@ body:has(.pa-chat-inbox) .community-content {
     display: flex;
     align-items: center;
     justify-content: center;
-
     flex: 0 0 43px;
-
     width: 43px;
     height: 43px;
-
     border-radius: 13px;
-
     background: #f1f3f5;
     color: #64748b;
-
     font-size: 19px;
 }
 
 .pa-inbox-shortcut-text {
     flex: 1;
     min-width: 0;
-
     color: #344054;
     font-size: 14px;
     font-weight: 650;
@@ -273,50 +232,41 @@ body:has(.pa-chat-inbox) .community-content {
     font-size: 13px;
 }
 
-/* CHAT LIST */
+/* SCROLLABLE CONTENT */
 
 .pa-inbox-list {
     flex: 1 1 auto;
     min-height: 0;
-
     overflow-x: hidden;
     overflow-y: auto;
-
     background: #fff;
-
     scrollbar-width: thin;
     scrollbar-color: #d1d5db transparent;
 }
 
 .pa-inbox-section-label {
     padding: 11px 19px;
-
     border-top: 1px solid #f1f2f4;
-
     background: #fafafa;
     color: #8993a5;
-
     font-size: 10px;
     font-weight: 800;
     letter-spacing: .7px;
     text-transform: uppercase;
 }
 
+/* CONVERSATION ROW */
+
 .pa-inbox-chat {
     display: flex;
     align-items: center;
-
     min-width: 0;
     gap: 12px;
-
     padding: 12px 17px;
-
     border-bottom: 1px solid #f1f2f4;
-
     background: #fff;
     color: inherit;
     text-decoration: none;
-
     transition: background .15s ease;
 }
 
@@ -333,24 +283,17 @@ body:has(.pa-chat-inbox) .community-content {
 
 .pa-chat-avatar {
     position: relative;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     flex: 0 0 53px;
-
     width: 53px;
     height: 53px;
-
     overflow: hidden;
-
     border: 1px solid #e5e7eb;
     border-radius: 50%;
-
     background: linear-gradient(145deg, #fee2e2, #fecaca);
     color: #b91c1c;
-
     font-size: 19px;
     font-weight: 800;
     text-transform: uppercase;
@@ -358,7 +301,6 @@ body:has(.pa-chat-inbox) .community-content {
 
 .pa-chat-avatar.group {
     border-radius: 17px;
-
     background: linear-gradient(145deg, #fff1f2, #fecaca);
     color: #dc2626;
 }
@@ -374,7 +316,6 @@ body:has(.pa-chat-inbox) .community-content {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     gap: 9px;
     margin-bottom: 6px;
 }
@@ -382,20 +323,16 @@ body:has(.pa-chat-inbox) .community-content {
 .pa-chat-name {
     min-width: 0;
     overflow: hidden;
-
     margin: 0;
-
     color: #172033;
     font-size: 14px;
     font-weight: 750;
-
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .pa-chat-time {
     flex-shrink: 0;
-
     color: #8993a5;
     font-size: 10px;
     white-space: nowrap;
@@ -405,7 +342,6 @@ body:has(.pa-chat-inbox) .community-content {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     min-width: 0;
     gap: 8px;
 }
@@ -414,28 +350,22 @@ body:has(.pa-chat-inbox) .community-content {
     flex: 1;
     min-width: 0;
     overflow: hidden;
-
     margin: 0;
-
     color: #8993a5;
     font-size: 12px;
     line-height: 1.5;
-
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .pa-chat-type {
     display: inline-block;
-
+    flex-shrink: 0;
     margin-right: 5px;
     padding: 2px 6px;
-
     border-radius: 5px;
-
     background: #f1f5f9;
     color: #64748b;
-
     font-size: 9px;
     font-weight: 750;
     text-transform: uppercase;
@@ -445,24 +375,162 @@ body:has(.pa-chat-inbox) .community-content {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     flex-shrink: 0;
-
     min-width: 20px;
     height: 20px;
     padding: 0 6px;
-
     border-radius: 20px;
-
     background: #16b96b;
     color: #fff;
-
     font-size: 10px;
     font-weight: 800;
 }
 
 .pa-chat-unread[hidden] {
     display: none !important;
+}
+
+/* GROUP PROFILE AND CHAT NAVIGATION */
+
+.pa-group-identity {
+    display: flex;
+    align-items: center;
+    flex: 0 0 145px;
+    min-width: 0;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.pa-group-identity:hover {
+    color: inherit;
+}
+
+.pa-group-identity .pa-chat-avatar {
+    flex-shrink: 0;
+}
+
+.pa-group-identity-name {
+    min-width: 0;
+    overflow: hidden;
+    color: #172033;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.pa-group-chat-link {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.pa-group-chat-link:hover {
+    color: inherit;
+}
+
+.pa-group-chat-link .pa-chat-details {
+    width: 100%;
+}
+
+/* DISCOVER GROUPS */
+
+.pa-discover-groups {
+    padding-bottom: 18px;
+    background: #fff;
+}
+
+.pa-discover-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 15px 18px 12px;
+    border-top: 7px solid #f7f8fa;
+}
+
+.pa-discover-heading h3 {
+    margin: 0;
+    color: #172033;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.pa-discover-heading span {
+    color: #8993a5;
+    font-size: 11px;
+}
+
+.pa-discover-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 14px 10px;
+    padding: 13px;
+    border: 1px solid #edf0f3;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.pa-discover-card[hidden] {
+    display: none !important;
+}
+
+.pa-discover-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 45px;
+    width: 45px;
+    height: 45px;
+    border-radius: 14px;
+    background: #fff1f2;
+    color: #dc2626;
+    font-size: 19px;
+}
+
+.pa-discover-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.pa-discover-info h4 {
+    margin: 0 0 4px;
+    color: #172033;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.pa-discover-info p {
+    margin: 0;
+    color: #8993a5;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.pa-discover-action {
+    flex-shrink: 0;
+    padding: 8px 11px;
+    border-radius: 9px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.pa-discover-action:hover {
+    background: #b91c1c;
+    color: #fff;
+}
+
+.pa-discover-empty {
+    padding: 12px 18px 18px;
+    color: #8993a5;
+    font-size: 12px;
 }
 
 /* EMPTY STATES */
@@ -472,10 +540,8 @@ body:has(.pa-chat-inbox) .community-content {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     min-height: 280px;
     padding: 30px 20px;
-
     text-align: center;
 }
 
@@ -487,23 +553,17 @@ body:has(.pa-chat-inbox) .community-content {
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 65px;
     height: 65px;
-
     margin-bottom: 15px;
-
     border-radius: 20px;
-
     background: #fff1f2;
     color: #dc2626;
-
     font-size: 27px;
 }
 
 .pa-inbox-empty h3 {
     margin: 0 0 7px;
-
     color: #263449;
     font-size: 16px;
     font-weight: 800;
@@ -512,7 +572,6 @@ body:has(.pa-chat-inbox) .community-content {
 .pa-inbox-empty p {
     max-width: 290px;
     margin: 0;
-
     color: #8993a5;
     font-size: 12px;
     line-height: 1.7;
@@ -522,14 +581,10 @@ body:has(.pa-chat-inbox) .community-content {
 
 .pa-inbox-bottom {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-
+    grid-template-columns: repeat(2, 1fr);
     flex: 0 0 auto;
-
     padding: 9px 8px calc(9px + env(safe-area-inset-bottom));
-
     border-top: 1px solid #edf0f3;
-
     background: #fff;
 }
 
@@ -538,14 +593,11 @@ body:has(.pa-chat-inbox) .community-content {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     min-height: 55px;
     gap: 5px;
-
     color: #8993a5;
     font-size: 10px;
     font-weight: 650;
-
     text-decoration: none;
 }
 
@@ -555,10 +607,6 @@ body:has(.pa-chat-inbox) .community-content {
 
 .pa-inbox-bottom a.active {
     color: #dc2626;
-}
-
-.pa-inbox-bottom a.active i {
-    font-weight: 800;
 }
 
 /* RESPONSIVE */
@@ -614,42 +662,60 @@ body:has(.pa-chat-inbox) .community-content {
     .pa-chat-preview {
         font-size: 11px;
     }
+
+    .pa-group-identity {
+        flex-basis: 125px;
+        gap: 7px;
+    }
+
+    .pa-group-identity-name {
+        font-size: 11px;
+    }
+
+    .pa-discover-card {
+        margin-right: 11px;
+        margin-left: 11px;
+        padding: 11px;
+    }
 }
 </style>
 
+
 <div class="pa-chat-inbox">
 
-    <!-- TOP HEADER -->
+    <!-- HEADER -->
+
     <header class="pa-inbox-top">
 
         <div class="pa-inbox-brand">
             <h1>Pupil<span>Aura</span></h1>
         </div>
 
-      
-<div class="pa-inbox-top-actions">
+        <div class="pa-inbox-top-actions">
 
-    <a href="{% url 'community:create_group' %}"
-       aria-label="Create a group"
-       title="Create a group">
-        <i class="bi bi-plus-circle"></i>
-    </a>
+            <a href="{% url 'community:create_group' %}"
+               aria-label="Create a group"
+               title="Create a group">
+                <i class="bi bi-plus-circle"></i>
+            </a>
 
-    <a href="{% url 'community:study_buddy_partners' %}"
-       aria-label="Start a private conversation"
-       title="New private conversation">
-        <i class="bi bi-pencil-square"></i>
-    </a>
+            <a href="{% url 'community:study_buddy_partners' %}"
+               aria-label="Start a private conversation"
+               title="New private conversation">
+                <i class="bi bi-pencil-square"></i>
+            </a>
 
-</div>
-
+        </div>
 
     </header>
 
+
     <!-- SEARCH -->
+
     <div class="pa-inbox-search">
 
         <label class="pa-inbox-search-box">
+
             <i class="bi bi-search"></i>
 
             <input
@@ -657,12 +723,15 @@ body:has(.pa-chat-inbox) .community-content {
                 id="paChatSearch"
                 placeholder="Search people or groups..."
                 autocomplete="off"
-                aria-label="Search conversations">
+                aria-label="Search conversations and groups">
+
         </label>
 
     </div>
 
-    <!-- FILTER TABS -->
+
+    <!-- FILTERS -->
+
     <nav class="pa-inbox-filters" aria-label="Message filters">
 
         <button type="button"
@@ -700,48 +769,54 @@ body:has(.pa-chat-inbox) .community-content {
 
     </nav>
 
+
     <!-- SHORTCUTS -->
-    
-<section class="pa-inbox-shortcuts">
 
-   
-    <a href="{% url 'community:create_group' %}"
-       class="pa-inbox-shortcut">
+    <section class="pa-inbox-shortcuts">
 
-        <span class="pa-inbox-shortcut-icon">
-            <i class="bi bi-plus-circle-fill"></i>
-        </span>
+        <a href="{% url 'community:create_group' %}"
+           class="pa-inbox-shortcut">
 
-        <span class="pa-inbox-shortcut-text">
-            Create a New Group
-        </span>
+            <span class="pa-inbox-shortcut-icon">
+                <i class="bi bi-plus-circle-fill"></i>
+            </span>
 
-        <i class="bi bi-chevron-right pa-inbox-shortcut-arrow"></i>
-    </a>
+            <span class="pa-inbox-shortcut-text">
+                Create a New Group
+            </span>
 
-    <a href="{% url 'community:study_buddy_partners' %}"
-       class="pa-inbox-shortcut">
+            <i class="bi bi-chevron-right pa-inbox-shortcut-arrow"></i>
 
-        <span class="pa-inbox-shortcut-icon">
-            <i class="bi bi-person-plus-fill"></i>
-        </span>
+        </a>
 
-        <span class="pa-inbox-shortcut-text">
-            Start a Private Conversation
-        </span>
+        <a href="{% url 'community:study_buddy_partners' %}"
+           class="pa-inbox-shortcut">
 
-        <i class="bi bi-chevron-right pa-inbox-shortcut-arrow"></i>
-    </a>
+            <span class="pa-inbox-shortcut-icon">
+                <i class="bi bi-person-plus-fill"></i>
+            </span>
 
-</section>
+            <span class="pa-inbox-shortcut-text">
+                Start a Private Conversation
+            </span>
+
+            <i class="bi bi-chevron-right pa-inbox-shortcut-arrow"></i>
+
+        </a>
+
+    </section>
 
 
-    <!-- CONVERSATION LIST -->
+    <!-- SCROLLABLE INBOX CONTENT -->
+
     <main class="pa-inbox-list" id="paChatList">
 
         <div class="pa-inbox-section-label">
             Recent conversations
         </div>
+
+
+        <!-- PRIVATE AND JOINED GROUP CONVERSATIONS -->
 
         {% for item in chat_items %}
 
@@ -806,64 +881,83 @@ body:has(.pa-chat-inbox) .community-content {
 
                 </a>
 
+
             {% elif item.kind == "group" %}
 
-                <a href="{% url 'community:group_chat' item.group.slug %}"
-                   class="pa-inbox-chat"
-                   data-kind="group"
-                   data-unread="no"
-                   data-search="{{ item.group.name|lower }}">
+                <div class="pa-inbox-chat"
+                     data-kind="group"
+                     data-unread="no"
+                     data-search="{{ item.group.name|lower }}">
 
-                    <div class="pa-chat-avatar group">
-                        <i class="bi bi-people-fill"></i>
-                    </div>
+                    <!-- GROUP PROFILE: CLICK AVATAR OR NAME -->
 
-                    <div class="pa-chat-details">
+                    <a href="{% url 'community:group_detail' item.group.slug %}"
+                       class="pa-group-identity"
+                       aria-label="View {{ item.group.name }} profile">
 
-                        <div class="pa-chat-details-top">
+                        <div class="pa-chat-avatar group">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
 
-                            <h3 class="pa-chat-name">
-                                {{ item.group.name }}
-                            </h3>
+                        <span class="pa-group-identity-name">
+                            {{ item.group.name }}
+                        </span>
 
-                            <span class="pa-chat-time">
-                                {% if item.last_message %}
-                                    {{ item.last_message.created_at|date:"H:i" }}
-                                {% else %}
+                    </a>
+
+                    <!-- GROUP CHAT: CLICK MESSAGE PREVIEW -->
+
+                    <a href="{% url 'community:group_chat' item.group.slug %}"
+                       class="pa-group-chat-link"
+                       aria-label="Open {{ item.group.name }} conversation">
+
+                        <div class="pa-chat-details">
+
+                            <div class="pa-chat-details-top">
+
+                                <span class="pa-chat-time">
+                                    {% if item.last_message %}
+                                        {{ item.last_message.created_at|date:"H:i" }}
+                                    {% else %}
+                                        Group
+                                    {% endif %}
+                                </span>
+
+                            </div>
+
+                            <div class="pa-chat-preview-row">
+
+                                <p class="pa-chat-preview">
+
+                                    {% if item.last_message %}
+
+                                        {{ item.last_message.sender.username }}:
+                                        {{ item.last_message.content|default:"Message"|truncatechars:55 }}
+
+                                    {% else %}
+                                        Your group conversation.
+                                    {% endif %}
+
+                                </p>
+
+                                <span class="pa-chat-type">
                                     Group
-                                {% endif %}
-                            </span>
+                                </span>
+
+                            </div>
 
                         </div>
 
-                        <div class="pa-chat-preview-row">
+                    </a>
 
-                            <p class="pa-chat-preview">
-
-                                {% if item.last_message %}
-
-                                    {{ item.last_message.sender.username }}:
-                                    {{ item.last_message.content|default:"Message"|truncatechars:65 }}
-
-                                {% else %}
-                                    Your group conversation.
-                                {% endif %}
-
-                            </p>
-
-                            <span class="pa-chat-type">Group</span>
-
-                        </div>
-
-                    </div>
-
-                </a>
+                </div>
 
             {% endif %}
 
         {% empty %}
 
             <div class="pa-inbox-empty visible" id="paNoChats">
+
                 <div class="pa-inbox-empty-icon">
                     <i class="bi bi-chat-heart"></i>
                 </div>
@@ -874,11 +968,14 @@ body:has(.pa-chat-inbox) .community-content {
                     Your private conversations and active group chats
                     will appear here when you connect with people.
                 </p>
+
             </div>
 
         {% endfor %}
 
+
         <div class="pa-inbox-empty" id="paNoResults">
+
             <div class="pa-inbox-empty-icon">
                 <i class="bi bi-search"></i>
             </div>
@@ -888,44 +985,112 @@ body:has(.pa-chat-inbox) .community-content {
             <p>
                 Try another name or change your conversation filter.
             </p>
+
         </div>
+
+
+        <!-- DISCOVER GROUPS -->
+
+        <section class="pa-discover-groups" id="paDiscoverGroups">
+
+            <div class="pa-discover-heading">
+
+                <h3>Discover Groups</h3>
+
+                <span>
+                    {{ discoverable_group_count }} available
+                </span>
+
+            </div>
+
+            {% for group in discoverable_groups %}
+
+                <article class="pa-discover-card"
+                         data-discover-search="{{ group.name|lower }}">
+
+                    <div class="pa-discover-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                    <div class="pa-discover-info">
+
+                        <h4>{{ group.name }}</h4>
+
+                        <p>
+                            {{ group.description|default:"Join this community and connect with other learners."|truncatechars:85 }}
+                        </p>
+
+                    </div>
+
+                    <a href="{% url 'community:group_detail' group.slug %}"
+                       class="pa-discover-action">
+
+                        {% if group.current_membership_status == "active" %}
+                            View Profile
+                        {% elif group.current_membership_status == "pending" %}
+                            View Request
+                        {% elif group.current_membership_status == "banned" %}
+                            View Profile
+                        {% else %}
+                            Explore
+                        {% endif %}
+
+                    </a>
+
+                </article>
+
+            {% empty %}
+
+                <div class="pa-discover-empty">
+                    No discoverable groups are available right now.
+                </div>
+
+            {% endfor %}
+
+        </section>
 
     </main>
 
+
     <!-- BOTTOM NAVIGATION -->
+
     <nav class="pa-inbox-bottom" aria-label="Community navigation">
 
         <a href="{% url 'community:private_message_inbox' %}"
            class="active">
+
             <i class="bi bi-chat-square-dots-fill"></i>
-            <span>Chats</span>
-        </a>
+            <span>Inbox</span>
 
-        <a href="{% url 'community:home' %}">
-            <i class="bi bi-compass"></i>
-            <span>Discover</span>
-        </a>
-
-        <a href="{% url 'community:my_groups' %}">
-            <i class="bi bi-people-fill"></i>
-            <span>Groups</span>
         </a>
 
         <a href="{% url 'community:study_buddy_partners' %}">
+
             <i class="bi bi-person-hearts"></i>
             <span>Partners</span>
+
         </a>
 
     </nav>
 
 </div>
 
+
 <script>
 (function () {
+
     const searchInput = document.getElementById("paChatSearch");
-    const filterButtons = document.querySelectorAll(".pa-inbox-filter");
+
+    const filterButtons = document.querySelectorAll(
+        ".pa-inbox-filter"
+    );
+
     const chatRows = Array.from(
         document.querySelectorAll(".pa-inbox-chat")
+    );
+
+    const discoverRows = Array.from(
+        document.querySelectorAll(".pa-discover-card")
     );
 
     const noResults = document.getElementById("paNoResults");
@@ -933,13 +1098,24 @@ body:has(.pa-chat-inbox) .community-content {
 
     let activeFilter = "all";
 
+
     function updateChatList() {
-        const query = (searchInput.value || "").trim().toLowerCase();
+
+        const query = (
+            searchInput.value || ""
+        ).trim().toLowerCase();
+
         let visibleCount = 0;
 
+
+        /* FILTER CONVERSATIONS */
+
         chatRows.forEach(function (row) {
+
             const kind = row.dataset.kind;
+
             const unread = row.dataset.unread === "yes";
+
             const searchText = row.dataset.search || "";
 
             const matchesFilter =
@@ -949,6 +1125,7 @@ body:has(.pa-chat-inbox) .community-content {
                 (activeFilter === "group" && kind === "group");
 
             const matchesSearch = searchText.includes(query);
+
             const visible = matchesFilter && matchesSearch;
 
             row.hidden = !visible;
@@ -956,41 +1133,79 @@ body:has(.pa-chat-inbox) .community-content {
             if (visible) {
                 visibleCount++;
             }
+
         });
 
+
+        /* FILTER DISCOVERABLE GROUPS */
+
+        discoverRows.forEach(function (card) {
+
+            const searchText = card.dataset.discoverSearch || "";
+
+            card.hidden = !searchText.includes(query);
+
+        });
+
+
+        /* EMPTY STATES */
+
         if (noResults) {
+
             noResults.classList.toggle(
                 "visible",
                 chatRows.length > 0 && visibleCount === 0
             );
+
         }
 
         if (noChats) {
+
             noChats.classList.toggle(
                 "visible",
                 chatRows.length === 0
             );
+
         }
+
     }
 
+
+    /* FILTER BUTTON EVENTS */
+
     filterButtons.forEach(function (button) {
+
         button.addEventListener("click", function () {
+
             filterButtons.forEach(function (item) {
                 item.classList.remove("active");
             });
 
             button.classList.add("active");
+
             activeFilter = button.dataset.filter;
 
             updateChatList();
+
         });
+
     });
 
+
+    /* SEARCH EVENT */
+
     if (searchInput) {
-        searchInput.addEventListener("input", updateChatList);
+
+        searchInput.addEventListener(
+            "input",
+            updateChatList
+        );
+
     }
 
+
     updateChatList();
+
 })();
 </script>
 
