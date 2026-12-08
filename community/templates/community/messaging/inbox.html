@@ -626,21 +626,23 @@ body:has(.pa-chat-inbox) .community-content {
             <h1>Pupil<span>Aura</span></h1>
         </div>
 
-        <div class="pa-inbox-top-actions">
+      
+<div class="pa-inbox-top-actions">
 
-            <a href="{% url 'community:study_buddy_partners' %}"
-               aria-label="Start a new conversation"
-               title="New conversation">
-                <i class="bi bi-pencil-square"></i>
-            </a>
+    <a href="{% url 'community:create_group' %}"
+       aria-label="Create a group"
+       title="Create a group">
+        <i class="bi bi-plus-circle"></i>
+    </a>
 
-            <a href="{% url 'community:home' %}"
-               aria-label="Community home"
-               title="Community">
-                <i class="bi bi-three-dots-vertical"></i>
-            </a>
+    <a href="{% url 'community:study_buddy_partners' %}"
+       aria-label="Start a private conversation"
+       title="New private conversation">
+        <i class="bi bi-pencil-square"></i>
+    </a>
 
-        </div>
+</div>
+
 
     </header>
 
@@ -699,39 +701,53 @@ body:has(.pa-chat-inbox) .community-content {
     </nav>
 
     <!-- SHORTCUTS -->
-    <section class="pa-inbox-shortcuts">
+    
+<section class="pa-inbox-shortcuts">
 
-        <a href="{% url 'community:my_groups' %}"
-           class="pa-inbox-shortcut">
+    <a href="{% url 'community:my_groups' %}"
+       class="pa-inbox-shortcut">
 
-            <span class="pa-inbox-shortcut-icon">
-                <i class="bi bi-people-fill"></i>
-            </span>
+        <span class="pa-inbox-shortcut-icon">
+            <i class="bi bi-people-fill"></i>
+        </span>
 
-            <span class="pa-inbox-shortcut-text">
-                My Groups
-            </span>
+        <span class="pa-inbox-shortcut-text">
+            My Groups
+        </span>
 
-            <i class="bi bi-chevron-right pa-inbox-shortcut-arrow"></i>
+        <i class="bi bi-chevron-right pa-inbox-shortcut-arrow"></i>
+    </a>
 
-        </a>
+    <a href="{% url 'community:create_group' %}"
+       class="pa-inbox-shortcut">
 
-        <a href="{% url 'community:study_buddy_partners' %}"
-           class="pa-inbox-shortcut">
+        <span class="pa-inbox-shortcut-icon">
+            <i class="bi bi-plus-circle-fill"></i>
+        </span>
 
-            <span class="pa-inbox-shortcut-icon">
-                <i class="bi bi-person-plus-fill"></i>
-            </span>
+        <span class="pa-inbox-shortcut-text">
+            Create a New Group
+        </span>
 
-            <span class="pa-inbox-shortcut-text">
-                Start a private conversation
-            </span>
+        <i class="bi bi-chevron-right pa-inbox-shortcut-arrow"></i>
+    </a>
 
-            <i class="bi bi-chevron-right pa-inbox-shortcut-arrow"></i>
+    <a href="{% url 'community:study_buddy_partners' %}"
+       class="pa-inbox-shortcut">
 
-        </a>
+        <span class="pa-inbox-shortcut-icon">
+            <i class="bi bi-person-plus-fill"></i>
+        </span>
 
-    </section>
+        <span class="pa-inbox-shortcut-text">
+            Start a Private Conversation
+        </span>
+
+        <i class="bi bi-chevron-right pa-inbox-shortcut-arrow"></i>
+    </a>
+
+</section>
+
 
     <!-- CONVERSATION LIST -->
     <main class="pa-inbox-list" id="paChatList">
