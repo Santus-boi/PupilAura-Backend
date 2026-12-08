@@ -342,6 +342,56 @@
         .pa-course-empty-actions .pa-btn-primary,
         .pa-course-empty-actions .pa-btn-outline { width: 100%; }
     }
+
+
+/* =====================================================
+   EXAM PREPARATION CARDS
+===================================================== */
+
+.pa-course-section-icon.exam {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.pa-type-badge.exam {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.pa-course-card.exam:hover {
+    border-color: rgba(3, 105, 161, 0.25);
+}
+
+.pa-course-card.exam .pa-meta-chip i {
+    color: #0369a1;
+}
+
+.pa-course-button.exam {
+    background: #0369a1;
+    box-shadow: 0 10px 22px -10px rgba(3, 105, 161, 0.55);
+}
+
+.pa-course-button.exam:hover {
+    background: #075985;
+    color: white;
+    transform: translateY(-1px);
+}
+
+.pa-exam-expiry {
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    background: #f0f9ff;
+    color: #075985;
+    font-size: 11.5px;
+    line-height: 1.6;
+}
+
+.pa-exam-expiry strong {
+    font-weight: 800;
+}
+
 </style>
 {% endblock %}
 
@@ -541,8 +591,122 @@
     </section>
 {% endif %}
 
+
+<!-- EXAM PREPARATION -->
+{% if exam_enrollments %}
+    <section class="pa-course-section">
+
+        <div class="pa-course-section-head">
+            <h2 class="pa-course-section-title">
+                <span class="pa-course-section-icon exam">
+                    <i class="bi bi-journal-check"
+                       aria-hidden="true"></i>
+                </span>
+
+                Exam Preparation
+            </h2>
+        </div>
+
+        <p class="pa-course-section-desc">
+            Your purchased examination preparation programmes.
+        </p>
+
+        <div class="pa-course-grid">
+
+            {% for exam in exam_enrollments %}
+
+                <article class="pa-course-card exam">
+
+                    <span class="pa-type-badge exam">
+                        <i class="bi bi-journal-check"
+                           aria-hidden="true"></i>
+                        Exam Preparation
+                    </span>
+
+                    <div class="pa-course-top">
+
+                        <div class="pa-course-title-wrap">
+
+                            <h3 class="pa-course-title">
+                                {{ exam.name }}
+                            </h3>
+
+                            <p class="pa-course-desc">
+                                {{ exam.description|default:"Your examination preparation programme. Study lessons, practise questions and improve your performance."|truncatewords:25 }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="pa-course-meta">
+
+                        <span class="pa-meta-chip">
+                            <i class="bi bi-shield-check"
+                               aria-hidden="true"></i>
+                            Access Active
+                        </span>
+
+                        <span class="pa-meta-chip">
+                            <i class="bi bi-calendar-check"
+                               aria-hidden="true"></i>
+
+                            Enrolled
+                            {{ exam.student_enrollment.enrolled_at|date:"M d, Y" }}
+                        </span>
+
+                    </div>
+
+                    {% if exam.student_enrollment.access_expires_at %}
+
+                        <div class="pa-exam-expiry">
+                            <i class="bi bi-clock-history"
+                               aria-hidden="true"></i>
+
+                            Access expires on:
+
+                            <strong>
+                                {{ exam.student_enrollment.access_expires_at|date:"M d, Y" }}
+                            </strong>
+                        </div>
+
+                    {% else %}
+
+                        <div class="pa-exam-expiry">
+                            <i class="bi bi-infinity"
+                               aria-hidden="true"></i>
+
+                            You have lifetime access to this programme.
+                        </div>
+
+                    {% endif %}
+
+                    <div class="pa-course-action">
+
+                        <a href="{% url 'exam_prep:exam_detail' exam.id %}"
+                           class="pa-course-button exam">
+
+                            <i class="bi bi-play-circle-fill"
+                               aria-hidden="true"></i>
+
+                            Continue Preparation
+
+                        </a>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+{% endif %}
+
+
 <!-- EMPTY STATE -->
-{% if not enrollments and not tech_enrollments %}
+{% if not enrollments and not tech_enrollments and not exam_enrollments %}
     <div class="pa-course-empty">
 
         <div class="pa-course-empty-icon">
