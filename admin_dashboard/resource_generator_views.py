@@ -19,79 +19,76 @@ def resource_generator(request):
         ExamChoice,
     )
 
-    exams = Exam.objects.all().order_by("name")
-    subjects = ExamSubject.objects.all().order_by("name")
-    years = ExamYear.objects.all().order_by("-year")
+    exams = Exam.objects.prefetch_related(
+        "subjects",
+        "years",
+    ).order_by("name")
+
+    existing_resources = ExamResource.objects.select_related(
+        "exam",
+        "subject",
+        "year",
+    ).order_by("-id")
+
+    context = {
+        "exams": exams,
+        "existing_resources": existing_resources,
+    }
 
     if request.method == "POST":
-        exam_id = request.POST.get("exam")
-        subject_id = request.POST.get("subject")
-        new_resource_type = request.POST.get("resource_type")
-        new_year_id = request.POST.get("year")
-        title = request.POST.get("title", "").strip()
-        description = request.POST.get("description", "").strip()
+        mode = request.POST.get("mode", "new")
         csv_file = request.FILES.get("csv_file")
 
         try:
-            exam = get_object_or_404(Exam, pk=exam_id)
-            subject = get_object_or_404(
-                ExamSubject,
-                pk=subject_id,
-                exam=exam,
-            )
-
-            valid_resource_types = dict(
-                ExamResource.RESOURCE_TYPES
-            )
-
-            if new_resource_type not in valid_resource_types:
-                raise ValidationError("Select a valid resource type.")
-
-            if not title:
-                raise ValidationError("Resource title is required.")
-
-            year = None
-
-            if new_resource_type == "past_questions":
-                if not new_year_id:
-                    raise ValidationError(
-                        "Select an examination year for past questions."
-                    )
-
-            if new_year_id:
-                year = get_object_or_404(
-                    ExamYear,
-                    pk=new_year_id,
-                    exam=exam,
-                )
+            if mode not in {"new", "existing"}:
+                raise ValidationError("Invalid import mode.")
 
             if not csv_file:
-                raise ValidationError("Upload a CSV file.")
+                raise ValidationError("Please select a CSV file.")
 
             if not csv_file.name.lower().endswith(".csv"):
                 raise ValidationError("Only CSV files are supported.")
 
-            decoded_file = csv_file.read().decode("utf-8-sig")
-            reader = csv.DictReader(io.StringIO(decoded_file))
+            try:
+                decoded_file = csv_file.read().decode("utf-8-sig")
+            except UnicodeDecodeError:
+                raise ValidationError(
+                    "The CSV file must use UTF-8 encoding."
+                )
 
-            required_columns = {
-                "question",
-                "option_a",
-                "option_b",
-                "option_c",
-                "option_d",
-                "answer",
-            }
+            reader = csv.DictReader(io.StringIO(decoded_file))
 
             if not reader.fieldnames:
                 raise ValidationError("The CSV file is empty.")
 
-            available_columns = {
-                column.strip().lower()
-                for column in reader.fieldnames
+            normalized_headers = {
+                header.strip().lower()
+                for header in reader.fieldnames
+                if header
             }
 
-            missing_columns = required_columns - available_columns
+            required_columns = {
+                "option_a",
+                "option_b",
+                "option_c",
+                "option_d",
+            }
+
+            if not (
+                {"question_text", "question"} & normalized_headers
+            ):
+                raise ValidationError(
+                    "CSV must contain a question_text or question column."
+                )
+
+            if not (
+                {"correct", "answer"} & normalized_headers
+            ):
+                raise ValidationError(
+                    "CSV must contain a correct or answer column."
+                )
+
+            missing_columns = required_columns - normalized_headers
 
             if missing_columns:
                 raise ValidationError(
@@ -99,77 +96,233 @@ def resource_generator(request):
                     + ", ".join(sorted(missing_columns))
                 )
 
-            resource = None
-            imported_count = 0
+            if mode == "new":
+                exam = get_object_or_404(
+                    Exam,
+                    pk=request.POST.get("exam"),
+                )
 
-            with transaction.atomic():
-                resource = ExamResource.objects.create(
+                subject = get_object_or_404(
+                    ExamSubject,
+                    pk=request.POST.get("new_subject"),
+                    exam=exam,
+                )
+
+                resource_type = request.POST.get(
+                    "new_resource_type"
+                )
+
+                valid_types = dict(ExamResource.RESOURCE_TYPES)
+
+                if resource_type not in valid_types:
+                    raise ValidationError(
+                        "Select a valid resource type."
+                    )
+
+                title = request.POST.get(
+                    "new_title", ""
+                ).strip()
+
+                if not title:
+                    raise ValidationError(
+                        "Resource title is required."
+                    )
+
+                year_id = request.POST.get("new_year")
+                year = None
+
+                if resource_type == "past_questions" and not year_id:
+                    raise ValidationError(
+                        "An examination year is required for Past Questions."
+                    )
+
+                if year_id:
+                    year = get_object_or_404(
+                        ExamYear,
+                        pk=year_id,
+                        exam=exam,
+                    )
+
+                price_value = request.POST.get(
+                    "new_price", ""
+                ).strip()
+
+                price = None
+
+                if price_value:
+                    try:
+                        price = Decimal(price_value)
+                    except InvalidOperation:
+                        raise ValidationError(
+                            "Enter a valid resource price."
+                        )
+
+                    if price < 0:
+                        raise ValidationError(
+                            "Resource price cannot be negative."
+                        )
+
+                resource = ExamResource(
                     exam=exam,
                     subject=subject,
                     year=year,
-                    resource_type=new_resource_type,
+                    resource_type=resource_type,
                     title=title,
-                    description=description,
-                    published=False,
+                    price=price,
+                    published=(
+                        request.POST.get("new_published") == "on"
+                    ),
+                )
+
+                resource.full_clean()
+
+            else:
+                resource = get_object_or_404(
+                    ExamResource.objects.select_related(
+                        "exam",
+                        "subject",
+                        "year",
+                    ),
+                    pk=request.POST.get("resource"),
+                )
+
+                if not resource.pk:
+                    raise ValidationError(
+                        "Select an existing resource."
+                    )
+
+            imported_count = 0
+
+            with transaction.atomic():
+                if mode == "new":
+                    resource.save()
+
+                existing_numbers = set(
+                    resource.questions.values_list(
+                        "question_number",
+                        flat=True,
+                    )
+                )
+
+                next_number = (
+                    max(existing_numbers, default=0) + 1
                 )
 
                 for row_number, row in enumerate(reader, start=2):
-                    normalized_row = {
-                        key.strip().lower(): (
-                            value.strip() if value else ""
+                    data = {
+                        str(key).strip().lower(): (
+                            value.strip()
+                            if isinstance(value, str)
+                            else ""
                         )
                         for key, value in row.items()
                         if key
                     }
 
-                    question_text = normalized_row.get("question", "")
+                    question_text = (
+                        data.get("question_text")
+                        or data.get("question")
+                        or ""
+                    ).strip()
 
                     if not question_text:
                         continue
 
-                    answer = normalized_row.get(
-                        "answer", ""
+                    answer = (
+                        data.get("correct")
+                        or data.get("answer")
+                        or ""
                     ).strip().upper()
 
                     if answer not in {"A", "B", "C", "D"}:
                         raise ValidationError(
-                            f"Invalid answer at CSV row {row_number}. "
-                            "Use A, B, C or D."
+                            f"Invalid correct answer at CSV row "
+                            f"{row_number}. Use A, B, C or D."
                         )
 
                     options = {
-                        "A": normalized_row.get("option_a", ""),
-                        "B": normalized_row.get("option_b", ""),
-                        "C": normalized_row.get("option_c", ""),
-                        "D": normalized_row.get("option_d", ""),
+                        "A": data.get("option_a", ""),
+                        "B": data.get("option_b", ""),
+                        "C": data.get("option_c", ""),
+                        "D": data.get("option_d", ""),
                     }
 
                     if any(not value for value in options.values()):
                         raise ValidationError(
-                            f"One or more options are empty "
-                            f"at CSV row {row_number}."
+                            f"An option is missing at CSV row "
+                            f"{row_number}."
                         )
 
-                    explanation = normalized_row.get(
-                        "explanation", ""
-                    )
+                    number_value = data.get("question_number", "")
 
-                    question = ExamQuestion.objects.create(
+                    if number_value:
+                        try:
+                            question_number = int(number_value)
+                        except ValueError:
+                            raise ValidationError(
+                                f"Invalid question number at CSV row "
+                                f"{row_number}."
+                            )
+                    else:
+                        question_number = next_number
+
+                    if question_number < 1:
+                        raise ValidationError(
+                            f"Question number must be positive at "
+                            f"CSV row {row_number}."
+                        )
+
+                    if question_number in existing_numbers:
+                        raise ValidationError(
+                            f"Question number {question_number} already "
+                            f"exists in this resource."
+                        )
+
+                    marks_value = data.get("marks", "1") or "1"
+
+                    try:
+                        marks = int(marks_value)
+                    except ValueError:
+                        raise ValidationError(
+                            f"Invalid marks value at CSV row "
+                            f"{row_number}."
+                        )
+
+                    if marks < 0:
+                        raise ValidationError(
+                            f"Marks cannot be negative at CSV row "
+                            f"{row_number}."
+                        )
+
+                    question = ExamQuestion(
                         resource=resource,
+                        question_number=question_number,
                         question_text=question_text,
-                        explanation=explanation,
                         correct_answer=answer,
-                        order=imported_count + 1,
+                        explanation=data.get("explanation", ""),
+                        marks=marks,
+                        order=next_number,
                     )
 
-                    for option_key, option_text in options.items():
+                    question.full_clean()
+                    question.save()
+
+                    for index, (label, option_text) in enumerate(
+                        options.items(),
+                        start=1,
+                    ):
                         ExamChoice.objects.create(
                             question=question,
-                            choice_label=option_key,
-                            choice_text=option_text,
-                            is_correct=(option_key == answer),
+                            text=option_text,
+                            is_correct=(label == answer),
+                            order=index,
                         )
 
+                    existing_numbers.add(question_number)
+                    next_number = max(
+                        next_number + 1,
+                        question_number + 1,
+                    )
                     imported_count += 1
 
                 if imported_count == 0:
@@ -177,35 +330,25 @@ def resource_generator(request):
                         "No valid questions were found in the CSV file."
                     )
 
-                resource.full_clean()
-                resource.save()
-
             messages.success(
                 request,
                 f"Successfully imported {imported_count} questions "
                 f"into {resource.title}.",
             )
 
-            context = {
-                "exams": exams,
-                "subjects": subjects,
-                "years": years,
-                "import_result": {
-                    "resource": resource,
-                    "count": imported_count,
-                    "year": (
-                        resource.year.year
-                        if resource.year_id
-                        else "Not specified"
-                    ),
-                },
+            context["import_result"] = {
+                "questions": imported_count,
+                "choices": imported_count * 4,
+                "resource_title": resource.title,
+                "exam_name": resource.exam.name,
+                "subject_name": resource.subject.name,
+                "year": (
+                    resource.year.year
+                    if resource.year_id
+                    else "Not specified"
+                ),
+                "resource_id": resource.pk,
             }
-
-            return render(
-                request,
-                "admin_dashboard/resource_generator.html",
-                context,
-            )
 
         except (ValidationError, ValueError, InvalidOperation) as exc:
             if hasattr(exc, "messages"):
@@ -220,11 +363,7 @@ def resource_generator(request):
                 f"Import failed: {str(exc)}",
             )
 
-    context = {
-        "exams": exams,
-        "subjects": subjects,
-        "years": years,
-    }
+        context["mode"] = mode
 
     return render(
         request,
