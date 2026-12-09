@@ -321,8 +321,9 @@ class NurseryGame(models.Model):
     max_age = models.PositiveSmallIntegerField(default=6)
 
     thumbnail = models.ImageField(
-        upload_to="nursery/games/",
-        blank=True,
+    upload_to="nursery/games/",
+    blank=True,
+    null=True,
     )
 
     order = models.PositiveIntegerField(default=0)
