@@ -457,7 +457,6 @@ def year_detail(request, subject_id, year_id):
 # ==============================================================
 # PREPARATION SUBJECT
 # ==============================================================
-
 @login_required
 def preparation_subject(request, subject_id):
     student = student_only(request)
@@ -480,7 +479,45 @@ def preparation_subject(request, subject_id):
     if access_redirect:
         return access_redirect
 
-    years = _get_published_preparation_years(subject)
+    syllabus = (
+        ExamSyllabus.objects
+        .filter(
+            year_subject__subject=subject,
+            year_subject__published=True,
+            year_subject__year__published=True,
+            published=True,
+        )
+        .select_related(
+            "year_subject",
+            "year_subject__year",
+        )
+        .order_by("-year_subject__year__year")
+        .first()
+    )
+
+    topics = []
+
+    if syllabus:
+        topics = list(
+            SyllabusTopic.objects.filter(
+                syllabus=syllabus,
+                published=True,
+            ).order_by("order", "title")
+        )
+
+        progress_records = {
+            item.topic_id: item
+            for item in TopicProgress.objects.filter(
+                student=student,
+                topic__in=topics,
+            )
+        }
+
+        for topic in topics:
+            topic.progress_record = progress_records.get(topic.id)
+            topic.lessons_count = _get_published_lessons(
+                topic
+            ).count()
 
     return render(
         request,
@@ -488,7 +525,8 @@ def preparation_subject(request, subject_id):
         {
             "student": student,
             "subject": subject,
-            "years": years,
+            "syllabus": syllabus,
+            "topics": topics,
         },
     )
 
