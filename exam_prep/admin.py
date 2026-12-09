@@ -136,6 +136,24 @@ class LessonImageInline(admin.TabularInline):
         "order",
     )
     ordering = ("order", "id")
+@admin.register(LessonSection)
+class LessonSectionAdmin(admin.ModelAdmin):
+    list_display = (
+        "lesson",
+        "section_type",
+        "title",
+        "order",
+    )
+
+    list_filter = ("section_type",)
+
+    search_fields = (
+        "lesson__title",
+        "title",
+        "content",
+    )
+
+    autocomplete_fields = ("lesson",)
 
 @admin.register(LessonTableColumn)
 class LessonTableColumnAdmin(admin.ModelAdmin):
