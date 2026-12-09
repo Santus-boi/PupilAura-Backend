@@ -749,39 +749,69 @@ class ExamQuestion(models.Model):
             )
         ]
 
+  
     def clean(self):
         errors = {}
 
-        if self.source_question_id:
-            if self.source_question_id == self.pk:
+        if self.source_question_id and self.resource_id:
+            source = self.source_question
+            resource = self.resource
+            source_resource = source.resource
+
+            if source.pk == self.pk:
                 errors["source_question"] = (
                     "A question cannot reference itself."
                 )
 
-            elif self.resource_id:
-                if self.resource.resource_type != "solutions":
-                    errors["source_question"] = (
-                        "Source questions can only be linked "
-                        "from a Solutions resource."
-                    )
+            if resource.resource_type != "solutions":
+                errors["source_question"] = (
+                    "Source questions can only be linked "
+                    "from a Solutions resource."
+                )
 
-                elif (
-                    self.source_question.resource.resource_type
-                    != "past_questions"
-                ):
-                    errors["source_question"] = (
-                        "The selected source must belong "
-                        "to a Past Questions resource."
-                    )
+            if source_resource.resource_type != "past_questions":
+                errors["source_question"] = (
+                    "The selected source must belong "
+                    "to a Past Questions resource."
+                )
 
-        if self.topic_id and self.resource_id:
-            topic_year_subject = (
-                self.topic.syllabus.year_subject
-            )
+            if source_resource.exam_id != resource.exam_id:
+                errors["source_question"] = (
+                    "The source question must belong "
+                    "to the same examination."
+                )
+
+            if source_resource.subject_id != resource.subject_id:
+                errors["source_question"] = (
+                    "The source question must belong "
+                    "to the same subject."
+                )
 
             if (
-                topic_year_subject.year_id
-                != self.resource.year_id
+                resource.year_id
+                and source_resource.year_id != resource.year_id
+            ):
+                errors["source_question"] = (
+                    "The source question must belong "
+                    "to the same examination year."
+                )
+
+        if self.topic_id and self.resource_id:
+            topic_year_subject = self.topic.syllabus.year_subject
+            resource = self.resource
+
+            if (
+                topic_year_subject.subject_id
+                != resource.subject_id
+            ):
+                errors["topic"] = (
+                    "The question topic must belong "
+                    "to the same subject as its resource."
+                )
+
+            if (
+                resource.year_id
+                and topic_year_subject.year_id != resource.year_id
             ):
                 errors["topic"] = (
                     "The question topic must belong "
@@ -789,22 +819,17 @@ class ExamQuestion(models.Model):
                 )
 
             if (
-                topic_year_subject.subject_id
-                != self.resource.subject_id
+                resource.year_subject_id
+                and topic_year_subject.pk != resource.year_subject_id
             ):
                 errors["topic"] = (
                     "The question topic must belong "
-                    "to the same subject as its resource."
+                    "to the resource's selected syllabus."
                 )
 
         if errors:
             raise ValidationError(errors)
 
-    def __str__(self):
-        return (
-            f"{self.resource.title} "
-            f"- Question {self.question_number}"
-        )
 
 
 # =========================================================
