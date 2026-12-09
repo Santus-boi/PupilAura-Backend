@@ -445,6 +445,7 @@ class LessonImage(models.Model):
 # EXAMINATION RESOURCES
 # =========================================================
 
+
 class ExamResource(models.Model):
 
     RESOURCE_TYPES = [
@@ -463,22 +464,21 @@ class ExamResource(models.Model):
         related_name="resources",
     )
 
-    # Retained for compatibility with existing views/templates.
     subject = models.ForeignKey(
         ExamSubject,
         on_delete=models.CASCADE,
         related_name="resources",
     )
 
-    # Retained for compatibility with existing views/templates.
+    # Only Past Questions require an examination year.
     year = models.ForeignKey(
         ExamYear,
         on_delete=models.CASCADE,
         related_name="resources",
+        null=True,
+        blank=True,
     )
 
-    # New authoritative year-specific subject relationship.
-    # Nullable temporarily for migration of existing records.
     year_subject = models.ForeignKey(
         ExamYearSubject,
         on_delete=models.PROTECT,
@@ -487,7 +487,6 @@ class ExamResource(models.Model):
         blank=True,
     )
 
-    # Optional topic association for exercises and questions.
     topic = models.ForeignKey(
         SyllabusTopic,
         on_delete=models.PROTECT,
@@ -543,6 +542,11 @@ class ExamResource(models.Model):
                     "to the selected examination."
                 )
 
+        if self.resource_type == "past_questions" and not self.year_id:
+            errors["year"] = (
+                "An examination year is required for Past Questions."
+            )
+
         if self.year_id and self.exam_id:
             if self.year.exam_id != self.exam_id:
                 errors["year"] = (
@@ -576,9 +580,7 @@ class ExamResource(models.Model):
                 )
 
         if self.topic_id:
-            topic_year_subject = (
-                self.topic.syllabus.year_subject
-            )
+            topic_year_subject = self.topic.syllabus.year_subject
 
             if (
                 self.year_id
@@ -600,13 +602,18 @@ class ExamResource(models.Model):
             raise ValidationError(errors)
 
     def __str__(self):
+        year_label = (
+            str(self.year.year)
+            if self.year_id
+            else "No Year"
+        )
+
         return (
             f"{self.exam.name} - "
             f"{self.subject.name} - "
-            f"{self.year.year} - "
+            f"{year_label} - "
             f"{self.title}"
         )
-
 
 # =========================================================
 # CBT TEST SETTINGS
