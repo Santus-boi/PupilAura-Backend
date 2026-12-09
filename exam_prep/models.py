@@ -362,6 +362,21 @@ class LessonTableCell(models.Model):
 
     content = models.TextField(blank=True)
 
+    def clean(self):
+        super().clean()
+
+        if (
+            self.row_id
+            and self.column_id
+            and self.row.section_id != self.column.section_id
+        ):
+            raise ValidationError({
+                "column": (
+                    "This column does not belong to "
+                    "the selected table section."
+                )
+            })
+
     def __str__(self):
         return f"{self.column.heading}: {self.content[:40]}"
 
@@ -387,19 +402,10 @@ class LessonImage(models.Model):
 
     caption = models.CharField(max_length=255, blank=True)
     alt_text = models.CharField(max_length=255)
-    is_primary = models.BooleanField(default=False)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
         ordering = ["order", "id"]
-        constraints = [
-            models.UniqueConstraint(
-                fields=["lesson"],
-                condition=models.Q(is_primary=True),
-                name="unique_primary_lesson_image",
-            )
-        ]
-
     def clean(self):
         super().clean()
 
