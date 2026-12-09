@@ -235,6 +235,12 @@ class TopicLesson(models.Model):
     introduction = models.TextField(blank=True)
     content = models.TextField(blank=True)
 
+main_image = models.ImageField(
+    upload_to="exam_lessons/main/",
+    blank=True,
+    null=True,
+)
+
     # Flexible lesson sections:
     # objectives, explanations, definitions, examples,
     # diagrams, activities, summaries and further reading.
@@ -264,6 +270,151 @@ class TopicLesson(models.Model):
 
     def __str__(self):
         return f"{self.topic.title} - {self.title}"
+
+
+
+class LessonSection(models.Model):
+    SECTION_TYPES = [
+        ("definition", "Definition"),
+        ("explanation", "Explanation"),
+        ("characteristics", "Characteristics"),
+        ("types", "Types / Classification"),
+        ("examples", "Examples"),
+        ("similarities", "Similarities"),
+        ("differences", "Differences"),
+        ("functions", "Functions"),
+        ("importance", "Importance"),
+        ("process", "Processes / Stages"),
+        ("applications", "Applications"),
+        ("advantages", "Advantages"),
+        ("disadvantages", "Disadvantages"),
+        ("summary", "Summary"),
+        ("key_points", "Key Points"),
+        ("custom", "Custom Section"),
+    ]
+
+    lesson = models.ForeignKey(
+        TopicLesson,
+        on_delete=models.CASCADE,
+        related_name="sections",
+    )
+
+    section_type = models.CharField(
+        max_length=30,
+        choices=SECTION_TYPES,
+    )
+
+    title = models.CharField(max_length=255, blank=True)
+    content = models.TextField(blank=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"{self.lesson.title} - {self.get_section_type_display()}"
+
+
+class LessonTableColumn(models.Model):
+    section = models.ForeignKey(
+        LessonSection,
+        on_delete=models.CASCADE,
+        related_name="columns",
+    )
+
+    heading = models.CharField(max_length=150)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return self.heading
+
+
+class LessonTableRow(models.Model):
+    section = models.ForeignKey(
+        LessonSection,
+        on_delete=models.CASCADE,
+        related_name="rows",
+    )
+
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"{self.section} - Row {self.order}"
+
+
+class LessonTableCell(models.Model):
+    row = models.ForeignKey(
+        LessonTableRow,
+        on_delete=models.CASCADE,
+        related_name="cells",
+    )
+
+    column = models.ForeignKey(
+        LessonTableColumn,
+        on_delete=models.CASCADE,
+        related_name="cells",
+    )
+
+    content = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"{self.column.heading}: {self.content[:40]}"
+
+
+class LessonImage(models.Model):
+    lesson = models.ForeignKey(
+        TopicLesson,
+        on_delete=models.CASCADE,
+        related_name="images",
+    )
+
+    section = models.ForeignKey(
+        LessonSection,
+        on_delete=models.CASCADE,
+        related_name="images",
+        null=True,
+        blank=True,
+    )
+
+    image = models.ImageField(
+        upload_to="exam_lessons/illustrations/",
+    )
+
+    caption = models.CharField(max_length=255, blank=True)
+    alt_text = models.CharField(max_length=255)
+    is_primary = models.BooleanField(default=False)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["lesson"],
+                condition=models.Q(is_primary=True),
+                name="unique_primary_lesson_image",
+            )
+        ]
+
+    def clean(self):
+        super().clean()
+
+        if (
+            self.section_id
+            and self.lesson_id
+            and self.section.lesson_id != self.lesson_id
+        ):
+            raise ValidationError({
+                "section": "This section belongs to another lesson."
+            })
+
+    def __str__(self):
+        return f"Image for {self.lesson.title}"
 
 
 # =========================================================
