@@ -317,16 +317,18 @@ class NurseryGame(models.Model):
     game_key = models.SlugField(max_length=100, unique=True)
     instructions = models.TextField(blank=True)
 
+    
     min_age = models.PositiveSmallIntegerField(default=2)
     max_age = models.PositiveSmallIntegerField(default=6)
 
-        thumbnail = models.ImageField(
+    thumbnail = models.ImageField(
         upload_to="nursery/games/",
         blank=True,
         null=True,
     )
 
     order = models.PositiveIntegerField(default=0)
+
     published = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
