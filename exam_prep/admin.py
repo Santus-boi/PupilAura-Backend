@@ -1,6 +1,5 @@
 
-from django.contrib import admin
-
+from django.contrib import admin, messages
 from .models import (
     Exam,
     ExamSubject,
@@ -39,6 +38,33 @@ def publish_selected(modeladmin, request, queryset):
 @admin.action(description="Unpublish selected records")
 def unpublish_selected(modeladmin, request, queryset):
     queryset.update(published=False)
+
+@admin.action(description="Publish selected lessons (requires main image)")
+def publish_lessons(modeladmin, request, queryset):
+    published_count = 0
+    skipped_count = 0
+
+    for lesson in queryset:
+        if not lesson.main_image:
+            skipped_count += 1
+            continue
+
+        lesson.published = True
+        lesson.save(update_fields=["published"])
+        published_count += 1
+
+    if published_count:
+        modeladmin.message_user(
+            request,
+            f"{published_count} lesson(s) published successfully."
+        )
+
+    if skipped_count:
+        modeladmin.message_user(
+            request,
+            f"{skipped_count} lesson(s) skipped because they have no main image.",
+            level=messages.WARNING,
+        )
 
 
 @admin.action(description="Archive selected examination years")
@@ -582,7 +608,7 @@ class TopicLessonAdmin(admin.ModelAdmin):
     )
 
     actions = (
-        publish_selected,
+        publish_lessons,
         unpublish_selected,
     )
      
