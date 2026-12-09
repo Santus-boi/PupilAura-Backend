@@ -1,154 +1,324 @@
 
 {% extends "exam_prep/base.html" %}
 
-{% block title %}{{ subject.name }} Preparation | PupilAura{% endblock %}
+{% block title %}{{ subject.name }} Syllabus | PupilAura{% endblock %}
+
+{% block page_title %}{{ subject.name }}{% endblock %}
+
+{% block page_subtitle %}
+Syllabus topics and lessons
+{% endblock %}
+
+{% block sidebar_nav %}
+
+<div class="sidebar-section-title">EXAM WORKSPACE</div>
+
+<a href="{% url 'exam_prep:exam_detail' subject.exam_id %}"
+   class="sidebar-link">
+    <i class="bi bi-grid"></i>
+    <span>Dashboard</span>
+</a>
+
+<a href="{% url 'exam_prep:preparation_subject' subject.id %}"
+   class="sidebar-link active">
+    <i class="bi bi-journal-bookmark"></i>
+    <span>Syllabus & Lessons</span>
+</a>
+
+<a href="{% url 'exam_prep:exam_practice' subject.exam_id %}"
+   class="sidebar-link">
+    <i class="bi bi-pencil-square"></i>
+    <span>Practice</span>
+</a>
+
+<div class="sidebar-section-title">MY ACCOUNT</div>
+
+<a href="{% url 'exam_prep:history' %}"
+   class="sidebar-link">
+    <i class="bi bi-clock-history"></i>
+    <span>Exam History</span>
+</a>
+
+<a href="{% url 'exam_prep:home' %}"
+   class="sidebar-link">
+    <i class="bi bi-arrow-left"></i>
+    <span>All Examinations</span>
+</a>
+
+{% endblock %}
 
 {% block extra_css %}
 <style>
-.preparation-page {
+.syllabus-page {
     max-width: 1100px;
-    margin: auto;
-    padding: 20px 0 45px;
-    color: var(--bs-body-color);
+    margin: 0 auto;
 }
 
-.preparation-header {
-    padding: 28px;
-    border-radius: 18px;
-    margin-bottom: 28px;
-    background: linear-gradient(120deg, #064e3b, #059669);
-    color: #fff;
+.syllabus-header {
+    padding: 24px;
+    margin-bottom: 25px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
 }
 
-.preparation-header h1 {
-    font-size: clamp(1.5rem, 4vw, 2rem);
+.syllabus-header h2 {
+    margin: 0 0 8px;
+    color: #111827;
+    font-size: 21px;
     font-weight: 800;
-    margin-bottom: 8px;
 }
 
-.preparation-header p {
+.syllabus-header p {
     margin: 0;
+    color: #6b7280;
+    font-size: 13px;
     line-height: 1.7;
-    opacity: .92;
 }
 
-.preparation-back {
-    display: inline-block;
-    margin-bottom: 18px;
+.syllabus-description {
+    margin-top: 13px;
+    color: #4b5563;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.topic-heading {
+    margin-bottom: 16px;
+}
+
+.topic-heading h2 {
+    margin: 0 0 5px;
+    color: #111827;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.topic-heading p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.topic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.topic-card {
+    display: flex;
+    gap: 14px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
     text-decoration: none;
-    font-weight: 700;
+    transition: border-color .2s, box-shadow .2s;
 }
 
-.preparation-section-title {
-    font-size: 1.2rem;
+.topic-card:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, .06);
+}
+
+.topic-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 13px;
     font-weight: 800;
-    margin: 28px 0 15px;
 }
 
-.year-card {
-    height: 100%;
-    padding: 22px;
-    border: 1px solid var(--bs-border-color);
-    border-radius: 16px;
-    background: var(--bs-body-bg);
-    transition: transform .2s ease, box-shadow .2s ease;
+.topic-content {
+    flex: 1;
+    min-width: 0;
 }
 
-.year-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(0,0,0,.07);
+.topic-content h3 {
+    margin: 0 0 7px;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 750;
 }
 
-.year-card h3 {
-    font-size: 1.35rem;
-    font-weight: 800;
-    margin-bottom: 8px;
+.topic-content p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.6;
 }
 
-.year-card p {
-    font-size: .9rem;
-    opacity: .75;
+.topic-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    color: #6b7280;
+    font-size: 11px;
 }
 
-.year-link {
+.topic-meta span {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    color: var(--bs-success);
-    text-decoration: none;
+    gap: 5px;
+}
+
+.topic-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 13px;
+    color: #2563eb;
+    font-size: 11px;
     font-weight: 700;
 }
 
 .empty-state {
-    text-align: center;
     padding: 35px 20px;
-    border: 1px dashed var(--bs-border-color);
-    border-radius: 16px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.empty-state i {
+    display: block;
+    margin-bottom: 10px;
+    color: #9ca3af;
+    font-size: 27px;
 }
 
 .empty-state h3 {
-    font-size: 1.1rem;
-    font-weight: 800;
+    margin-bottom: 6px;
+    color: #111827;
+    font-size: 15px;
+    font-weight: 750;
 }
 
-@media(max-width: 576px) {
-    .preparation-header {
-        padding: 22px 18px;
+.empty-state p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+@media (max-width: 650px) {
+    .topic-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .syllabus-header {
+        padding: 19px;
     }
 }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container preparation-page">
 
-    <a
-        href="{% url 'exam_prep:exam_preparation' subject.exam_id %}"
-        class="preparation-back"
-    >
-        ← Back to Preparation Subjects
-    </a>
+<div class="syllabus-page">
 
-    <section class="preparation-header">
-        <h1>{{ subject.name }}</h1>
+    <section class="syllabus-header">
+        <h2>{{ subject.name }} Syllabus</h2>
+
         <p>
-            Select an examination year to access the published syllabus,
-            topics and structured lessons for this subject.
+            Follow the topics in order. Open any topic to study
+            its lessons and available learning materials.
         </p>
+
+        {% if syllabus.description %}
+            <div class="syllabus-description">
+                {{ syllabus.description }}
+            </div>
+        {% endif %}
     </section>
 
-    <h2 class="preparation-section-title">Available Examination Years</h2>
+    <section>
 
-    {% if years %}
-        <div class="row g-3">
-            {% for year in years %}
-                <div class="col-12 col-sm-6 col-lg-4">
-                    <article class="year-card">
-                        <h3>{{ year.year }}</h3>
-                        <p>
-                            Explore the syllabus and learning materials
-                            available for this examination year.
-                        </p>
+        <div class="topic-heading">
+            <h2>Syllabus Topics</h2>
+            <p>{{ topics|length }} published topic{{ topics|length|pluralize }}</p>
+        </div>
 
-                        <a
-                            href="{% url 'exam_prep:preparation_year' subject.id year.id %}"
-                            class="year-link"
-                        >
-                            View Syllabus <span aria-hidden="true">→</span>
-                        </a>
-                    </article>
+        <div class="topic-grid">
+
+            {% for topic in topics %}
+
+                <a href="{% url 'exam_prep:preparation_topic' topic.id %}"
+                   class="topic-card">
+
+                    <div class="topic-number">
+                        {{ forloop.counter }}
+                    </div>
+
+                    <div class="topic-content">
+
+                        <h3>{{ topic.title }}</h3>
+
+                        {% if topic.description %}
+                            <p>{{ topic.description|truncatewords:22 }}</p>
+                        {% else %}
+                            <p>
+                                Open this topic to access its lessons
+                                and learning materials.
+                            </p>
+                        {% endif %}
+
+                        <div class="topic-meta">
+
+                            <span>
+                                <i class="bi bi-journal-text"></i>
+                                {{ topic.lessons_count }} lesson{{ topic.lessons_count|pluralize }}
+                            </span>
+
+                            {% if topic.progress_record %}
+                                {% if topic.progress_record.status == "completed" %}
+                                    <span class="text-success">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Completed
+                                    </span>
+                                {% elif topic.progress_record.status == "in_progress" %}
+                                    <span class="text-primary">
+                                        <i class="bi bi-clock"></i>
+                                        In progress
+                                    </span>
+                                {% endif %}
+                            {% endif %}
+
+                        </div>
+
+                        <div class="topic-action">
+                            <span>Study topic</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </div>
+
+                    </div>
+
+                </a>
+
+            {% empty %}
+
+                <div class="empty-state">
+                    <i class="bi bi-journal-x"></i>
+                    <h3>No published topics yet</h3>
+                    <p>
+                        Topics will appear here when they are published.
+                    </p>
                 </div>
+
             {% endfor %}
+
         </div>
-    {% else %}
-        <div class="empty-state">
-            <h3>No published syllabus years</h3>
-            <p class="mb-0">
-                There are currently no examination years with published
-                preparation syllabuses for this subject.
-            </p>
-        </div>
-    {% endif %}
+
+    </section>
 
 </div>
+
 {% endblock %}
