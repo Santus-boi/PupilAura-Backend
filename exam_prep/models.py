@@ -235,12 +235,11 @@ class TopicLesson(models.Model):
     introduction = models.TextField(blank=True)
     content = models.TextField(blank=True)
 
-main_image = models.ImageField(
-    upload_to="exam_lessons/main/",
-    blank=True,
-    null=True,
-)
-
+    main_image = models.ImageField(
+        upload_to="exam_lessons/main/",
+        blank=True,
+        null=True,
+    )
     # Flexible lesson sections:
     # objectives, explanations, definitions, examples,
     # diagrams, activities, summaries and further reading.
