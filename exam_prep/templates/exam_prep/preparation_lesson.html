@@ -1,3 +1,4 @@
+
 {% extends "exam_prep/base.html" %}
 
 {% block title %}{{ lesson.title }} | PupilAura{% endblock %}
@@ -12,20 +13,17 @@
 
 <div class="sidebar-section-title">EXAM WORKSPACE</div>
 
-<a href="{% url 'exam_prep:exam_detail' subject.exam_id %}"
-   class="sidebar-link">
+<a href="{% url 'exam_prep:exam_detail' subject.exam_id %}" class="sidebar-link">
     <i class="bi bi-grid"></i>
     <span>Dashboard</span>
 </a>
 
-<a href="{% url 'exam_prep:preparation_subject' subject.id %}"
-   class="sidebar-link active">
+<a href="{% url 'exam_prep:preparation_subject' subject.id %}" class="sidebar-link active">
     <i class="bi bi-journal-bookmark"></i>
     <span>Syllabus & Lessons</span>
 </a>
 
-<a href="{% url 'exam_prep:exam_practice' subject.exam_id %}"
-   class="sidebar-link">
+<a href="{% url 'exam_prep:exam_practice' subject.exam_id %}" class="sidebar-link">
     <i class="bi bi-pencil-square"></i>
     <span>Practice</span>
 </a>
@@ -54,7 +52,7 @@
 .lesson-back {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     margin-bottom: 18px;
     color: #2563eb;
     font-size: 13px;
@@ -64,14 +62,14 @@
 
 .lesson-header {
     padding: 24px;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
     background: #fff;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
 }
 
 .lesson-header h1 {
-    margin-bottom: 9px;
+    margin-bottom: 8px;
     color: #111827;
     font-size: 22px;
     font-weight: 800;
@@ -98,87 +96,155 @@
     gap: 6px;
 }
 
-.lesson-content-card {
-    padding: 25px;
-    margin-bottom: 17px;
+/* Main lesson card */
+
+.lesson-card {
+    margin-bottom: 22px;
     background: #fff;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
+    overflow: hidden;
 }
 
-.lesson-content-card h2 {
-    margin-bottom: 17px;
+.lesson-card-header {
+    padding: 20px 22px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.lesson-card-header h2 {
+    margin: 0 0 5px;
     color: #111827;
     font-size: 17px;
     font-weight: 800;
 }
 
-.lesson-introduction,
-.lesson-main-content {
+.lesson-card-header p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.lesson-card-body {
+    padding: 24px;
+}
+
+/* Individual lesson sections */
+
+.lesson-section {
+    margin-bottom: 25px;
+}
+
+.lesson-section:last-child {
+    margin-bottom: 0;
+}
+
+.lesson-section h4 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 10px;
+    color: #111827;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.lesson-section h4 i {
+    color: #2563eb;
+    font-size: 16px;
+}
+
+.lesson-text {
     color: #374151;
     font-size: 14px;
-    line-height: 1.9;
+    line-height: 1.85;
     overflow-wrap: anywhere;
 }
 
-.lesson-main-content img,
-.lesson-main-content video,
-.lesson-main-content iframe {
+.lesson-text p {
+    margin: 0 0 12px;
+}
+
+.lesson-text p:last-child {
+    margin-bottom: 0;
+}
+
+.lesson-text img,
+.lesson-text video,
+.lesson-text iframe {
     max-width: 100%;
 }
 
-.lesson-main-content pre {
+.lesson-text ul,
+.lesson-text ol {
+    padding-left: 23px;
+    margin-bottom: 15px;
+}
+
+.lesson-text pre {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
-.lesson-main-content h1,
-.lesson-main-content h2,
-.lesson-main-content h3,
-.lesson-main-content h4 {
-    margin-top: 22px;
-    margin-bottom: 12px;
-    color: #111827;
-    font-weight: 800;
-}
-
-.lesson-main-content ul,
-.lesson-main-content ol {
-    padding-left: 23px;
-    margin-bottom: 17px;
-}
+/* Learning resources */
 
 .lesson-resource {
-    padding: 19px;
-    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 17px;
+    margin-bottom: 12px;
     background: #fff;
     border: 1px solid #e5e7eb;
     border-radius: 10px;
 }
 
-.lesson-resource h3 {
-    margin-bottom: 9px;
+.lesson-resource:last-of-type {
+    margin-bottom: 22px;
+}
+
+.resource-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.resource-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 17px;
+}
+
+.resource-info h3 {
+    margin: 0 0 4px;
     color: #111827;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 800;
 }
 
-.lesson-resource a {
-    color: #2563eb;
-    font-size: 13px;
-    font-weight: 700;
-    overflow-wrap: anywhere;
+.resource-info p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 12px;
 }
 
-.structured-data {
-    padding: 16px;
-    background: #f9fafb;
-    border-radius: 8px;
-    color: #374151;
+.resource-link {
+    color: #2563eb;
     font-size: 12px;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
 }
+
+/* Completion actions */
 
 .lesson-actions {
     display: flex;
@@ -186,8 +252,8 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 15px;
-    padding: 20px;
-    margin-top: 20px;
+    padding: 19px;
+    margin-top: 22px;
     background: #fff;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
@@ -218,9 +284,7 @@
     color: #374151;
 }
 
-.lesson-complete:hover {
-    background: #1d4ed8;
-}
+/* Navigation */
 
 .lesson-navigation {
     display: flex;
@@ -248,13 +312,25 @@
 }
 
 @media (max-width: 600px) {
-    .lesson-header,
-    .lesson-content-card {
+    .lesson-header {
         padding: 19px;
     }
 
     .lesson-header h1 {
         font-size: 19px;
+    }
+
+    .lesson-card-body {
+        padding: 19px;
+    }
+
+    .lesson-card-header {
+        padding: 18px;
+    }
+
+    .lesson-resource {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
     .lesson-actions {
@@ -279,8 +355,7 @@
 
 <div class="lesson-page">
 
-    <a href="{% url 'exam_prep:preparation_topic' lesson.topic_id %}"
-       class="lesson-back">
+    <a href="{% url 'exam_prep:preparation_topic' lesson.topic_id %}" class="lesson-back">
         <i class="bi bi-arrow-left"></i>
         Back to Topic
     </a>
@@ -316,53 +391,68 @@
 
     </header>
 
-    {% if lesson.introduction %}
-        <section class="lesson-content-card">
+    {% if lesson.introduction or lesson.content %}
 
-            <h2>Introduction</h2>
+        <article class="lesson-card">
 
-            <div class="lesson-introduction">
-                {{ lesson.introduction|linebreaks }}
+            <div class="lesson-card-header">
+                <h2>Lesson Content</h2>
+                <p>Study the material carefully and understand each section.</p>
             </div>
 
-        </section>
-    {% endif %}
+            <div class="lesson-card-body">
 
-    {% if lesson.content %}
-        <section class="lesson-content-card">
+                {% if lesson.introduction %}
+                    <section class="lesson-section">
+                        <h4>
+                            <i class="bi bi-info-circle"></i>
+                            Introduction
+                        </h4>
 
-            <h2>Lesson Content</h2>
+                        <div class="lesson-text">
+                            {{ lesson.introduction|linebreaks }}
+                        </div>
+                    </section>
+                {% endif %}
 
-            <div class="lesson-main-content">
-                {{ lesson.content|linebreaks }}
+                {% if lesson.content %}
+                    <section class="lesson-section">
+                        <h4>
+                            <i class="bi bi-book"></i>
+                            Main Lesson
+                        </h4>
+
+                        <div class="lesson-text">
+                            {{ lesson.content|linebreaks }}
+                        </div>
+                    </section>
+                {% endif %}
+
             </div>
 
-        </section>
-    {% endif %}
+        </article>
 
-    {% if lesson.structured_content %}
-        <section class="lesson-content-card">
-
-            <h2>Additional Learning Materials</h2>
-
-            <pre class="structured-data">{{ lesson.structured_content|pprint }}</pre>
-
-        </section>
     {% endif %}
 
     {% if lesson.video_url %}
         <section class="lesson-resource">
 
-            <h3>
-                <i class="bi bi-play-circle"></i>
-                Lesson Video
-            </h3>
+            <div class="resource-info">
+                <div class="resource-icon">
+                    <i class="bi bi-play-circle"></i>
+                </div>
+
+                <div>
+                    <h3>Lesson Video</h3>
+                    <p>Watch the accompanying video material.</p>
+                </div>
+            </div>
 
             <a href="{{ lesson.video_url }}"
                target="_blank"
-               rel="noopener noreferrer">
-                Watch lesson video
-                <i class="bi bi-box-arrow-up-right"></i>
+               rel="noopener noreferrer"
+               class="resource-link">
+                Watch Video <i class="bi bi-box-arrow-up-right"></i>
             </a>
 
         </section>
@@ -371,15 +461,22 @@
     {% if lesson.file %}
         <section class="lesson-resource">
 
-            <h3>
-                <i class="bi bi-file-earmark-arrow-down"></i>
-                Lesson Material
-            </h3>
+            <div class="resource-info">
+                <div class="resource-icon">
+                    <i class="bi bi-file-earmark-arrow-down"></i>
+                </div>
+
+                <div>
+                    <h3>Lesson Material</h3>
+                    <p>Download the accompanying learning material.</p>
+                </div>
+            </div>
 
             <a href="{{ lesson.file.url }}"
                target="_blank"
-               rel="noopener noreferrer">
-                Download lesson material
+               rel="noopener noreferrer"
+               class="resource-link">
+                Download <i class="bi bi-download"></i>
             </a>
 
         </section>
