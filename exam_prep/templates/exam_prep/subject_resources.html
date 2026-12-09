@@ -1,0 +1,274 @@
+
+{% extends "exam_prep/base.html" %}
+
+{% block page_title %}{{ subject.name }} Resources{% endblock %}
+{% block page_subtitle %}Browse {{ subject.name }} learning and examination resources.{% endblock %}
+
+{% block sidebar_nav %}
+<div class="sidebar-section-title">Examination</div>
+
+<a href="{% url 'exam_prep:home' %}" class="sidebar-link">
+    <i class="bi bi-grid"></i> Examinations
+</a>
+
+<a href="{% url 'exam_prep:subject_detail' subject.id %}" class="sidebar-link">
+    <i class="bi bi-book"></i> {{ subject.name }}
+</a>
+
+<div class="sidebar-section-title">Study Resources</div>
+
+{% for slug, label, icon in resource_nav %}
+<a href="{% url 'exam_prep:subject_resources' subject.id slug %}"
+   class="sidebar-link {% if resource_type_slug == slug %}active{% endif %}">
+    <i class="bi {{ icon }}"></i> {{ label }}
+</a>
+{% endfor %}
+{% endblock %}
+
+{% block content %}
+<style>
+.resource-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 10px 0 40px;
+}
+
+.resource-heading {
+    margin-bottom: 25px;
+}
+
+.resource-heading h1 {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.resource-heading p {
+    color: var(--text-muted, #64748b);
+    margin: 0;
+    line-height: 1.6;
+}
+
+.resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 16px;
+}
+
+.resource-item {
+    display: flex;
+    flex-direction: column;
+    min-height: 175px;
+    padding: 20px;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 14px;
+    background: var(--card-bg, #fff);
+    color: inherit;
+    text-decoration: none;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.resource-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
+    color: inherit;
+}
+
+.resource-item-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 1.2rem;
+    margin-bottom: 16px;
+}
+
+.resource-item h3 {
+    font-size: 1rem;
+    font-weight: 750;
+    margin: 0 0 8px;
+}
+
+.resource-item p {
+    color: var(--text-muted, #64748b);
+    font-size: .85rem;
+    line-height: 1.6;
+    margin: 0 0 15px;
+}
+
+.resource-item-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color, #e2e8f0);
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.resource-access {
+    color: #15803d;
+}
+
+.resource-price {
+    color: #b45309;
+}
+
+.resource-empty {
+    padding: 45px 20px;
+    text-align: center;
+    border: 1px dashed var(--border-color, #cbd5e1);
+    border-radius: 14px;
+    background: var(--card-bg, #fff);
+}
+
+.resource-empty i {
+    display: block;
+    font-size: 2rem;
+    color: #94a3b8;
+    margin-bottom: 12px;
+}
+
+.resource-empty h3 {
+    font-size: 1.05rem;
+    font-weight: 750;
+}
+
+.resource-empty p {
+    color: var(--text-muted, #64748b);
+    margin: 0;
+}
+</style>
+
+<div class="resource-page">
+
+    <div class="resource-heading">
+        <a href="{% url 'exam_prep:subject_detail' subject.id %}"
+           class="btn btn-sm btn-outline-secondary mb-3">
+            <i class="bi bi-arrow-left"></i> Back to {{ subject.name }}
+        </a>
+
+        <h1>
+            {% if resource_type == "past_questions" %}
+                Past Questions
+            {% elif resource_type == "solutions" %}
+                Solutions &amp; Answers
+            {% elif resource_type == "lesson" %}
+                Lesson Questions
+            {% elif resource_type == "topic_exercise" %}
+                Topic Exercises
+            {% elif resource_type == "practical" %}
+                Practical
+            {% elif resource_type == "mock_exam" %}
+                Mock Examinations
+            {% elif resource_type == "revision" %}
+                Revision
+            {% endif %}
+        </h1>
+
+        <p>
+            {{ subject.name }} · {{ subject.exam.name }}
+        </p>
+    </div>
+
+    {% if resource_type == "past_questions" %}
+
+        {% if years %}
+            <div class="resource-grid">
+                {% for year in years %}
+                    <a href="{% url 'exam_prep:year_detail' subject.id year.id %}"
+                       class="resource-item">
+
+                        <div class="resource-item-icon">
+                            <i class="bi bi-calendar3"></i>
+                        </div>
+
+                        <h3>{{ year.year }} Past Questions</h3>
+                        <p>Open the available {{ subject.name }} questions for {{ year.year }}.</p>
+
+                        <div class="resource-item-footer">
+                            <span>View questions</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="resource-empty">
+                <i class="bi bi-calendar-x"></i>
+                <h3>No past questions available</h3>
+                <p>Past questions for this subject have not been published yet.</p>
+            </div>
+        {% endif %}
+
+    {% else %}
+
+        {% if resources %}
+            <div class="resource-grid">
+                {% for resource in resources %}
+                    <a href="{% url 'exam_prep:resource_detail' resource.id %}"
+                       class="resource-item">
+
+                        <div class="resource-item-icon">
+                            {% if resource_type == "solutions" %}
+                                <i class="bi bi-check2-square"></i>
+                            {% elif resource_type == "lesson" %}
+                                <i class="bi bi-journal-bookmark"></i>
+                            {% elif resource_type == "topic_exercise" %}
+                                <i class="bi bi-pencil-square"></i>
+                            {% elif resource_type == "practical" %}
+                                <i class="bi bi-tools"></i>
+                            {% elif resource_type == "mock_exam" %}
+                                <i class="bi bi-stopwatch"></i>
+                            {% else %}
+                                <i class="bi bi-arrow-repeat"></i>
+                            {% endif %}
+                        </div>
+
+                        <h3>{{ resource.title }}</h3>
+
+                        {% if resource.description %}
+                            <p>{{ resource.description|truncatewords:22 }}</p>
+                        {% else %}
+                            <p>Open this resource to view its contents.</p>
+                        {% endif %}
+
+                        <div class="resource-item-footer">
+                            {% if resource.has_access %}
+                                <span class="resource-access">
+                                    <i class="bi bi-unlock"></i> Available
+                                </span>
+                            {% elif resource.is_free %}
+                                <span class="resource-access">
+                                    <i class="bi bi-gift"></i> Free
+                                </span>
+                            {% else %}
+                                <span class="resource-price">
+                                    ₦{{ resource.price|floatformat:0 }}
+                                </span>
+                            {% endif %}
+
+                            <span>
+                                Open <i class="bi bi-arrow-right"></i>
+                            </span>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="resource-empty">
+                <i class="bi bi-journal-x"></i>
+                <h3>No resources available</h3>
+                <p>This category does not have published resources yet.</p>
+            </div>
+        {% endif %}
+
+    {% endif %}
+
+</div>
+{% endblock %}
