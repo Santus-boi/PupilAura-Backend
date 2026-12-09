@@ -1,233 +1,349 @@
-
 {% extends "exam_prep/base.html" %}
 
 {% block title %}{{ topic.title }} | PupilAura{% endblock %}
+
+{% block page_title %}{{ topic.title }}{% endblock %}
+
+{% block page_subtitle %}
+Topic lessons and learning objectives
+{% endblock %}
+
+{% block sidebar_nav %}
+
+<div class="sidebar-section-title">EXAM WORKSPACE</div>
+
+<a href="{% url 'exam_prep:exam_detail' topic.syllabus.year_subject.subject.exam_id %}"
+   class="sidebar-link">
+    <i class="bi bi-grid"></i>
+    <span>Dashboard</span>
+</a>
+
+<a href="{% url 'exam_prep:preparation_subject' topic.syllabus.year_subject.subject_id %}"
+   class="sidebar-link active">
+    <i class="bi bi-journal-bookmark"></i>
+    <span>Syllabus & Lessons</span>
+</a>
+
+<a href="{% url 'exam_prep:exam_practice' topic.syllabus.year_subject.subject.exam_id %}"
+   class="sidebar-link">
+    <i class="bi bi-pencil-square"></i>
+    <span>Practice</span>
+</a>
+
+<div class="sidebar-section-title">MY ACCOUNT</div>
+
+<a href="{% url 'exam_prep:history' %}" class="sidebar-link">
+    <i class="bi bi-clock-history"></i>
+    <span>Exam History</span>
+</a>
+
+<a href="{% url 'exam_prep:home' %}" class="sidebar-link">
+    <i class="bi bi-arrow-left"></i>
+    <span>All Examinations</span>
+</a>
+
+{% endblock %}
 
 {% block extra_css %}
 <style>
 .topic-page {
     max-width: 1100px;
     margin: auto;
-    padding: 20px 0 45px;
-    color: var(--bs-body-color);
 }
 
-.topic-hero {
-    padding: 30px;
-    border-radius: 20px;
+.topic-header {
+    padding: 24px;
     margin-bottom: 25px;
-    color: #fff;
-    background: linear-gradient(120deg, #064e3b, #059669);
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
 }
 
-.topic-hero h1 {
-    font-size: clamp(1.5rem, 4vw, 2rem);
+.topic-header h2 {
+    margin-bottom: 8px;
+    color: #111827;
+    font-size: 21px;
     font-weight: 800;
-    margin-bottom: 10px;
 }
 
-.topic-hero p {
+.topic-header p {
     margin: 0;
+    color: #6b7280;
+    font-size: 13px;
     line-height: 1.7;
-    opacity: .92;
 }
 
-.topic-back {
-    display: inline-block;
-    margin-bottom: 18px;
-    text-decoration: none;
-    font-weight: 700;
+.topic-objectives {
+    margin-top: 20px;
+    padding-top: 17px;
+    border-top: 1px solid #e5e7eb;
 }
 
-.topic-info {
-    padding: 21px;
-    border: 1px solid var(--bs-border-color);
-    border-radius: 16px;
-    background: var(--bs-body-bg);
-    margin-bottom: 25px;
-}
-
-.topic-info h2 {
-    font-size: 1.05rem;
+.topic-objectives h3 {
+    margin-bottom: 9px;
+    color: #111827;
+    font-size: 14px;
     font-weight: 800;
-    margin-bottom: 10px;
 }
 
-.topic-info p {
-    line-height: 1.7;
-    margin-bottom: 0;
+.topic-objectives p {
+    white-space: pre-line;
 }
 
-.lesson-section-title {
-    font-size: 1.2rem;
+.section-heading {
+    margin-bottom: 16px;
+}
+
+.section-heading h2 {
+    margin-bottom: 5px;
+    color: #111827;
+    font-size: 18px;
     font-weight: 800;
-    margin: 28px 0 15px;
+}
+
+.section-heading p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.lesson-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
 }
 
 .lesson-card {
-    height: 100%;
-    padding: 21px;
-    border: 1px solid var(--bs-border-color);
-    border-radius: 16px;
-    background: var(--bs-body-bg);
-    transition: transform .2s ease, box-shadow .2s ease;
+    display: block;
+    padding: 19px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: border-color .2s, box-shadow .2s;
 }
 
 .lesson-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(0,0,0,.07);
+    border-color: #93c5fd;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, .06);
 }
 
-.lesson-card h3 {
-    font-size: 1.05rem;
+.lesson-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.lesson-number {
+    color: #2563eb;
+    font-size: 12px;
     font-weight: 800;
-    margin-bottom: 9px;
-}
-
-.lesson-card p {
-    font-size: .9rem;
-    line-height: 1.6;
-    opacity: .75;
 }
 
 .lesson-status {
-    display: inline-block;
-    padding: 5px 10px;
-    border-radius: 20px;
-    font-size: .75rem;
+    font-size: 11px;
     font-weight: 700;
-    margin-bottom: 12px;
 }
 
 .status-completed {
-    background: rgba(5, 150, 105, .13);
     color: #059669;
 }
 
 .status-pending {
-    background: rgba(100, 116, 139, .13);
-    color: var(--bs-secondary-color);
+    color: #6b7280;
 }
 
-.lesson-link {
-    display: inline-flex;
+.lesson-card h3 {
+    margin-bottom: 8px;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.lesson-card p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.lesson-bottom {
+    display: flex;
     align-items: center;
-    gap: 7px;
-    text-decoration: none;
-    color: var(--bs-success);
+    justify-content: space-between;
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid #f3f4f6;
+    color: #2563eb;
+    font-size: 11px;
     font-weight: 700;
+}
+
+.lesson-duration {
+    color: #6b7280;
+    font-weight: 500;
 }
 
 .empty-state {
     padding: 35px 20px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
     text-align: center;
-    border: 1px dashed var(--bs-border-color);
-    border-radius: 16px;
+}
+
+.empty-state i {
+    display: block;
+    margin-bottom: 10px;
+    color: #9ca3af;
+    font-size: 27px;
 }
 
 .empty-state h3 {
-    font-size: 1.1rem;
+    color: #111827;
+    font-size: 15px;
     font-weight: 800;
 }
 
-@media(max-width: 576px) {
-    .topic-hero {
-        padding: 23px 19px;
+.empty-state p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 17px;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media (max-width: 650px) {
+    .lesson-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .topic-header {
+        padding: 19px;
     }
 }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container topic-page">
 
-    <a
-        href="{% url 'exam_prep:preparation_year' topic.syllabus.year_subject.subject_id topic.syllabus.year_subject.year_id %}"
-        class="topic-back"
-    >
-        ← Back to Syllabus
+<div class="topic-page">
+
+    <a href="{% url 'exam_prep:preparation_subject' topic.syllabus.year_subject.subject_id %}"
+       class="back-link">
+        <i class="bi bi-arrow-left"></i>
+        Back to Syllabus
     </a>
 
-    <section class="topic-hero">
-        <h1>{{ topic.title }}</h1>
-        <p>
-            Study this topic carefully and complete its lessons
-            to build your understanding.
-        </p>
+    <section class="topic-header">
+
+        <h2>{{ topic.title }}</h2>
+
+        {% if topic.description %}
+            <p>{{ topic.description }}</p>
+        {% else %}
+            <p>Study the lessons below to understand this topic.</p>
+        {% endif %}
+
+        {% if topic.learning_objectives %}
+            <div class="topic-objectives">
+                <h3>What you will learn</h3>
+                <p>{{ topic.learning_objectives }}</p>
+            </div>
+        {% endif %}
+
     </section>
 
-    {% if topic.description or topic.learning_objectives %}
-        <section class="topic-info">
-            {% if topic.description %}
-                <h2>Topic Overview</h2>
-                <p>{{ topic.description }}</p>
-            {% endif %}
+    <section>
 
-            {% if topic.learning_objectives %}
-                <h2 class="{% if topic.description %}mt-4{% endif %}">
-                    Learning Objectives
-                </h2>
-                <p>{{ topic.learning_objectives|linebreaksbr }}</p>
-            {% endif %}
-        </section>
-    {% endif %}
+        <div class="section-heading">
+            <h2>Lessons</h2>
+            <p>
+                {{ total_lessons }} lesson{{ total_lessons|pluralize }}
+                · {{ completed_lessons }} completed
+            </p>
+        </div>
 
-    <h2 class="lesson-section-title">Lessons in This Topic</h2>
+        {% if lessons %}
 
-    {% if lessons %}
-        <div class="row g-3">
-            {% for lesson in lessons %}
-                <div class="col-12 col-md-6">
-                    <article class="lesson-card">
+            <div class="lesson-grid">
 
-                        {% if lesson.is_completed %}
-                            <span class="lesson-status status-completed">
-                                ✓ Completed
+                {% for lesson in lessons %}
+
+                    <a href="{% url 'exam_prep:preparation_lesson' lesson.id %}"
+                       class="lesson-card">
+
+                        <div class="lesson-top">
+
+                            <span class="lesson-number">
+                                LESSON {{ forloop.counter }}
                             </span>
-                        {% else %}
-                            <span class="lesson-status status-pending">
-                                Not completed
-                            </span>
-                        {% endif %}
 
-                        <h3>{{ forloop.counter }}. {{ lesson.title }}</h3>
+                            {% if lesson.is_completed %}
+                                <span class="lesson-status status-completed">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Completed
+                                </span>
+                            {% else %}
+                                <span class="lesson-status status-pending">
+                                    Not completed
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                        <h3>{{ lesson.title }}</h3>
 
                         {% if lesson.introduction %}
                             <p>{{ lesson.introduction|truncatewords:25 }}</p>
                         {% else %}
-                            <p>
-                                Open this lesson to read its content
-                                and study the learning materials.
-                            </p>
+                            <p>Open this lesson to study its content.</p>
                         {% endif %}
 
-                        {% if lesson.duration_minutes %}
-                            <p>
-                                <strong>Duration:</strong>
-                                {{ lesson.duration_minutes }} minutes
-                            </p>
-                        {% endif %}
+                        <div class="lesson-bottom">
 
-                        <a
-                            href="{% url 'exam_prep:preparation_lesson' lesson.id %}"
-                            class="lesson-link"
-                        >
-                            Open Lesson <span aria-hidden="true">→</span>
-                        </a>
+                            <span>
+                                Open Lesson
+                                <i class="bi bi-arrow-right"></i>
+                            </span>
 
-                    </article>
-                </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <div class="empty-state">
-            <h3>No published lessons yet</h3>
-            <p class="mb-0">
-                Lessons for this topic have not been published yet.
-                Please check again later.
-            </p>
-        </div>
-    {% endif %}
+                            {% if lesson.duration_minutes %}
+                                <span class="lesson-duration">
+                                    {{ lesson.duration_minutes }} min
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <i class="bi bi-journal-x"></i>
+                <h3>No published lessons yet</h3>
+                <p>Lessons will appear here when they are published.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
 
 </div>
+
 {% endblock %}
