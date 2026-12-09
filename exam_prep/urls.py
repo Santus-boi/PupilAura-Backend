@@ -9,6 +9,13 @@ urlpatterns = [
     # Main exam pages
     path("", views.exam_home, name="home"),
     path("exam/<int:exam_id>/", views.exam_detail, name="exam_detail"),
+     
+    path(
+        "practice/subject/<int:subject_id>/resources/<slug:resource_type>/",
+        views.subject_resources,
+        name="subject_resources",
+    ),
+
 
     # Separate learning paths
     path(
