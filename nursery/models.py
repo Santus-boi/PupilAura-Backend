@@ -320,13 +320,13 @@ class NurseryGame(models.Model):
     min_age = models.PositiveSmallIntegerField(default=2)
     max_age = models.PositiveSmallIntegerField(default=6)
 
-    thumbnail = models.ImageField(
+thumbnail = models.ImageField(
     upload_to="nursery/games/",
     blank=True,
     null=True,
-    )
-
+)
     order = models.PositiveIntegerField(default=0)
+
     published = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -345,8 +345,7 @@ class NurseryGame(models.Model):
     def __str__(self):
         return self.title
 
-
-# ============================================================
+# ===========================================
 # NURSERY PROGRESS
 # ============================================================
 
