@@ -324,6 +324,9 @@ class NurseryGame(models.Model):
         upload_to="nursery/games/",
         blank=True,
         null=True,
+    upload_to="nursery/games/",
+    blank=True,
+    null=True,
     )
 
     order = models.PositiveIntegerField(default=0)
