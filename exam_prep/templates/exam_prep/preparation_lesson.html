@@ -2,7 +2,6 @@
 {% extends "exam_prep/base.html" %}
 
 {% block title %}{{ lesson.title }} | PupilAura{% endblock %}
-
 {% block page_title %}{{ lesson.title }}{% endblock %}
 
 {% block page_subtitle %}
@@ -10,7 +9,6 @@
 {% endblock %}
 
 {% block sidebar_nav %}
-
 <div class="sidebar-section-title">EXAM WORKSPACE</div>
 
 <a href="{% url 'exam_prep:exam_detail' subject.exam_id %}" class="sidebar-link">
@@ -39,7 +37,6 @@
     <i class="bi bi-arrow-left"></i>
     <span>All Examinations</span>
 </a>
-
 {% endblock %}
 
 {% block extra_css %}
@@ -60,12 +57,17 @@
     text-decoration: none;
 }
 
-.lesson-header {
-    padding: 24px;
-    margin-bottom: 22px;
+.lesson-header,
+.lesson-card,
+.lesson-actions {
     background: #fff;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
+}
+
+.lesson-header {
+    padding: 24px;
+    margin-bottom: 22px;
 }
 
 .lesson-header h1 {
@@ -96,13 +98,8 @@
     gap: 6px;
 }
 
-/* Main lesson card */
-
 .lesson-card {
     margin-bottom: 22px;
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
     overflow: hidden;
 }
 
@@ -128,10 +125,21 @@
     padding: 24px;
 }
 
-/* Individual lesson sections */
+.lesson-main-image {
+    margin-bottom: 25px;
+}
+
+.lesson-main-image img {
+    display: block;
+    width: 100%;
+    max-height: 440px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #f9fafb;
+}
 
 .lesson-section {
-    margin-bottom: 25px;
+    margin-bottom: 27px;
 }
 
 .lesson-section:last-child {
@@ -142,7 +150,7 @@
     display: flex;
     align-items: center;
     gap: 9px;
-    margin: 0 0 10px;
+    margin: 0 0 12px;
     color: #111827;
     font-size: 15px;
     font-weight: 800;
@@ -185,7 +193,57 @@
     overflow-wrap: anywhere;
 }
 
-/* Learning resources */
+.lesson-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 12px;
+}
+
+.lesson-table {
+    width: 100%;
+    min-width: 420px;
+    border-collapse: collapse;
+    font-size: 13px;
+    color: #374151;
+}
+
+.lesson-table th,
+.lesson-table td {
+    padding: 12px 14px;
+    border: 1px solid #e5e7eb;
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.7;
+}
+
+.lesson-table th {
+    background: #f3f6fb;
+    color: #111827;
+    font-weight: 800;
+}
+
+.lesson-table tbody tr:nth-child(even) {
+    background: #fafafa;
+}
+
+.lesson-image {
+    margin-top: 18px;
+}
+
+.lesson-image img {
+    display: block;
+    max-width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+    border-radius: 9px;
+    background: #f9fafb;
+}
+
+.lesson-image figcaption {
+    margin-top: 8px;
+    color: #6b7280;
+    font-size: 12px;
+}
 
 .lesson-resource {
     display: flex;
@@ -244,8 +302,6 @@
     white-space: nowrap;
 }
 
-/* Completion actions */
-
 .lesson-actions {
     display: flex;
     align-items: center;
@@ -254,9 +310,6 @@
     gap: 15px;
     padding: 19px;
     margin-top: 22px;
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
 }
 
 .lesson-actions form {
@@ -283,8 +336,6 @@
     background: #fff;
     color: #374151;
 }
-
-/* Navigation */
 
 .lesson-navigation {
     display: flex;
@@ -352,7 +403,6 @@
 {% endblock %}
 
 {% block content %}
-
 <div class="lesson-page">
 
     <a href="{% url 'exam_prep:preparation_topic' lesson.topic_id %}" class="lesson-back">
@@ -361,13 +411,10 @@
     </a>
 
     <header class="lesson-header">
-
         <h1>{{ lesson.title }}</h1>
-
         <p>{{ lesson.topic.title }}</p>
 
         <div class="lesson-meta">
-
             {% if lesson.duration_minutes %}
                 <span>
                     <i class="bi bi-clock"></i>
@@ -386,13 +433,10 @@
                     In progress
                 </span>
             {% endif %}
-
         </div>
-
     </header>
 
-    {% if lesson.introduction or lesson.content %}
-
+    {% if lesson.main_image or lesson.introduction or lesson.content or lesson_sections %}
         <article class="lesson-card">
 
             <div class="lesson-card-header">
@@ -401,6 +445,16 @@
             </div>
 
             <div class="lesson-card-body">
+
+                {% if lesson.main_image %}
+                    <div class="lesson-main-image">
+                        <img
+                            src="{{ lesson.main_image.url }}"
+                            alt="{{ lesson.title }}"
+                            loading="lazy"
+                        >
+                    </div>
+                {% endif %}
 
                 {% if lesson.introduction %}
                     <section class="lesson-section">
@@ -428,15 +482,72 @@
                     </section>
                 {% endif %}
 
+                {% for item in lesson_sections %}
+                    <section class="lesson-section">
+
+                        <h4>
+                            <i class="bi bi-journal-text"></i>
+
+                            {% if item.section.title %}
+                                {{ item.section.title }}
+                            {% else %}
+                                {{ item.section.get_section_type_display }}
+                            {% endif %}
+                        </h4>
+
+                        {% if item.section.content %}
+                            <div class="lesson-text">
+                                {{ item.section.content|linebreaks }}
+                            </div>
+                        {% endif %}
+
+                        {% if item.columns %}
+                            <div class="lesson-table-wrapper">
+                                <table class="lesson-table">
+                                    <thead>
+                                        <tr>
+                                            {% for column in item.columns %}
+                                                <th>{{ column.heading }}</th>
+                                            {% endfor %}
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {% for row in item.rows %}
+                                            <tr>
+                                                {% for cell in row.cells %}
+                                                    <td>{{ cell|linebreaksbr }}</td>
+                                                {% endfor %}
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% endif %}
+
+                        {% for image in item.images %}
+                            <figure class="lesson-image">
+                                <img
+                                    src="{{ image.image.url }}"
+                                    alt="{{ image.alt_text }}"
+                                    loading="lazy"
+                                >
+
+                                {% if image.caption %}
+                                    <figcaption>{{ image.caption }}</figcaption>
+                                {% endif %}
+                            </figure>
+                        {% endfor %}
+
+                    </section>
+                {% endfor %}
+
             </div>
-
         </article>
-
     {% endif %}
 
     {% if lesson.video_url %}
         <section class="lesson-resource">
-
             <div class="resource-info">
                 <div class="resource-icon">
                     <i class="bi bi-play-circle"></i>
@@ -454,13 +565,11 @@
                class="resource-link">
                 Watch Video <i class="bi bi-box-arrow-up-right"></i>
             </a>
-
         </section>
     {% endif %}
 
     {% if lesson.file %}
         <section class="lesson-resource">
-
             <div class="resource-info">
                 <div class="resource-icon">
                     <i class="bi bi-file-earmark-arrow-down"></i>
@@ -478,14 +587,12 @@
                class="resource-link">
                 Download <i class="bi bi-download"></i>
             </a>
-
         </section>
     {% endif %}
 
     <section class="lesson-actions">
 
         {% if progress.completed %}
-
             <span class="text-success fw-bold">
                 <i class="bi bi-check-circle-fill"></i>
                 Lesson completed
@@ -501,7 +608,6 @@
             </form>
 
         {% else %}
-
             <span class="text-muted small">
                 Have you finished studying this lesson?
             </span>
@@ -515,7 +621,6 @@
                     Mark Lesson as Complete
                 </button>
             </form>
-
         {% endif %}
 
     </section>
@@ -549,5 +654,4 @@
     </nav>
 
 </div>
-
 {% endblock %}
