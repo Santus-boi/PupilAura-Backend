@@ -1,306 +1,257 @@
 
 {% extends "exam_prep/base.html" %}
 
-{% block title %}{{ exam.name }} | PupilAura{% endblock %}
+{% block title %}{{ exam.name }} Dashboard | PupilAura{% endblock %}
+
+{% block page_title %}{{ exam.name }}{% endblock %}
+
+{% block page_subtitle %}
+Your examination preparation workspace.
+{% endblock %}
+
+{% block sidebar_nav %}
+
+<div class="sidebar-section-title">EXAM WORKSPACE</div>
+
+<a href="{% url 'exam_prep:exam_detail' exam.id %}"
+   class="sidebar-link active">
+    <i class="bi bi-grid"></i>
+    <span>Dashboard</span>
+</a>
+
+<a href="{% url 'exam_prep:exam_preparation' exam.id %}"
+   class="sidebar-link">
+    <i class="bi bi-journal-bookmark"></i>
+    <span>Syllabus & Lessons</span>
+</a>
+
+<a href="{% url 'exam_prep:exam_practice' exam.id %}"
+   class="sidebar-link">
+    <i class="bi bi-pencil-square"></i>
+    <span>Practice</span>
+</a>
+
+<div class="sidebar-section-title">MY ACCOUNT</div>
+
+{% if request.user.is_authenticated %}
+<a href="{% url 'exam_prep:history' %}"
+   class="sidebar-link">
+    <i class="bi bi-clock-history"></i>
+    <span>Exam History</span>
+</a>
+{% endif %}
+
+<a href="{% url 'exam_prep:home' %}"
+   class="sidebar-link">
+    <i class="bi bi-arrow-left"></i>
+    <span>All Examinations</span>
+</a>
+
+{% endblock %}
+
 
 {% block extra_css %}
 <style>
-.exam-detail {
+.exam-dashboard {
     max-width: 1100px;
     margin: 0 auto;
-    padding: 32px 0 65px;
 }
 
-.exam-back {
-    display: inline-flex;
+.exam-overview {
+    display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 25px;
-    color: var(--bs-secondary-color);
-    font-size: 13px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: color .2s ease;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 25px;
+    margin-bottom: 30px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
 }
 
-.exam-back:hover {
-    color: var(--bs-primary);
+.exam-overview h2 {
+    margin: 0 0 8px;
+    color: #111827;
+    font-size: 21px;
+    font-weight: 800;
 }
 
-.exam-heading {
-    position: relative;
-    overflow: hidden;
-    padding: 32px;
-    border: 1px solid var(--bs-border-color);
-    border-radius: 20px;
-    background:
-        radial-gradient(
-            circle at 95% 10%,
-            rgba(59,130,246,.12),
-            transparent 35%
-        ),
-        var(--bs-tertiary-bg);
-}
-
-.exam-heading h1 {
-    font-size: clamp(27px, 4vw, 38px);
-    font-weight: 850;
-    letter-spacing: -.8px;
-    margin: 0 0 12px;
-    color: var(--bs-body-color);
-}
-
-.exam-heading p {
-    max-width: 720px;
+.exam-overview p {
     margin: 0;
-    color: var(--bs-secondary-color);
-    font-size: 14px;
-    line-height: 1.8;
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.7;
 }
 
-.exam-status {
+.exam-access {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 22px;
+    gap: 10px;
 }
 
-.exam-status .badge {
-    padding: 9px 13px;
-    border-radius: 30px;
+.access-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    background: #ecfdf5;
+    color: #047857;
     font-size: 11px;
-    font-weight: 750;
+    font-weight: 700;
 }
 
-.exam-status a {
+.access-status.locked {
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.access-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 10px 16px;
-    border-radius: 9px;
-    background: var(--bs-primary);
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: 7px;
+    background: #2563eb;
     color: #fff;
     font-size: 12px;
-    font-weight: 750;
+    font-weight: 700;
     text-decoration: none;
-    transition: opacity .2s ease;
 }
 
-.exam-status a:hover {
+.access-button:hover {
+    background: #1d4ed8;
     color: #fff;
-    opacity: .88;
 }
 
-.learning-section {
-    margin-top: 42px;
+.dashboard-heading {
+    margin-bottom: 18px;
 }
 
-.section-heading {
-    margin-bottom: 22px;
+.dashboard-heading h2 {
+    margin: 0 0 6px;
+    color: #111827;
+    font-size: 19px;
+    font-weight: 800;
 }
 
-.section-heading h2 {
-    color: var(--bs-body-color);
-    font-size: 23px;
-    font-weight: 850;
-    letter-spacing: -.4px;
-    margin: 0 0 7px;
-}
-
-.section-heading p {
-    color: var(--bs-secondary-color);
-    font-size: 13px;
-    line-height: 1.7;
+.dashboard-heading p {
     margin: 0;
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.7;
 }
 
-.learning-grid {
+.subject-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
 }
 
-.learning-card {
-    position: relative;
+.subject-card {
     display: flex;
     flex-direction: column;
-    min-width: 0;
-    min-height: 290px;
-    overflow: hidden;
-    padding: 28px;
-    border: 1px solid var(--bs-border-color);
-    border-radius: 18px;
-    background: var(--bs-body-bg);
-    box-shadow: 0 5px 20px rgba(0,0,0,.045);
-    transition:
-        transform .22s ease,
-        box-shadow .22s ease,
-        border-color .22s ease;
-}
-
-.learning-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 13px 32px rgba(0,0,0,.09);
-}
-
-.learning-card.practice {
-    border-top: 4px solid #6366f1;
-}
-
-.learning-card.preparation {
-    border-top: 4px solid #16a34a;
-}
-
-.card-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 55px;
-    height: 55px;
-    margin-bottom: 23px;
-    border-radius: 15px;
-    font-size: 24px;
-}
-
-.practice .card-icon {
-    background: rgba(99,102,241,.12);
-    color: #6366f1;
-}
-
-.preparation .card-icon {
-    background: rgba(22,163,74,.12);
-    color: #16a34a;
-}
-
-.card-eyebrow {
-    margin-bottom: 8px;
-    font-size: 10px;
-    font-weight: 850;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-}
-
-.practice .card-eyebrow {
-    color: #6366f1;
-}
-
-.preparation .card-eyebrow {
-    color: #16a34a;
-}
-
-.learning-card h3 {
-    color: var(--bs-body-color);
-    font-size: 23px;
-    font-weight: 850;
-    margin: 0 0 10px;
-}
-
-.learning-card p {
-    color: var(--bs-secondary-color);
-    font-size: 13px;
-    line-height: 1.8;
-    margin: 0 0 25px;
-    max-width: 440px;
-}
-
-.card-footer {
-    margin-top: auto;
-}
-
-.learning-card a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 45px;
-    padding: 12px 19px;
+    min-height: 155px;
+    padding: 19px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
     border-radius: 10px;
-    color: #fff;
-    font-size: 12px;
-    font-weight: 800;
     text-decoration: none;
-    transition:
-        transform .2s ease,
-        opacity .2s ease;
+    transition: border-color .2s, box-shadow .2s;
 }
 
-.learning-card a:hover {
-    color: #fff;
-    transform: translateX(3px);
-    opacity: .9;
+.subject-card:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 5px 18px rgba(37, 99, 235, .07);
 }
 
-.practice-button {
-    background: #4f46e5;
-}
-
-.preparation-button {
-    background: #15803d;
-}
-
-.learning-note {
+.subject-icon {
     display: flex;
-    align-items: flex-start;
-    gap: 11px;
-    padding: 15px 17px;
-    margin-top: 22px;
-    border: 1px solid var(--bs-border-color);
-    border-radius: 11px;
-    background: var(--bs-tertiary-bg);
-    color: var(--bs-secondary-color);
+    align-items: center;
+    justify-content: center;
+    width: 37px;
+    height: 37px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 17px;
+}
+
+.subject-card h3 {
+    margin: 0 0 7px;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 750;
+}
+
+.subject-card p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.subject-card .subject-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 14px;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    padding: 35px 20px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.empty-state i {
+    display: block;
+    margin-bottom: 10px;
+    color: #9ca3af;
+    font-size: 28px;
+}
+
+.empty-state h3 {
+    margin-bottom: 6px;
+    color: #111827;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.empty-state p {
+    margin: 0;
+    color: #6b7280;
     font-size: 12px;
-    line-height: 1.7;
 }
 
-.learning-note i {
-    color: var(--bs-primary);
-    font-size: 16px;
-    margin-top: 1px;
-    flex-shrink: 0;
+@media (max-width: 850px) {
+    .subject-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
-@media (max-width: 700px) {
-    .exam-detail {
-        padding-top: 20px;
-    }
-
-    .exam-heading {
-        padding: 23px 19px;
-        border-radius: 15px;
-    }
-
-    .learning-section {
-        margin-top: 32px;
-    }
-
-    .learning-grid {
+@media (max-width: 550px) {
+    .subject-grid {
         grid-template-columns: 1fr;
-        gap: 17px;
     }
 
-    .learning-card {
-        min-height: 265px;
-        padding: 23px;
+    .exam-overview {
+        padding: 19px;
     }
 
-    .section-heading h2 {
-        font-size: 21px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .learning-card,
-    .learning-card a,
-    .exam-back,
-    .exam-status a {
-        transition: none;
-    }
-
-    .learning-card:hover,
-    .learning-card a:hover {
-        transform: none;
+    .exam-overview h2 {
+        font-size: 19px;
     }
 }
 </style>
@@ -308,202 +259,107 @@
 
 
 {% block content %}
-<div class="container exam-detail">
 
-    <a href="{% url 'exam_prep:home' %}" class="exam-back">
-        <i class="bi bi-arrow-left"></i>
-        All Examinations
-    </a>
+<div class="exam-dashboard">
 
-    <header class="exam-heading">
+    <section class="exam-overview">
 
-        <h1>{{ exam.name }}</h1>
+        <div>
+            <h2>{{ exam.name }} Preparation</h2>
 
-        {% if exam.description %}
-            <p>{{ exam.description }}</p>
-        {% else %}
             <p>
-                Choose your learning path and take the next step
-                towards examination success.
+                Select a subject to access its syllabus,
+                lessons and examination practice.
             </p>
-        {% endif %}
+        </div>
 
-        <div class="exam-status">
+        <div class="exam-access">
 
-            {% if exam_free %}
+            {% if exam_free or exam_access.has_access %}
 
-                <span class="badge bg-success">
-                    Free Access
-                </span>
-
-            {% elif exam_access.has_access %}
-
-                <span class="badge bg-success">
-                    Access Unlocked
+                <span class="access-status">
+                    <i class="bi bi-check-circle-fill"></i>
+                    Access available
                 </span>
 
             {% else %}
 
-                <span class="badge bg-warning text-dark">
-                    Paid Examination
+                <span class="access-status locked">
+                    <i class="bi bi-lock-fill"></i>
+                    Access restricted
                 </span>
 
                 {% if request.user.is_authenticated %}
-
-                    <a href="{% url 'payments:checkout' 'exam' exam.id %}">
-                        <i class="bi bi-unlock"></i>
-                        Unlock access · {{ exam.price }}
+                    <a class="access-button"
+                       href="{% url 'payments:checkout' 'exam' exam.id %}">
+                        Unlock examination
+                        <i class="bi bi-arrow-right"></i>
                     </a>
-
                 {% else %}
-
-                    <a href="{% url 'accounts:register' %}">
-                        <i class="bi bi-person-plus"></i>
-                        Create account to unlock
+                    <a class="access-button"
+                       href="{% url 'accounts:register' %}">
+                        Create account
                     </a>
-
                 {% endif %}
 
             {% endif %}
 
         </div>
-    </header>
+
+    </section>
 
 
-    <section class="learning-section">
+    <section>
 
-        <div class="section-heading">
-            <h2>Choose Your Learning Path</h2>
-
+        <div class="dashboard-heading">
+            <h2>Your Subjects</h2>
             <p>
-                Build your understanding through structured lessons
-                or test your knowledge with examination questions.
+                Choose a subject to continue your preparation.
             </p>
         </div>
 
+        <div class="subject-grid">
 
-        <div class="learning-grid">
+            {% for subject in subjects %}
 
-            <!-- EXAM PRACTICE -->
-            <article class="learning-card practice">
+                <a class="subject-card"
+                   href="{% url 'exam_prep:preparation_subject' subject.id %}">
 
-                <div class="card-icon">
-                    <i class="bi bi-pencil-square"></i>
+                    <div class="subject-icon">
+                        <i class="bi bi-book"></i>
+                    </div>
+
+                    <h3>{{ subject.name }}</h3>
+
+                    <p>
+                        Study syllabus topics and available lessons.
+                    </p>
+
+                    <div class="subject-action">
+                        <span>Open subject</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </div>
+
+                </a>
+
+            {% empty %}
+
+                <div class="empty-state">
+                    <i class="bi bi-journal-x"></i>
+
+                    <h3>No subjects available</h3>
+
+                    <p>
+                        Published subjects will appear here.
+                    </p>
                 </div>
 
-                <div class="card-eyebrow">
-                    Test your knowledge
-                </div>
+            {% endfor %}
 
-                <h3>Exam Practice</h3>
-
-                <p>
-                    Prepare through past examination questions,
-                    worked solutions, computer-based tests and
-                    mock examinations. Measure your progress
-                    and identify areas that need improvement.
-                </p>
-
-                <div class="card-footer">
-
-                    {% if not request.user.is_authenticated %}
-
-                        <a href="{% url 'accounts:register' %}"
-                           class="practice-button">
-                            Create Account to Practise
-                            <i class="bi bi-arrow-right"></i>
-                        </a>
-
-                    {% elif exam_free or exam_access.has_access %}
-
-                        <a href="{% url 'exam_prep:exam_practice' exam.id %}"
-                           class="practice-button">
-                            Start Practising
-                            <i class="bi bi-arrow-right"></i>
-                        </a>
-
-                    {% else %}
-
-                        <a href="{% url 'payments:checkout' 'exam' exam.id %}"
-                           class="practice-button">
-                            Unlock to Practise
-                            <i class="bi bi-lock"></i>
-                        </a>
-
-                    {% endif %}
-
-                </div>
-
-            </article>
-
-
-            <!-- EXAM PREPARATION -->
-            <article class="learning-card preparation">
-
-                <div class="card-icon">
-                    <i class="bi bi-journal-bookmark"></i>
-                </div>
-
-                <div class="card-eyebrow">
-                    Learn and understand
-                </div>
-
-                <h3>Exam Preparation</h3>
-
-                <p>
-                    Follow organized examination syllabuses,
-                    explore subjects and topics, study detailed
-                    lessons and strengthen your understanding
-                    before taking the examination.
-                </p>
-
-                <div class="card-footer">
-
-                    {% if not request.user.is_authenticated %}
-
-                        <a href="{% url 'accounts:register' %}"
-                           class="preparation-button">
-                            Create Account to Study
-                            <i class="bi bi-arrow-right"></i>
-                        </a>
-
-                    {% elif exam_free or exam_access.has_access %}
-
-                        <a href="{% url 'exam_prep:exam_preparation' exam.id %}"
-                           class="preparation-button">
-                            Start Preparing
-                            <i class="bi bi-arrow-right"></i>
-                        </a>
-
-                    {% else %}
-
-                        <a href="{% url 'payments:checkout' 'exam' exam.id %}"
-                           class="preparation-button">
-                            Unlock to Study
-                            <i class="bi bi-lock"></i>
-                        </a>
-
-                    {% endif %}
-
-                </div>
-
-            </article>
-
-        </div>
-
-
-        <div class="learning-note">
-            <i class="bi bi-lightbulb"></i>
-
-            <div>
-                <strong>Study smarter:</strong>
-                Start with Exam Preparation to understand the topics,
-                then use Exam Practice to assess your knowledge and
-                improve your examination performance.
-            </div>
         </div>
 
     </section>
 
 </div>
+
 {% endblock %}
