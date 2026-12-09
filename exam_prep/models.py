@@ -270,6 +270,25 @@ class TopicLesson(models.Model):
     def __str__(self):
         return f"{self.topic.title} - {self.title}"
 
+    
+    def clean(self):
+        super().clean()
+
+        if self.published and not self.main_image:
+            was_already_published = (
+                self.pk
+                and TopicLesson.objects.filter(
+                    pk=self.pk,
+                    published=True,
+                ).exists()
+            )
+
+            if not was_already_published:
+                raise ValidationError({
+                    "main_image": (
+                        "Upload a main lesson image before publishing."
+                    )
+                })
 
 
 class LessonSection(models.Model):
