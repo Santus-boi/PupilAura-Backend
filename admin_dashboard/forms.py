@@ -897,16 +897,20 @@ class ExamQuestionForm(forms.ModelForm):
         },
     }
 
-    def __init__(self, *args, **kwargs):
+        def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         self.fields["source_question"].required = False
-        self.fields["source_question"].empty_label = "No linked Past Question (independent question)"
+        self.fields["source_question"].empty_label = (
+            "No linked Past Question (independent question)"
+        )
 
         resource_id = None
 
         if self.is_bound:
-            resource_id = self.data.get(self.add_prefix("resource"))
+            resource_id = self.data.get(
+                self.add_prefix("resource")
+            )
 
         if not resource_id:
             resource_id = self.initial.get("resource")
@@ -921,16 +925,24 @@ class ExamQuestionForm(forms.ModelForm):
                 resource = ExamResource.objects.select_related(
                     "exam", "subject", "year"
                 ).get(pk=resource_id)
-            except (ExamResource.DoesNotExist, TypeError, ValueError):
+            except (
+                ExamResource.DoesNotExist,
+                TypeError,
+                ValueError,
+            ):
                 resource = None
 
-        self.fields["resource"].queryset = ExamResource.objects.filter(
-            resource_type__in=self.QUESTION_RESOURCE_TYPES
-        ).select_related("exam", "subject", "year").order_by(
-            "exam__name",
-            "subject__name",
-            "-year__year",
-            "title",
+        self.fields["resource"].queryset = (
+            ExamResource.objects.filter(
+                resource_type__in=self.QUESTION_RESOURCE_TYPES
+            )
+            .select_related("exam", "subject", "year")
+            .order_by(
+                "exam__name",
+                "subject__name",
+                "-year__year",
+                "title",
+            )
         )
 
         self.fields["resource"].label_from_instance = (
@@ -947,26 +959,44 @@ class ExamQuestionForm(forms.ModelForm):
                 resource__resource_type="past_questions",
                 resource__exam_id=resource.exam_id,
                 resource__subject_id=resource.subject_id,
-                resource__year_id=resource.year_id,
-            ).select_related(
-                "resource",
-                "resource__exam",
-                "resource__subject",
-                "resource__year",
-            ).order_by(
-                "resource__year__year",
-                "resource__title",
-                "question_number",
             )
 
-            self.fields["source_question"].queryset = source_queryset
-        else:
-            self.fields["source_question"].queryset = ExamQuestion.objects.none()
+            # If the Solutions resource has a year, match that year.
+            # If it has no year, allow Past Questions from any year
+            # for the same examination and subject.
+            if resource.year_id:
+                source_queryset = source_queryset.filter(
+                    resource__year_id=resource.year_id,
+                )
 
-        self.fields["source_question"].label_from_instance = self.source_question_label
+            self.fields["source_question"].queryset = (
+                source_queryset
+                .select_related(
+                    "resource",
+                    "resource__exam",
+                    "resource__subject",
+                    "resource__year",
+                )
+                .order_by(
+                    "resource__year__year",
+                    "resource__title",
+                    "question_number",
+                )
+            )
+        else:
+            self.fields["source_question"].queryset = (
+                ExamQuestion.objects.none()
+            )
+
+        self.fields["source_question"].label_from_instance = (
+            self.source_question_label
+        )
 
         if resource:
-            guidance = self.RESOURCE_GUIDANCE.get(resource.resource_type, {})
+            guidance = self.RESOURCE_GUIDANCE.get(
+                resource.resource_type,
+                {},
+            )
 
             for field_name, (label, help_text) in guidance.items():
                 if field_name in self.fields:
@@ -974,35 +1004,28 @@ class ExamQuestionForm(forms.ModelForm):
                     self.fields[field_name].help_text = help_text
 
             if resource.resource_type == "solutions":
-                self.fields["source_question"].label = "Link to Existing Past Question (Optional)"
+                self.fields["source_question"].label = (
+                    "Link to Existing Past Question (Optional)"
+                )
                 self.fields["source_question"].help_text = (
-                    "Leave this blank to create an independent solution question. "
-                    "Choose a question only when this solution is based on an existing Past Question."
+                    "Leave this blank to create an independent solution "
+                    "question. Choose a question only when this solution "
+                    "is based on an existing Past Question."
                 )
             else:
                 self.fields["source_question"].help_text = (
                     "Source-question linking is available only for Solutions."
                 )
-
-    @staticmethod
-    def source_question_label(question):
-        resource = question.resource
-        year_label = resource.year.year if resource.year_id else "Year not specified"
-        subject_label = resource.subject.name if resource.subject_id else "Subject not specified"
-
-        return (
-            f"{resource.exam.name} - {subject_label} - "
-            f"{year_label} - {resource.title} - "
-            f"Question {question.question_number}"
-        )
-
-    def clean(self):
+     def clean(self):
         cleaned_data = super().clean()
 
         resource = cleaned_data.get("resource")
         source_question = cleaned_data.get("source_question")
 
-        if resource and resource.resource_type not in self.QUESTION_RESOURCE_TYPES:
+        if (
+            resource
+            and resource.resource_type not in self.QUESTION_RESOURCE_TYPES
+        ):
             self.add_error(
                 "resource",
                 "Questions cannot be added to this resource type. "
@@ -1013,7 +1036,8 @@ class ExamQuestionForm(forms.ModelForm):
             if not resource or resource.resource_type != "solutions":
                 self.add_error(
                     "source_question",
-                    "An existing Past Question can only be linked to a Solutions resource.",
+                    "An existing Past Question can only be linked "
+                    "to a Solutions resource.",
                 )
             else:
                 source_resource = source_question.resource
@@ -1022,16 +1046,19 @@ class ExamQuestionForm(forms.ModelForm):
                     source_resource.resource_type != "past_questions"
                     or source_resource.exam_id != resource.exam_id
                     or source_resource.subject_id != resource.subject_id
-                    or source_resource.year_id != resource.year_id
+                    or (
+                        resource.year_id
+                        and source_resource.year_id != resource.year_id
+                    )
                 ):
                     self.add_error(
                         "source_question",
-                        "The selected question must belong to a Past Questions resource "
-                        "for the same examination, subject and year.",
+                        "The selected question must belong to a Past "
+                        "Questions resource for the same examination "
+                        "and subject, and the same year when one is set.",
                     )
 
         return cleaned_data
-
 
 # =============================================================
 # EXAM CHOICE
