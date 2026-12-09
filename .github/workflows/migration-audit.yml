@@ -6,10 +6,17 @@ on:
   push:
     paths:
       - ".github/workflows/migration-audit.yml"
+      - "accounts/migrations/**"
+      - "nursery/migrations/**"
+      - "payments/migrations/**"
+      - "play_learn/migrations/**"
+      - "accounts/models.py"
       - "nursery/models.py"
+      - "payments/models.py"
+      - "play_learn/models.py"
 
 jobs:
-  generate-migrations:
+  migration-check:
     runs-on: ubuntu-latest
 
     env:
@@ -31,22 +38,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Generate migration files
-        run: |
-          python manage.py makemigrations accounts nursery payments play_learn --noinput --verbosity 2
-
-      - name: Check for remaining model changes
+      - name: Check migration consistency
         run: |
           python manage.py makemigrations --check --dry-run
-
-      - name: Upload generated migration files
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pupilaura-migration-audit
-          path: |
-            accounts/migrations/0*.py
-            nursery/migrations/0*.py
-            payments/migrations/0*.py
-            play_learn/migrations/0*.py
-          if-no-files-found: warn
