@@ -678,44 +678,105 @@ class ExamResourceForm(forms.ModelForm):
             "subject": forms.Select(attrs={"class": "form-select"}),
             "year": forms.Select(attrs={"class": "form-select"}),
             "resource_type": forms.Select(attrs={"class": "form-select"}),
-            "title": forms.TextInput(attrs={"class": "form-control", "placeholder": "Enter resource title"}),
-            "description": forms.Textarea(attrs={"class": "form-control", "rows": 4, "placeholder": "Describe this exam resource..."}),
-            "price": forms.NumberInput(attrs={"class": "form-control", "placeholder": "Leave blank if free", "min": "0", "step": "0.01"}),
-            "content": forms.Textarea(attrs={"class": "form-control", "rows": 8, "placeholder": "Optional general resource content..."}),
-            "file": forms.ClearableFileInput(attrs={"class": "form-control"}),
-            "video_url": forms.URLInput(attrs={"class": "form-control", "placeholder": "https://..."}),
-            "published": forms.CheckboxInput(attrs={"class": "form-check-input"}),
-            "order": forms.NumberInput(attrs={"class": "form-control", "min": "0"}),
+            "title": forms.TextInput(attrs={
+                "class": "form-control",
+                "placeholder": "Enter resource title",
+            }),
+            "description": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 4,
+                "placeholder": "Describe this exam resource...",
+            }),
+            "price": forms.NumberInput(attrs={
+                "class": "form-control",
+                "placeholder": "Leave blank if free",
+                "min": "0",
+                "step": "0.01",
+            }),
+            "content": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 8,
+                "placeholder": "Optional general resource content...",
+            }),
+            "file": forms.ClearableFileInput(attrs={
+                "class": "form-control",
+            }),
+            "video_url": forms.URLInput(attrs={
+                "class": "form-control",
+                "placeholder": "https://...",
+            }),
+            "published": forms.CheckboxInput(attrs={
+                "class": "form-check-input",
+            }),
+            "order": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+            }),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["exam"].queryset = Exam.objects.order_by("order", "name")
-        self.fields["subject"].queryset = ExamSubject.objects.select_related("exam").order_by("exam__order", "exam__name", "order", "name")
-        self.fields["year"].queryset = ExamYear.objects.select_related("exam").order_by("-year")
+
+        self.fields["exam"].queryset = (
+            Exam.objects.order_by("order", "name")
+        )
+
+        self.fields["subject"].queryset = (
+            ExamSubject.objects
+            .select_related("exam")
+            .order_by("exam__order", "exam__name", "order", "name")
+        )
+
+        self.fields["year"].queryset = (
+            ExamYear.objects
+            .select_related("exam")
+            .order_by("-year")
+        )
+
+        self.fields["year"].required = False
         self.fields["price"].required = False
+
+        self.fields["year"].help_text = (
+            "Required only for Past Questions."
+        )
 
     def clean(self):
         cleaned_data = super().clean()
+
         exam = cleaned_data.get("exam")
         subject = cleaned_data.get("subject")
         year = cleaned_data.get("year")
+        resource_type = cleaned_data.get("resource_type")
 
         if exam and subject and subject.exam_id != exam.id:
-            self.add_error("subject", "Select a subject belonging to the chosen examination.")
+            self.add_error(
+                "subject",
+                "Select a subject belonging to the chosen examination.",
+            )
+
+        if resource_type == "past_questions" and not year:
+            self.add_error(
+                "year",
+                "An examination year is required for Past Questions.",
+            )
 
         if exam and year and year.exam_id != exam.id:
-            self.add_error("year", "Select a year belonging to the chosen examination.")
+            self.add_error(
+                "year",
+                "Select a year belonging to the chosen examination.",
+            )
 
         return cleaned_data
 
     def clean_price(self):
         price = self.cleaned_data.get("price")
+
         if price is not None and price < 0:
-            raise forms.ValidationError("Price cannot be negative.")
+            raise forms.ValidationError(
+                "Price cannot be negative."
+            )
+
         return price
-
-
 # =============================================================
 # EXAM RESOURCE — STRUCTURED CONTENT
 # =============================================================
