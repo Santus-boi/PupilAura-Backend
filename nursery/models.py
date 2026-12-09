@@ -309,34 +309,32 @@ class NurseryGame(models.Model):
     description = models.TextField(blank=True)
 
     category = models.CharField(
-        max_length=20,
-        choices=Category.choices,
-        default=Category.GENERAL,
-    )
+    max_length=20,
+    choices=Category.choices,
+    default=Category.GENERAL,
+)
 
-    game_key = models.SlugField(max_length=100, unique=True)
-    instructions = models.TextField(blank=True)
+game_key = models.SlugField(max_length=100, unique=True)
+instructions = models.TextField(blank=True)
 
-    
-    min_age = models.PositiveSmallIntegerField(default=2)
-    max_age = models.PositiveSmallIntegerField(default=6)
+min_age = models.PositiveSmallIntegerField(default=2)
+max_age = models.PositiveSmallIntegerField(default=6)
 
-    thumbnail = models.ImageField(
-        upload_to="nursery/games/",
-        blank=True,
-        null=True,
-    )
+thumbnail = models.ImageField(
+    upload_to="nursery/games/",
+    blank=True,
+    null=True,
+)
 
-    order = models.PositiveIntegerField(default=0)
+order = models.PositiveIntegerField(default=0)
 
-    published = models.BooleanField(default=False)
+published = models.BooleanField(default=False)
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+created_at = models.DateTimeField(auto_now_add=True)
+updated_at = models.DateTimeField(auto_now=True)
 
-    class Meta:
-        ordering = ["order", "title"]
-
+class Meta:
+    ordering = ["order", "title"]
         constraints = [
             models.CheckConstraint(
                 condition=Q(min_age__lte=models.F("max_age")),
