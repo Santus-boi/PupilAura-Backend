@@ -14,7 +14,7 @@ from .forms import ExamResourceForm
 # RESOURCE FORM CONFIGURATION
 # ============================================================
 
-def configure_resource_classification_form(form, exam):
+def def configure_resource_classification_form(form, exam):
     """
     Restrict the form to resource classification and metadata.
 
@@ -34,12 +34,17 @@ def configure_resource_classification_form(form, exam):
     form.fields.pop("file", None)
     form.fields.pop("video_url", None)
 
-    # Only subjects and years belonging to this examination are allowed.
+    # Restrict subjects and years to this examination.
     form.fields["subject"].queryset = exam.subjects.all()
     form.fields["year"].queryset = exam.years.all()
 
-    return form
+    # Year is required only when the resource type is Past Questions.
+    form.fields["year"].required = False
+    form.fields["year"].help_text = (
+        "Required only for Past Questions."
+    )
 
+    return form
 
 def add_model_validation_errors(form, exception):
     """
