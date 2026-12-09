@@ -708,7 +708,7 @@ def preparation_topic(request, topic_id):
 # PREPARATION LESSON
 # ==============================================================
 
-@login_required
+
 def preparation_lesson(request, lesson_id):
     student = student_only(request)
 
@@ -723,6 +723,10 @@ def preparation_lesson(request, lesson_id):
             "topic__syllabus__year_subject__year",
             "topic__syllabus__year_subject__subject",
             "topic__syllabus__year_subject__subject__exam",
+        ).prefetch_related(
+            "sections__columns",
+            "sections__rows__cells",
+            "sections__images",
         ),
         id=lesson_id,
         published=True,
@@ -844,6 +848,33 @@ def preparation_lesson(request, lesson_id):
         else None
     )
 
+    # Prepare structured lesson sections and comparison tables.
+    lesson_sections = []
+
+    for section in lesson.sections.all():
+        columns = list(section.columns.all())
+        rows_data = []
+
+        for row in section.rows.all():
+            cells_by_column = {
+                cell.column_id: cell.content
+                for cell in row.cells.all()
+            }
+
+            rows_data.append({
+                "cells": [
+                    cells_by_column.get(column.id, "")
+                    for column in columns
+                ]
+            })
+
+        lesson_sections.append({
+            "section": section,
+            "columns": columns,
+            "rows": rows_data,
+            "images": list(section.images.all()),
+        })
+
     return render(
         request,
         "exam_prep/preparation_lesson.html",
@@ -857,6 +888,7 @@ def preparation_lesson(request, lesson_id):
             "previous_lesson": previous_lesson,
             "next_lesson": next_lesson,
             "lessons": lessons,
+            "lesson_sections": lesson_sections,
         },
     )
 
