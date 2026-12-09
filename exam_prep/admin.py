@@ -137,6 +137,31 @@ class LessonImageInline(admin.TabularInline):
     )
     ordering = ("order", "id")
 
+@admin.register(LessonTableColumn)
+class LessonTableColumnAdmin(admin.ModelAdmin):
+    list_display = ("heading", "section", "order")
+    list_filter = ("section__section_type",)
+    search_fields = ("heading", "section__lesson__title")
+    autocomplete_fields = ("section",)
+
+
+@admin.register(LessonTableRow)
+class LessonTableRowAdmin(admin.ModelAdmin):
+    list_display = ("section", "order")
+    search_fields = ("section__lesson__title",)
+    autocomplete_fields = ("section",)
+
+
+@admin.register(LessonTableCell)
+class LessonTableCellAdmin(admin.ModelAdmin):
+    list_display = ("row", "column", "content")
+    search_fields = (
+        "row__section__lesson__title",
+        "column__heading",
+        "content",
+    )
+    autocomplete_fields = ("row", "column")
+
 class ExamRegistrationSubjectInline(admin.TabularInline):
     model = ExamRegistrationSubject
     extra = 0
