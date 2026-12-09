@@ -19,6 +19,11 @@ from .models import (
     ExamAnswer,
     LessonProgress,
     TopicProgress,
+    LessonSection,
+    LessonImage,
+    LessonTableColumn,
+    LessonTableRow,
+    LessonTableCell,
 )
 
 
@@ -107,7 +112,30 @@ class TopicLessonInline(admin.TabularInline):
     )
     ordering = ("order", "title")
     show_change_link = True
+class LessonSectionInline(admin.StackedInline):
+    model = LessonSection
+    extra = 0
+    fields = (
+        "section_type",
+        "title",
+        "content",
+        "order",
+    )
+    ordering = ("order", "id")
+    show_change_link = True
 
+
+class LessonImageInline(admin.TabularInline):
+    model = LessonImage
+    extra = 0
+    fields = (
+        "section",
+        "image",
+        "caption",
+        "alt_text",
+        "order",
+    )
+    ordering = ("order", "id")
 
 class ExamRegistrationSubjectInline(admin.TabularInline):
     model = ExamRegistrationSubject
@@ -469,9 +497,10 @@ class TopicLessonAdmin(admin.ModelAdmin):
         (
             "Lesson Content",
             {
-                "fields": (
+               "fields": (
                     "introduction",
                     "content",
+                    "main_image",
                     "structured_content",
                 )
             },
@@ -512,6 +541,11 @@ class TopicLessonAdmin(admin.ModelAdmin):
     actions = (
         publish_selected,
         unpublish_selected,
+    )
+     
+    inlines = (
+        LessonSectionInline,
+        LessonImageInline,
     )
 
 
