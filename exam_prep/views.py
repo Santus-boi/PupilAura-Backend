@@ -392,6 +392,7 @@ def subject_detail(request, subject_id):
     )
 
 
+
 @login_required
 def subject_resources(request, subject_id, resource_type):
     student = student_only(request)
@@ -405,6 +406,16 @@ def subject_resources(request, subject_id, resource_type):
         published=True,
         exam__published=True,
     )
+
+    resource_nav = [
+        ("past-questions", "Past Questions", "bi-file-earmark-text"),
+        ("solutions", "Solutions & Answers", "bi-check2-square"),
+        ("lessons", "Lesson Questions", "bi-journal-bookmark"),
+        ("topic-exercises", "Topic Exercises", "bi-pencil-square"),
+        ("practical", "Practical", "bi-tools"),
+        ("mock-exams", "Mock Examinations", "bi-stopwatch"),
+        ("revision", "Revision", "bi-arrow-repeat"),
+    ]
 
     resource_types = {
         "past-questions": "past_questions",
@@ -432,7 +443,7 @@ def subject_resources(request, subject_id, resource_type):
         "subject": subject,
         "resource_type": selected_type,
         "resource_type_slug": resource_type,
-        "resource_types": resource_types,
+        "resource_nav": resource_nav,
         "exam_access": exam_access,
         "years": [],
         "resources": [],
