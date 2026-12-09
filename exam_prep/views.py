@@ -392,6 +392,99 @@ def subject_detail(request, subject_id):
     )
 
 
+@login_required
+def subject_resources(request, subject_id, resource_type):
+    student = student_only(request)
+
+    if student is None:
+        return redirect("/")
+
+    subject = get_object_or_404(
+        ExamSubject.objects.select_related("exam"),
+        id=subject_id,
+        published=True,
+        exam__published=True,
+    )
+
+    resource_types = {
+        "past-questions": "past_questions",
+        "solutions": "solutions",
+        "lessons": "lesson",
+        "topic-exercises": "topic_exercise",
+        "practical": "practical",
+        "mock-exams": "mock_exam",
+        "revision": "revision",
+    }
+
+    selected_type = resource_types.get(resource_type)
+
+    if not selected_type:
+        from django.http import Http404
+        raise Http404("Resource category not found.")
+
+    exam_access = _has_exam_access(
+        request,
+        subject.exam,
+    )
+
+    context = {
+        "student": student,
+        "subject": subject,
+        "resource_type": selected_type,
+        "resource_type_slug": resource_type,
+        "resource_types": resource_types,
+        "exam_access": exam_access,
+        "years": [],
+        "resources": [],
+    }
+
+    if selected_type == "past_questions":
+        years = list(
+            ExamYear.objects.filter(
+                exam=subject.exam,
+                published=True,
+                resources__subject=subject,
+                resources__resource_type="past_questions",
+                resources__published=True,
+            )
+            .distinct()
+            .order_by("-year")
+        )
+
+        context["years"] = years
+
+    else:
+        resources = list(
+            ExamResource.objects.filter(
+                exam=subject.exam,
+                subject=subject,
+                resource_type=selected_type,
+                published=True,
+            )
+            .select_related(
+                "exam",
+                "subject",
+                "year",
+                "topic",
+                "year_subject",
+            )
+            .order_by("order", "title")
+        )
+
+        _attach_resource_access(
+            request,
+            resources,
+            exam_access,
+        )
+
+        context["resources"] = resources
+
+    return render(
+        request,
+        "exam_prep/subject_resources.html",
+        context,
+    )
+
 # ==============================================================
 # PRACTICE YEAR DETAIL
 # ==============================================================
