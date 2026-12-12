@@ -543,9 +543,14 @@ class ExamResource(models.Model):
                 )
 
         if self.resource_type == "past_questions" and not self.year_id:
-            errors["year"] = (
-                "An examination year is required for Past Questions."
-            )
+    errors["year"] = (
+        "An examination year is required for Past Questions."
+    )
+
+if self.resource_type != "past_questions" and self.year_id:
+    errors["year"] = (
+        "Only Past Questions can have an examination year."
+    )
 
         if self.year_id and self.exam_id:
             if self.year.exam_id != self.exam_id:
