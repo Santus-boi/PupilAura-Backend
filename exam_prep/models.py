@@ -529,10 +529,11 @@ class ExamResource(models.Model):
     published = models.BooleanField(default=True)
     order = models.PositiveIntegerField(default=0)
 
+    
     class Meta:
         ordering = ["order", "title"]
 
-        def clean(self):
+    def clean(self):
         errors = {}
 
         if self.subject_id and self.exam_id:
@@ -542,7 +543,6 @@ class ExamResource(models.Model):
                     "to the selected examination."
                 )
 
-        # Only Past Questions may have an examination year.
         if self.resource_type == "past_questions" and not self.year_id:
             errors["year"] = (
                 "An examination year is required for Past Questions."
