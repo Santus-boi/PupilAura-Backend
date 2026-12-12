@@ -7,6 +7,64 @@
 <meta name="description" content="Access {{ subject.name }} past questions for {{ year.year }} on PupilAura.">
 {% endblock %}
 
+{% block sidebar_nav %}
+
+<div class="sidebar-section-title">Examination</div>
+
+<a href="{% url 'exam_prep:home' %}" class="sidebar-link">
+    <i class="bi bi-grid"></i>
+    <span>Examinations</span>
+</a>
+
+<a href="{% url 'exam_prep:exam_detail' subject.exam.id %}" class="sidebar-link">
+    <i class="bi bi-arrow-left"></i>
+    <span>{{ subject.exam.name }}</span>
+</a>
+
+<a href="{% url 'exam_prep:subject_detail' subject.id %}" class="sidebar-link">
+    <i class="bi bi-book"></i>
+    <span>{{ subject.name }}</span>
+</a>
+
+<div class="sidebar-section-title">Study Resources</div>
+
+<a href="{% url 'exam_prep:subject_resources' subject.id 'past-questions' %}"
+   class="sidebar-link active">
+    <i class="bi bi-file-earmark-text"></i>
+    <span>Past Questions</span>
+</a>
+
+<a href="{% url 'exam_prep:subject_resources' subject.id 'solutions' %}" class="sidebar-link">
+    <i class="bi bi-check2-square"></i>
+    <span>Solutions &amp; Answers</span>
+</a>
+
+<a href="{% url 'exam_prep:subject_resources' subject.id 'lessons' %}" class="sidebar-link">
+    <i class="bi bi-journal-bookmark"></i>
+    <span>Lesson Questions</span>
+</a>
+
+<a href="{% url 'exam_prep:subject_resources' subject.id 'topic-exercises' %}" class="sidebar-link">
+    <i class="bi bi-pencil-square"></i>
+    <span>Topic Exercises</span>
+</a>
+
+<a href="{% url 'exam_prep:subject_resources' subject.id 'practical' %}" class="sidebar-link">
+    <i class="bi bi-tools"></i>
+    <span>Practical</span>
+</a>
+
+<a href="{% url 'exam_prep:subject_resources' subject.id 'mock-exams' %}" class="sidebar-link">
+    <i class="bi bi-stopwatch"></i>
+    <span>Mock Examinations</span>
+</a>
+
+<a href="{% url 'exam_prep:subject_resources' subject.id 'revision' %}" class="sidebar-link">
+    <i class="bi bi-arrow-repeat"></i>
+    <span>Revision</span>
+</a>
+
+{% endblock %}
 {% block content %}
 <style>
 .year-page {
