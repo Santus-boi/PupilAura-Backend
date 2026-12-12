@@ -1,986 +1,756 @@
 
 {% extends "admin_dashboard/base.html" %}
+{% load static %}
 
-{% block title %}AI Exam Resource Generator | PupilAura{% endblock %}
-{% block page_title %}AI Exam Resource Generator{% endblock %}
-{% block page_subtitle %}Generate structured examination preparation resources{% endblock %}
-
-{% block breadcrumb %}
-<div class="breadcrumb">
-    <a href="{% url 'admin_dashboard:dashboard' %}">Dashboard</a>
-    <span>/</span>
-    <a href="{% url 'admin_dashboard:ai_index' %}">AI Studio</a>
-    <span>/</span>
-    <span class="breadcrumb-current">Exam Resource Generator</span>
-</div>
-{% endblock %}
+{% block title %}Resource Generator | PupilAura Admin{% endblock %}
+{% block page_title %}Resource Generator{% endblock %}
+{% block page_subtitle %}Import exam questions from a CSV file{% endblock %}
 
 {% block extra_css %}
 <style>
-    .generator-layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1.7fr) minmax(280px, .8fr);
-        gap: 22px;
-        align-items: start;
+.generator-page {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.generator-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    padding: 26px;
+    margin-bottom: 22px;
+}
+
+.panel-title {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.panel-description {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 20px;
+    line-height: 1.65;
+}
+
+.mode-switch {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.mode-option {
+    position: relative;
+    cursor: pointer;
+}
+
+.mode-option input {
+    position: absolute;
+    opacity: 0;
+}
+
+.mode-card {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+.mode-option input:checked + .mode-card {
+    border-color: var(--primary);
+    background: #eff6ff;
+}
+
+.mode-card strong {
+    color: var(--text);
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.mode-card span {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.form-grid-full {
+    grid-column: 1 / -1;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+}
+
+.field .hint {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+    line-height: 1.55;
+}
+
+.field input[type="text"],
+.field input[type="number"],
+.field input[type="file"],
+.field select {
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    width: 100%;
+}
+
+.field-checkbox {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.field-checkbox label {
+    margin: 0;
+    cursor: pointer;
+}
+
+.field-checkbox input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--primary);
+}
+
+.form-divider {
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    margin-top: 10px;
+}
+
+.form-divider-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    margin-bottom: 14px;
+}
+
+.csv-example {
+    background: var(--surface-soft);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    overflow-x: auto;
+}
+
+.csv-example-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 8px;
+}
+
+.csv-example code {
+    display: block;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre;
+}
+
+.generator-form-actions,
+.success-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.success-block {
+    padding: 22px 26px;
+    border-radius: 12px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    margin-bottom: 22px;
+}
+
+.success-block h3 {
+    color: #15803d;
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.stat-row {
+    display: flex;
+    gap: 26px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: #14532d;
+}
+
+.stat-label {
+    color: #166534;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.resource-info {
+    color: #166534;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.errors-block {
+    padding: 18px 22px;
+    border-radius: 12px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    margin-bottom: 22px;
+}
+
+.errors-block h3 {
+    color: #b91c1c;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.errors-block ul {
+    color: #7f1d1d;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.is-hidden {
+    display: none !important;
+}
+
+@media (max-width: 760px) {
+    .generator-panel {
+        padding: 18px;
     }
 
-    .generator-hero {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        padding: 25px;
-        border-radius: 16px;
-        background: var(--surface, #fff);
-        border: 1px solid var(--border, #e5e7eb);
-        margin-bottom: 22px;
+    .form-grid,
+    .mode-switch {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .mode-option input:checked + .mode-card {
+        background: #172554;
     }
 
-    .generator-hero-icon {
-        width: 58px;
-        height: 58px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 15px;
-        background: rgba(37, 99, 235, .12);
-        color: var(--primary, #2563eb);
-        font-size: 25px;
+    .success-block {
+        background: #052e16;
+        border-color: #166534;
     }
 
-    .generator-hero h1 {
-        font-size: 23px;
-        font-weight: 750;
-        margin: 0 0 6px;
-        color: var(--text, inherit);
+    .success-block h3 {
+        color: #86efac;
     }
 
-    .generator-hero p {
-        margin: 0;
-        color: var(--muted, #64748b);
-        font-size: 13px;
-        line-height: 1.6;
+    .stat-value {
+        color: #bbf7d0;
     }
 
-    .generator-card {
-        background: var(--surface, #fff);
-        border: 1px solid var(--border, #e5e7eb);
-        border-radius: 15px;
-        overflow: hidden;
+    .stat-label,
+    .resource-info {
+        color: #86efac;
     }
 
-    .generator-card-header {
-        padding: 20px 22px;
-        border-bottom: 1px solid var(--border, #e5e7eb);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
+    .errors-block {
+        background: #450a0a;
+        border-color: #7f1d1d;
     }
 
-    .generator-card-header h2 {
-        font-size: 16px;
-        font-weight: 750;
-        color: var(--text, inherit);
-        margin: 0 0 5px;
+    .errors-block h3 {
+        color: #fca5a5;
     }
 
-    .generator-card-header p {
-        color: var(--muted, #64748b);
-        font-size: 12px;
-        margin: 0;
+    .errors-block ul {
+        color: #fecaca;
     }
-
-    .generator-card-body {
-        padding: 23px;
-    }
-
-    .generator-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 7px 11px;
-        border-radius: 20px;
-        background: rgba(124, 58, 237, .12);
-        color: #8b5cf6;
-        font-size: 11px;
-        font-weight: 750;
-        white-space: nowrap;
-    }
-
-    .generator-form-group {
-        margin-bottom: 21px;
-    }
-
-    .generator-form-group label {
-        display: block;
-        margin-bottom: 8px;
-        color: var(--text, inherit);
-        font-size: 13px;
-        font-weight: 650;
-    }
-
-    .generator-form-group .required {
-        color: #ef4444;
-    }
-
-    .generator-form-group .form-control,
-    .generator-form-group .form-select {
-        width: 100%;
-        min-height: 44px;
-        background: var(--input-bg, var(--surface-soft, var(--surface, #fff)));
-        color: var(--text, inherit);
-        border: 1px solid var(--border, #d1d5db);
-        border-radius: 9px;
-        padding: 10px 12px;
-        font-size: 13px;
-    }
-
-    .generator-form-group .form-control:focus,
-    .generator-form-group .form-select:focus {
-        border-color: var(--primary, #2563eb);
-        outline: none;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
-    }
-
-    .generator-form-group select option {
-        background: var(--surface, #fff);
-        color: var(--text, #111827);
-    }
-
-    .field-hint {
-        display: block;
-        margin-top: 6px;
-        color: var(--muted, #64748b);
-        font-size: 11px;
-        line-height: 1.5;
-    }
-
-    .exam-information {
-        padding: 13px 15px;
-        border: 1px solid var(--border, #e5e7eb);
-        background: var(--surface-soft, rgba(148, 163, 184, .08));
-        border-radius: 10px;
-        margin-bottom: 23px;
-    }
-
-    .exam-information-label {
-        color: var(--muted, #64748b);
-        font-size: 10px;
-        font-weight: 750;
-        text-transform: uppercase;
-        letter-spacing: .7px;
-        margin-bottom: 5px;
-    }
-
-    .exam-information-value {
-        color: var(--text, inherit);
-        font-size: 14px;
-        font-weight: 700;
-    }
-
-    .resource-guide {
-        border: 1px solid var(--border, #e5e7eb);
-        background: var(--surface-soft, rgba(148, 163, 184, .08));
-        border-radius: 11px;
-        padding: 16px;
-        margin-top: 18px;
-    }
-
-    .resource-guide-title {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
-        font-weight: 750;
-        color: var(--text, inherit);
-        margin-bottom: 8px;
-    }
-
-    .resource-guide-description {
-        color: var(--muted, #64748b);
-        font-size: 12px;
-        line-height: 1.7;
-        margin: 0;
-    }
-
-    .resource-guide-list {
-        margin: 12px 0 0;
-        padding-left: 18px;
-        color: var(--text, inherit);
-        font-size: 12px;
-        line-height: 1.9;
-    }
-
-    .guide-item {
-        display: none;
-    }
-
-    .guide-item.active {
-        display: block;
-    }
-
-    .side-information {
-        padding: 16px;
-        border-radius: 10px;
-        border: 1px solid var(--border, #e5e7eb);
-        background: var(--surface-soft, rgba(148, 163, 184, .08));
-        margin-bottom: 15px;
-    }
-
-    .side-information-label {
-        color: var(--muted, #64748b);
-        font-size: 10px;
-        font-weight: 750;
-        text-transform: uppercase;
-        letter-spacing: .6px;
-        margin-bottom: 7px;
-    }
-
-    .side-information-value {
-        color: var(--text, inherit);
-        font-size: 14px;
-        font-weight: 700;
-    }
-
-    .generation-warning {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        padding: 14px;
-        border: 1px solid rgba(245, 158, 11, .3);
-        background: rgba(245, 158, 11, .08);
-        color: var(--text, inherit);
-        border-radius: 10px;
-        font-size: 12px;
-        line-height: 1.7;
-    }
-
-    .generation-warning i {
-        color: #f59e0b;
-        font-size: 17px;
-        flex-shrink: 0;
-    }
-
-    .generation-info {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        padding: 13px;
-        border: 1px solid rgba(37, 99, 235, .2);
-        background: rgba(37, 99, 235, .07);
-        border-radius: 10px;
-        margin-top: 15px;
-        color: var(--text, inherit);
-        font-size: 12px;
-        line-height: 1.7;
-    }
-
-    .generation-info i {
-        color: var(--primary, #2563eb);
-        font-size: 16px;
-        flex-shrink: 0;
-    }
-
-    .generator-actions {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 10px;
-        padding-top: 20px;
-        border-top: 1px solid var(--border, #e5e7eb);
-        margin-top: 24px;
-    }
-
-    .generator-actions .btn {
-        min-height: 42px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        padding: 10px 17px;
-        border-radius: 8px;
-        font-size: 12px;
-        font-weight: 700;
-        text-decoration: none;
-        cursor: pointer;
-    }
-
-    .generator-actions .btn-primary {
-        background: var(--primary, #2563eb);
-        color: #fff;
-        border: 1px solid var(--primary, #2563eb);
-    }
-
-    .generator-actions .btn-primary:hover {
-        opacity: .9;
-    }
-
-    .generator-actions .btn-secondary {
-        background: var(--surface-soft, transparent);
-        color: var(--text, inherit);
-        border: 1px solid var(--border, #d1d5db);
-    }
-
-    .resource-type-count {
-        color: var(--muted, #64748b);
-        font-size: 11px;
-        margin-top: 8px;
-    }
-
-    @media (max-width: 900px) {
-        .generator-layout {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    @media (max-width: 576px) {
-        .generator-hero {
-            padding: 18px;
-            align-items: flex-start;
-        }
-
-        .generator-hero h1 {
-            font-size: 19px;
-        }
-
-        .generator-card-body {
-            padding: 17px;
-        }
-
-        .generator-card-header {
-            padding: 17px;
-        }
-
-        .generator-actions {
-            flex-direction: column-reverse;
-            align-items: stretch;
-        }
-
-        .generator-actions .btn {
-            width: 100%;
-        }
-    }
+}
 </style>
 {% endblock %}
 
-{% block content %}
+{% block breadcrumb %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{% url 'admin_dashboard:dashboard' %}">Admin</a>
+    <span class="breadcrumb-separator">/</span>
+    <a href="{% url 'admin_dashboard:exams' %}">Exams</a>
+    <span class="breadcrumb-separator">/</span>
+    <span class="breadcrumb-current">Resource Generator</span>
+</nav>
+{% endblock %}
 
-<section class="generator-hero">
-    <div class="generator-hero-icon">
-        <i class="bi bi-stars"></i>
-    </div>
-
-    <div>
-        <h1>Generate Exam Resource</h1>
-        <p>
-            Create structured examination preparation materials
-            for a selected subject and topic.
-        </p>
+{% block hero %}
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-top">
+            <div class="hero-title">
+                <div class="hero-icon">
+                    <i class="bi bi-upload"></i>
+                </div>
+                <div>
+                    <h1>Bulk import exam questions</h1>
+                    <p>
+                        Import questions from a CSV file into a new
+                        or existing examination resource.
+                        Only Past Questions require an examination year.
+                    </p>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
+{% endblock %}
 
-<div class="generator-layout">
+{% block content %}
+<div class="generator-page">
 
-    <section class="generator-card">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="{% if message.tags == 'error' %}errors-block{% else %}success-block{% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
 
-        <div class="generator-card-header">
-            <div>
-                <h2>Resource Details</h2>
-                <p>Configure the resource you want the AI to generate.</p>
+    {% if import_errors %}
+        <div class="errors-block">
+            <h3>
+                {{ import_errors|length }}
+                error{{ import_errors|length|pluralize }} prevented the import
+            </h3>
+            <ul>
+                {% for error in import_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
+    {% if import_result %}
+        <div class="success-block">
+            <h3>
+                <i class="bi bi-check2-circle"></i>
+                Import complete
+            </h3>
+
+            <div class="stat-row">
+                <div class="stat">
+                    <span class="stat-value">
+                        {{ import_result.questions }}
+                    </span>
+                    <span class="stat-label">Questions</span>
+                </div>
+
+                <div class="stat">
+                    <span class="stat-value">
+                        {{ import_result.choices }}
+                    </span>
+                    <span class="stat-label">Choices</span>
+                </div>
             </div>
 
-            <span class="generator-badge">
-                <i class="bi bi-stars"></i>
-                AI Generator
+            <div class="resource-info">
+                Imported into <strong>{{ import_result.resource_title }}</strong><br>
+                Examination: {{ import_result.exam_name }}<br>
+                Subject: {{ import_result.subject_name }}<br>
+                Year: {{ import_result.year|default:"Not applicable" }}
+            </div>
+
+            <div class="success-actions">
+                <a href="{% url 'admin_dashboard:exam_resource_detail' import_result.resource_id %}"
+                   class="btn btn-primary">
+                    <i class="bi bi-eye"></i> View resource
+                </a>
+
+                <a href="{% url 'admin_dashboard:resource_generator' %}"
+                   class="btn btn-secondary">
+                    Import another
+                </a>
+            </div>
+        </div>
+    {% endif %}
+
+    <form method="POST"
+          enctype="multipart/form-data"
+          class="generator-panel">
+
+        {% csrf_token %}
+
+        <div class="panel-title">
+            Step 1 — Choose where the questions go
+        </div>
+
+        <div class="panel-description">
+            Create a new resource or append questions to an existing resource.
+        </div>
+
+        <div class="mode-switch">
+            <label class="mode-option">
+                <input type="radio"
+                       name="mode"
+                       value="new"
+                       {% if mode != 'existing' %}checked{% endif %}>
+                <div class="mode-card">
+                    <strong>New resource</strong>
+                    <span>Create a new resource and import questions.</span>
+                </div>
+            </label>
+
+            <label class="mode-option">
+                <input type="radio"
+                       name="mode"
+                       value="existing"
+                       {% if mode == 'existing' %}checked{% endif %}>
+                <div class="mode-card">
+                    <strong>Existing resource</strong>
+                    <span>Append questions without deleting existing ones.</span>
+                </div>
+            </label>
+        </div>
+
+        <!-- NEW RESOURCE -->
+        <div id="newModeFields">
+            <div class="form-grid">
+
+                <div class="field">
+                    <label for="id_exam">Examination</label>
+                    <select name="exam" id="id_exam">
+                        <option value="">— Select examination —</option>
+                        {% for exam in exams %}
+                            <option value="{{ exam.id }}">
+                                {{ exam.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="id_new_title">Resource title</label>
+                    <input type="text"
+                           name="new_title"
+                           id="id_new_title"
+                           placeholder="e.g. WAEC Biology 2024 Past Questions">
+                </div>
+
+                <div class="field">
+                    <label for="id_new_subject">Subject</label>
+                    <select name="new_subject" id="id_new_subject">
+                        <option value="">— Select subject —</option>
+                        {% for exam in exams %}
+                            {% for subject in exam.subjects.all %}
+                                <option value="{{ subject.id }}"
+                                        data-exam="{{ exam.id }}">
+                                    {{ exam.name }} · {{ subject.name }}
+                                </option>
+                            {% endfor %}
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="id_new_resource_type">Resource type</label>
+                    <select name="new_resource_type"
+                            id="id_new_resource_type"
+                            required>
+                        <option value="past_questions">Past Questions</option>
+                        <option value="solutions">Solutions / Answers</option>
+                        <option value="lesson">Exam Lesson</option>
+                        <option value="topic_exercise">Topic Exercise</option>
+                        <option value="practical">Practical</option>
+                        <option value="mock_exam">Mock Exam</option>
+                        <option value="revision">Revision Materials</option>
+                    </select>
+                </div>
+
+                <div class="field" id="yearField">
+                    <label for="id_new_year">
+                        Examination year
+                        <span id="yearRequiredMark">*</span>
+                    </label>
+
+                    <select name="new_year" id="id_new_year">
+                        <option value="">— Select year —</option>
+                        {% for exam in exams %}
+                            {% for y in exam.years.all %}
+                                <option value="{{ y.id }}"
+                                        data-exam="{{ exam.id }}">
+                                    {{ exam.name }} · {{ y.year }}
+                                </option>
+                            {% endfor %}
+                        {% endfor %}
+                    </select>
+
+                    <span class="hint" id="yearHint">
+                        Required only for Past Questions.
+                    </span>
+                </div>
+
+                <div class="field">
+                    <label for="id_new_price">Price (₦, optional)</label>
+                    <input type="number"
+                           name="new_price"
+                           id="id_new_price"
+                           min="0"
+                           step="0.01"
+                           placeholder="Leave blank for free">
+                </div>
+
+                <div class="field field-checkbox">
+                    <input type="checkbox"
+                           name="new_published"
+                           id="id_new_published"
+                           checked>
+                    <label for="id_new_published">
+                        Publish immediately
+                    </label>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- EXISTING RESOURCE -->
+        <div id="existingModeFields" class="is-hidden">
+            <div class="form-grid">
+                <div class="field form-grid-full">
+                    <label for="id_resource">Existing resource</label>
+
+                    <select name="resource" id="id_resource">
+                        <option value="">— Select a resource —</option>
+                        {% for r in existing_resources %}
+                            <option value="{{ r.id }}">
+                                {{ r.exam.name }} ·
+                                {{ r.subject.name }} ·
+                                {% if r.year_id %}
+                                    {{ r.year.year }}
+                                {% else %}
+                                    No year
+                                {% endif %}
+                                · {{ r.get_resource_type_display }} ·
+                                {{ r.title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <span class="hint">
+                        Existing questions will be preserved.
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- CSV UPLOAD -->
+        <div class="form-divider">
+            <div class="form-divider-title">
+                Step 2 — Upload the CSV file
+            </div>
+
+            <div class="form-grid">
+                <div class="field form-grid-full">
+                    <label for="id_csv_file">CSV file</label>
+                    <input type="file"
+                           name="csv_file"
+                           id="id_csv_file"
+                           accept=".csv,text/csv">
+                </div>
+            </div>
+
+            <div class="csv-example">
+                <div class="csv-example-title">
+                    CSV format — one row per question
+                </div>
+                <code>question_number,question_text,option_a,option_b,option_c,option_d,correct,explanation,marks
+1,What is 2+2?,3,4,5,6,B,Two plus two equals four,1
+2,Capital of Nigeria?,Lagos,Abuja,Kano,Ibadan,B,Abuja is the capital,1</code>
+            </div>
+
+            <span class="hint" style="display:block; margin-top:12px;">
+                Required: question_text (or question), option_a,
+                option_b, option_c, option_d and correct (or answer).
+                The correct answer must be A, B, C or D.
+                Question number, explanation and marks are optional.
+                Save your spreadsheet as CSV UTF-8.
             </span>
         </div>
 
-        <div class="generator-card-body">
+        <!-- ACTIONS -->
+        <div class="generator-form-actions">
+            <a href="{% url 'admin_dashboard:dashboard' %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
 
-            <div class="exam-information">
-                <div class="exam-information-label">
-                    Selected Examination
-                </div>
-
-                <div class="exam-information-value">
-                    {{ exam }}
-                </div>
-            </div>
-
-            <form method="post" id="examResourceGeneratorForm">
-                {% csrf_token %}
-
-                <!-- SUBJECT -->
-
-                <div class="generator-form-group">
-                    <label for="subject">
-                        Subject <span class="required">*</span>
-                    </label>
-
-                    <select
-                        name="subject"
-                        id="subject"
-                        class="form-select"
-                        required
-                    >
-                        <option value="">Select subject</option>
-
-                        {% for subject in subjects %}
-                            <option
-                                value="{{ subject.pk }}"
-                                {% if form_data.subject|stringformat:"s" == subject.pk|stringformat:"s" %}selected{% endif %}
-                            >
-                                {{ subject }}
-                            </option>
-                        {% endfor %}
-                    </select>
-
-                    <small class="field-hint">
-                        Select the subject for which this resource will be generated.
-                    </small>
-                </div>
-
-                <!-- YEAR: ONLY REQUIRED FOR PAST QUESTIONS -->
-
-                <div class="generator-form-group" id="yearFieldGroup">
-
-                    <label for="year">
-                        Examination Year
-                        <span class="required" id="yearRequired">*</span>
-                        <span
-                            id="yearOptional"
-                            style="display:none;color:var(--muted);font-weight:500;"
-                        >
-                            (Not required)
-                        </span>
-                    </label>
-
-                    <select
-                        name="year"
-                        id="year"
-                        class="form-select"
-                    >
-                        <option value="">Select examination year</option>
-
-                        {% for year in years %}
-                            <option
-                                value="{{ year.pk }}"
-                                {% if form_data.year|stringformat:"s" == year.pk|stringformat:"s" %}selected{% endif %}
-                            >
-                                {{ year }}
-                            </option>
-                        {% endfor %}
-                    </select>
-
-                    <small class="field-hint" id="yearHint">
-                        Examination year is required for Past Questions only.
-                    </small>
-                </div>
-
-                <!-- RESOURCE TYPE -->
-
-                <div class="generator-form-group">
-                    <label for="resource_type">
-                        Resource Type <span class="required">*</span>
-                    </label>
-
-                    <select
-                        name="resource_type"
-                        id="resource_type"
-                        class="form-select"
-                        required
-                    >
-                        <option value="">Select resource type</option>
-
-                        <option
-                            value="past_questions"
-                            {% if form_data.resource_type == "past_questions" %}selected{% endif %}
-                        >
-                            Past Questions
-                        </option>
-
-                        <option
-                            value="solutions"
-                            {% if form_data.resource_type == "solutions" %}selected{% endif %}
-                        >
-                            Solutions / Answers
-                        </option>
-
-                        <option
-                            value="lesson"
-                            {% if form_data.resource_type == "lesson" %}selected{% endif %}
-                        >
-                            Exam Lesson
-                        </option>
-
-                        <option
-                            value="practical"
-                            {% if form_data.resource_type == "practical" %}selected{% endif %}
-                        >
-                            Practical
-                        </option>
-
-                        <option
-                            value="mock_exam"
-                            {% if form_data.resource_type == "mock_exam" %}selected{% endif %}
-                        >
-                            Mock Exam
-                        </option>
-
-                        <option
-                            value="revision"
-                            {% if form_data.resource_type == "revision" %}selected{% endif %}
-                        >
-                            Revision Materials
-                        </option>
-                    </select>
-
-                    <small class="field-hint">
-                        Select the type of examination resource to generate.
-                    </small>
-
-                    <div class="resource-type-count">
-                        Six resource types are available.
-                    </div>
-                </div>
-
-                <!-- TOPIC -->
-
-                <div class="generator-form-group">
-                    <label for="topic">
-                        Topic
-                        <span class="required" id="topicRequired">*</span>
-                        <span
-                            id="topicOptional"
-                            style="display:none;color:var(--muted);font-weight:500;"
-                        >
-                            (Optional)
-                        </span>
-                    </label>
-
-                    <input
-                        type="text"
-                        name="topic"
-                        id="topic"
-                        class="form-control"
-                        value="{{ form_data.topic|default:'' }}"
-                        placeholder="Example: Computer Networks"
-                        maxlength="200"
-                        required
-                    >
-
-                    <small class="field-hint" id="topicHint">
-                        Enter a specific topic to improve the relevance and accuracy of the generated resource.
-                    </small>
-                </div>
-
-                <!-- DIFFICULTY -->
-
-                <div class="generator-form-group">
-                    <label for="difficulty">
-                        Difficulty Level <span class="required">*</span>
-                    </label>
-
-                    <select
-                        name="difficulty"
-                        id="difficulty"
-                        class="form-select"
-                        required
-                    >
-                        <option
-                            value="easy"
-                            {% if form_data.difficulty == "easy" %}selected{% endif %}
-                        >
-                            Easy
-                        </option>
-
-                        <option
-                            value="medium"
-                            {% if form_data.difficulty == "medium" or not form_data.difficulty %}selected{% endif %}
-                        >
-                            Medium
-                        </option>
-
-                        <option
-                            value="hard"
-                            {% if form_data.difficulty == "hard" %}selected{% endif %}
-                        >
-                            Hard
-                        </option>
-                    </select>
-
-                    <small class="field-hint">
-                        Determines the complexity of the generated content and questions.
-                    </small>
-                </div>
-
-                <!-- RESOURCE TYPE GUIDE -->
-
-                <div class="resource-guide">
-
-                    <div class="resource-guide-title">
-                        <i class="bi bi-lightbulb"></i>
-                        <span id="guideTitle">Resource Generation Guide</span>
-                    </div>
-
-                    <div class="guide-item" data-resource="past_questions">
-                        <p class="resource-guide-description">
-                            Generate original examination-style practice questions with answer choices, correct answers and explanations.
-                        </p>
-
-                        <ul class="resource-guide-list">
-                            <li>10 practice questions</li>
-                            <li>Multiple-choice and written questions where appropriate</li>
-                            <li>Answer choices and correct answers</li>
-                            <li>Detailed explanations</li>
-                        </ul>
-                    </div>
-
-                    <div class="guide-item" data-resource="solutions">
-                        <p class="resource-guide-description">
-                            Generate independent examination-style questions with answers and detailed solutions. Existing Past Questions are not required.
-                        </p>
-
-                        <ul class="resource-guide-list">
-                            <li>5 questions with solutions</li>
-                            <li>Correct answers</li>
-                            <li>Detailed workings and explanations</li>
-                            <li>Suitable for independent Solutions resources</li>
-                        </ul>
-                    </div>
-
-                    <div class="guide-item" data-resource="lesson">
-                        <p class="resource-guide-description">
-                            Generate a complete examination lesson with teaching content and structured learning activities.
-                        </p>
-
-                        <ul class="resource-guide-list">
-                            <li>Learning objectives</li>
-                            <li>Definitions and explanations</li>
-                            <li>Worked examples</li>
-                            <li>Key points and learning activities</li>
-                        </ul>
-                    </div>
-
-                    <div class="guide-item" data-resource="practical">
-                        <p class="resource-guide-description">
-                            Generate a practical learning resource with equipment, procedures and expected results.
-                        </p>
-
-                        <ul class="resource-guide-list">
-                            <li>Practical objectives</li>
-                            <li>Materials and equipment</li>
-                            <li>Step-by-step procedures</li>
-                            <li>Activities, results and safety notes</li>
-                        </ul>
-                    </div>
-
-                    <div class="guide-item" data-resource="mock_exam">
-                        <p class="resource-guide-description">
-                            Generate a complete mock examination with instructions, timed duration, questions, marks and answer explanations.
-                        </p>
-
-                        <ul class="resource-guide-list">
-                            <li>20 examination questions</li>
-                            <li>Examination instructions</li>
-                            <li>Duration and total marks</li>
-                            <li>Answer key and explanations</li>
-                        </ul>
-                    </div>
-
-                    <div class="guide-item" data-resource="revision">
-                        <p class="resource-guide-description">
-                            Generate focused revision materials to help students review important examination topics.
-                        </p>
-
-                        <ul class="resource-guide-list">
-                            <li>Topic summary</li>
-                            <li>Important facts and key points</li>
-                            <li>Relevant formulas</li>
-                            <li>Revision exercises</li>
-                        </ul>
-                    </div>
-
-                    <div id="defaultGuide" class="resource-guide-description">
-                        Select a resource type above to see exactly what the AI will generate.
-                    </div>
-                </div>
-
-                <!-- AI PROVENANCE INFORMATION -->
-
-                <div class="generation-info">
-                    <i class="bi bi-info-circle"></i>
-
-                    <div>
-                        AI-generated questions are original practice materials.
-                        They will not be presented as verified historical WAEC,
-                        NECO or JAMB questions.
-                    </div>
-                </div>
-
-                <!-- ACTIONS -->
-
-                <div class="generator-actions">
-                    <a
-                        href="{% url 'admin_dashboard:exams' %}"
-                        class="btn btn-secondary"
-                    >
-                        <i class="bi bi-arrow-left"></i>
-                        Cancel
-                    </a>
-
-                    <button
-                        type="submit"
-                        class="btn btn-primary"
-                        id="generateButton"
-                    >
-                        <i class="bi bi-stars"></i>
-                        Generate Resource
-                    </button>
-                </div>
-
-            </form>
-        </div>
-    </section>
-
-    <!-- GENERATION INFORMATION -->
-
-    <aside class="generator-card">
-
-        <div class="generator-card-header">
-            <div>
-                <h2>Generation Guide</h2>
-                <p>Important information before generation.</p>
-            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-arrow-right"></i>
+                Import questions
+            </button>
         </div>
 
-        <div class="generator-card-body">
-
-            <div class="side-information">
-                <div class="side-information-label">
-                    Examination
-                </div>
-
-                <div class="side-information-value">
-                    {{ exam }}
-                </div>
-            </div>
-
-            <div class="side-information">
-                <div class="side-information-label">
-                    Available Subjects
-                </div>
-
-                <div class="side-information-value">
-                    {{ subjects|length }}
-                </div>
-            </div>
-
-            <div class="side-information">
-                <div class="side-information-label">
-                    Available Examination Years
-                </div>
-
-                <div class="side-information-value">
-                    {{ years|length }}
-                </div>
-            </div>
-
-            <div class="generation-warning">
-                <i class="bi bi-exclamation-triangle"></i>
-
-                <div>
-                    Newly generated resources are saved as unpublished drafts.
-                    Review the generated content before making it available to students.
-                </div>
-            </div>
-
-            <div class="generation-info">
-                <i class="bi bi-shield-check"></i>
-
-                <div>
-                    Always review generated questions, answers, calculations,
-                    definitions and explanations for academic accuracy.
-                </div>
-            </div>
-
-            <div class="generation-info">
-                <i class="bi bi-database-check"></i>
-
-                <div>
-                    Structured resources and question-based resources will
-                    be saved according to their respective resource workflows.
-                </div>
-            </div>
-
-        </div>
-    </aside>
-
+    </form>
 </div>
-
 {% endblock %}
 
 {% block extra_js %}
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+function updateModeVisibility() {
+    const mode = document.querySelector(
+        'input[name="mode"]:checked'
+    );
 
-    const resourceType = document.getElementById("resource_type");
+    const newFields = document.getElementById("newModeFields");
+    const existingFields = document.getElementById("existingModeFields");
 
-    const guideTitle = document.getElementById("guideTitle");
-    const defaultGuide = document.getElementById("defaultGuide");
-    const guideItems = document.querySelectorAll(".guide-item");
+    if (!mode) return;
 
-    const generateButton = document.getElementById("generateButton");
-    const generatorForm = document.getElementById("examResourceGeneratorForm");
+    const existing = mode.value === "existing";
 
-    const topicInput = document.getElementById("topic");
-    const topicHint = document.getElementById("topicHint");
-    const topicRequired = document.getElementById("topicRequired");
-    const topicOptional = document.getElementById("topicOptional");
+    newFields.classList.toggle("is-hidden", existing);
+    existingFields.classList.toggle("is-hidden", !existing);
 
-    const yearSelect = document.getElementById("year");
-    const yearRequired = document.getElementById("yearRequired");
-    const yearOptional = document.getElementById("yearOptional");
+    updateYearRequirement();
+}
+
+function updateYearRequirement() {
+    const resourceType = document.getElementById(
+        "id_new_resource_type"
+    );
+
+    const yearSelect = document.getElementById("id_new_year");
+    const yearField = document.getElementById("yearField");
+    const requiredMark = document.getElementById("yearRequiredMark");
     const yearHint = document.getElementById("yearHint");
 
-    const resourceLabels = {
-        past_questions: "Past Questions",
-        solutions: "Solutions / Answers",
-        lesson: "Exam Lesson",
-        practical: "Practical",
-        mock_exam: "Mock Exam",
-        revision: "Revision Materials"
-    };
+    if (!resourceType || !yearSelect) return;
 
-    const topicHints = {
-        past_questions:
-            "Optional: Leave blank to generate questions covering different areas of the subject.",
+    const isPastQuestions =
+        resourceType.value === "past_questions";
 
-        solutions:
-            "Optional: Leave blank to generate a general collection of examination-style questions with answers and solutions.",
+    yearSelect.required = isPastQuestions;
 
-        lesson:
-            "Required: Enter the topic to be explained in a structured examination lesson.",
-
-        practical:
-            "Required: Enter the practical topic or experiment students should learn.",
-
-        mock_exam:
-            "Optional: Leave blank to generate a broad examination covering different areas of the subject.",
-
-        revision:
-            "Required: Enter the topic students should revise."
-    };
-
-    const topicOptionalTypes = [
-        "past_questions",
-        "solutions",
-        "mock_exam"
-    ];
-
-    function updateResourceGuide() {
-
-        const selectedType = resourceType.value;
-
-        // -----------------------------------------
-        // RESOURCE GUIDE
-        // -----------------------------------------
-
-        let hasGuide = false;
-
-        guideItems.forEach(function (item) {
-
-            const matches = item.dataset.resource === selectedType;
-
-            item.classList.toggle("active", matches);
-
-            if (matches) {
-                hasGuide = true;
-            }
-        });
-
-        defaultGuide.style.display = hasGuide ? "none" : "block";
-
-        guideTitle.textContent =
-            selectedType && resourceLabels[selectedType]
-                ? resourceLabels[selectedType] + " Generation"
-                : "Resource Generation Guide";
-
-        // -----------------------------------------
-        // DYNAMIC TOPIC VALIDATION
-        // -----------------------------------------
-
-        const topicIsOptional =
-            topicOptionalTypes.includes(selectedType);
-
-        topicInput.required = !topicIsOptional;
-
-        topicRequired.style.display = topicIsOptional
-            ? "none"
-            : "inline";
-
-        topicOptional.style.display = topicIsOptional
-            ? "inline"
-            : "none";
-
-        topicHint.textContent = topicHints[selectedType] ||
-            "Select a resource type to see its topic requirements.";
-
-        topicInput.placeholder = topicIsOptional
-            ? "Optional — leave blank for full subject coverage"
-            : "Enter a specific topic";
-
-        // -----------------------------------------
-        // DYNAMIC EXAMINATION YEAR VALIDATION
-        // -----------------------------------------
-
-        const yearIsRequired = selectedType === "past_questions";
-
-        yearSelect.required = yearIsRequired;
-
-        yearRequired.style.display = yearIsRequired
-            ? "inline"
-            : "none";
-
-        yearOptional.style.display = yearIsRequired
-            ? "none"
-            : "inline";
-
-        yearHint.textContent = yearIsRequired
-            ? "Select the examination year for these Past Questions."
-            : "No examination year is needed for this resource type.";
-
-        // Clear the selected year when switching away
-        // from Past Questions.
-        if (!yearIsRequired) {
-            yearSelect.value = "";
-        }
+    if (yearField) {
+        yearField.style.display = isPastQuestions ? "flex" : "none";
     }
 
-    // Update requirements when resource type changes.
-    resourceType.addEventListener("change", updateResourceGuide);
+    if (requiredMark) {
+        requiredMark.style.display =
+            isPastQuestions ? "inline" : "none";
+    }
 
-    // Apply the correct requirements on initial page load.
-    updateResourceGuide();
+    if (yearHint) {
+        yearHint.textContent = isPastQuestions
+            ? "Select the examination year for these Past Questions."
+            : "An examination year is not used for this resource type.";
+    }
 
-    // ---------------------------------------------
-    // PREVENT ACCIDENTAL MULTIPLE SUBMISSIONS
-    // ---------------------------------------------
+    if (!isPastQuestions) {
+        yearSelect.value = "";
+    }
+}
 
-    generatorForm.addEventListener("submit", function (event) {
+function filterExamOptions() {
+    const examSelect = document.getElementById("id_exam");
+    const subjectSelect = document.getElementById("id_new_subject");
+    const yearSelect = document.getElementById("id_new_year");
 
-        if (!generatorForm.checkValidity()) {
-            return;
+    if (!examSelect) return;
+
+    const selectedExam = examSelect.value;
+
+    [subjectSelect, yearSelect].forEach(select => {
+        if (!select) return;
+
+        Array.from(select.options).forEach(option => {
+            if (!option.dataset.exam) {
+                option.hidden = false;
+                return;
+            }
+
+            option.hidden = (
+                selectedExam !== "" &&
+                option.dataset.exam !== selectedExam
+            );
+        });
+
+        if (
+            select.selectedOptions.length &&
+            select.selectedOptions[0].hidden
+        ) {
+            select.value = "";
         }
+    });
+}
 
-        generateButton.disabled = true;
-
-        generateButton.innerHTML =
-            '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Generating Resource...';
-
+document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll(
+        'input[name="mode"]'
+    ).forEach(input => {
+        input.addEventListener("change", updateModeVisibility);
     });
 
+    const resourceType = document.getElementById(
+        "id_new_resource_type"
+    );
+
+    const examSelect = document.getElementById("id_exam");
+
+    if (resourceType) {
+        resourceType.addEventListener(
+            "change",
+            updateYearRequirement
+        );
+    }
+
+    if (examSelect) {
+        examSelect.addEventListener(
+            "change",
+            filterExamOptions
+        );
+    }
+
+    updateModeVisibility();
+    updateYearRequirement();
+    filterExamOptions();
 });
 </script>
 {% endblock %}
