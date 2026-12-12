@@ -500,6 +500,7 @@ def subject_resources(request, subject_id, resource_type):
 # PRACTICE YEAR DETAIL
 # ==============================================================
 
+
 @login_required
 def year_detail(request, subject_id, year_id):
     student = student_only(request)
@@ -515,10 +516,14 @@ def year_detail(request, subject_id, year_id):
     )
 
     year = get_object_or_404(
-        ExamYear,
+        ExamYear.objects.filter(
+            exam=subject.exam,
+            published=True,
+            resources__subject=subject,
+            resources__resource_type="past_questions",
+            resources__published=True,
+        ).distinct(),
         id=year_id,
-        exam=subject.exam,
-        published=True,
     )
 
     exam_access = _has_exam_access(
@@ -531,11 +536,15 @@ def year_detail(request, subject_id, year_id):
             exam=subject.exam,
             subject=subject,
             year=year,
+            resource_type="past_questions",
             published=True,
-        ).order_by(
-            "order",
-            "title",
         )
+        .select_related(
+            "exam",
+            "subject",
+            "year",
+        )
+        .order_by("order", "title")
     )
 
     _attach_resource_access(
