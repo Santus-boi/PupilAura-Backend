@@ -21,7 +21,6 @@ class Command(BaseCommand):
     REQUIRED_COLUMNS = {
         "exam",
         "subject",
-        "year",
         "resource_type",
         "resource_title",
         "question_number",
@@ -241,11 +240,15 @@ class Command(BaseCommand):
                 "subject is required"
             )
 
-        if not year_value:
-            raise ValueError(
-                "year is required"
-            )
+        if resource_type == "past_questions" and not year_value:
+    raise ValueError(
+        "year is required for Past Questions"
+    )
 
+if resource_type != "past_questions" and year_value:
+    raise ValueError(
+        "year must only be provided for Past Questions"
+    )
         if not resource_type:
             raise ValueError(
                 "resource_type is required"
