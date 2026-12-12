@@ -3,6 +3,32 @@
 
 {% block title %}{{ display_resource.title }} | Exam Resources{% endblock %}
 
+{% block sidebar_nav %}
+
+<div class="sidebar-section-title">Exam Resources</div>
+
+{% for item in resource_nav %}
+<a href="{% url 'exam_prep:subject_resources' resource.subject.id item.0 %}"
+   class="sidebar-link {% if resource_type_slug == item.0 %}active{% endif %}">
+    <i class="bi {{ item.2 }}"></i>
+    <span>{{ item.1 }}</span>
+</a>
+{% endfor %}
+
+<div class="sidebar-section-title">Workspace</div>
+
+<a href="{% url 'exam_prep:home' %}" class="sidebar-link">
+    <i class="bi bi-grid"></i>
+    <span>Examinations</span>
+</a>
+
+<a href="{% url 'exam_prep:history' %}" class="sidebar-link">
+    <i class="bi bi-clock-history"></i>
+    <span>Exam History</span>
+</a>
+
+{% endblock %}
+
 {% block content %}
 <style>
 .resource-page {
