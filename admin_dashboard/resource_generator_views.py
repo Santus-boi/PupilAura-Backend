@@ -1,12 +1,26 @@
 
+import csv
+import io
+from decimal import Decimal, InvalidOperation
+
+from django.contrib import messages
+from django.db import transaction
+from django.shortcuts import get_object_or_404, render
+
+from exam_prep.models import (
+    Exam,
+    ExamChoice,
+    ExamQuestion,
+    ExamResource,
+    ExamSubject,
+    ExamYear,
+)
+
+from .admin_access import admin_required
+
 @admin_required
 def resource_generator(request):
-    import csv
-    import io
-    from decimal import Decimal, InvalidOperation
-
-    from django.db import transaction
-
+    
     def _parse_int(value, default=1):
         try:
             return int(str(value).strip() or default)
