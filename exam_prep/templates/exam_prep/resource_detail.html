@@ -43,7 +43,6 @@
 
 .resource-header p {
     color: #dbeafe;
-    margin: 0 0 15px;
     line-height: 1.7;
 }
 
@@ -54,39 +53,11 @@
 }
 
 .resource-meta span {
-    display: inline-block;
     padding: 6px 11px;
     border-radius: 30px;
     background: rgba(255,255,255,.15);
     color: white;
     font-size: 12px;
-}
-
-.resource-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 22px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #e5e7eb;
-}
-
-.resource-tabs a {
-    display: inline-block;
-    padding: 10px 15px;
-    border-radius: 8px;
-    background: #f3f4f6;
-    color: #374151;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: .2s;
-}
-
-.resource-tabs a:hover,
-.resource-tabs a.active {
-    background: #2563eb;
-    color: white;
 }
 
 .resource-card {
@@ -112,12 +83,14 @@
     color: #1f2937;
 }
 
-.resource-content {
+.resource-content,
+.question-answer-content {
     line-height: 1.85;
     overflow-wrap: anywhere;
 }
 
-.resource-content img {
+.resource-content img,
+.question-answer-content img {
     max-width: 100%;
     height: auto;
 }
@@ -220,56 +193,46 @@
     font-weight: 700;
 }
 
-.answer-box {
-    margin-top: 16px;
+.answer-box,
+.explanation-box,
+.solution-box {
+    margin-top: 12px;
     padding: 15px;
     border-radius: 9px;
+}
+
+.answer-box {
     background: #f0fdf4;
     border: 1px solid #bbf7d0;
 }
 
 .answer-box strong {
-    display: block;
     color: #166534;
-    margin-bottom: 6px;
 }
 
 .explanation-box {
-    margin-top: 12px;
-    padding: 15px;
-    border-radius: 9px;
     background: #eff6ff;
     border: 1px solid #bfdbfe;
 }
 
 .explanation-box strong {
-    display: block;
     color: #1d4ed8;
-    margin-bottom: 6px;
 }
 
 .solution-box {
-    margin-top: 12px;
-    padding: 15px;
-    border-radius: 9px;
     background: #fffbeb;
     border: 1px solid #fde68a;
 }
 
 .solution-box strong {
-    display: block;
     color: #92400e;
+}
+
+.answer-box strong,
+.explanation-box strong,
+.solution-box strong {
+    display: block;
     margin-bottom: 6px;
-}
-
-.question-answer-content {
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-}
-
-.question-answer-content img {
-    max-width: 100%;
-    height: auto;
 }
 
 .empty-state {
@@ -296,10 +259,6 @@
 .resource-action:hover {
     background: #1d4ed8;
     color: white;
-}
-
-.resource-action.secondary {
-    background: #374151;
 }
 
 .pagination {
@@ -366,16 +325,6 @@
 
     .resource-card {
         padding: 17px;
-    }
-
-    .resource-tabs {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        padding-bottom: 12px;
-    }
-
-    .resource-tabs a {
-        flex-shrink: 0;
     }
 
     .question-card {
@@ -484,16 +433,15 @@
             </section>
         {% endif %}
 
-    <!-- QUESTIONS: PRACTICE MODE -->
+    <!-- PAST QUESTIONS -->
     {% elif current_view == "questions" %}
 
         <section class="resource-card">
-            <h2>Practice Questions</h2>
+            <h2>Past Questions</h2>
 
             <p>
-                Attempt each question before checking the Solutions section.
-                Correct answers, explanations and worked solutions are not
-                displayed in this practice section.
+                Attempt each question before checking the Solutions and Answers
+                section. Correct answers and explanations are not displayed here.
             </p>
 
             {% for question in questions %}
@@ -521,51 +469,44 @@
                     {% endif %}
 
                     {% if question.question_type == "mcq" %}
-                        {% if question.choices.all %}
-                            <div class="question-choices">
-                                {% for choice in question.choices.all %}
-                                    <div class="choice-item">
-                                        <strong>Option {{ forloop.counter }}.</strong>
-                                        {{ choice.text|safe }}
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            <div class="empty-state">
-                                Options have not been added to this question yet.
-                            </div>
-                        {% endif %}
-                    {% endif %}
-
-                    {% if question.source_question %}
-                        <p class="text-muted small mt-3 mb-0">
-                            This question is linked to another question.
-                        </p>
+                        <div class="question-choices">
+                            {% for choice in question.choices.all %}
+                                <div class="choice-item">
+                                    <strong>Option {{ forloop.counter }}.</strong>
+                                    {{ choice.text|safe }}
+                                </div>
+                            {% empty %}
+                                <div class="empty-state">
+                                    Options have not been added to this question yet.
+                                </div>
+                            {% endfor %}
+                        </div>
                     {% endif %}
 
                 </article>
-
             {% empty %}
                 <div class="empty-state">
-                    No published questions are available in this resource yet.
+                    No published past questions are available in this resource yet.
                 </div>
             {% endfor %}
 
+            <!-- FIXED PAGINATION -->
             {% if page_obj.has_other_pages %}
                 <div class="pagination">
 
-                    {% if questions.has_previous %}
-                        <a href="?view=questions&page={{ questions.previous_page_number }}">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}">
                             Previous
                         </a>
                     {% endif %}
 
                     <span>
-                        Page {{ questions.number }} of {{ questions.paginator.num_pages }}
+                        Page {{ page_obj.number }}
+                        of {{ page_obj.paginator.num_pages }}
                     </span>
 
-                    {% if questions.has_next %}
-                        <a href="?view=questions&page={{ questions.next_page_number }}">
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}">
                             Next
                         </a>
                     {% endif %}
@@ -581,7 +522,7 @@
             {% endif %}
         </section>
 
-    <!-- SOLUTIONS: REVIEW MODE -->
+    <!-- SOLUTIONS AND ANSWERS -->
     {% elif current_view == "solutions" %}
 
         <section class="resource-card">
@@ -625,13 +566,7 @@
                                 <img src="{{ question.source_question.image.url }}"
                                      alt="Original question image">
                             </div>
-                        {% elif question.image %}
-                            <div class="question-image">
-                                <img src="{{ question.image.url }}"
-                                     alt="Solution question image">
-                            </div>
                         {% endif %}
-
                     {% else %}
                         <div class="question-text">
                             {{ question.question_text|safe }}
@@ -646,40 +581,33 @@
                     {% endif %}
 
                     {% if question.question_type == "mcq" %}
-                        {% if question.choices.all %}
-                            <h3>Answer Options</h3>
+                        <h3>Answer Options</h3>
 
-                            <div class="question-choices">
-                                {% for choice in question.choices.all %}
-                                    <div class="choice-item {% if choice.is_correct %}correct-choice{% endif %}">
-                                        <strong>Option {{ forloop.counter }}.</strong>
-                                        {{ choice.text|safe }}
+                        <div class="question-choices">
+                            {% for choice in question.choices.all %}
+                                <div class="choice-item {% if choice.is_correct %}correct-choice{% endif %}">
+                                    <strong>Option {{ forloop.counter }}.</strong>
+                                    {{ choice.text|safe }}
 
-                                        {% if choice.is_correct %}
-                                            <span class="correct-label">
-                                                Correct Answer
-                                            </span>
-                                        {% endif %}
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        {% else %}
-                            <div class="empty-state">
-                                No answer options have been added to this solution.
-                            </div>
-                        {% endif %}
-
-                    {% else %}
-
-                        {% if question.correct_answer %}
-                            <div class="answer-box">
-                                <strong>Correct Answer</strong>
-                                <div class="question-answer-content">
-                                    {{ question.correct_answer|safe }}
+                                    {% if choice.is_correct %}
+                                        <span class="correct-label">
+                                            Correct Answer
+                                        </span>
+                                    {% endif %}
                                 </div>
+                            {% empty %}
+                                <div class="empty-state">
+                                    No answer options have been added to this solution.
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% elif question.correct_answer %}
+                        <div class="answer-box">
+                            <strong>Correct Answer</strong>
+                            <div class="question-answer-content">
+                                {{ question.correct_answer|safe }}
                             </div>
-                        {% endif %}
-
+                        </div>
                     {% endif %}
 
                     {% if question.solution %}
@@ -701,7 +629,6 @@
                     {% endif %}
 
                 </article>
-
             {% empty %}
                 {% if not display_resource.content and not display_resource.structured_content %}
                     <div class="empty-state">
@@ -709,34 +636,65 @@
                     </div>
                 {% endif %}
             {% endfor %}
-
         </section>
 
-    <!-- LESSON -->
+    <!-- LESSON QUESTIONS -->
     {% elif current_view == "lesson" %}
 
         <section class="resource-card">
-            <h2>Lesson Content</h2>
+            <h2>Lesson Questions</h2>
 
             {% if display_resource.content %}
                 <div class="resource-content">
                     {{ display_resource.content|safe }}
                 </div>
-            {% else %}
-                <div class="empty-state">
-                    No lesson content has been added yet.
-                </div>
             {% endif %}
 
             {% if display_resource.structured_content %}
-                <h3>Additional Lesson Data</h3>
+                <h3>Lesson Content</h3>
                 <div class="resource-content">
                     <pre>{{ display_resource.structured_content|pprint }}</pre>
                 </div>
             {% endif %}
+
+            {% for question in questions %}
+                <article class="question-card">
+                    <div class="question-heading">
+                        <span class="question-number">
+                            Question {{ question.question_number|default:forloop.counter }}
+                        </span>
+                    </div>
+
+                    <div class="question-text">
+                        {{ question.question_text|safe }}
+                    </div>
+
+                    {% if question.image %}
+                        <div class="question-image">
+                            <img src="{{ question.image.url }}" alt="Lesson question image">
+                        </div>
+                    {% endif %}
+
+                    {% if question.question_type == "mcq" %}
+                        <div class="question-choices">
+                            {% for choice in question.choices.all %}
+                                <div class="choice-item">
+                                    {{ choice.text|safe }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </article>
+            {% empty %}
+                {% if not display_resource.content and not display_resource.structured_content %}
+                    <div class="empty-state">
+                        No lesson questions or lesson content have been added yet.
+                    </div>
+                {% endif %}
+            {% endfor %}
         </section>
 
-    <!-- TOPIC EXERCISE -->
+    <!-- TOPIC EXERCISES -->
     {% elif current_view == "topic_exercise" %}
 
         <section class="resource-card">
@@ -749,7 +707,7 @@
             {% endif %}
 
             {% if display_resource.structured_content %}
-                <h3>Exercise Instructions and Additional Data</h3>
+                <h3>Exercise Instructions</h3>
                 <div class="resource-content">
                     <pre>{{ display_resource.structured_content|pprint }}</pre>
                 </div>
@@ -757,7 +715,6 @@
 
             {% for question in questions %}
                 <article class="question-card">
-
                     <div class="question-heading">
                         <span class="question-number">
                             Exercise {{ question.question_number|default:forloop.counter }}
@@ -774,26 +731,21 @@
 
                     {% if question.image %}
                         <div class="question-image">
-                            <img src="{{ question.image.url }}"
-                                 alt="Exercise image">
+                            <img src="{{ question.image.url }}" alt="Exercise image">
                         </div>
                     {% endif %}
 
                     {% if question.question_type == "mcq" %}
-                        {% if question.choices.all %}
-                            <div class="question-choices">
-                                {% for choice in question.choices.all %}
-                                    <div class="choice-item">
-                                        <strong>Option {{ forloop.counter }}.</strong>
-                                        {{ choice.text|safe }}
-                                    </div>
-                                {% endfor %}
-                            </div>
-                        {% endif %}
+                        <div class="question-choices">
+                            {% for choice in question.choices.all %}
+                                <div class="choice-item">
+                                    <strong>Option {{ forloop.counter }}.</strong>
+                                    {{ choice.text|safe }}
+                                </div>
+                            {% endfor %}
+                        </div>
                     {% endif %}
-
                 </article>
-
             {% empty %}
                 {% if not display_resource.content and not display_resource.structured_content %}
                     <div class="empty-state">
@@ -825,6 +777,26 @@
                     <pre>{{ display_resource.structured_content|pprint }}</pre>
                 </div>
             {% endif %}
+
+            {% for question in questions %}
+                <article class="question-card">
+                    <div class="question-heading">
+                        <span class="question-number">
+                            Practical Question {{ question.question_number|default:forloop.counter }}
+                        </span>
+                    </div>
+
+                    <div class="question-text">
+                        {{ question.question_text|safe }}
+                    </div>
+
+                    {% if question.image %}
+                        <div class="question-image">
+                            <img src="{{ question.image.url }}" alt="Practical question image">
+                        </div>
+                    {% endif %}
+                </article>
+            {% endfor %}
         </section>
 
     <!-- REVISION -->
@@ -849,9 +821,29 @@
                     <pre>{{ display_resource.structured_content|pprint }}</pre>
                 </div>
             {% endif %}
+
+            {% for question in questions %}
+                <article class="question-card">
+                    <div class="question-heading">
+                        <span class="question-number">
+                            Revision Question {{ question.question_number|default:forloop.counter }}
+                        </span>
+                    </div>
+
+                    <div class="question-text">
+                        {{ question.question_text|safe }}
+                    </div>
+
+                    {% if question.image %}
+                        <div class="question-image">
+                            <img src="{{ question.image.url }}" alt="Revision question image">
+                        </div>
+                    {% endif %}
+                </article>
+            {% endfor %}
         </section>
 
-    <!-- MOCK EXAM -->
+    <!-- MOCK EXAMINATION -->
     {% elif current_view == "mock_exam" %}
 
         <section class="resource-card">
@@ -902,14 +894,6 @@
                    class="resource-action">
                     Watch Video Lesson
                 </a>
-
-                <p class="mt-3">
-                    <a href="{{ display_resource.video_url }}"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                        {{ display_resource.video_url }}
-                    </a>
-                </p>
             {% else %}
                 <div class="empty-state">
                     No video link has been added to this resource yet.
@@ -924,16 +908,14 @@
             {% endif %}
         </section>
 
-    <!-- MATERIAL -->
+    <!-- LEARNING MATERIAL -->
     {% elif current_view == "material" %}
 
         <section class="resource-card">
             <h2>Learning Materials</h2>
 
             {% if display_resource.file %}
-                <p>
-                    A learning material is available for this resource.
-                </p>
+                <p>A learning material is available for this resource.</p>
 
                 <a href="{{ display_resource.file.url }}"
                    target="_blank"
@@ -960,7 +942,7 @@
         <section class="resource-card">
             <div class="empty-state">
                 The requested resource section could not be found.
-                <a href="?view=overview">Return to overview</a>.
+                <a href="{% url 'exam_prep:home' %}">Return to exams</a>.
             </div>
         </section>
 
