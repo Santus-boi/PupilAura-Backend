@@ -16,172 +16,176 @@
 {% block extra_css %}
 <style>
     .resource-layout {
-        display:grid;
-        grid-template-columns:minmax(0,1fr) 300px;
-        gap:22px;
-        align-items:start;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 22px;
+        align-items: start;
     }
 
     .resource-grid {
-        display:grid;
-        grid-template-columns:repeat(2,minmax(0,1fr));
-        gap:20px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
     }
 
     .form-group {
-        min-width:0;
+        min-width: 0;
     }
 
     .form-group.full-width {
-        grid-column:1/-1;
+        grid-column: 1 / -1;
+    }
+
+    .form-group[hidden] {
+        display: none !important;
     }
 
     .checkbox-group {
-        display:flex;
-        align-items:center;
-        gap:10px;
-        min-height:43px;
-        padding:10px 12px;
-        background:var(--surface-soft);
-        border:1px solid var(--border);
-        border-radius:9px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 43px;
+        padding: 10px 12px;
+        background: var(--surface-soft);
+        border: 1px solid var(--border);
+        border-radius: 9px;
     }
 
     .checkbox-group input {
-        width:17px;
-        height:17px;
-        accent-color:var(--primary);
+        width: 17px;
+        height: 17px;
+        accent-color: var(--primary);
     }
 
     .checkbox-group label {
-        font-size:13px;
-        font-weight:600;
-        cursor:pointer;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
     }
 
     .workflow-notice {
-        margin-top:22px;
-        padding:18px;
-        border:1px solid var(--border);
-        border-radius:11px;
-        background:var(--surface-soft);
+        margin-top: 22px;
+        padding: 18px;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        background: var(--surface-soft);
     }
 
     .workflow-notice h3 {
-        font-size:15px;
-        font-weight:800;
-        margin-bottom:8px;
+        font-size: 15px;
+        font-weight: 800;
+        margin-bottom: 8px;
     }
 
     .workflow-notice p {
-        color:var(--muted);
-        font-size:12px;
-        line-height:1.7;
-        margin:0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.7;
+        margin: 0;
     }
 
     .workflow-notice ul {
-        margin:10px 0 0;
-        padding-left:19px;
-        color:var(--muted);
-        font-size:12px;
-        line-height:1.9;
+        margin: 10px 0 0;
+        padding-left: 19px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.9;
     }
 
     .workflow-next {
-        margin-top:13px;
-        padding:12px;
-        border:1px solid var(--border);
-        border-radius:8px;
-        background:var(--surface);
-        font-size:12px;
-        line-height:1.7;
+        margin-top: 13px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        font-size: 12px;
+        line-height: 1.7;
     }
 
     .side-card-body {
-        padding:20px;
+        padding: 20px;
     }
 
     .side-info-item {
-        display:flex;
-        align-items:flex-start;
-        gap:12px;
-        margin-bottom:18px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 18px;
     }
 
     .side-info-item:last-child {
-        margin-bottom:0;
+        margin-bottom: 0;
     }
 
     .side-info-icon {
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        width:36px;
-        height:36px;
-        flex-shrink:0;
-        border-radius:10px;
-        background:#eff6ff;
-        color:var(--primary);
-        font-weight:800;
-        font-size:13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        background: #eff6ff;
+        color: var(--primary);
+        font-weight: 800;
+        font-size: 13px;
     }
 
     .side-info-item strong {
-        display:block;
-        margin-bottom:4px;
-        font-size:12px;
+        display: block;
+        margin-bottom: 4px;
+        font-size: 12px;
     }
 
     .side-info-item p {
-        color:var(--muted);
-        font-size:12px;
-        line-height:1.6;
-        margin:0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 0;
     }
 
     .form-actions {
-        display:flex;
-        justify-content:flex-end;
-        align-items:center;
-        gap:10px;
-        flex-wrap:wrap;
-        margin-top:25px;
-        padding-top:20px;
-        border-top:1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
     }
 
-    @media(max-width:900px) {
+    @media (max-width: 900px) {
         .resource-layout {
-            grid-template-columns:1fr;
+            grid-template-columns: 1fr;
         }
     }
 
-    @media(max-width:550px) {
+    @media (max-width: 550px) {
         .resource-grid {
-            grid-template-columns:1fr;
-            gap:17px;
+            grid-template-columns: 1fr;
+            gap: 17px;
         }
 
         .form-group.full-width {
-            grid-column:auto;
+            grid-column: auto;
         }
 
         .form-actions {
-            flex-direction:column-reverse;
-            align-items:stretch;
+            flex-direction: column-reverse;
+            align-items: stretch;
         }
 
         .form-actions .btn {
-            width:100%;
-            justify-content:center;
+            width: 100%;
+            justify-content: center;
         }
     }
 
-    @media(prefers-color-scheme:dark) {
+    @media (prefers-color-scheme: dark) {
         .side-info-icon {
-            background:#172554;
-            color:#93c5fd;
+            background: #172554;
+            color: #93c5fd;
         }
     }
 </style>
@@ -216,6 +220,7 @@
                     <h1>
                         {% if resource %}Edit Exam Resource{% else %}Create Exam Resource{% endif %}
                     </h1>
+
                     <p>
                         Define the resource classification and basic information.
                         Content will be added through its dedicated management page.
@@ -270,35 +275,48 @@
                 {% endif %}
 
                 <div class="resource-grid">
+
                     {% for field in form %}
                         {% if field.name != "content" and field.name != "file" and field.name != "video_url" %}
-                            <div class="form-group
-                                {% if field.name == 'description' %}
-                                    full-width
-                                {% endif %}">
+
+                            <div
+                                class="form-group
+                                    {% if field.name == 'description' %}full-width{% endif %}"
+                                {% if field.name == "year" %}id="yearFieldGroup"{% endif %}
+                            >
 
                                 {% if field.field.widget.input_type == "checkbox" %}
-                                    <label class="form-label">{{ field.label }}</label>
+
+                                    <label class="form-label">
+                                        {{ field.label }}
+                                    </label>
 
                                     <div class="checkbox-group">
                                         {{ field }}
+
                                         <label for="{{ field.id_for_label }}">
                                             {{ field.label }}
                                         </label>
                                     </div>
+
                                 {% else %}
+
                                     <label class="form-label" for="{{ field.id_for_label }}">
                                         {{ field.label }}
+
                                         {% if field.field.required %}
                                             <span class="required">*</span>
                                         {% endif %}
                                     </label>
 
                                     {{ field }}
+
                                 {% endif %}
 
                                 {% if field.help_text %}
-                                    <span class="help-text">{{ field.help_text }}</span>
+                                    <span class="help-text">
+                                        {{ field.help_text }}
+                                    </span>
                                 {% endif %}
 
                                 {% if field.errors %}
@@ -308,9 +326,12 @@
                                         {% endfor %}
                                     </ul>
                                 {% endif %}
+
                             </div>
+
                         {% endif %}
                     {% endfor %}
+
                 </div>
 
                 <div class="workflow-notice" id="workflowNotice">
@@ -352,6 +373,7 @@
                         {% endif %}
                     </button>
                 </div>
+
             </form>
         </div>
     </div>
@@ -376,8 +398,11 @@
                 <div class="side-info-item">
                     <div class="side-info-icon">2</div>
                     <div>
-                        <strong>Select the year</strong>
-                        <p>Associate the resource with its examination year where applicable.</p>
+                        <strong>Examination year</strong>
+                        <p>
+                            Only Past Questions require an examination year.
+                            Other resource types do not use one.
+                        </p>
                     </div>
                 </div>
 
@@ -401,7 +426,10 @@
                     <div class="side-info-icon">5</div>
                     <div>
                         <strong>Manage the actual content</strong>
-                        <p>After saving, open the resource and add its questions, solutions or materials.</p>
+                        <p>
+                            After saving, open the resource and add its questions,
+                            solutions or materials.
+                        </p>
                     </div>
                 </div>
 
@@ -415,7 +443,11 @@
 {% block extra_js %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
     const resourceTypeSelect = document.getElementById("id_resource_type");
+
+    const yearFieldGroup = document.getElementById("yearFieldGroup");
+    const yearSelect = document.getElementById("id_year");
 
     const title = document.getElementById("workflowTitle");
     const description = document.getElementById("workflowDescription");
@@ -426,6 +458,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const workflows = {
+
         past_questions: {
             title: "Past Questions Management",
             description: "Manage verified examination questions and their answer choices.",
@@ -505,11 +538,31 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     function updateWorkflow() {
-        const selected = workflows[resourceTypeSelect.value];
+
+        const selectedType = resourceTypeSelect.value;
+        const selected = workflows[selectedType];
+
+        // Show examination year only for Past Questions.
+        const isPastQuestions = selectedType === "past_questions";
+
+        if (yearFieldGroup) {
+            yearFieldGroup.hidden = !isPastQuestions;
+        }
+
+        if (yearSelect) {
+            yearSelect.required = isPastQuestions;
+
+            if (!isPastQuestions) {
+                yearSelect.value = "";
+            }
+        }
 
         if (!selected) {
             title.innerHTML = '<i class="bi bi-info-circle"></i> Resource workflow';
-            description.textContent = "Select a resource type to see what you will manage after creating it.";
+
+            description.textContent =
+                "Select a resource type to see what you will manage after creating it.";
+
             list.replaceChildren();
             return;
         }
@@ -527,7 +580,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     resourceTypeSelect.addEventListener("change", updateWorkflow);
+
     updateWorkflow();
+
 });
 </script>
 {% endblock %}
