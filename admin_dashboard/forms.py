@@ -840,6 +840,7 @@ class ExamMockExamContentForm(forms.Form):
 # EXAM PRACTICE — QUESTION FORM
 # =============================================================
 
+
 class ExamQuestionForm(forms.ModelForm):
     QUESTION_RESOURCE_TYPES = {
         "past_questions",
@@ -866,61 +867,198 @@ class ExamQuestionForm(forms.ModelForm):
             "published",
             "order",
         ]
+
         widgets = {
             "resource": forms.Select(attrs={"class": "form-select"}),
             "source_question": forms.Select(attrs={"class": "form-select"}),
-            "question_number": forms.NumberInput(attrs={"class": "form-control", "min": "1"}),
+            "question_number": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "1",
+            }),
             "question_type": forms.Select(attrs={"class": "form-select"}),
-            "question_text": forms.Textarea(attrs={"class": "form-control", "rows": 6, "placeholder": "Enter the question..."}),
-            "correct_answer": forms.Textarea(attrs={"class": "form-control", "rows": 4, "placeholder": "Enter the correct answer..."}),
-            "solution": forms.Textarea(attrs={"class": "form-control", "rows": 8, "placeholder": "Enter the detailed solution or workings..."}),
-            "explanation": forms.Textarea(attrs={"class": "form-control", "rows": 5, "placeholder": "Add an additional explanation if needed..."}),
-            "marks": forms.NumberInput(attrs={"class": "form-control", "min": "1"}),
-            "image": forms.ClearableFileInput(attrs={"class": "form-control", "accept": "image/*"}),
-            "published": forms.CheckboxInput(attrs={"class": "form-check-input"}),
-            "order": forms.NumberInput(attrs={"class": "form-control", "min": "0"}),
+            "question_text": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 6,
+                "placeholder": "Enter the question...",
+            }),
+            "correct_answer": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 4,
+                "placeholder": "Enter the correct answer...",
+            }),
+            "solution": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 8,
+                "placeholder": "Enter the detailed solution or workings...",
+            }),
+            "explanation": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 5,
+                "placeholder": "Add an additional explanation if needed...",
+            }),
+            "marks": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "1",
+            }),
+            "image": forms.ClearableFileInput(attrs={
+                "class": "form-control",
+                "accept": "image/*",
+            }),
+            "published": forms.CheckboxInput(attrs={
+                "class": "form-check-input",
+            }),
+            "order": forms.NumberInput(attrs={
+                "class": "form-control",
+                "min": "0",
+            }),
         }
 
     RESOURCE_GUIDANCE = {
         "past_questions": {
-            "question_text": ("Past Question", "Enter the original examination question."),
-            "correct_answer": ("Correct Answer", "Enter the officially correct answer."),
-            "solution": ("Worked Solution", "Show calculations or the steps needed to reach the answer."),
-            "explanation": ("Explanation", "Explain why the answer is correct."),
+            "question_text": (
+                "Past Question",
+                "Enter the original examination question.",
+            ),
+            "correct_answer": (
+                "Correct Answer",
+                "Enter the officially correct answer.",
+            ),
+            "solution": (
+                "Worked Solution",
+                "Show calculations or the steps needed to reach the answer.",
+            ),
+            "explanation": (
+                "Explanation",
+                "Explain why the answer is correct.",
+            ),
         },
         "solutions": {
-            "question_text": ("Question to Solve", "Enter a question to explain. You may write an independent question or link an existing Past Question."),
-            "correct_answer": ("Correct Answer", "Enter the final correct answer."),
-            "solution": ("Step-by-Step Solution", "Show the complete reasoning, calculations or working."),
-            "explanation": ("Explanation", "Clarify the concept behind the answer."),
+            "question_text": (
+                "Question to Solve",
+                "Enter a question to explain. You may write an independent question or link an existing Past Question.",
+            ),
+            "correct_answer": (
+                "Correct Answer",
+                "Enter the final correct answer.",
+            ),
+            "solution": (
+                "Step-by-Step Solution",
+                "Show the complete reasoning, calculations or working.",
+            ),
+            "explanation": (
+                "Explanation",
+                "Clarify the concept behind the answer.",
+            ),
         },
         "topic_exercise": {
-            "question_text": ("Exercise Question", "Enter the question students should practise."),
-            "correct_answer": ("Expected Answer", "Enter the expected answer."),
-            "solution": ("Worked Answer", "Provide the working or method where necessary."),
-            "explanation": ("Teaching Explanation", "Explain the answer to help students learn."),
+            "question_text": (
+                "Exercise Question",
+                "Enter the question students should practise.",
+            ),
+            "correct_answer": (
+                "Expected Answer",
+                "Enter the expected answer.",
+            ),
+            "solution": (
+                "Worked Answer",
+                "Provide the working or method where necessary.",
+            ),
+            "explanation": (
+                "Teaching Explanation",
+                "Explain the answer to help students learn.",
+            ),
         },
         "mock_exam": {
-            "question_text": ("Mock Examination Question", "Enter the examination question."),
-            "correct_answer": ("Correct Answer", "Enter the correct answer used for marking."),
-            "solution": ("Solution", "Provide the solution if students will be allowed to review it."),
-            "explanation": ("Explanation", "Add an explanation where appropriate."),
+            "question_text": (
+                "Mock Examination Question",
+                "Enter the examination question.",
+            ),
+            "correct_answer": (
+                "Correct Answer",
+                "Enter the correct answer used for marking.",
+            ),
+            "solution": (
+                "Solution",
+                "Provide the solution if students will be allowed to review it.",
+            ),
+            "explanation": (
+                "Explanation",
+                "Add an explanation where appropriate.",
+            ),
         },
         "practical": {
-            "question_text": ("Practical Task or Question", "Describe the practical task, observation or problem."),
-            "correct_answer": ("Expected Result or Answer", "Enter the expected result or answer."),
-            "solution": ("Procedure / Worked Answer", "Describe the procedure or working."),
-            "explanation": ("Explanation", "Explain the expected result or underlying principle."),
+            "question_text": (
+                "Practical Task or Question",
+                "Describe the practical task, observation or problem.",
+            ),
+            "correct_answer": (
+                "Expected Result or Answer",
+                "Enter the expected result or answer.",
+            ),
+            "solution": (
+                "Procedure / Worked Answer",
+                "Describe the procedure or working.",
+            ),
+            "explanation": (
+                "Explanation",
+                "Explain the expected result or underlying principle.",
+            ),
         },
         "revision": {
-            "question_text": ("Revision Question", "Enter a question testing an important revision topic."),
-            "correct_answer": ("Correct Answer", "Enter the correct answer."),
-            "solution": ("Worked Answer", "Provide calculations or steps where necessary."),
-            "explanation": ("Revision Explanation", "Explain the key concept students should remember."),
+            "question_text": (
+                "Revision Question",
+                "Enter a question testing an important revision topic.",
+            ),
+            "correct_answer": (
+                "Correct Answer",
+                "Enter the correct answer.",
+            ),
+            "solution": (
+                "Worked Answer",
+                "Provide calculations or steps where necessary.",
+            ),
+            "explanation": (
+                "Revision Explanation",
+                "Explain the key concept students should remember.",
+            ),
         },
     }
 
-        def __init__(self, *args, **kwargs):
+    @staticmethod
+    def source_question_label(obj):
+        resource = obj.resource
+
+        exam_name = resource.exam.name
+        subject_name = (
+            resource.subject.name
+            if resource.subject_id
+            else "No subject"
+        )
+        year_name = (
+            resource.year.year
+            if resource.year_id
+            else "No year"
+        )
+
+        question_number = (
+            obj.question_number
+            if obj.question_number
+            else obj.pk
+        )
+
+        question_text = (
+            obj.question_text or ""
+        ).strip().replace("\n", " ")
+
+        if len(question_text) > 65:
+            question_text = question_text[:65] + "..."
+
+        return (
+            f"{exam_name} - {subject_name} - {year_name} - "
+            f"Q{question_number}: {question_text}"
+        )
+
+    def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         self.fields["source_question"].required = False
@@ -946,7 +1084,9 @@ class ExamQuestionForm(forms.ModelForm):
         else:
             try:
                 resource = ExamResource.objects.select_related(
-                    "exam", "subject", "year"
+                    "exam",
+                    "subject",
+                    "year",
                 ).get(pk=resource_id)
             except (
                 ExamResource.DoesNotExist,
@@ -959,7 +1099,11 @@ class ExamQuestionForm(forms.ModelForm):
             ExamResource.objects.filter(
                 resource_type__in=self.QUESTION_RESOURCE_TYPES
             )
-            .select_related("exam", "subject", "year")
+            .select_related(
+                "exam",
+                "subject",
+                "year",
+            )
             .order_by(
                 "exam__name",
                 "subject__name",
@@ -984,9 +1128,6 @@ class ExamQuestionForm(forms.ModelForm):
                 resource__subject_id=resource.subject_id,
             )
 
-            # If the Solutions resource has a year, match that year.
-            # If it has no year, allow Past Questions from any year
-            # for the same examination and subject.
             if resource.year_id:
                 source_queryset = source_queryset.filter(
                     resource__year_id=resource.year_id,
@@ -1039,7 +1180,8 @@ class ExamQuestionForm(forms.ModelForm):
                 self.fields["source_question"].help_text = (
                     "Source-question linking is available only for Solutions."
                 )
-     def clean(self):
+
+    def clean(self):
         cleaned_data = super().clean()
 
         resource = cleaned_data.get("resource")
