@@ -121,7 +121,6 @@ def resource_generator(request):
                 )
 
                 required_columns = {
-                    "question_number",
                     "question_text",
                     "option_a",
                     "option_b",
