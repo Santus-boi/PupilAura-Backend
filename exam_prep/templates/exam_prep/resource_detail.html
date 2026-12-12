@@ -438,79 +438,6 @@
         </div>
     </header>
 
-    <!-- RESOURCE NAVIGATION -->
-    <nav class="resource-tabs">
-
-        <a href="?view=overview"
-           class="{% if current_view == 'overview' %}active{% endif %}">
-            Overview
-        </a>
-
-        {% if has_questions %}
-            <a href="?view=questions"
-               class="{% if current_view == 'questions' %}active{% endif %}">
-                Questions
-            </a>
-        {% endif %}
-
-        {% if has_solutions %}
-            <a href="?view=solutions"
-               class="{% if current_view == 'solutions' %}active{% endif %}">
-                Solutions
-            </a>
-        {% endif %}
-
-        {% if has_lesson %}
-            <a href="?view=lesson"
-               class="{% if current_view == 'lesson' %}active{% endif %}">
-                Lessons
-            </a>
-        {% endif %}
-
-        {% if has_topic_exercise %}
-            <a href="?view=topic_exercise"
-               class="{% if current_view == 'topic_exercise' %}active{% endif %}">
-                Topic Exercises
-            </a>
-        {% endif %}
-
-        {% if has_practical %}
-            <a href="?view=practical"
-               class="{% if current_view == 'practical' %}active{% endif %}">
-                Practical
-            </a>
-        {% endif %}
-
-        {% if has_revision %}
-            <a href="?view=revision"
-               class="{% if current_view == 'revision' %}active{% endif %}">
-                Revision
-            </a>
-        {% endif %}
-
-        {% if has_mock_exam %}
-            <a href="?view=mock_exam"
-               class="{% if current_view == 'mock_exam' %}active{% endif %}">
-                Mock Exam
-            </a>
-        {% endif %}
-
-        {% if has_video %}
-            <a href="?view=video"
-               class="{% if current_view == 'video' %}active{% endif %}">
-                Videos
-            </a>
-        {% endif %}
-
-        {% if has_material %}
-            <a href="?view=material"
-               class="{% if current_view == 'material' %}active{% endif %}">
-                Materials
-            </a>
-        {% endif %}
-
-    </nav>
-
     <!-- OVERVIEW -->
     {% if current_view == "overview" %}
 
@@ -624,7 +551,7 @@
                 </div>
             {% endfor %}
 
-            {% if questions.has_other_pages %}
+            {% if page_obj.has_other_pages %}
                 <div class="pagination">
 
                     {% if questions.has_previous %}
