@@ -1010,6 +1010,7 @@ def preparation_lesson(request, lesson_id):
 # ==============================================================
 
 
+
 @login_required
 def resource_detail(request, resource_id):
     student = student_only(request)
@@ -1053,7 +1054,51 @@ def resource_detail(request, resource_id):
             content_id=resource.id,
         )
 
-    # Related resources must have the same resource type.
+    # Resource categories shown in the sidebar.
+    resource_nav = [
+        ("past-questions", "Past Questions", "bi-file-earmark-text"),
+        ("solutions", "Solutions & Answers", "bi-check2-square"),
+        ("lessons", "Lesson Questions", "bi-journal-bookmark"),
+        ("topic-exercises", "Topic Exercises", "bi-pencil-square"),
+        ("practical", "Practical", "bi-tools"),
+        ("mock-exams", "Mock Examinations", "bi-stopwatch"),
+        ("revision", "Revision", "bi-arrow-repeat"),
+    ]
+
+    resource_slug_map = {
+        "past_questions": "past-questions",
+        "solutions": "solutions",
+        "lesson": "lessons",
+        "topic_exercise": "topic-exercises",
+        "practical": "practical",
+        "mock_exam": "mock-exams",
+        "revision": "revision",
+    }
+
+    # Each resource type gets its own display section.
+    resource_view_map = {
+        "past_questions": "questions",
+        "solutions": "solutions",
+        "lesson": "lesson",
+        "topic_exercise": "topic_exercise",
+        "practical": "practical",
+        "revision": "revision",
+        "mock_exam": "mock_exam",
+        "video": "video",
+        "material": "material",
+    }
+
+    current_view = resource_view_map.get(
+        resource.resource_type,
+        "overview",
+    )
+
+    resource_type_slug = resource_slug_map.get(
+        resource.resource_type,
+        "",
+    )
+
+    # Related resources remain restricted to the same type.
     related_resources = (
         ExamResource.objects.filter(
             exam=resource.exam,
@@ -1071,28 +1116,9 @@ def resource_detail(request, resource_id):
         .order_by("order", "title")
     )
 
-    # The resource type determines the page content.
-    resource_view_map = {
-        "past_questions": "questions",
-        "solutions": "solutions",
-        "lesson": "lesson",
-        "topic_exercise": "topic_exercise",
-        "practical": "practical",
-        "revision": "revision",
-        "mock_exam": "mock_exam",
-    }
-
-    current_view = resource_view_map.get(
-        resource.resource_type,
-        "overview",
-    )
-
-    display_resource = resource
-    display_resource_access = resource_access
-
-    # Retrieve published questions.
+    # Retrieve published questions for this resource.
     questions_queryset = (
-        display_resource.questions.filter(
+        resource.questions.filter(
             published=True,
         )
         .select_related(
@@ -1126,11 +1152,11 @@ def resource_detail(request, resource_id):
 
     # CBT is available only for Past Questions and Mock Exams.
     testable = (
-        display_resource.resource_type in [
+        resource.resource_type in [
             "past_questions",
             "mock_exam",
         ]
-        and display_resource.questions.filter(
+        and resource.questions.filter(
             published=True,
             question_type="mcq",
         ).exists()
@@ -1150,9 +1176,11 @@ def resource_detail(request, resource_id):
             "student": student,
             "avatar_letter": avatar_letter,
             "resource": resource,
-            "display_resource": display_resource,
+            "display_resource": resource,
             "related_resources": related_resources,
             "current_view": current_view,
+            "resource_nav": resource_nav,
+            "resource_type_slug": resource_type_slug,
             "questions": questions,
             "solution_questions": solution_questions,
             "page_obj": page_obj,
@@ -1161,7 +1189,6 @@ def resource_detail(request, resource_id):
             "testable": testable,
             "exam_access": exam_access,
             "resource_access": resource_access,
-            "display_resource_access": display_resource_access,
         },
     )
 
