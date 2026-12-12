@@ -740,7 +740,7 @@ class ExamResourceForm(forms.ModelForm):
             "Required only for Past Questions."
         )
 
-    def clean(self):
+        def clean(self):
         cleaned_data = super().clean()
 
         exam = cleaned_data.get("exam")
@@ -760,6 +760,12 @@ class ExamResourceForm(forms.ModelForm):
                 "An examination year is required for Past Questions.",
             )
 
+        if resource_type != "past_questions" and year:
+            self.add_error(
+                "year",
+                "Only Past Questions can have an examination year.",
+            )
+
         if exam and year and year.exam_id != exam.id:
             self.add_error(
                 "year",
@@ -767,7 +773,6 @@ class ExamResourceForm(forms.ModelForm):
             )
 
         return cleaned_data
-
     def clean_price(self):
         price = self.cleaned_data.get("price")
 
