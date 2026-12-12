@@ -279,6 +279,7 @@ def ai_exam_question_generator(request, resource_id):
 # AI EXAM RESOURCE GENERATOR
 # =========================================================
 
+
 @admin_required
 def ai_exam_resource_generator(request, exam_id):
     exam = get_object_or_404(Exam, id=exam_id)
@@ -322,15 +323,17 @@ def ai_exam_resource_generator(request, exam_id):
             request.POST.get("resource_type") or "lesson"
         ).strip().lower()
 
-        topic = (request.POST.get("topic") or "").strip()
+        topic = (
+            request.POST.get("topic") or ""
+        ).strip()
 
         difficulty = (
             request.POST.get("difficulty") or "standard"
         ).strip().lower()
 
-        # -------------------------------------------------
+        # ---------------------------------------------
         # Validate resource type
-        # -------------------------------------------------
+        # ---------------------------------------------
 
         if resource_type not in allowed_resource_types:
             messages.error(
@@ -339,14 +342,28 @@ def ai_exam_resource_generator(request, exam_id):
             )
             return render_generator(request.POST)
 
-        # -------------------------------------------------
-        # Validate required fields
-        # -------------------------------------------------
+        # ---------------------------------------------
+        # Validate subject
+        # ---------------------------------------------
 
-        if not subject_id or not year_id:
+        if not subject_id:
             messages.error(
                 request,
-                "Please select an examination subject and year.",
+                "Please select an examination subject.",
+            )
+            return render_generator(request.POST)
+
+        if resource_type == "past_questions" and not year_id:
+            messages.error(
+                request,
+                "Please select an examination year for Past Questions.",
+            )
+            return render_generator(request.POST)
+
+        if resource_type != "past_questions" and year_id:
+            messages.error(
+                request,
+                "Only Past Questions can have an examination year.",
             )
             return render_generator(request.POST)
 
@@ -357,37 +374,46 @@ def ai_exam_resource_generator(request, exam_id):
             )
             return render_generator(request.POST)
 
-        # -------------------------------------------------
-        # Validate subject and year
-        # -------------------------------------------------
+        # ---------------------------------------------
+        # Resolve subject and optional year
+        # ---------------------------------------------
 
         try:
             subject = exam.subjects.get(id=subject_id)
-            year = exam.years.get(id=year_id)
 
-        except (ExamSubject.DoesNotExist, ExamYear.DoesNotExist):
+            year = None
+
+            if resource_type == "past_questions":
+                year = exam.years.get(id=year_id)
+
+        except (
+            ExamSubject.DoesNotExist,
+            ExamYear.DoesNotExist,
+        ):
             messages.error(
                 request,
-                "Invalid subject or year for this examination.",
+                "Invalid subject or examination year.",
             )
             return render_generator(request.POST)
 
-        # -------------------------------------------------
+        # ---------------------------------------------
         # Determine generation topic
-        # -------------------------------------------------
+        # ---------------------------------------------
 
-        generation_topic = topic or "the full subject syllabus"
+        generation_topic = (
+            topic or "the full subject syllabus"
+        )
 
-        # -------------------------------------------------
+        # ---------------------------------------------
         # Generate resource
-        # -------------------------------------------------
+        # ---------------------------------------------
 
         try:
             payload = generate_exam_resource(
                 user=request.user,
                 exam_name=exam.name,
                 subject_name=subject.name,
-                year=year.year,
+                year=year.year if year else None,
                 resource_type=resource_type,
                 topic=generation_topic,
                 difficulty=difficulty,
@@ -405,9 +431,9 @@ def ai_exam_resource_generator(request, exam_id):
 
             return render_generator(request.POST)
 
-        # -------------------------------------------------
-        # Save resource and generated questions atomically
-        # -------------------------------------------------
+        # ---------------------------------------------
+        # Save resource and generated questions
+        # ---------------------------------------------
 
         try:
             with transaction.atomic():
@@ -430,7 +456,10 @@ def ai_exam_resource_generator(request, exam_id):
                 resource.full_clean()
                 resource.save()
 
-                questions_data = payload.get("questions", [])
+                questions_data = payload.get(
+                    "questions",
+                    [],
+                )
 
                 for index, question_data in enumerate(
                     questions_data,
@@ -481,9 +510,9 @@ def ai_exam_resource_generator(request, exam_id):
                 exam_id=exam.id,
             )
 
-        # -------------------------------------------------
+        # ---------------------------------------------
         # Success
-        # -------------------------------------------------
+        # ---------------------------------------------
 
         if questions_data:
             success_message = (
