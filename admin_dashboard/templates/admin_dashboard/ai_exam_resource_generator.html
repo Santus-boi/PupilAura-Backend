@@ -364,7 +364,6 @@
 </style>
 {% endblock %}
 
-
 {% block content %}
 
 <section class="generator-hero">
@@ -376,17 +375,12 @@
         <h1>Generate Exam Resource</h1>
         <p>
             Create structured examination preparation materials
-            for a selected subject, year and topic.
+            for a selected subject and topic.
         </p>
     </div>
 </section>
 
-
 <div class="generator-layout">
-
-    <!-- ============================================= -->
-    <!-- GENERATOR FORM -->
-    <!-- ============================================= -->
 
     <section class="generator-card">
 
@@ -402,7 +396,6 @@
             </span>
         </div>
 
-
         <div class="generator-card-body">
 
             <div class="exam-information">
@@ -415,16 +408,12 @@
                 </div>
             </div>
 
-
             <form method="post" id="examResourceGeneratorForm">
-
                 {% csrf_token %}
-
 
                 <!-- SUBJECT -->
 
                 <div class="generator-form-group">
-
                     <label for="subject">
                         Subject <span class="required">*</span>
                     </label>
@@ -445,29 +434,32 @@
                                 {{ subject }}
                             </option>
                         {% endfor %}
-
                     </select>
 
                     <small class="field-hint">
                         Select the subject for which this resource will be generated.
                     </small>
-
                 </div>
 
+                <!-- YEAR: ONLY REQUIRED FOR PAST QUESTIONS -->
 
-                <!-- YEAR -->
-
-                <div class="generator-form-group">
+                <div class="generator-form-group" id="yearFieldGroup">
 
                     <label for="year">
-                        Examination Year <span class="required">*</span>
+                        Examination Year
+                        <span class="required" id="yearRequired">*</span>
+                        <span
+                            id="yearOptional"
+                            style="display:none;color:var(--muted);font-weight:500;"
+                        >
+                            (Not required)
+                        </span>
                     </label>
 
                     <select
                         name="year"
                         id="year"
                         class="form-select"
-                        required
                     >
                         <option value="">Select examination year</option>
 
@@ -479,20 +471,16 @@
                                 {{ year }}
                             </option>
                         {% endfor %}
-
                     </select>
 
-                    <small class="field-hint">
-                        Select the examination year reference for this resource.
+                    <small class="field-hint" id="yearHint">
+                        Examination year is required for Past Questions only.
                     </small>
-
                 </div>
-
 
                 <!-- RESOURCE TYPE -->
 
                 <div class="generator-form-group">
-
                     <label for="resource_type">
                         Resource Type <span class="required">*</span>
                     </label>
@@ -546,7 +534,6 @@
                         >
                             Revision Materials
                         </option>
-
                     </select>
 
                     <small class="field-hint">
@@ -556,45 +543,41 @@
                     <div class="resource-type-count">
                         Six resource types are available.
                     </div>
-
                 </div>
 
-
-                
-<!-- TOPIC -->
+                <!-- TOPIC -->
 
                 <div class="generator-form-group">
-
                     <label for="topic">
-        Topic <span class="required" id="topicRequired">*</span>
-        <span id="topicOptional" style="display:none; color:var(--muted); font-weight:500;">
-            (Optional)
-        </span>
+                        Topic
+                        <span class="required" id="topicRequired">*</span>
+                        <span
+                            id="topicOptional"
+                            style="display:none;color:var(--muted);font-weight:500;"
+                        >
+                            (Optional)
+                        </span>
                     </label>
 
-    <input
-        type="text"
-        name="topic"
-        id="topic"
-        class="form-control"
-        value="{{ form_data.topic|default:'' }}"
-        placeholder="Example: Computer Networks"
-        maxlength="200"
-        required
-    >
+                    <input
+                        type="text"
+                        name="topic"
+                        id="topic"
+                        class="form-control"
+                        value="{{ form_data.topic|default:'' }}"
+                        placeholder="Example: Computer Networks"
+                        maxlength="200"
+                        required
+                    >
 
-    <small class="field-hint" id="topicHint">
-        Enter a specific topic to improve the relevance and accuracy of the generated resource.
-    </small>
-
+                    <small class="field-hint" id="topicHint">
+                        Enter a specific topic to improve the relevance and accuracy of the generated resource.
+                    </small>
                 </div>
-
-
 
                 <!-- DIFFICULTY -->
 
                 <div class="generator-form-group">
-
                     <label for="difficulty">
                         Difficulty Level <span class="required">*</span>
                     </label>
@@ -625,15 +608,12 @@
                         >
                             Hard
                         </option>
-
                     </select>
 
                     <small class="field-hint">
                         Determines the complexity of the generated content and questions.
                     </small>
-
                 </div>
-
 
                 <!-- RESOURCE TYPE GUIDE -->
 
@@ -657,7 +637,6 @@
                         </ul>
                     </div>
 
-
                     <div class="guide-item" data-resource="solutions">
                         <p class="resource-guide-description">
                             Generate independent examination-style questions with answers and detailed solutions. Existing Past Questions are not required.
@@ -670,7 +649,6 @@
                             <li>Suitable for independent Solutions resources</li>
                         </ul>
                     </div>
-
 
                     <div class="guide-item" data-resource="lesson">
                         <p class="resource-guide-description">
@@ -685,7 +663,6 @@
                         </ul>
                     </div>
 
-
                     <div class="guide-item" data-resource="practical">
                         <p class="resource-guide-description">
                             Generate a practical learning resource with equipment, procedures and expected results.
@@ -698,7 +675,6 @@
                             <li>Activities, results and safety notes</li>
                         </ul>
                     </div>
-
 
                     <div class="guide-item" data-resource="mock_exam">
                         <p class="resource-guide-description">
@@ -713,7 +689,6 @@
                         </ul>
                     </div>
 
-
                     <div class="guide-item" data-resource="revision">
                         <p class="resource-guide-description">
                             Generate focused revision materials to help students review important examination topics.
@@ -727,13 +702,10 @@
                         </ul>
                     </div>
 
-
                     <div id="defaultGuide" class="resource-guide-description">
                         Select a resource type above to see exactly what the AI will generate.
                     </div>
-
                 </div>
-
 
                 <!-- AI PROVENANCE INFORMATION -->
 
@@ -747,11 +719,9 @@
                     </div>
                 </div>
 
-
                 <!-- ACTIONS -->
 
                 <div class="generator-actions">
-
                     <a
                         href="{% url 'admin_dashboard:exams' %}"
                         class="btn btn-secondary"
@@ -768,19 +738,13 @@
                         <i class="bi bi-stars"></i>
                         Generate Resource
                     </button>
-
                 </div>
 
             </form>
-
         </div>
-
     </section>
 
-
-    <!-- ============================================= -->
     <!-- GENERATION INFORMATION -->
-    <!-- ============================================= -->
 
     <aside class="generator-card">
 
@@ -791,11 +755,9 @@
             </div>
         </div>
 
-
         <div class="generator-card-body">
 
             <div class="side-information">
-
                 <div class="side-information-label">
                     Examination
                 </div>
@@ -803,12 +765,9 @@
                 <div class="side-information-value">
                     {{ exam }}
                 </div>
-
             </div>
 
-
             <div class="side-information">
-
                 <div class="side-information-label">
                     Available Subjects
                 </div>
@@ -816,12 +775,9 @@
                 <div class="side-information-value">
                     {{ subjects|length }}
                 </div>
-
             </div>
 
-
             <div class="side-information">
-
                 <div class="side-information-label">
                     Available Examination Years
                 </div>
@@ -829,9 +785,7 @@
                 <div class="side-information-value">
                     {{ years|length }}
                 </div>
-
             </div>
-
 
             <div class="generation-warning">
                 <i class="bi bi-exclamation-triangle"></i>
@@ -842,7 +796,6 @@
                 </div>
             </div>
 
-
             <div class="generation-info">
                 <i class="bi bi-shield-check"></i>
 
@@ -851,7 +804,6 @@
                     definitions and explanations for academic accuracy.
                 </div>
             </div>
-
 
             <div class="generation-info">
                 <i class="bi bi-database-check"></i>
@@ -863,20 +815,18 @@
             </div>
 
         </div>
-
     </aside>
 
 </div>
 
 {% endblock %}
 
-
-
 {% block extra_js %}
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
     const resourceType = document.getElementById("resource_type");
+
     const guideTitle = document.getElementById("guideTitle");
     const defaultGuide = document.getElementById("defaultGuide");
     const guideItems = document.querySelectorAll(".guide-item");
@@ -888,6 +838,11 @@ document.addEventListener("DOMContentLoaded", function () {
     const topicHint = document.getElementById("topicHint");
     const topicRequired = document.getElementById("topicRequired");
     const topicOptional = document.getElementById("topicOptional");
+
+    const yearSelect = document.getElementById("year");
+    const yearRequired = document.getElementById("yearRequired");
+    const yearOptional = document.getElementById("yearOptional");
+    const yearHint = document.getElementById("yearHint");
 
     const resourceLabels = {
         past_questions: "Past Questions",
@@ -928,6 +883,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const selectedType = resourceType.value;
 
+        // -----------------------------------------
+        // RESOURCE GUIDE
+        // -----------------------------------------
+
         let hasGuide = false;
 
         guideItems.forEach(function (item) {
@@ -939,20 +898,21 @@ document.addEventListener("DOMContentLoaded", function () {
             if (matches) {
                 hasGuide = true;
             }
-
         });
 
         defaultGuide.style.display = hasGuide ? "none" : "block";
 
-        guideTitle.textContent = selectedType && resourceLabels[selectedType]
-            ? resourceLabels[selectedType] + " Generation"
-            : "Resource Generation Guide";
+        guideTitle.textContent =
+            selectedType && resourceLabels[selectedType]
+                ? resourceLabels[selectedType] + " Generation"
+                : "Resource Generation Guide";
 
         // -----------------------------------------
-        // Dynamic topic validation
+        // DYNAMIC TOPIC VALIDATION
         // -----------------------------------------
 
-        const topicIsOptional = topicOptionalTypes.includes(selectedType);
+        const topicIsOptional =
+            topicOptionalTypes.includes(selectedType);
 
         topicInput.required = !topicIsOptional;
 
@@ -971,15 +931,41 @@ document.addEventListener("DOMContentLoaded", function () {
             ? "Optional — leave blank for full subject coverage"
             : "Enter a specific topic";
 
+        // -----------------------------------------
+        // DYNAMIC EXAMINATION YEAR VALIDATION
+        // -----------------------------------------
+
+        const yearIsRequired = selectedType === "past_questions";
+
+        yearSelect.required = yearIsRequired;
+
+        yearRequired.style.display = yearIsRequired
+            ? "inline"
+            : "none";
+
+        yearOptional.style.display = yearIsRequired
+            ? "none"
+            : "inline";
+
+        yearHint.textContent = yearIsRequired
+            ? "Select the examination year for these Past Questions."
+            : "No examination year is needed for this resource type.";
+
+        // Clear the selected year when switching away
+        // from Past Questions.
+        if (!yearIsRequired) {
+            yearSelect.value = "";
+        }
     }
 
+    // Update requirements when resource type changes.
     resourceType.addEventListener("change", updateResourceGuide);
 
-    // Apply correct requirements on initial page load.
+    // Apply the correct requirements on initial page load.
     updateResourceGuide();
 
     // ---------------------------------------------
-    // Prevent accidental multiple submissions
+    // PREVENT ACCIDENTAL MULTIPLE SUBMISSIONS
     // ---------------------------------------------
 
     generatorForm.addEventListener("submit", function (event) {
