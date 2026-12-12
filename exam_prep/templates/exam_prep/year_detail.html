@@ -1,832 +1,351 @@
 
 {% extends "exam_prep/base.html" %}
-{% load static %}
 
 {% block title %}{{ subject.name }} {{ year.year }} | PupilAura{% endblock %}
 
 {% block meta_description %}
-<meta name="description" content="Access {{ subject.name }} examination resources for {{ year.year }} on PupilAura.">
-{% endblock %}
-
-{% block extra_css %}
-<style>
-    :root {
-        --year-primary: #2563eb;
-        --year-primary-dark: #1d4ed8;
-        --year-primary-light: #eff6ff;
-        --year-success: #16a34a;
-        --year-success-light: #dcfce7;
-        --year-warning: #d97706;
-        --year-purple: #7c3aed;
-        --year-text: #172033;
-        --year-muted: #6b7280;
-        --year-background: #f5f7fb;
-        --year-surface: #ffffff;
-        --year-border: #e5e7eb;
-        --year-radius: 16px;
-        --year-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
-        --year-transition: 0.25s ease;
-    }
-
-    .year-detail-page {
-        min-height: 100vh;
-        padding: 28px 18px 60px;
-        background: var(--year-background);
-    }
-
-    .year-detail-container {
-        width: 100%;
-        max-width: 1180px;
-        margin: 0 auto;
-    }
-
-    /* BREADCRUMB */
-
-    .year-breadcrumb {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-bottom: 22px;
-        color: var(--year-muted);
-        font-size: 0.86rem;
-    }
-
-    .year-breadcrumb a {
-        color: var(--year-primary);
-        font-weight: 650;
-        text-decoration: none;
-    }
-
-    .year-breadcrumb a:hover {
-        text-decoration: underline;
-    }
-
-    .year-breadcrumb-separator {
-        color: #9ca3af;
-    }
-
-    .year-breadcrumb-current {
-        color: var(--year-text);
-        font-weight: 700;
-    }
-
-    /* PAGE HEADER */
-
-    .year-header {
-        padding: 36px;
-        margin-bottom: 35px;
-        border-radius: 22px;
-        background: linear-gradient(135deg, #2563eb, #4338ca);
-        color: #fff;
-        box-shadow: 0 18px 40px rgba(37, 99, 235, 0.17);
-    }
-
-    .year-header-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 15px;
-        padding: 7px 12px;
-        border: 1px solid rgba(255,255,255,0.2);
-        border-radius: 30px;
-        background: rgba(255,255,255,0.12);
-        color: #fff;
-        font-size: 0.75rem;
-        font-weight: 800;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
-    }
-
-    .year-header h1 {
-        margin: 0 0 12px;
-        color: #fff;
-        font-size: clamp(1.8rem, 5vw, 2.8rem);
-        font-weight: 850;
-        line-height: 1.2;
-        overflow-wrap: anywhere;
-    }
-
-    .year-header p {
-        max-width: 650px;
-        margin: 0;
-        color: rgba(255,255,255,0.9);
-        font-size: 0.96rem;
-        line-height: 1.7;
-    }
-
-    .year-header-actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 12px;
-        margin-top: 24px;
-    }
-
-    .year-back-link,
-    .year-browse-link {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        min-height: 43px;
-        padding: 10px 17px;
-        border-radius: 9px;
-        font-size: 0.85rem;
-        font-weight: 750;
-        text-decoration: none;
-        transition: var(--year-transition);
-    }
-
-    .year-back-link {
-        background: rgba(255,255,255,0.13);
-        border: 1px solid rgba(255,255,255,0.25);
-        color: #fff;
-    }
-
-    .year-back-link:hover {
-        background: rgba(255,255,255,0.22);
-        color: #fff;
-    }
-
-    .year-browse-link {
-        background: #fff;
-        color: var(--year-primary-dark);
-    }
-
-    .year-browse-link:hover {
-        transform: translateY(-2px);
-        color: var(--year-primary-dark);
-        box-shadow: 0 8px 20px rgba(15,23,42,0.15);
-    }
-
-    /* RESOURCE SECTION */
-
-    .year-resources-section {
-        scroll-margin-top: 90px;
-    }
-
-    .year-section-heading {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-bottom: 22px;
-    }
-
-    .year-section-kicker {
-        margin-bottom: 7px;
-        color: var(--year-primary);
-        font-size: 0.72rem;
-        font-weight: 850;
-        letter-spacing: 0.09em;
-        text-transform: uppercase;
-    }
-
-    .year-section-heading h2 {
-        margin: 0;
-        color: var(--year-text);
-        font-size: clamp(1.35rem, 3vw, 1.8rem);
-        font-weight: 850;
-        letter-spacing: -0.025em;
-    }
-
-    .year-section-description {
-        margin: 8px 0 0;
-        color: var(--year-muted);
-        font-size: 0.88rem;
-        line-height: 1.6;
-    }
-
-    .year-resource-count {
-        padding: 8px 13px;
-        border: 1px solid var(--year-border);
-        border-radius: 9px;
-        background: #fff;
-        color: var(--year-muted);
-        font-size: 0.78rem;
-        font-weight: 700;
-    }
-
-    .year-resource-count strong {
-        color: var(--year-primary);
-    }
-
-    /* RESOURCE GRID */
-
-    .resource-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 18px;
-    }
-
-    .resource-card {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        min-height: 230px;
-        padding: 23px;
-        overflow: hidden;
-        border: 1px solid var(--year-border);
-        border-radius: var(--year-radius);
-        background: var(--year-surface);
-        color: inherit;
-        text-decoration: none;
-        transition:
-            transform var(--year-transition),
-            box-shadow var(--year-transition),
-            border-color var(--year-transition);
-    }
-
-    .resource-card::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: linear-gradient(90deg, #2563eb, #4338ca);
-        transform: scaleX(0);
-        transform-origin: left;
-        transition: transform var(--year-transition);
-    }
-
-    .resource-card:hover {
-        transform: translateY(-4px);
-        border-color: #bfdbfe;
-        box-shadow: var(--year-shadow);
-    }
-
-    .resource-card:hover::before {
-        transform: scaleX(1);
-    }
-
-    .resource-card:focus-visible {
-        outline: 3px solid var(--year-primary);
-        outline-offset: 3px;
-    }
-
-    .resource-card.is-locked {
-        background: #fffefb;
-    }
-
-    .resource-card-top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 18px;
-    }
-
-    .resource-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex: 0 0 48px;
-        width: 48px;
-        height: 48px;
-        border-radius: 13px;
-        background: #eff6ff;
-        color: var(--year-primary);
-        font-size: 1.3rem;
-    }
-
-    .resource-card.type-solutions .resource-icon,
-    .resource-card.type-revision .resource-icon {
-        background: #dcfce7;
-        color: var(--year-success);
-    }
-
-    .resource-card.type-lesson .resource-icon,
-    .resource-card.type-video .resource-icon {
-        background: #f5f3ff;
-        color: var(--year-purple);
-    }
-
-    .resource-card.type-mock_exam .resource-icon,
-    .resource-card.type-practical .resource-icon {
-        background: #fffbeb;
-        color: var(--year-warning);
-    }
-
-    .resource-card-top-right {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 6px;
-        min-width: 0;
-    }
-
-    .resource-type {
-        display: inline-flex;
-        align-items: center;
-        padding: 6px 9px;
-        border-radius: 20px;
-        background: #f3f4f6;
-        color: #4b5563;
-        font-size: 0.64rem;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        text-align: right;
-    }
-
-    /* ACCESS BADGES */
-
-    .resource-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 5px 9px;
-        border-radius: 7px;
-        font-size: 0.72rem;
-        font-weight: 800;
-        white-space: nowrap;
-    }
-
-    .resource-badge.is-price {
-        background: #fef3c7;
-        color: #92400e;
-        border: 1px solid #fde68a;
-    }
-
-    .resource-badge.is-free,
-    .resource-badge.is-owned {
-        background: #dcfce7;
-        color: #15803d;
-        border: 1px solid #bbf7d0;
-    }
-
-    .resource-badge.is-owned-via-exam {
-        background: #dbeafe;
-        color: #1e40af;
-        border: 1px solid #bfdbfe;
-    }
-
-    .resource-badge i {
-        font-size: 0.72rem;
-    }
-
-    /* RESOURCE CONTENT */
-
-    .resource-card h3 {
-        margin: 0 0 9px;
-        color: var(--year-text);
-        font-size: 1.02rem;
-        font-weight: 800;
-        line-height: 1.4;
-        overflow-wrap: anywhere;
-        transition: color var(--year-transition);
-    }
-
-    .resource-card:hover h3 {
-        color: var(--year-primary);
-    }
-
-    .resource-description {
-        flex-grow: 1;
-        margin: 0 0 18px;
-        color: var(--year-muted);
-        font-size: 0.83rem;
-        line-height: 1.7;
-        overflow-wrap: anywhere;
-    }
-
-    .resource-card-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-top: auto;
-        padding-top: 15px;
-        border-top: 1px dashed var(--year-border);
-    }
-
-    .resource-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        color: var(--year-muted);
-        font-size: 0.73rem;
-        font-weight: 700;
-    }
-
-    .resource-label i {
-        color: var(--year-primary);
-    }
-
-    .resource-open {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        padding: 8px 12px;
-        border-radius: 8px;
-        background: var(--year-primary-light);
-        color: var(--year-primary);
-        font-size: 0.74rem;
-        font-weight: 800;
-        transition: var(--year-transition);
-    }
-
-    .resource-card:hover .resource-open {
-        background: var(--year-primary);
-        color: #fff;
-    }
-
-    .resource-open.is-unlock {
-        background: #fff7ed;
-        color: #c2410c;
-    }
-
-    .resource-card:hover .resource-open.is-unlock {
-        background: #ea580c;
-        color: #fff;
-    }
-
-    /* EMPTY STATE */
-
-    .year-empty {
-        padding: 55px 25px;
-        border: 1px dashed #cbd5e1;
-        border-radius: var(--year-radius);
-        background: #f8fafc;
-        text-align: center;
-    }
-
-    .year-empty-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 62px;
-        height: 62px;
-        margin: 0 auto 17px;
-        border-radius: 16px;
-        background: var(--year-primary-light);
-        color: var(--year-primary);
-        font-size: 1.65rem;
-    }
-
-    .year-empty h3 {
-        margin: 0 0 9px;
-        color: var(--year-text);
-        font-size: 1.2rem;
-        font-weight: 800;
-    }
-
-    .year-empty p {
-        max-width: 440px;
-        margin: 0 auto 18px;
-        color: var(--year-muted);
-        font-size: 0.88rem;
-        line-height: 1.7;
-    }
-
-    .year-empty a {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        color: var(--year-primary);
-        font-size: 0.85rem;
-        font-weight: 750;
-        text-decoration: none;
-    }
-
-    .year-empty a:hover {
-        text-decoration: underline;
-    }
-
-    /* RESPONSIVE */
-
-    @media (max-width: 1000px) {
-        .resource-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @media (max-width: 650px) {
-        .year-detail-page {
-            padding: 20px 12px 45px;
-        }
-
-        .year-header {
-            padding: 27px 21px;
-            border-radius: 17px;
-        }
-
-        .year-header h1 {
-            font-size: 1.85rem;
-        }
-
-        .year-header-actions {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
-        .year-back-link,
-        .year-browse-link {
-            width: 100%;
-        }
-
-        .year-section-heading {
-            align-items: flex-start;
-            flex-direction: column;
-        }
-
-        .resource-grid {
-            grid-template-columns: 1fr;
-            gap: 13px;
-        }
-
-        .resource-card {
-            min-height: 210px;
-            padding: 19px;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .year-detail-page *,
-        .year-detail-page *::before,
-        .year-detail-page *::after {
-            transition-duration: 0.01ms !important;
-            animation-duration: 0.01ms !important;
-        }
-    }
-</style>
+<meta name="description" content="Access {{ subject.name }} past questions for {{ year.year }} on PupilAura.">
 {% endblock %}
 
 {% block content %}
-<div class="year-detail-page">
-    <div class="year-detail-container">
+<style>
+.year-page {
+    max-width: 1150px;
+    margin: auto;
+    padding: 25px 16px 55px;
+    color: #172033;
+}
 
-        <!-- BREADCRUMB -->
-        <nav class="year-breadcrumb" aria-label="Breadcrumb">
-            <a href="{% url 'student_dashboard' %}">Dashboard</a>
+.year-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+    color: #6b7280;
+    font-size: 13px;
+}
 
-            <span class="year-breadcrumb-separator">/</span>
+.year-breadcrumb a {
+    color: #2563eb;
+    text-decoration: none;
+}
 
-            <a href="{% url 'exam_prep:home' %}">
-                Exam Preparation
-            </a>
+.year-header {
+    padding: 32px;
+    margin-bottom: 30px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #172554, #2563eb);
+    color: white;
+}
 
-            <span class="year-breadcrumb-separator">/</span>
+.year-header h1 {
+    margin: 10px 0;
+    color: white;
+    font-size: clamp(24px, 5vw, 34px);
+    font-weight: 800;
+}
 
-            <a href="{% url 'exam_prep:exam_detail' subject.exam.id %}">
-                {{ subject.exam.name }}
-            </a>
+.year-header p {
+    color: #dbeafe;
+    line-height: 1.7;
+}
 
-            <span class="year-breadcrumb-separator">/</span>
+.year-header a {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.3);
+    color: white;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+}
 
-            <a href="{% url 'exam_prep:subject_detail' subject.id %}">
-                {{ subject.name }}
-            </a>
+.year-section-heading {
+    margin-bottom: 20px;
+}
 
-            <span class="year-breadcrumb-separator">/</span>
+.year-section-heading h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 800;
+}
 
-            <span class="year-breadcrumb-current">
-                {{ year.year }}
-            </span>
-        </nav>
+.year-section-heading p {
+    color: #6b7280;
+    font-size: 14px;
+}
 
-        <!-- PAGE HEADER -->
-        <header class="year-header">
+.year-count {
+    color: #2563eb;
+    font-weight: 700;
+}
 
-            <div class="year-header-label">
-                <i class="bi bi-calendar3" aria-hidden="true"></i>
-                Examination year
-            </div>
+.year-resource-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
 
-            <h1>{{ subject.name }} — {{ year.year }}</h1>
+.year-resource-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 21px;
+    border: 1px solid #e5e7eb;
+    border-radius: 13px;
+    background: white;
+    color: #172033;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.year-resource-card:hover {
+    transform: translateY(-3px);
+    border-color: #93c5fd;
+    box-shadow: 0 8px 25px rgba(15,23,42,.07);
+    color: #172033;
+}
+
+.year-resource-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 17px;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 21px;
+}
+
+.year-resource-card h3 {
+    margin: 0 0 9px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.year-resource-card p {
+    flex-grow: 1;
+    margin: 0 0 16px;
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.year-resource-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 13px;
+    border-top: 1px solid #e5e7eb;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.year-badge {
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.year-badge.locked {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.year-open {
+    color: #2563eb;
+}
+
+.year-empty {
+    padding: 40px 20px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 13px;
+    background: #f8fafc;
+    text-align: center;
+}
+
+.year-empty h3 {
+    margin-bottom: 9px;
+    font-weight: 800;
+}
+
+.year-empty p {
+    color: #6b7280;
+    line-height: 1.7;
+}
+
+.year-empty a {
+    color: #2563eb;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media (max-width: 900px) {
+    .year-resource-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .year-page {
+        padding: 17px 11px 40px;
+    }
+
+    .year-header {
+        padding: 23px 19px;
+    }
+
+    .year-resource-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .year-resource-card {
+        padding: 18px;
+    }
+}
+</style>
+
+<div class="year-page">
+
+    <!-- BREADCRUMB -->
+    <nav class="year-breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'exam_prep:home' %}">Exams</a>
+        <span>/</span>
+
+        <a href="{% url 'exam_prep:exam_detail' subject.exam.id %}">
+            {{ subject.exam.name }}
+        </a>
+        <span>/</span>
+
+        <a href="{% url 'exam_prep:subject_detail' subject.id %}">
+            {{ subject.name }}
+        </a>
+        <span>/</span>
+
+        <strong>{{ year.year }}</strong>
+    </nav>
+
+    <!-- HEADER -->
+    <header class="year-header">
+        <span>PAST QUESTIONS · EXAMINATION YEAR</span>
+
+        <h1>{{ subject.name }} — {{ year.year }}</h1>
+
+        <p>
+            Access published {{ subject.name }} past-question
+            resources for the {{ year.year }} examination.
+        </p>
+
+        <a href="{% url 'exam_prep:subject_detail' subject.id %}">
+            ← Back to {{ subject.name }}
+        </a>
+    </header>
+
+    <!-- PAST QUESTION RESOURCES -->
+    <section>
+        <div class="year-section-heading">
+            <h2>Past Question Resources</h2>
 
             <p>
-                Browse the available examination resources for
-                {{ subject.name }} in {{ year.year }}.
+                Select a past-question resource to open its questions.
+                This page contains past questions only.
             </p>
 
-            <div class="year-header-actions">
-
-                <a href="{% url 'exam_prep:subject_detail' subject.id %}"
-                   class="year-back-link">
-                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                    Back to {{ subject.name }}
-                </a>
-
-                {% if resources %}
-                    <a href="#preparation-resources"
-                       class="year-browse-link">
-                        Browse resources
-                        <i class="bi bi-arrow-down" aria-hidden="true"></i>
-                    </a>
-                {% endif %}
-
-            </div>
-        </header>
-
-        <!-- RESOURCES -->
-        <section class="year-resources-section"
-                 id="preparation-resources"
-                 aria-labelledby="preparation-resources-title">
-
-            <div class="year-section-heading">
-
-                <div>
-                    <div class="year-section-kicker">
-                        {{ subject.name }} · {{ year.year }}
-                    </div>
-
-                    <h2 id="preparation-resources-title">
-                        Available resources
-                    </h2>
-
-                    <p class="year-section-description">
-                        Select a resource to open or unlock its contents.
-                    </p>
-                </div>
-
-                {% if resources %}
-                    <div class="year-resource-count">
-                        <strong>{{ resources|length }}</strong>
-                        resource{{ resources|length|pluralize }}
-                    </div>
-                {% endif %}
-
-            </div>
-
             {% if resources %}
+                <span class="year-count">
+                    {{ resources|length }}
+                    resource{{ resources|length|pluralize }}
+                </span>
+            {% endif %}
+        </div>
 
-                <div class="resource-grid">
+        {% if resources %}
 
-                    {% for resource in resources %}
+            <div class="year-resource-grid">
 
-                        <a href="{% url 'exam_prep:resource_detail' resource.id %}"
-                           class="resource-card type-{{ resource.resource_type }}{% if not resource.has_access %} is-locked{% endif %}"
-                           aria-label="{% if resource.has_access %}Open{% else %}Unlock{% endif %} {{ resource.title }}">
+                {% for resource in resources %}
 
-                            <div class="resource-card-top">
+                    <a href="{% url 'exam_prep:resource_detail' resource.id %}"
+                       class="year-resource-card">
 
-                                <div class="resource-icon">
+                        <div class="year-resource-icon">
+                            <i class="bi bi-file-earmark-text-fill"></i>
+                        </div>
 
-                                    {% if resource.resource_type == "past_questions" %}
-                                        <i class="bi bi-file-earmark-text-fill" aria-hidden="true"></i>
+                        <h3>{{ resource.title }}</h3>
 
-                                    {% elif resource.resource_type == "solutions" %}
-                                        <i class="bi bi-check2-square" aria-hidden="true"></i>
+                        {% if resource.description %}
+                            <p>{{ resource.description }}</p>
+                        {% else %}
+                            <p>
+                                Open this past-question resource
+                                to practise examination questions.
+                            </p>
+                        {% endif %}
 
-                                    {% elif resource.resource_type == "lesson" %}
-                                        <i class="bi bi-book-half" aria-hidden="true"></i>
+                        <div class="year-resource-footer">
 
-                                    {% elif resource.resource_type == "video" %}
-                                        <i class="bi bi-play-circle-fill" aria-hidden="true"></i>
-
-                                    {% elif resource.resource_type == "material" %}
-                                        <i class="bi bi-file-earmark-arrow-down-fill" aria-hidden="true"></i>
-
-                                    {% elif resource.resource_type == "practical" %}
-                                        <i class="bi bi-tools" aria-hidden="true"></i>
-
-                                    {% elif resource.resource_type == "revision" %}
-                                        <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
-
-                                    {% elif resource.resource_type == "mock_exam" %}
-                                        <i class="bi bi-stopwatch-fill" aria-hidden="true"></i>
-
+                            {% if resource.has_access %}
+                                <span class="year-badge">
+                                    {% if resource.via_exam %}
+                                        Included in exam access
+                                    {% elif resource.via_resource %}
+                                        Purchased
                                     {% else %}
-                                        <i class="bi bi-journal-text" aria-hidden="true"></i>
+                                        Free
                                     {% endif %}
-
-                                </div>
-
-                                <div class="resource-card-top-right">
-
-                                    <span class="resource-type">
-                                        {{ resource.get_resource_type_display }}
-                                    </span>
-
-                                    {% if resource.has_access %}
-
-                                        {% if resource.via_exam %}
-
-                                            <span class="resource-badge is-owned-via-exam">
-                                                <i class="bi bi-shield-check" aria-hidden="true"></i>
-                                                Owned via exam
-                                            </span>
-
-                                        {% elif resource.via_resource %}
-
-                                            <span class="resource-badge is-owned">
-                                                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                                                Owned
-                                            </span>
-
-                                        {% else %}
-
-                                            <span class="resource-badge is-free">
-                                                <i class="bi bi-gift-fill" aria-hidden="true"></i>
-                                                Free
-                                            </span>
-
-                                        {% endif %}
-
-                                    {% elif resource.is_free %}
-
-                                        <span class="resource-badge is-free">
-                                            <i class="bi bi-gift-fill" aria-hidden="true"></i>
-                                            Free
-                                        </span>
-
-                                    {% else %}
-
-                                        <span class="resource-badge is-price">
-                                            <i class="bi bi-tag-fill" aria-hidden="true"></i>
-                                            ₦{{ resource.price|floatformat:0 }}
-                                        </span>
-
-                                    {% endif %}
-
-                                </div>
-                            </div>
-
-                            <h3>{{ resource.title }}</h3>
-
-                            {% if resource.description %}
-
-                                <p class="resource-description">
-                                    {{ resource.description }}
-                                </p>
-
+                                </span>
+                            {% elif resource.is_free %}
+                                <span class="year-badge">
+                                    Free
+                                </span>
                             {% else %}
-
-                                <p class="resource-description">
-                                    Open this resource to view its available contents.
-                                </p>
-
+                                <span class="year-badge locked">
+                                    ₦{{ resource.price|floatformat:0 }}
+                                </span>
                             {% endif %}
 
-                            <div class="resource-card-footer">
-
+                            <span class="year-open">
                                 {% if resource.has_access or resource.is_free %}
-
-                                    <span class="resource-label">
-                                        <i class="bi bi-arrow-right-circle" aria-hidden="true"></i>
-                                        Available
-                                    </span>
-
-                                    <span class="resource-open">
-                                        Open
-                                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                                    </span>
-
+                                    Open →
                                 {% else %}
-
-                                    <span class="resource-label">
-                                        <i class="bi bi-lock-fill" aria-hidden="true"></i>
-                                        Locked
-                                    </span>
-
-                                    <span class="resource-open is-unlock">
-                                        Unlock
-                                        <i class="bi bi-unlock-fill" aria-hidden="true"></i>
-                                    </span>
-
+                                    Unlock →
                                 {% endif %}
+                            </span>
 
-                            </div>
+                        </div>
 
-                        </a>
-
-                    {% endfor %}
-
-                </div>
-
-            {% else %}
-
-                <!-- EMPTY STATE -->
-                <div class="year-empty">
-
-                    <div class="year-empty-icon">
-                        <i class="bi bi-journal-x" aria-hidden="true"></i>
-                    </div>
-
-                    <h3>No resources available yet</h3>
-
-                    <p>
-                        There are currently no published examination resources
-                        for {{ subject.name }} in {{ year.year }}.
-                    </p>
-
-                    <a href="{% url 'exam_prep:subject_detail' subject.id %}">
-                        <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                        Back to {{ subject.name }}
                     </a>
 
-                </div>
+                {% endfor %}
 
-            {% endif %}
+            </div>
 
-        </section>
+        {% else %}
 
-    </div>
+            <div class="year-empty">
+                <h3>No Past Questions Available</h3>
+
+                <p>
+                    No published past-question resources are currently
+                    available for {{ subject.name }} in {{ year.year }}.
+                </p>
+
+                <a href="{% url 'exam_prep:subject_detail' subject.id %}">
+                    Return to {{ subject.name }}
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+
 </div>
 {% endblock %}
