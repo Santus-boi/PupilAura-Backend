@@ -1,4 +1,3 @@
-
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -14,7 +13,7 @@ from .forms import ExamResourceForm
 # RESOURCE FORM CONFIGURATION
 # ============================================================
 
-def def configure_resource_classification_form(form, exam):
+def configure_resource_classification_form(form, exam):
     """
     Restrict the form to resource classification and metadata.
 
@@ -45,6 +44,7 @@ def def configure_resource_classification_form(form, exam):
     )
 
     return form
+
 
 def add_model_validation_errors(form, exception):
     """
