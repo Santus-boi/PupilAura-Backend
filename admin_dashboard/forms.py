@@ -665,14 +665,25 @@ class TopicLessonForm(forms.ModelForm):
 # EXAM RESOURCE — COMMON INFORMATION
 # =============================================================
 
+
 class ExamResourceForm(forms.ModelForm):
     class Meta:
         model = ExamResource
         fields = [
-            "exam", "subject", "year", "resource_type", "title",
-            "description", "price", "content", "file", "video_url",
-            "published", "order",
+            "exam",
+            "subject",
+            "year",
+            "resource_type",
+            "title",
+            "description",
+            "price",
+            "content",
+            "file",
+            "video_url",
+            "published",
+            "order",
         ]
+
         widgets = {
             "exam": forms.Select(attrs={"class": "form-select"}),
             "subject": forms.Select(attrs={"class": "form-select"}),
@@ -724,7 +735,12 @@ class ExamResourceForm(forms.ModelForm):
         self.fields["subject"].queryset = (
             ExamSubject.objects
             .select_related("exam")
-            .order_by("exam__order", "exam__name", "order", "name")
+            .order_by(
+                "exam__order",
+                "exam__name",
+                "order",
+                "name",
+            )
         )
 
         self.fields["year"].queryset = (
@@ -740,7 +756,7 @@ class ExamResourceForm(forms.ModelForm):
             "Required only for Past Questions."
         )
 
-        def clean(self):
+    def clean(self):
         cleaned_data = super().clean()
 
         exam = cleaned_data.get("exam")
@@ -773,6 +789,7 @@ class ExamResourceForm(forms.ModelForm):
             )
 
         return cleaned_data
+
     def clean_price(self):
         price = self.cleaned_data.get("price")
 
@@ -782,6 +799,7 @@ class ExamResourceForm(forms.ModelForm):
             )
 
         return price
+
 # =============================================================
 # EXAM RESOURCE — STRUCTURED CONTENT
 # =============================================================
