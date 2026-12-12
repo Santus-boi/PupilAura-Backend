@@ -1,638 +1,241 @@
 
 {% extends "exam_prep/base.html" %}
-{% load static %}
 
-{% block title %}{{ subject.name }} | {{ subject.exam.name }} | PupilAura{% endblock %}
+{% block page_title %}{{ subject.name }}{% endblock %}
+{% block page_subtitle %}Choose a study resource for {{ subject.name }}.{% endblock %}
 
-{% block meta_description %}
-<meta name="description" content="Access {{ subject.name }} examination years, past questions, solutions and practice resources on PupilAura.">
+{% block sidebar_nav %}
+<div class="sidebar-section-title">Examination</div>
+<a href="{% url 'exam_prep:home' %}" class="sidebar-link">
+    <i class="bi bi-grid"></i> Examinations
+</a>
+<a href="{% url 'exam_prep:exam_detail' subject.exam.id %}" class="sidebar-link">
+    <i class="bi bi-arrow-left"></i> {{ subject.exam.name }}
+</a>
+
+<div class="sidebar-section-title">Study Resources</div>
+<a href="{% url 'exam_prep:subject_resources' subject.id 'past-questions' %}" class="sidebar-link">
+    <i class="bi bi-file-earmark-text"></i> Past Questions
+</a>
+<a href="{% url 'exam_prep:subject_resources' subject.id 'solutions' %}" class="sidebar-link">
+    <i class="bi bi-check2-square"></i> Solutions &amp; Answers
+</a>
+<a href="{% url 'exam_prep:subject_resources' subject.id 'lessons' %}" class="sidebar-link">
+    <i class="bi bi-journal-bookmark"></i> Lesson Questions
+</a>
+<a href="{% url 'exam_prep:subject_resources' subject.id 'topic-exercises' %}" class="sidebar-link">
+    <i class="bi bi-pencil-square"></i> Topic Exercises
+</a>
+<a href="{% url 'exam_prep:subject_resources' subject.id 'practical' %}" class="sidebar-link">
+    <i class="bi bi-tools"></i> Practical
+</a>
+<a href="{% url 'exam_prep:subject_resources' subject.id 'mock-exams' %}" class="sidebar-link">
+    <i class="bi bi-stopwatch"></i> Mock Examinations
+</a>
+<a href="{% url 'exam_prep:subject_resources' subject.id 'revision' %}" class="sidebar-link">
+    <i class="bi bi-arrow-repeat"></i> Revision
+</a>
 {% endblock %}
 
 {% block extra_css %}
 <style>
-:root {
-    --subject-primary: #2563eb;
-    --subject-primary-dark: #1d4ed8;
-    --subject-text: #172033;
-    --subject-muted: #6b7280;
-    --subject-border: #e5e7eb;
-    --subject-background: #f5f7fb;
-    --subject-surface: #ffffff;
-    --subject-radius: 17px;
-    --subject-shadow: 0 8px 25px rgba(15, 23, 42, .06);
-}
-
-.subject-detail-page {
-    min-height: 100vh;
-    padding: 28px 18px 60px;
-    background: var(--subject-background);
-}
-
-.subject-detail-container {
-    width: 100%;
-    max-width: 1150px;
+.subject-page {
+    max-width: 1100px;
     margin: 0 auto;
+    padding: 12px 0 40px;
 }
 
-/* BREADCRUMB */
-.subject-breadcrumb {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 9px;
-    margin-bottom: 22px;
-    color: var(--subject-muted);
-    font-size: 13px;
-}
-
-.subject-breadcrumb a {
-    color: var(--subject-primary);
-    text-decoration: none;
-    font-weight: 650;
-}
-
-.subject-breadcrumb a:hover {
-    text-decoration: underline;
-}
-
-.subject-breadcrumb-current {
-    color: var(--subject-text);
-    font-weight: 700;
-}
-
-/* HERO */
 .subject-hero {
-    position: relative;
-    overflow: hidden;
-    padding: 43px;
-    margin-bottom: 34px;
-    border-radius: 22px;
-    background: linear-gradient(135deg, #1d4ed8, #4338ca);
-    color: #fff;
-    box-shadow: 0 18px 42px rgba(37, 99, 235, .18);
+    padding: 30px;
+    margin-bottom: 28px;
+    border-radius: 18px;
+    color: white;
+    background: linear-gradient(120deg, #172554, #1d4ed8, #4338ca);
 }
 
-.subject-hero::before {
-    content: "";
-    position: absolute;
-    width: 300px;
-    height: 300px;
-    top: -150px;
-    right: -100px;
-    border-radius: 50%;
-    background: rgba(255,255,255,.08);
-}
-
-.subject-hero-content {
-    position: relative;
-    z-index: 1;
-    max-width: 800px;
-}
-
-.subject-hero-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 13px;
-    margin-bottom: 17px;
-    border: 1px solid rgba(255,255,255,.2);
-    border-radius: 30px;
-    background: rgba(255,255,255,.12);
-    color: #fff;
-    font-size: 12px;
+.subject-hero small {
+    display: block;
+    margin-bottom: 10px;
     font-weight: 800;
-    letter-spacing: .07em;
+    letter-spacing: .08em;
     text-transform: uppercase;
+    opacity: .85;
 }
 
 .subject-hero h1 {
-    margin: 0 0 13px;
-    color: #fff;
-    font-size: clamp(30px, 5vw, 46px);
-    line-height: 1.2;
+    margin: 0 0 10px;
+    font-size: clamp(1.7rem, 4vw, 2.5rem);
     font-weight: 850;
-    overflow-wrap: anywhere;
 }
 
-.subject-hero-description {
+.subject-hero p {
     max-width: 650px;
     margin: 0;
-    color: rgba(255,255,255,.88);
-    font-size: 15px;
-    line-height: 1.8;
-}
-
-.subject-hero-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-top: 25px;
-}
-
-.subject-hero-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    padding: 12px 19px;
-    border-radius: 9px;
-    background: #fff;
-    color: var(--subject-primary-dark);
-    font-size: 13px;
-    font-weight: 800;
-    text-decoration: none;
-    transition: .2s ease;
-}
-
-.subject-hero-btn:hover {
-    transform: translateY(-2px);
-    color: var(--subject-primary-dark);
-    box-shadow: 0 8px 20px rgba(0,0,0,.15);
-}
-
-.subject-hero-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: rgba(255,255,255,.9);
-    font-size: 13px;
-    font-weight: 650;
-    text-decoration: none;
-}
-
-.subject-hero-back:hover {
-    color: #fff;
-    text-decoration: underline;
-}
-
-/* YEAR SECTION */
-.subject-years-section {
-    margin-bottom: 30px;
-}
-
-.subject-section-heading {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 18px;
-    margin-bottom: 22px;
-}
-
-.subject-section-kicker {
-    margin-bottom: 7px;
-    color: var(--subject-primary);
-    font-size: 11px;
-    font-weight: 850;
-    letter-spacing: .1em;
-    text-transform: uppercase;
+    line-height: 1.7;
+    opacity: .9;
 }
 
 .subject-section-title {
-    margin: 0;
-    color: var(--subject-text);
-    font-size: clamp(22px, 3vw, 29px);
+    margin-bottom: 8px;
+    font-size: 1.35rem;
     font-weight: 850;
-    letter-spacing: -.03em;
 }
 
 .subject-section-description {
-    margin: 9px 0 0;
-    color: var(--subject-muted);
-    font-size: 14px;
-    line-height: 1.7;
+    margin-bottom: 22px;
+    color: var(--text-muted, #64748b);
 }
 
-.subject-year-count {
-    flex-shrink: 0;
-    padding: 9px 14px;
-    border: 1px solid var(--subject-border);
-    border-radius: 9px;
-    background: #fff;
-    color: var(--subject-muted);
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.subject-year-count strong {
-    color: var(--subject-primary);
-    font-size: 15px;
-}
-
-/* YEAR GRID */
-.year-grid {
+.subject-resource-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 17px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 16px;
 }
 
-.year-card {
-    position: relative;
+.subject-resource-card {
     display: flex;
     flex-direction: column;
-    min-height: 195px;
-    padding: 23px;
-    overflow: hidden;
-    border: 1px solid var(--subject-border);
-    border-radius: var(--subject-radius);
-    background: var(--subject-surface);
+    min-height: 190px;
+    padding: 21px;
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 15px;
+    background: var(--card-bg, #fff);
     color: inherit;
     text-decoration: none;
-    box-shadow: var(--subject-shadow);
-    transition: transform .25s ease, border-color .25s ease,
-                box-shadow .25s ease;
+    transition: transform .2s ease, box-shadow .2s ease;
 }
 
-.year-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, #2563eb, #7c3aed);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .25s ease;
-}
-
-.year-card:hover {
-    transform: translateY(-5px);
-    border-color: #bfdbfe;
-    box-shadow: 0 17px 35px rgba(37,99,235,.12);
+.subject-resource-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, .09);
     color: inherit;
 }
 
-.year-card:hover::before {
-    transform: scaleX(1);
+.subject-resource-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 17px;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 1.25rem;
 }
 
-.year-card:focus-visible {
-    outline: 3px solid var(--subject-primary);
-    outline-offset: 3px;
+.subject-resource-card h3 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+    font-weight: 800;
 }
 
-.year-card-top {
+.subject-resource-card p {
+    margin: 0 0 15px;
+    color: var(--text-muted, #64748b);
+    font-size: .85rem;
+    line-height: 1.6;
+}
+
+.subject-resource-open {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 20px;
-}
-
-.year-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 13px;
-    background: #eff6ff;
-    color: var(--subject-primary);
-    font-size: 21px;
-}
-
-.year-badge {
-    padding: 6px 10px;
-    border-radius: 30px;
-    background: #eff6ff;
-    color: var(--subject-primary);
-    font-size: 10px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color, #e2e8f0);
+    color: #2563eb;
+    font-size: .8rem;
     font-weight: 800;
-    text-transform: uppercase;
-}
-
-.year-card h3 {
-    margin: 0 0 9px;
-    color: var(--subject-text);
-    font-size: 23px;
-    font-weight: 850;
-    transition: color .2s ease;
-}
-
-.year-card:hover h3 {
-    color: var(--subject-primary);
-}
-
-.year-card-description {
-    flex-grow: 1;
-    margin: 0 0 20px;
-    color: var(--subject-muted);
-    font-size: 13px;
-    line-height: 1.7;
-}
-
-.year-card-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 15px;
-    border-top: 1px dashed var(--subject-border);
-}
-
-.year-footer-label {
-    color: var(--subject-muted);
-    font-size: 11px;
-    font-weight: 650;
-}
-
-.year-open {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    background: #eff6ff;
-    color: var(--subject-primary);
-    font-size: 12px;
-    font-weight: 800;
-    transition: .2s ease;
-}
-
-.year-card:hover .year-open {
-    background: var(--subject-primary);
-    color: #fff;
-}
-
-/* EMPTY STATE */
-.subject-empty {
-    padding: 55px 22px;
-    border: 1px dashed #cbd5e1;
-    border-radius: var(--subject-radius);
-    background: #fff;
-    text-align: center;
-}
-
-.subject-empty-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 65px;
-    height: 65px;
-    margin: 0 auto 17px;
-    border-radius: 17px;
-    background: #eff6ff;
-    color: var(--subject-primary);
-    font-size: 26px;
-}
-
-.subject-empty h3 {
-    margin: 0 0 9px;
-    color: var(--subject-text);
-    font-size: 20px;
-    font-weight: 800;
-}
-
-.subject-empty p {
-    max-width: 430px;
-    margin: 0 auto 18px;
-    color: var(--subject-muted);
-    font-size: 13px;
-    line-height: 1.8;
-}
-
-.subject-empty a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--subject-primary);
-    font-size: 13px;
-    font-weight: 750;
-    text-decoration: none;
-}
-
-.subject-empty a:hover {
-    text-decoration: underline;
-}
-
-/* RESPONSIVE */
-@media (max-width: 950px) {
-    .year-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 
 @media (max-width: 600px) {
-    .subject-detail-page {
-        padding: 19px 12px 40px;
-    }
-
     .subject-hero {
-        padding: 28px 21px;
-        border-radius: 17px;
-    }
-
-    .subject-hero h1 {
-        font-size: 30px;
-    }
-
-    .subject-hero-description {
-        font-size: 13px;
-    }
-
-    .subject-hero-actions {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .subject-hero-btn,
-    .subject-hero-back {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .subject-section-heading {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .year-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-
-    .year-card {
-        min-height: 180px;
-        padding: 19px;
+        padding: 23px;
     }
 }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="subject-detail-page">
-    <div class="subject-detail-container">
+<div class="subject-page">
 
-        <!-- BREADCRUMB -->
-        <nav class="subject-breadcrumb" aria-label="Breadcrumb">
-            <a href="{% url 'student_dashboard' %}">Dashboard</a>
+    <header class="subject-hero">
+        <small>{{ subject.exam.name }} · Study Centre</small>
+        <h1>{{ subject.name }}</h1>
+        <p>
+            Choose what you want to study. Past questions have their own
+            examination-year selection. Other resources are organised
+            independently.
+        </p>
+    </header>
 
-            <span>/</span>
+    <section>
+        <h2 class="subject-section-title">Choose a Resource</h2>
+        <p class="subject-section-description">
+            Each category opens its own dedicated page.
+        </p>
 
-            <a href="{% url 'exam_prep:home' %}">
-                Exam Preparation
+        <div class="subject-resource-grid">
+
+            <a class="subject-resource-card"
+               href="{% url 'exam_prep:subject_resources' subject.id 'past-questions' %}">
+                <div class="subject-resource-icon"><i class="bi bi-file-earmark-text"></i></div>
+                <h3>Past Questions</h3>
+                <p>Practise previous examination questions, organised by year.</p>
+                <div class="subject-resource-open"><span>Browse years</span><i class="bi bi-arrow-right"></i></div>
             </a>
 
-            <span>/</span>
-
-            <a href="{% url 'exam_prep:exam_detail' subject.exam.id %}">
-                {{ subject.exam.name }}
+            <a class="subject-resource-card"
+               href="{% url 'exam_prep:subject_resources' subject.id 'solutions' %}">
+                <div class="subject-resource-icon"><i class="bi bi-check2-square"></i></div>
+                <h3>Solutions &amp; Answers</h3>
+                <p>Study answers and explanations for examination questions.</p>
+                <div class="subject-resource-open"><span>View solutions</span><i class="bi bi-arrow-right"></i></div>
             </a>
 
-            <span>/</span>
+            <a class="subject-resource-card"
+               href="{% url 'exam_prep:subject_resources' subject.id 'lessons' %}">
+                <div class="subject-resource-icon"><i class="bi bi-journal-bookmark"></i></div>
+                <h3>Lesson Questions</h3>
+                <p>Test your understanding of lessons and topics.</p>
+                <div class="subject-resource-open"><span>Open lessons</span><i class="bi bi-arrow-right"></i></div>
+            </a>
 
-            <span class="subject-breadcrumb-current">
-                {{ subject.name }}
-            </span>
-        </nav>
+            <a class="subject-resource-card"
+               href="{% url 'exam_prep:subject_resources' subject.id 'topic-exercises' %}">
+                <div class="subject-resource-icon"><i class="bi bi-pencil-square"></i></div>
+                <h3>Topic Exercises</h3>
+                <p>Practise specific topics and strengthen weak areas.</p>
+                <div class="subject-resource-open"><span>Start exercises</span><i class="bi bi-arrow-right"></i></div>
+            </a>
 
-        <!-- SUBJECT HEADER -->
-        <header class="subject-hero">
-            <div class="subject-hero-content">
+            <a class="subject-resource-card"
+               href="{% url 'exam_prep:subject_resources' subject.id 'practical' %}">
+                <div class="subject-resource-icon"><i class="bi bi-tools"></i></div>
+                <h3>Practical</h3>
+                <p>Access practical questions and related learning materials.</p>
+                <div class="subject-resource-open"><span>View practical</span><i class="bi bi-arrow-right"></i></div>
+            </a>
 
-                <div class="subject-hero-label">
-                    <i class="bi bi-journal-bookmark-fill"
-                       aria-hidden="true"></i>
+            <a class="subject-resource-card"
+               href="{% url 'exam_prep:subject_resources' subject.id 'mock-exams' %}">
+                <div class="subject-resource-icon"><i class="bi bi-stopwatch"></i></div>
+                <h3>Mock Examinations</h3>
+                <p>Attempt examination simulations and assess your readiness.</p>
+                <div class="subject-resource-open"><span>Start mock exam</span><i class="bi bi-arrow-right"></i></div>
+            </a>
 
-                    {{ subject.exam.name }}
-                </div>
+            <a class="subject-resource-card"
+               href="{% url 'exam_prep:subject_resources' subject.id 'revision' %}">
+                <div class="subject-resource-icon"><i class="bi bi-arrow-repeat"></i></div>
+                <h3>Revision</h3>
+                <p>Review important concepts and prepare for your examinations.</p>
+                <div class="subject-resource-open"><span>Start revision</span><i class="bi bi-arrow-right"></i></div>
+            </a>
 
-                <h1>{{ subject.name }}</h1>
+        </div>
+    </section>
 
-                <p class="subject-hero-description">
-                    Select an examination year to access available
-                    past questions, solutions, answers and practice resources.
-                </p>
-
-                <div class="subject-hero-actions">
-
-                    <a href="#examination-years"
-                       class="subject-hero-btn">
-                        Browse Examination Years
-                        <i class="bi bi-arrow-down" aria-hidden="true"></i>
-                    </a>
-
-                    <a href="{% url 'exam_prep:exam_detail' subject.exam.id %}"
-                       class="subject-hero-back">
-                        <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                        Back to {{ subject.exam.name }}
-                    </a>
-
-                </div>
-
-            </div>
-        </header>
-
-        <!-- EXAMINATION YEARS -->
-        <section class="subject-years-section"
-                 id="examination-years"
-                 aria-labelledby="examination-years-title">
-
-            <div class="subject-section-heading">
-
-                <div>
-                    <div class="subject-section-kicker">
-                        Select an examination year
-                    </div>
-
-                    <h2 class="subject-section-title"
-                        id="examination-years-title">
-                        Examination Years
-                    </h2>
-
-                    <p class="subject-section-description">
-                        Choose the year you want to study and practise.
-                    </p>
-                </div>
-
-                {% if years %}
-                    <div class="subject-year-count">
-                        <strong>{{ years|length }}</strong>
-                        available year{{ years|length|pluralize }}
-                    </div>
-                {% endif %}
-
-            </div>
-
-            {% if years %}
-
-                <div class="year-grid">
-
-                    {% for year in years %}
-
-                        <a href="{% url 'exam_prep:year_detail' subject.id year.id %}"
-                           class="year-card"
-                           aria-label="View {{ year.year }} resources for {{ subject.name }}">
-
-                            <div class="year-card-top">
-
-                                <div class="year-icon">
-                                    <i class="bi bi-calendar2-check-fill"
-                                       aria-hidden="true"></i>
-                                </div>
-
-                                <span class="year-badge">
-                                    Examination
-                                </span>
-
-                            </div>
-
-                            <h3>{{ year.year }}</h3>
-
-                            <p class="year-card-description">
-                                Explore the available examination resources
-                                for {{ subject.name }} in {{ year.year }}.
-                            </p>
-
-                            <div class="year-card-footer">
-
-                                <span class="year-footer-label">
-                                    {{ subject.name }}
-                                </span>
-
-                                <span class="year-open">
-                                    Open Year
-                                    <i class="bi bi-arrow-right"
-                                       aria-hidden="true"></i>
-                                </span>
-
-                            </div>
-
-                        </a>
-
-                    {% endfor %}
-
-                </div>
-
-            {% else %}
-
-                <div class="subject-empty">
-
-                    <div class="subject-empty-icon">
-                        <i class="bi bi-calendar-x"
-                           aria-hidden="true"></i>
-                    </div>
-
-                    <h3>No Examination Years Available</h3>
-
-                    <p>
-                        There are currently no published examination years
-                        available for {{ subject.name }}.
-                        Please check again later.
-                    </p>
-
-                    <a href="{% url 'exam_prep:exam_detail' subject.exam.id %}">
-                        <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                        Back to {{ subject.exam.name }}
-                    </a>
-
-                </div>
-
-            {% endif %}
-
-        </section>
-
-    </div>
 </div>
 {% endblock %}
