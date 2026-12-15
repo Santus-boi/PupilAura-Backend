@@ -18,6 +18,8 @@ from .models import (
     TechModule,
     TechQuiz,
     TechQuizAttempt,
+    TechCodeExample,
+    TechPracticeExercise,
 )
 
 
@@ -387,6 +389,14 @@ def lesson_detail(request, lesson_id):
     resources = lesson.resources.filter(
         published=True
     ).order_by("order", "id")
+     
+    code_examples = lesson.code_examples.filter(
+    published=True
+).order_by("order", "id")
+
+practice_exercises = lesson.practice_exercises.filter(
+    published=True
+).order_by("order", "id")
 
     quiz = (
         TechQuiz.objects
@@ -406,6 +416,8 @@ def lesson_detail(request, lesson_id):
         "resources": resources,
         "quiz": quiz,
         "access": access,
+        "code_examples": code_examples,
+        "practice_exercises": practice_exercises,
     }
 
     return render(request, "tech/lesson_detail.html", context)
