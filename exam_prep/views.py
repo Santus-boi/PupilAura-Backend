@@ -153,32 +153,6 @@ def _get_published_lessons(topic):
     )
 
 
-def _get_published_preparation_years(subject):
-    """
-    Return only years that have a published year-subject
-    registration and a published syllabus for this subject.
-    """
-
-    year_ids = ExamYearSubject.objects.filter(
-        subject=subject,
-        published=True,
-        year__published=True,
-        syllabus__published=True,
-    ).values_list(
-        "year_id",
-        flat=True,
-    )
-
-    return (
-        ExamYear.objects.filter(
-            id__in=year_ids,
-            exam=subject.exam,
-            published=True,
-        )
-        .order_by("-year")
-    )
-
-
 def _get_published_preparation_topic(topic_id):
     return get_object_or_404(
         SyllabusTopic.objects.select_related(
