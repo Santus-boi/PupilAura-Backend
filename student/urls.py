@@ -2,6 +2,7 @@
 from django.urls import path
 
 from . import views, portal_views, public_views
+from .document_library_views import document_library
 
 
 urlpatterns = [
@@ -65,6 +66,13 @@ urlpatterns = [
         "settings/",
         views.settings,
         name="student_settings",
+    ),
+
+    # DOCUMENT LIBRARY
+    path(
+        "documents/",
+        document_library,
+        name="document_library",
     ),
 
     # CURRICULUM
