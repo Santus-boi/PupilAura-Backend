@@ -1,1466 +1,1114 @@
 
-{% extends "tech/base.html" %}
-{% load static %}
+{% extends "tech/academy_base.html" %}
 
-{% block title %}Technology Academy | PupilAura{% endblock %}
+{% block academy_title %}My Learning Dashboard | Technology Academy{% endblock %}
 
 {% block extra_css %}
+{{ block.super }}
+
 <style>
-:root {
-    --tech-primary: #2563eb;
-    --tech-primary-dark: #1d4ed8;
-    --tech-primary-soft: #eff6ff;
-    --tech-dark: #111827;
-    --tech-text: #374151;
-    --tech-muted: #6b7280;
-    --tech-bg: #f5f7fb;
-    --tech-white: #ffffff;
-    --tech-border: #e5e7eb;
-    --tech-radius: 20px;
-    --tech-shadow: 0 12px 35px rgba(15,23,42,.07);
-}
-
-.tech-home {
-    width: 100%;
-    overflow: clip;
-    color: var(--tech-text);
-    background: #fff;
-}
-
-.tech-home *,
-.tech-home *::before,
-.tech-home *::after {
-    box-sizing: border-box;
-}
-
-.tech-home a {
-    -webkit-tap-highlight-color: transparent;
-}
-
-.tech-container {
-    width: min(1180px, calc(100% - 40px));
-    margin-inline: auto;
-}
-
-.tech-section {
-    padding: 82px 0;
-}
-
-.section-heading {
-    max-width: 720px;
-    margin: 0 auto 42px;
-    text-align: center;
-}
-
-.section-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 15px;
-    padding: 8px 14px;
-    border: 1px solid #bfdbfe;
-    border-radius: 999px;
-    background: var(--tech-primary-soft);
-    color: var(--tech-primary-dark);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-}
-
-.section-title {
-    margin: 0 0 15px;
-    color: var(--tech-dark);
-    font-size: clamp(28px,4vw,43px);
-    font-weight: 900;
-    letter-spacing: -1.5px;
-    line-height: 1.15;
-}
-
-.section-description {
-    margin: 0;
-    color: var(--tech-muted);
-    font-size: 15px;
-    line-height: 1.85;
-}
-
-/* HERO */
-
-.tech-hero {
-    position: relative;
-    overflow: hidden;
-    padding: 90px 0 75px;
-    background:
-        radial-gradient(circle at 85% 15%,rgba(59,130,246,.15),transparent 30%),
-        radial-gradient(circle at 5% 90%,rgba(14,165,233,.10),transparent 28%),
-        linear-gradient(135deg,#fff 0%,#f0f6ff 100%);
-}
-
-.tech-hero::before {
-    position: absolute;
-    top: -110px;
-    right: -100px;
-    width: 360px;
-    height: 360px;
-    border: 1px solid rgba(37,99,235,.12);
-    border-radius: 50%;
-    content: "";
-    pointer-events: none;
-}
-
-.tech-hero-grid {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: 1.05fr .95fr;
-    align-items: center;
-    gap: 60px;
-}
-
-.hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 23px;
-    padding: 10px 15px;
-    border: 1px solid #bfdbfe;
-    border-radius: 999px;
-    background: rgba(255,255,255,.9);
-    color: var(--tech-primary-dark);
-    font-size: 12px;
-    font-weight: 800;
-}
-
-.hero-badge i {
-    font-size: 16px;
-}
-
-.hero-title {
-    max-width: 650px;
-    margin: 0 0 22px;
-    color: var(--tech-dark);
-    font-size: clamp(42px,5.2vw,66px);
-    font-weight: 950;
-    letter-spacing: -3px;
-    line-height: 1.04;
-}
-
-.hero-title span {
-    color: var(--tech-primary);
-}
-
-.hero-description {
-    max-width: 560px;
-    margin: 0 0 29px;
-    color: var(--tech-muted);
-    font-size: 16px;
-    line-height: 1.9;
-}
-
-.hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 13px;
-}
-
-.hero-primary-btn,
-.hero-secondary-btn {
-    display: inline-flex;
-    min-height: 52px;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 13px 20px;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    font-size: 13px;
-    font-weight: 850;
-    text-decoration: none;
-    transition: .2s ease;
-}
-
-.hero-primary-btn {
-    background: var(--tech-primary);
-    color: #fff;
-    box-shadow: 0 9px 22px rgba(37,99,235,.22);
-}
-
-.hero-primary-btn:hover {
-    transform: translateY(-3px);
-    background: var(--tech-primary-dark);
-    color: #fff;
-}
-
-.hero-secondary-btn {
-    border-color: var(--tech-border);
-    background: #fff;
-    color: var(--tech-dark);
-}
-
-.hero-secondary-btn:hover {
-    border-color: #bfdbfe;
-    background: var(--tech-primary-soft);
-    color: var(--tech-primary-dark);
-}
-
-.hero-note {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-top: 24px;
-    color: var(--tech-muted);
-    font-size: 12px;
-}
-
-.hero-note i {
-    color: #16a34a;
-    font-size: 17px;
-}
-
-/* CODE VISUAL */
-
-.hero-visual {
-    position: relative;
-    min-width: 0;
-    padding: 10px;
-}
-
-.code-window {
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,.1);
-    border-radius: 20px;
-    background: #101827;
-    box-shadow: 0 30px 70px rgba(15,23,42,.23);
-    transform: rotate(1deg);
-}
-
-.code-window-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 16px 19px;
-    border-bottom: 1px solid rgba(255,255,255,.08);
-    background: #1e293b;
-}
-
-.code-dots {
-    display: flex;
-    gap: 7px;
-}
-
-.code-dots span {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-}
-
-.code-dots span:nth-child(1) { background: #f87171; }
-.code-dots span:nth-child(2) { background: #fbbf24; }
-.code-dots span:nth-child(3) { background: #4ade80; }
-
-.code-window-label {
-    color: #9ca3af;
-    font-family: monospace;
-    font-size: 11px;
-}
-
-.code-window-body {
-    padding: 28px 23px 30px;
-}
-
-.code-line {
-    display: flex;
-    gap: 17px;
-    margin-bottom: 11px;
-    color: #e5e7eb;
-    font-family: Consolas,Monaco,monospace;
-    font-size: 13px;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
-}
-
-.code-line:last-child {
-    margin-bottom: 0;
-}
-
-.line-number {
-    width: 15px;
-    flex-shrink: 0;
-    color: #64748b;
-    text-align: right;
-    user-select: none;
-}
-
-.code-purple { color: #c4b5fd; }
-.code-blue { color: #93c5fd; }
-.code-green { color: #86efac; }
-.code-yellow { color: #fde68a; }
-
-.code-output {
-    margin-top: 24px;
-    padding: 14px;
-    border: 1px solid rgba(74,222,128,.2);
-    border-radius: 10px;
-    background: rgba(22,163,74,.09);
-    color: #86efac;
-    font-family: Consolas,Monaco,monospace;
-    font-size: 12px;
-}
-
-.floating-label {
-    position: absolute;
-    right: -5px;
-    bottom: 0;
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    max-width: calc(100% - 20px);
-    padding: 13px 16px;
-    border: 1px solid var(--tech-border);
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: var(--tech-shadow);
-}
-
-.floating-label-icon {
-    display: flex;
-    width: 42px;
-    height: 42px;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    background: #dcfce7;
-    color: #15803d;
-    font-size: 19px;
-}
-
-.floating-label strong {
-    display: block;
-    color: var(--tech-dark);
-    font-size: 12px;
-}
-
-.floating-label small {
-    display: block;
-    margin-top: 3px;
-    color: var(--tech-muted);
-    font-size: 10px;
-}
-
-/* SLIDER CONTROLS */
-
-.slider-heading-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    margin-bottom: 20px;
-}
-
-.slider-controls {
-    display: flex;
-    flex-shrink: 0;
-    gap: 8px;
-}
-
-.slider-control {
-    display: inline-flex;
-    width: 39px;
-    height: 39px;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--tech-border);
-    border-radius: 50%;
-    background: #fff;
-    color: var(--tech-dark);
-    cursor: pointer;
-    transition: .2s ease;
-}
-
-.slider-control:hover {
-    border-color: var(--tech-primary);
-    background: var(--tech-primary);
-    color: #fff;
-}
-
-.slider-control:disabled {
-    opacity: .35;
-    cursor: not-allowed;
-}
-
-.slider-control:focus-visible,
-.tech-home a:focus-visible {
-    outline: 3px solid rgba(37,99,235,.35);
-    outline-offset: 3px;
-}
-
-/* LEARNING HIGHLIGHTS SLIDER */
-
-.learning-strip {
-    position: relative;
-    z-index: 2;
-    padding: 0 0 25px;
-    background: #fff;
-}
-
-.learning-strip-grid {
-    display: flex;
-    gap: 14px;
-    overflow-x: auto;
-    padding: 5px 2px 14px;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
-    -webkit-overflow-scrolling: touch;
-}
-
-.learning-strip-item {
-    display: flex;
-    min-width: 250px;
-    flex: 0 0 calc(25% - 11px);
-    align-items: center;
-    gap: 13px;
-    padding: 20px 17px;
-    border: 1px solid var(--tech-border);
-    border-radius: 16px;
-    background: #fff;
-    box-shadow: 0 5px 20px rgba(15,23,42,.04);
-    scroll-snap-align: start;
-}
-
-.strip-icon {
-    display: flex;
-    width: 45px;
-    height: 45px;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 13px;
-    background: var(--tech-primary-soft);
-    color: var(--tech-primary);
-    font-size: 20px;
-}
-
-.learning-strip-item:nth-child(2) .strip-icon {
-    background: #dcfce7;
-    color: #15803d;
-}
-
-.learning-strip-item:nth-child(3) .strip-icon {
-    background: #fef3c7;
-    color: #b45309;
-}
-
-.learning-strip-item:nth-child(4) .strip-icon {
-    background: #f3e8ff;
-    color: #7e22ce;
-}
-
-.strip-title {
-    margin-bottom: 4px;
-    color: var(--tech-dark);
-    font-size: 13px;
-    font-weight: 850;
-}
-
-.strip-description {
-    color: var(--tech-muted);
-    font-size: 11px;
-    line-height: 1.5;
-}
-
-/* CATEGORIES SLIDER */
-
-.categories-section {
-    background: #fff;
-}
-
-.categories-slider {
-    display: flex;
-    gap: 20px;
-    overflow-x: auto;
-    padding: 5px 2px 18px;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
-    -webkit-overflow-scrolling: touch;
-}
-
-.category-card {
-    position: relative;
-    display: flex;
-    min-width: 0;
-    flex: 0 0 calc(33.333% - 14px);
-    flex-direction: column;
-    padding: 26px;
-    border: 1px solid var(--tech-border);
-    border-radius: var(--tech-radius);
-    background: #fff;
-    box-shadow: 0 5px 20px rgba(15,23,42,.035);
-    scroll-snap-align: start;
-    transition: transform .22s ease,box-shadow .22s ease,border-color .22s ease;
-}
-
-.category-card:hover {
-    transform: translateY(-5px);
-    border-color: #bfdbfe;
-    box-shadow: var(--tech-shadow);
-}
-
-.category-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 22px;
-}
-
-.category-icon {
-    display: flex;
-    width: 55px;
-    height: 55px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 16px;
-    background: var(--tech-primary-soft);
-    color: var(--tech-primary);
-    font-size: 25px;
-}
-
-.category-card:nth-child(3n + 2) .category-icon {
-    background: #dcfce7;
-    color: #15803d;
-}
-
-.category-card:nth-child(3n) .category-icon {
-    background: #fef3c7;
-    color: #b45309;
-}
-
-.category-arrow {
-    display: flex;
-    width: 34px;
-    height: 34px;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: #f8fafc;
-    color: #64748b;
-    transition: .2s ease;
-}
-
-.category-card:hover .category-arrow {
-    background: var(--tech-primary);
-    color: #fff;
-}
-
-.category-title {
-    margin: 0 0 10px;
-    color: var(--tech-dark);
-    font-size: 19px;
-    font-weight: 850;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-}
-
-.category-description {
-    flex-grow: 1;
-    margin: 0 0 23px;
-    color: var(--tech-muted);
-    font-size: 13px;
-    line-height: 1.85;
-    overflow-wrap: anywhere;
-}
-
-.category-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 16px;
-    border-top: 1px solid var(--tech-border);
-}
-
-.category-course-count {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    color: var(--tech-muted);
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.category-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    color: var(--tech-primary);
-    font-size: 12px;
-    font-weight: 850;
-    text-decoration: none;
-}
-
-.category-link:hover {
-    color: var(--tech-primary-dark);
-}
-
-.empty-state {
-    width: 100%;
-    padding: 55px 25px;
-    border: 1px dashed #cbd5e1;
-    border-radius: var(--tech-radius);
-    background: #f8fafc;
-    text-align: center;
-}
-
-.empty-state-icon {
-    display: flex;
-    width: 65px;
-    height: 65px;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 18px;
-    border-radius: 20px;
-    background: var(--tech-primary-soft);
-    color: var(--tech-primary);
-    font-size: 27px;
-}
-
-.empty-state h3 {
-    margin: 0 0 9px;
-    color: var(--tech-dark);
-    font-size: 20px;
-    font-weight: 850;
-}
-
-.empty-state p {
-    max-width: 460px;
+.academy-dashboard {
+    max-width: 1500px;
     margin: 0 auto;
-    color: var(--tech-muted);
-    font-size: 13px;
-    line-height: 1.8;
 }
 
-/* LEARNING JOURNEY */
-
-.flow-section {
-    background: var(--tech-bg);
-}
-
-.flow-grid {
-    display: grid;
-    grid-template-columns: repeat(3,minmax(0,1fr));
-    gap: 22px;
-}
-
-.flow-card {
-    padding: 28px;
-    border: 1px solid var(--tech-border);
-    border-radius: var(--tech-radius);
-    background: #fff;
-    box-shadow: 0 5px 20px rgba(15,23,42,.035);
-}
-
-.flow-number {
-    display: flex;
-    width: 45px;
-    height: 45px;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 20px;
-    border-radius: 14px;
-    background: var(--tech-primary);
-    color: #fff;
-    font-size: 15px;
-    font-weight: 900;
-}
-
-.flow-card:nth-child(2) .flow-number { background: #16a34a; }
-.flow-card:nth-child(3) .flow-number { background: #9333ea; }
-
-.flow-card h3 {
-    margin: 0 0 10px;
-    color: var(--tech-dark);
-    font-size: 18px;
-    font-weight: 850;
-}
-
-.flow-card p {
-    margin: 0;
-    color: var(--tech-muted);
-    font-size: 13px;
-    line-height: 1.85;
-}
-
-/* FEATURES */
-
-.features-section {
-    background: #fff;
-}
-
-.features-grid {
-    display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 18px;
-}
-
-.feature-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 17px;
-    padding: 23px;
-    border: 1px solid var(--tech-border);
-    border-radius: 16px;
-    background: #fff;
-    transition: .2s ease;
-}
-
-.feature-card:hover {
-    border-color: #bfdbfe;
-    box-shadow: 0 8px 24px rgba(15,23,42,.05);
-}
-
-.feature-icon {
-    display: flex;
-    width: 47px;
-    height: 47px;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 13px;
-    background: var(--tech-primary-soft);
-    color: var(--tech-primary);
-    font-size: 21px;
-}
-
-.feature-card h3 {
-    margin: 0 0 7px;
-    color: var(--tech-dark);
-    font-size: 15px;
-    font-weight: 850;
-}
-
-.feature-card p {
-    margin: 0;
-    color: var(--tech-muted);
-    font-size: 12px;
-    line-height: 1.85;
-}
-
-/* CTA */
-
-.cta-section {
-    padding: 10px 0 82px;
-    background: #fff;
-}
-
-.cta-card {
+.dashboard-welcome {
     position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
     overflow: hidden;
-    padding: 58px 30px;
-    border-radius: 24px;
-    background:
-        radial-gradient(circle at 90% 0%,rgba(255,255,255,.16),transparent 30%),
-        linear-gradient(120deg,#1e40af 0%,#2563eb 55%,#3b82f6 100%);
+    padding: 32px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #172554, #1d4ed8 65%, #4f46e5);
     color: #fff;
-    text-align: center;
+    box-shadow: 0 16px 40px rgba(37, 99, 235, .16);
 }
 
-.cta-card::before,
-.cta-card::after {
+.dashboard-welcome::after {
     position: absolute;
-    width: 190px;
-    height: 190px;
+    top: -100px;
+    right: 8%;
+    width: 280px;
+    height: 280px;
     border: 1px solid rgba(255,255,255,.12);
     border-radius: 50%;
     content: "";
     pointer-events: none;
 }
 
-.cta-card::before {
-    top: -100px;
-    left: -50px;
-}
-
-.cta-card::after {
-    right: -65px;
-    bottom: -120px;
-}
-
-.cta-content {
+.welcome-copy {
     position: relative;
     z-index: 1;
+    max-width: 650px;
 }
 
-.cta-card h2 {
-    max-width: 700px;
-    margin: 0 auto 16px;
-    font-size: clamp(28px,4vw,41px);
-    font-weight: 950;
-    letter-spacing: -1.3px;
+.welcome-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: #bfdbfe;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+}
+
+.welcome-copy h2 {
+    margin: 0 0 12px;
+    color: #fff;
+    font-size: clamp(25px, 3vw, 36px);
+    font-weight: 900;
+    letter-spacing: -1px;
     line-height: 1.2;
 }
 
-.cta-card p {
-    max-width: 610px;
-    margin: 0 auto 27px;
-    color: rgba(255,255,255,.86);
-    font-size: 14px;
-    line-height: 1.85;
+.welcome-copy p {
+    max-width: 540px;
+    margin: 0;
+    color: #dbeafe;
+    font-size: 13px;
+    line-height: 1.8;
 }
 
-.cta-btn {
+.welcome-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.welcome-btn {
     display: inline-flex;
-    min-height: 49px;
     align-items: center;
     justify-content: center;
-    gap: 9px;
-    padding: 12px 21px;
-    border: 1px solid #fff;
-    border-radius: 11px;
+    gap: 8px;
+    min-height: 44px;
+    padding: 11px 15px;
+    border: 1px solid transparent;
+    border-radius: 10px;
     background: #fff;
-    color: var(--tech-primary-dark);
-    font-size: 13px;
-    font-weight: 850;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 800;
     text-decoration: none;
     transition: .2s ease;
 }
 
-.cta-btn:hover {
+.welcome-btn:hover {
     transform: translateY(-2px);
     background: #eff6ff;
-    color: var(--tech-primary-dark);
+    color: #1e40af;
 }
 
-/* RESPONSIVE */
+.welcome-btn.secondary {
+    border-color: rgba(255,255,255,.3);
+    background: rgba(255,255,255,.1);
+    color: #fff;
+}
 
-@media (max-width: 1000px) {
-    .tech-hero-grid {
-        gap: 35px;
+.welcome-btn.secondary:hover {
+    background: rgba(255,255,255,.2);
+    color: #fff;
+}
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 22px;
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 19px;
+    border: 1px solid var(--academy-border);
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(15,23,42,.025);
+}
+
+.stat-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 20px;
+}
+
+.stat-card:nth-child(2) .stat-icon {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.stat-card:nth-child(3) .stat-icon {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+.stat-card:nth-child(4) .stat-icon {
+    background: #f5f3ff;
+    color: #7c3aed;
+}
+
+.stat-value {
+    display: block;
+    color: #172033;
+    font-size: 25px;
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.stat-label {
+    display: block;
+    margin-top: 5px;
+    color: #718096;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.dashboard-section {
+    margin-top: 35px;
+    scroll-margin-top: 95px;
+}
+
+.section-heading-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 17px;
+}
+
+.section-heading-copy h3 {
+    margin: 0;
+    color: #172033;
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: -.4px;
+}
+
+.section-heading-copy p {
+    margin: 5px 0 0;
+    color: #718096;
+    font-size: 12px;
+}
+
+.section-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.section-action:hover {
+    color: #1d4ed8;
+}
+
+.learning-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.learning-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--academy-border);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(15,23,42,.025);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.learning-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 13px 30px rgba(15,23,42,.07);
+}
+
+.learning-card-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 135px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #dbeafe, #eef2ff);
+    color: #2563eb;
+    font-size: 38px;
+}
+
+.learning-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.learning-card-body {
+    padding: 17px;
+}
+
+.course-category {
+    display: inline-flex;
+    margin-bottom: 9px;
+    padding: 5px 9px;
+    border-radius: 30px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.learning-card-body h4 {
+    margin: 0 0 8px;
+    color: #172033;
+    font-size: 15px;
+    font-weight: 850;
+    line-height: 1.4;
+}
+
+.learning-card-body p {
+    display: -webkit-box;
+    min-height: 42px;
+    margin: 0 0 14px;
+    overflow: hidden;
+    color: #718096;
+    font-size: 11px;
+    line-height: 1.8;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.course-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 13px;
+    border-top: 1px solid #eef2f7;
+}
+
+.course-price {
+    color: #172033;
+    font-size: 12px;
+    font-weight: 850;
+}
+
+.course-open-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 35px;
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.course-open-btn:hover {
+    background: #1d4ed8;
+    color: #fff;
+}
+
+.enrollment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.enrollment-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 17px;
+    border: 1px solid var(--academy-border);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.enrollment-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 21px;
+}
+
+.enrollment-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.enrollment-info h4 {
+    margin: 0 0 4px;
+    overflow: hidden;
+    color: #172033;
+    font-size: 13px;
+    font-weight: 850;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.enrollment-info p {
+    margin: 0;
+    color: #718096;
+    font-size: 10px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 7px;
+    margin-top: 11px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #e9eef5;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #2563eb, #4f46e5);
+}
+
+.enrollment-percentage {
+    flex-shrink: 0;
+    min-width: 48px;
+    color: #1d4ed8;
+    font-size: 13px;
+    font-weight: 900;
+    text-align: right;
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.category-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid var(--academy-border);
+    border-radius: 14px;
+    background: #fff;
+    color: #172033;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-2px);
+    border-color: #bfdbfe;
+    background: #f8fbff;
+    color: #1d4ed8;
+}
+
+.category-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 19px;
+}
+
+.category-card strong {
+    display: block;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 850;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.category-card small {
+    display: block;
+    margin-top: 4px;
+    color: #718096;
+    font-size: 10px;
+}
+
+.quiz-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.quiz-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px;
+    border: 1px solid var(--academy-border);
+    border-radius: 13px;
+    background: #fff;
+}
+
+.quiz-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #f5f3ff;
+    color: #7c3aed;
+    font-size: 18px;
+}
+
+.quiz-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.quiz-info strong {
+    display: block;
+    overflow: hidden;
+    color: #172033;
+    font-size: 12px;
+    font-weight: 850;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.quiz-info small {
+    display: block;
+    margin-top: 4px;
+    color: #718096;
+    font-size: 10px;
+}
+
+.quiz-score {
+    flex-shrink: 0;
+    color: #172033;
+    font-size: 13px;
+    font-weight: 900;
+    text-align: right;
+}
+
+.quiz-score small {
+    display: block;
+    margin-top: 3px;
+    font-size: 9px;
+    font-weight: 750;
+}
+
+.quiz-score .passed {
+    color: #059669;
+}
+
+.quiz-score .failed {
+    color: #dc2626;
+}
+
+.playground-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px;
+    border: 1px solid #c7d2fe;
+    border-radius: 17px;
+    background: linear-gradient(120deg, #eef2ff, #f8faff);
+}
+
+.playground-copy {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.playground-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    border-radius: 15px;
+    background: #312e81;
+    color: #fff;
+    font-size: 25px;
+}
+
+.playground-copy h4 {
+    margin: 0 0 5px;
+    color: #172033;
+    font-size: 15px;
+    font-weight: 900;
+}
+
+.playground-copy p {
+    margin: 0;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.playground-status {
+    flex-shrink: 0;
+    padding: 8px 11px;
+    border: 1px solid #c7d2fe;
+    border-radius: 30px;
+    background: #fff;
+    color: #4338ca;
+    font-size: 10px;
+    font-weight: 850;
+}
+
+.empty-state {
+    padding: 35px 20px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 15px;
+    background: #fff;
+    text-align: center;
+}
+
+.empty-state i {
+    display: block;
+    margin-bottom: 12px;
+    color: #94a3b8;
+    font-size: 30px;
+}
+
+.empty-state h4 {
+    margin: 0 0 7px;
+    color: #172033;
+    font-size: 14px;
+    font-weight: 850;
+}
+
+.empty-state p {
+    max-width: 420px;
+    margin: 0 auto 14px;
+    color: #718096;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.empty-state a {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 850;
+    text-decoration: none;
+}
+
+@media (max-width: 1100px) {
+    .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .learning-strip-item {
-        flex-basis: calc(50% - 7px);
+    .learning-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .category-card {
-        flex-basis: calc(50% - 10px);
-    }
-
-    .flow-grid {
-        gap: 15px;
+    .category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 760px) {
-    .tech-section {
-        padding: 62px 0;
-    }
-
-    .tech-hero {
-        padding: 58px 0 55px;
-    }
-
-    .tech-hero-grid {
-        grid-template-columns: 1fr;
-        gap: 45px;
-    }
-
-    .hero-title {
-        max-width: 600px;
-        font-size: clamp(39px,8vw,56px);
-        letter-spacing: -2px;
-    }
-
-    .hero-description {
-        font-size: 14px;
-    }
-
-    .hero-visual {
-        width: min(100%,560px);
-        margin-inline: auto;
-    }
-
-    .flow-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .features-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .section-heading {
-        margin-bottom: 32px;
-    }
-
-    .slider-heading-row {
-        align-items: center;
-    }
-}
-
-@media (max-width: 520px) {
-    .tech-container {
-        width: calc(100% - 28px);
-    }
-
-    .tech-hero {
-        padding-top: 43px;
-    }
-
-    .hero-badge {
-        margin-bottom: 19px;
-        font-size: 10px;
-    }
-
-    .hero-title {
-        font-size: clamp(37px,10vw,44px);
-        letter-spacing: -1.7px;
-    }
-
-    .hero-description {
-        font-size: 13px;
-        line-height: 1.8;
-    }
-
-    .hero-actions {
-        align-items: stretch;
+@media (max-width: 700px) {
+    .dashboard-welcome {
+        align-items: flex-start;
         flex-direction: column;
+        padding: 24px 20px;
     }
 
-    .hero-primary-btn,
-    .hero-secondary-btn {
+    .welcome-actions {
         width: 100%;
     }
 
-    .code-window {
-        transform: none;
+    .welcome-btn {
+        flex: 1;
     }
 
-    .code-window-body {
-        padding: 21px 12px 24px;
-    }
-
-    .code-line {
+    .dashboard-stats {
         gap: 10px;
-        font-size: 10px;
     }
 
-    .floating-label {
-        right: 3px;
-        bottom: -25px;
-        padding: 9px 11px;
+    .stat-card {
+        gap: 10px;
+        padding: 13px;
     }
 
-    .floating-label-icon {
-        width: 34px;
-        height: 34px;
-        font-size: 16px;
+    .stat-icon {
+        width: 39px;
+        height: 39px;
+        font-size: 17px;
     }
 
-    .floating-label strong {
-        font-size: 10px;
+    .stat-value {
+        font-size: 21px;
     }
 
-    .floating-label small {
+    .stat-label {
         font-size: 9px;
     }
 
-    .learning-strip-item {
-        min-width: 82%;
-        flex-basis: 82%;
+    .learning-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .learning-card-image {
+        height: 155px;
+    }
+
+    .category-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
     }
 
     .category-card {
-        min-width: 85%;
-        flex-basis: 85%;
-        padding: 21px;
+        gap: 8px;
+        padding: 12px 9px;
     }
 
-    .flow-card {
-        padding: 23px;
-    }
-
-    .feature-card {
-        padding: 19px;
-    }
-
-    .cta-section {
-        padding-bottom: 60px;
-    }
-
-    .cta-card {
-        padding: 42px 19px;
-        border-radius: 19px;
-    }
-
-    .slider-control {
+    .category-icon {
         width: 35px;
         height: 35px;
+        font-size: 16px;
+    }
+
+    .category-card strong {
+        font-size: 10px;
+    }
+
+    .category-card small {
+        font-size: 9px;
+    }
+
+    .enrollment-card {
+        gap: 10px;
+        padding: 13px 10px;
+    }
+
+    .enrollment-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 17px;
+    }
+
+    .enrollment-info h4 {
+        font-size: 11px;
+    }
+
+    .enrollment-percentage {
+        min-width: 40px;
+        font-size: 11px;
+    }
+
+    .playground-card {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 18px;
+    }
+
+    .playground-copy {
+        align-items: flex-start;
+    }
+
+    .section-heading-copy h3 {
+        font-size: 17px;
+    }
+
+    .section-heading-copy p {
+        font-size: 10px;
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .tech-home *,
-    .tech-home *::before,
-    .tech-home *::after {
-        scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
+@media (max-width: 380px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr 1fr;
     }
-}
 
-/* AI TUTOR — BOTTOM NAVIGATION CLEARANCE */
-.ai-tutor-widget {
-    z-index: 10000;
-}
+    .stat-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 
-.ai-tutor-launcher {
-    bottom: calc(78px + env(safe-area-inset-bottom));
-    z-index: 10001;
-}
-
-.ai-tutor-panel {
-    bottom: calc(78px + env(safe-area-inset-bottom));
-    height: min(
-        650px,
-        calc(100dvh - 165px - env(safe-area-inset-bottom))
-    );
-    min-height: 280px;
-    z-index: 10002;
-}
-
-.ai-selection-button {
-    z-index: 10003;
+    .quiz-item {
+        gap: 8px;
+        padding: 11px;
+    }
 }
 </style>
 {% endblock %}
 
-{% block content %}
-<main class="tech-home">
+{% block academy_content %}
+<div class="academy-dashboard">
 
-    <!-- HERO -->
-    <section class="tech-hero">
-        <div class="tech-container">
-            <div class="tech-hero-grid">
+    <section class="dashboard-welcome">
+        <div class="welcome-copy">
+            <div class="welcome-eyebrow">
+                <i class="bi bi-stars"></i>
+                YOUR TECHNOLOGY LEARNING SPACE
+            </div>
 
-                <div class="hero-content">
-                    <div class="hero-badge">
-                        <i class="bi bi-stars" aria-hidden="true"></i>
-                        PupilAura Technology Academy
-                    </div>
+            <h2>
+                Welcome back,
+                {{ request.user.get_short_name|default:request.user.username }}!
+            </h2>
 
-                    <h1 class="hero-title">
-                        Turn your curiosity into <span>digital skills.</span>
-                    </h1>
+            <p>
+                Build practical digital skills one lesson at a time.
+                Continue your courses, measure your progress and prepare
+                to turn what you learn into real projects.
+            </p>
+        </div>
 
-                    <p class="hero-description">
-                        Explore technology, learn practical digital skills,
-                        practise what you discover, and build projects that
-                        turn your knowledge into real experience.
-                    </p>
+        <div class="welcome-actions">
+            <a href="#academy-courses" class="welcome-btn">
+                <i class="bi bi-compass"></i>
+                Explore courses
+            </a>
 
-                    <div class="hero-actions">
-                        <a href="#tech-categories" class="hero-primary-btn">
-                            Explore learning paths
-                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                        </a>
+            <a href="#my-courses" class="welcome-btn secondary">
+                <i class="bi bi-play-circle"></i>
+                Continue learning
+            </a>
+        </div>
+    </section>
 
-                        <a href="#learning-flow" class="hero-secondary-btn">
-                            <i class="bi bi-play-circle" aria-hidden="true"></i>
-                            How learning works
-                        </a>
-                    </div>
+    <section class="dashboard-stats" id="learning-progress">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-collection-play"></i>
+            </div>
+            <div>
+                <span class="stat-value">{{ total_enrolled_courses }}</span>
+                <span class="stat-label">Enrolled courses</span>
+            </div>
+        </div>
 
-                    <div class="hero-note">
-                        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                        Learn at your pace. Practise consistently. Keep building.
-                    </div>
-                </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div>
+                <span class="stat-value">{{ completed_courses }}</span>
+                <span class="stat-label">Completed courses</span>
+            </div>
+        </div>
 
-                <div class="hero-visual">
-                    <div class="code-window">
-                        <div class="code-window-header">
-                            <div class="code-dots" aria-hidden="true">
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                            </div>
-                            <span class="code-window-label">hello_world.py</span>
-                        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-journal-check"></i>
+            </div>
+            <div>
+                <span class="stat-value">{{ total_completed_lessons }}</span>
+                <span class="stat-label">Lessons completed</span>
+            </div>
+        </div>
 
-                        <div class="code-window-body">
-                            <div class="code-line"><span class="line-number">1</span><span><span class="code-purple">def</span> <span class="code-blue">build_future</span>():</span></div>
-                            <div class="code-line"><span class="line-number">2</span><span>&nbsp;&nbsp;&nbsp;&nbsp;skills = [</span></div>
-                            <div class="code-line"><span class="line-number">3</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-green">"Python"</span>,</span></div>
-                            <div class="code-line"><span class="line-number">4</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-green">"Web Development"</span>,</span></div>
-                            <div class="code-line"><span class="line-number">5</span><span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-green">"Creative Projects"</span></span></div>
-                            <div class="code-line"><span class="line-number">6</span><span>&nbsp;&nbsp;&nbsp;&nbsp;]</span></div>
-                            <div class="code-line"><span class="line-number">7</span><span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-purple">return</span> <span class="code-yellow">"Keep building!"</span></span></div>
-                            <div class="code-line"><span class="line-number">8</span><span>&nbsp;</span></div>
-                            <div class="code-line"><span class="line-number">9</span><span><span class="code-blue">print</span>(build_future())</span></div>
-
-                            <div class="code-output">
-                                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                                Output: Keep building!
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="floating-label">
-                        <div class="floating-label-icon">
-                            <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
-                        </div>
-                        <div>
-                            <strong>Learn by doing</strong>
-                            <small>Build skills through practice</small>
-                        </div>
-                    </div>
-                </div>
-
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-patch-question"></i>
+            </div>
+            <div>
+                <span class="stat-value">{{ quiz_attempt_count }}</span>
+                <span class="stat-label">Quiz attempts</span>
             </div>
         </div>
     </section>
 
-    <!-- LEARNING HIGHLIGHTS SLIDER -->
-    <section class="learning-strip" aria-label="Learning approach">
-        <div class="tech-container">
-
-            <div class="slider-heading-row">
-                <div>
-                    <span class="section-eyebrow">
-                        <i class="bi bi-stars" aria-hidden="true"></i>
-                        Our learning approach
-                    </span>
-                </div>
-
-                <div class="slider-controls">
-                    <button class="slider-control" type="button"
-                            data-slider-target="learningSlider"
-                            data-slider-direction="-1"
-                            aria-label="Scroll learning approach left">
-                        <i class="bi bi-chevron-left" aria-hidden="true"></i>
-                    </button>
-                    <button class="slider-control" type="button"
-                            data-slider-target="learningSlider"
-                            data-slider-direction="1"
-                            aria-label="Scroll learning approach right">
-                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="learning-strip-grid" id="learningSlider">
-
-                <article class="learning-strip-item">
-                    <div class="strip-icon"><i class="bi bi-book-half" aria-hidden="true"></i></div>
-                    <div>
-                        <div class="strip-title">Learn</div>
-                        <div class="strip-description">Understand new concepts</div>
-                    </div>
-                </article>
-
-                <article class="learning-strip-item">
-                    <div class="strip-icon"><i class="bi bi-code-square" aria-hidden="true"></i></div>
-                    <div>
-                        <div class="strip-title">Practise</div>
-                        <div class="strip-description">Apply what you learn</div>
-                    </div>
-                </article>
-
-                <article class="learning-strip-item">
-                    <div class="strip-icon"><i class="bi bi-lightbulb" aria-hidden="true"></i></div>
-                    <div>
-                        <div class="strip-title">Create</div>
-                        <div class="strip-description">Build practical projects</div>
-                    </div>
-                </article>
-
-                <article class="learning-strip-item">
-                    <div class="strip-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></div>
-                    <div>
-                        <div class="strip-title">Progress</div>
-                        <div class="strip-description">Keep improving your skills</div>
-                    </div>
-                </article>
-
+    <section class="dashboard-section" id="my-courses">
+        <div class="section-heading-row">
+            <div class="section-heading-copy">
+                <h3>My learning</h3>
+                <p>Pick up where you stopped.</p>
             </div>
         </div>
-    </section>
 
-    <!-- CATEGORIES SLIDER -->
-    <section class="tech-section categories-section" id="tech-categories">
-        <div class="tech-container">
+        {% if enrollments %}
+            <div class="enrollment-list">
+                {% for enrollment in enrollments %}
+                    <article class="enrollment-card">
+                        <div class="enrollment-icon">
+                            <i class="bi bi-code-square"></i>
+                        </div>
 
-            <div class="section-heading">
-                <span class="section-eyebrow">
-                    <i class="bi bi-grid" aria-hidden="true"></i>
-                    Explore the academy
-                </span>
+                        <div class="enrollment-info">
+                            <h4>{{ enrollment.course.title }}</h4>
 
-                <h2 class="section-title">Choose your learning path</h2>
+                            <p>
+                                {{ enrollment.course.category.name }}
+                                &nbsp;·&nbsp;
+                                {{ enrollment.completed_lessons }}
+                                of {{ enrollment.total_lessons }} lessons completed
+                            </p>
 
-                <p class="section-description">
-                    Discover available technology categories, explore their
-                    courses, and choose the skills you want to develop.
-                </p>
-            </div>
-
-            <div class="slider-heading-row">
-                <p class="section-description">Explore the available categories.</p>
-
-                <div class="slider-controls">
-                    <button class="slider-control" type="button"
-                            data-slider-target="categoriesSlider"
-                            data-slider-direction="-1"
-                            aria-label="Scroll categories left">
-                        <i class="bi bi-chevron-left" aria-hidden="true"></i>
-                    </button>
-                    <button class="slider-control" type="button"
-                            data-slider-target="categoriesSlider"
-                            data-slider-direction="1"
-                            aria-label="Scroll categories right">
-                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="categories-slider" id="categoriesSlider">
-                {% for category in categories %}
-                    <article class="category-card">
-
-                        <div class="category-card-top">
-                            <div class="category-icon">
-                                <i class="bi bi-code-slash" aria-hidden="true"></i>
-                            </div>
-
-                            <div class="category-arrow" aria-hidden="true">
-                                <i class="bi bi-arrow-up-right"></i>
+                            <div
+                                class="progress-track"
+                                role="progressbar"
+                                aria-valuenow="{{ enrollment.progress_percentage }}"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                                aria-label="{{ enrollment.course.title }} progress"
+                            >
+                                <div
+                                    class="progress-fill"
+                                    style="width: {{ enrollment.progress_percentage }}%;"
+                                ></div>
                             </div>
                         </div>
 
-                        <h3 class="category-title">{{ category.name }}</h3>
-
-                        <p class="category-description">
-                            {% if category.description %}
-                                {{ category.description|truncatewords:28 }}
-                            {% else %}
-                                Explore courses in this technology category
-                                and develop practical skills step by step.
-                            {% endif %}
-                        </p>
-
-                        <div class="category-meta">
-                            <span class="category-course-count">
-                                <i class="bi bi-collection" aria-hidden="true"></i>
-                                {{ category.course_count }}
-                                {% if category.course_count == 1 %}
-                                    course
-                                {% else %}
-                                    courses
-                                {% endif %}
-                            </span>
-
-                            <a class="category-link"
-                               href="{% url 'tech:tech_category_detail' category.id %}"
-                               aria-label="Explore {{ category.name }}">
-                                Explore
-                                <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                            </a>
+                        <div class="enrollment-percentage">
+                            {{ enrollment.progress_percentage }}%
                         </div>
 
+                        <a
+                            href="{% url 'tech:tech_course_detail' enrollment.course.id %}"
+                            class="course-open-btn"
+                            aria-label="Open {{ enrollment.course.title }}"
+                        >
+                            Open <i class="bi bi-arrow-up-right"></i>
+                        </a>
                     </article>
-                {% empty %}
-                    <div class="empty-state">
-                        <div class="empty-state-icon">
-                            <i class="bi bi-journal-code" aria-hidden="true"></i>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-journal-bookmark"></i>
+                <h4>Your learning journey starts here</h4>
+                <p>
+                    You have not enrolled in a technology course yet.
+                    Explore the available courses and choose a skill to begin learning.
+                </p>
+                <a href="#academy-courses">
+                    Browse available courses
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="dashboard-section" id="academy-quizzes">
+        <div class="section-heading-row">
+            <div class="section-heading-copy">
+                <h3>Recent quiz activity</h3>
+                <p>Review your latest assessment attempts.</p>
+            </div>
+        </div>
+
+        {% if recent_attempts %}
+            <div class="quiz-list">
+                {% for attempt in recent_attempts %}
+                    <article class="quiz-item">
+                        <div class="quiz-icon">
+                            <i class="bi bi-patch-question"></i>
                         </div>
 
-                        <h3>Learning paths are being prepared</h3>
+                        <div class="quiz-info">
+                            <strong>{{ attempt.quiz.title }}</strong>
+                            <small>
+                                {{ attempt.quiz.lesson.module.course.title }}
+                                · {{ attempt.completed_at|date:"M d, Y" }}
+                            </small>
+                        </div>
 
-                        <p>
-                            No published technology categories are available
-                            right now. Please check again when new learning
-                            paths have been published.
-                        </p>
-                    </div>
+                        <div class="quiz-score">
+                            {{ attempt.percentage|floatformat:0 }}%
+                            <small class="{% if attempt.passed %}passed{% else %}failed{% endif %}">
+                                {% if attempt.passed %}Passed{% else %}Not passed{% endif %}
+                            </small>
+                        </div>
+
+                        <a
+                            href="{% url 'tech:tech_quiz_result' attempt.id %}"
+                            class="course-open-btn"
+                        >
+                            Result
+                        </a>
+                    </article>
                 {% endfor %}
             </div>
 
-        </div>
-    </section>
-
-    <!-- LEARNING JOURNEY -->
-    <section class="tech-section flow-section" id="learning-flow">
-        <div class="tech-container">
-
-            <div class="section-heading">
-                <span class="section-eyebrow">
-                    <i class="bi bi-signpost-split" aria-hidden="true"></i>
-                    Your learning journey
-                </span>
-
-                <h2 class="section-title">From your first lesson to your first project</h2>
-
-                <p class="section-description">
-                    Follow a practical learning process that helps you
-                    understand concepts, test your knowledge, and develop
-                    useful technology skills.
+            {% if average_quiz_score != None %}
+                <p style="margin:12px 0 0;color:#718096;font-size:11px;">
+                    Average quiz score:
+                    <strong style="color:#172033;">
+                        {{ average_quiz_score }}%
+                    </strong>
+                </p>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-clipboard-check"></i>
+                <h4>No quiz attempts yet</h4>
+                <p>
+                    Complete a lesson that contains a quiz.
+                    Your recent results will appear here.
                 </p>
             </div>
-
-            <div class="flow-grid">
-                <article class="flow-card">
-                    <div class="flow-number">01</div>
-                    <h3>Understand the basics</h3>
-                    <p>
-                        Start with structured lessons that explain important
-                        concepts and introduce the skills you need.
-                    </p>
-                </article>
-
-                <article class="flow-card">
-                    <div class="flow-number">02</div>
-                    <h3>Practise what you learn</h3>
-                    <p>
-                        Work through examples, practical activities, and
-                        available quizzes to strengthen your understanding.
-                    </p>
-                </article>
-
-                <article class="flow-card">
-                    <div class="flow-number">03</div>
-                    <h3>Create and improve</h3>
-                    <p>
-                        Apply your knowledge, complete learning activities,
-                        and build confidence through consistent practice.
-                    </p>
-                </article>
-            </div>
-        </div>
+        {% endif %}
     </section>
 
-    <!-- FEATURES -->
-    <section class="tech-section features-section" id="academy-features">
-        <div class="tech-container">
-
-            <div class="section-heading">
-                <span class="section-eyebrow">
-                    <i class="bi bi-stars" aria-hidden="true"></i>
-                    Made for learning
-                </span>
-
-                <h2 class="section-title">Tools to support your progress</h2>
-
-                <p class="section-description">
-                    Make use of the learning resources and activities available
-                    in the academy as you work towards your technology goals.
-                </p>
-            </div>
-
-            <div class="features-grid">
-
-                <article class="feature-card">
-                    <div class="feature-icon"><i class="bi bi-journal-richtext" aria-hidden="true"></i></div>
-                    <div>
-                        <h3>Structured lessons</h3>
-                        <p>Follow organised courses, modules, and lessons at a manageable learning pace.</p>
-                    </div>
-                </article>
-
-                <article class="feature-card">
-                    <div class="feature-icon"><i class="bi bi-play-btn" aria-hidden="true"></i></div>
-                    <div>
-                        <h3>Supporting resources</h3>
-                        <p>Use available lesson videos, images, and downloadable resources to support your learning.</p>
-                    </div>
-                </article>
-
-                <article class="feature-card">
-                    <div class="feature-icon"><i class="bi bi-patch-question" aria-hidden="true"></i></div>
-                    <div>
-                        <h3>Knowledge checks</h3>
-                        <p>Complete available quizzes and activities to test your understanding of lesson topics.</p>
-                    </div>
-                </article>
-
-                <article class="feature-card">
-                    <div class="feature-icon"><i class="bi bi-clipboard2-check" aria-hidden="true"></i></div>
-                    <div>
-                        <h3>Learning progress</h3>
-                        <p>Mark lessons as completed and follow your progress through your learning activities.</p>
-                    </div>
-                </article>
-
+    <section class="dashboard-section" id="code-playground">
+        <div class="section-heading-row">
+            <div class="section-heading-copy">
+                <h3>Code playground</h3>
+                <p>A dedicated space for hands-on coding practice.</p>
             </div>
         </div>
-    </section>
 
-    <!-- CALL TO ACTION -->
-    <section class="cta-section">
-        <div class="tech-container">
-            <div class="cta-card">
-                <div class="cta-content">
-                    <h2>Your next skill starts with one lesson.</h2>
+        <div class="playground-card">
+            <div class="playground-copy">
+                <div class="playground-icon">
+                    <i class="bi bi-code-slash"></i>
+                </div>
 
+                <div>
+                    <h4>Build. Run. Experiment.</h4>
                     <p>
-                        Explore the available technology categories, choose
-                        a learning path, and take the next step towards
-                        developing practical digital skills.
+                        The interactive coding workspace is being prepared.
+                        It will support practical exercises and project work.
                     </p>
-
-                    <a href="#tech-categories" class="cta-btn">
-                        Explore categories
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
                 </div>
             </div>
+
+            <span class="playground-status">
+                <i class="bi bi-tools"></i>
+                In development
+            </span>
         </div>
     </section>
-  </main>
 
-<!-- REUSABLE MOBILE BOTTOM NAVIGATION -->
-{% include "includes/bottom_navigation.html" %}
+    <section class="dashboard-section" id="academy-courses">
+        <div class="section-heading-row">
+            <div class="section-heading-copy">
+                <h3>Explore technology courses</h3>
+                <p>Discover a skill and start building your knowledge.</p>
+            </div>
+        </div>
 
+        {% if published_courses %}
+            <div class="learning-grid">
+                {% for course in published_courses %}
+                    <article class="learning-card">
+                        <div class="learning-card-image">
+                            {% if course.thumbnail %}
+                                <img
+                                    src="{{ course.thumbnail.url }}"
+                                    alt="{{ course.title }}"
+                                    loading="lazy"
+                                >
+                            {% else %}
+                                <i class="bi bi-code-slash"></i>
+                            {% endif %}
+                        </div>
 
-{% endblock %}
+                        <div class="learning-card-body">
+                            <span class="course-category">
+                                {{ course.category.name }}
+                            </span>
 
-{% block extra_js %}
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    "use strict";
+                            <h4>{{ course.title }}</h4>
 
-    const sliderButtons = document.querySelectorAll(
-        ".tech-home [data-slider-target]"
-    );
+                            <p>
+                                {{ course.description|default:"Build practical skills with structured lessons and guided learning." }}
+                            </p>
 
-    sliderButtons.forEach(function (button) {
-        button.addEventListener("click", function () {
-            const targetId = button.dataset.sliderTarget;
-            const direction = Number(button.dataset.sliderDirection || 1);
-            const slider = document.getElementById(targetId);
+                            <div class="course-card-footer">
+                                <span class="course-price">
+                                    {% if course.price %}
+                                        ₦{{ course.price|floatformat:2 }}
+                                    {% else %}
+                                        Free
+                                    {% endif %}
+                                </span>
 
-            if (!slider) return;
+                                <a
+                                    href="{% url 'tech:tech_course_detail' course.id %}"
+                                    class="course-open-btn"
+                                >
+                                    View course
+                                    <i class="bi bi-arrow-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-mortarboard"></i>
+                <h4>No published courses available yet</h4>
+                <p>
+                    New technology courses will appear here when they are published.
+                </p>
+            </div>
+        {% endif %}
+    </section>
 
-            const firstCard = slider.firstElementChild;
-            if (!firstCard) return;
+    <section class="dashboard-section">
+        <div class="section-heading-row">
+            <div class="section-heading-copy">
+                <h3>Browse by category</h3>
+                <p>Find courses by the area of technology you want to learn.</p>
+            </div>
+        </div>
 
-            const gap = parseFloat(
-                window.getComputedStyle(slider).columnGap
-            ) || 16;
+        {% if categories %}
+            <div class="category-grid">
+                {% for category in categories %}
+                    <a
+                        href="{% url 'tech:tech_category_detail' category.id %}"
+                        class="category-card"
+                    >
+                        <span class="category-icon">
+                            <i class="bi bi-laptop"></i>
+                        </span>
 
-            const distance = firstCard.getBoundingClientRect().width + gap;
+                        <span style="min-width:0;">
+                            <strong>{{ category.name }}</strong>
+                            <small>
+                                {{ category.course_count }}
+                                course{{ category.course_count|pluralize }}
+                            </small>
+                        </span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="bi bi-grid"></i>
+                <h4>Categories will appear here</h4>
+                <p>Technology learning categories have not been published yet.</p>
+            </div>
+        {% endif %}
+    </section>
 
-            slider.scrollBy({
-                left: distance * direction,
-                behavior: "smooth"
-            });
-        });
-    });
-});
-</script>
+</div>
 {% endblock %}
