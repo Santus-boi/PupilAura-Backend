@@ -173,6 +173,64 @@
             font-weight: 800;
         }
 
+        /* CENTRAL AI TUTOR ENTRY */
+
+        .exam-ai-tutor {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 2px 5px;
+            padding: 13px 12px;
+            border: 1px solid #bfdbfe;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+            color: #1e40af;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .exam-ai-tutor:hover {
+            color: #1e40af;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, .10);
+        }
+
+        .exam-ai-tutor-icon {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #2563eb;
+            color: white;
+            font-size: 18px;
+        }
+
+        .exam-ai-tutor-copy {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .exam-ai-tutor-copy strong {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .exam-ai-tutor-copy small {
+            display: block;
+            margin-top: 3px;
+            color: #64748b;
+            font-size: 10px;
+            line-height: 1.4;
+        }
+
+        .exam-ai-tutor-arrow {
+            color: #2563eb;
+            font-size: 14px;
+        }
+
         .sidebar-bottom {
             padding: 15px;
             border-top: 1px solid var(--border);
@@ -701,6 +759,38 @@
             {% endif %}
 
             {% endblock %}
+
+            <!-- CENTRAL AI TUTOR -->
+            <div class="sidebar-section-title">AI Learning Assistant</div>
+
+            <a
+                class="exam-ai-tutor"
+                href="{% url 'ai_services:tutor_dashboard' %}?context=exam_prep{% if subject %}&subject={{ subject.name|urlencode }}{% elif topic %}&subject={{ topic.syllabus.subject.name|urlencode }}{% endif %}{% if lesson %}&context_label={{ lesson.title|urlencode }}{% elif topic %}&context_label={{ topic.title|urlencode }}{% elif subject %}&context_label={{ subject.name|urlencode }}{% elif exam %}&context_label={{ exam.name|urlencode }}{% else %}&context_label=Exam%20Preparation{% endif %}"
+                aria-label="Open PupilAura AI Tutor for exam preparation"
+            >
+                <span class="exam-ai-tutor-icon">
+                    <i class="bi bi-stars"></i>
+                </span>
+
+                <span class="exam-ai-tutor-copy">
+                    <strong>Ask AI Tutor</strong>
+                    <small>
+                        {% if lesson %}
+                            Questions about this lesson
+                        {% elif topic %}
+                            Understand this topic
+                        {% elif subject %}
+                            Get help with {{ subject.name }}
+                        {% elif exam %}
+                            Prepare for {{ exam.name }}
+                        {% else %}
+                            Get help with your exam preparation
+                        {% endif %}
+                    </small>
+                </span>
+
+                <i class="bi bi-arrow-up-right exam-ai-tutor-arrow"></i>
+            </a>
 
         </div>
 
