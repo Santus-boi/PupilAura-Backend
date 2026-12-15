@@ -1574,128 +1574,23 @@
 <!-- =====================================================
      AI TUTOR
 ===================================================== -->
+<!-- =====================================================
+     CENTRAL AI TUTOR
+===================================================== -->
 
-<button type="button"
-        class="pa-ai-launcher"
-        id="paAiLauncher"
-        onclick="paToggleAI()"
-        aria-controls="paAiPanel"
-        aria-expanded="false">
-
+<a
+    href="{% url 'ai_services:tutor_dashboard' %}?context=school&amp;subject={{ subject.name|default:''|urlencode }}&amp;class_level={{ school_class.name|default:''|urlencode }}&amp;context_label={{ lesson.title|default:subject.name|default:'School Learning'|urlencode }}"
+    class="pa-ai-launcher"
+    id="paAiLauncher"
+    onclick="return paOpenCentralTutor(event)"
+    aria-label="Open PupilAura AI Tutor"
+>
     <span class="pa-ai-launcher-icon">
-        <i class="bi bi-stars"></i>
+        <i class="bi bi-stars" aria-hidden="true"></i>
     </span>
 
     <span>Ask AI Tutor</span>
-
-</button>
-
-<section class="pa-ai-panel"
-         id="paAiPanel"
-         aria-label="AI Tutor"
-         aria-hidden="true">
-
-    <header class="pa-ai-head">
-
-        <div class="pa-ai-head-main">
-
-            <div class="pa-ai-avatar">
-                <i class="bi bi-stars"></i>
-            </div>
-
-            <div>
-                <h3>PupilAura AI Tutor</h3>
-                <p>
-                    <i class="bi bi-circle-fill me-1"
-                       style="font-size:7px;"></i>
-                    Interface preview
-                </p>
-            </div>
-
-        </div>
-
-        <div class="d-flex align-items-center gap-3">
-
-            <button type="button"
-                    class="pa-ai-clear"
-                    onclick="paClearAI()">
-                Clear chat
-            </button>
-
-            <button type="button"
-                    class="pa-ai-close"
-                    onclick="paToggleAI(false)"
-                    aria-label="Close AI Tutor">
-                &times;
-            </button>
-
-        </div>
-
-    </header>
-
-    <div class="pa-ai-notice">
-        The AI service is not connected yet. Messages are not currently
-        sent to an AI model.
-    </div>
-
-    <div class="pa-ai-messages"
-         id="paAiMessages"
-         aria-live="polite">
-
-        <div class="pa-ai-message">
-            Hello, {{ request.user.first_name|default:"Student" }}! 👋
-
-            I'm your AI Tutor interface. Once the AI service is connected,
-            you'll be able to ask questions about school subjects,
-            exam preparation, and Tech Academy.
-        </div>
-
-        <div class="pa-ai-suggestions">
-
-            <button type="button"
-                    class="pa-ai-suggestion"
-                    data-prompt="Help me understand a school subject">
-                School subjects
-            </button>
-
-            <button type="button"
-                    class="pa-ai-suggestion"
-                    data-prompt="Help me prepare for an exam">
-                Exam preparation
-            </button>
-
-            <button type="button"
-                    class="pa-ai-suggestion"
-                    data-prompt="Help me learn programming">
-                Learn programming
-            </button>
-
-        </div>
-
-    </div>
-
-    <form class="pa-ai-form" id="paAiForm">
-
-        {% csrf_token %}
-
-        <textarea id="paAiInput"
-                  rows="1"
-                  maxlength="2000"
-                  placeholder="Ask your tutor a question..."
-                  aria-label="Your question"></textarea>
-
-        <button type="submit"
-                class="pa-ai-send"
-                aria-label="Send message">
-
-            <i class="bi bi-arrow-up"></i>
-
-        </button>
-
-    </form>
-
-</section>
-
+</a>
 <!-- =====================================================
      JAVASCRIPT
 ===================================================== -->
@@ -1848,118 +1743,33 @@
 
     }
 
-    /* =====================================================
-       AI TUTOR
+        /* =====================================================
+       CENTRAL AI TUTOR
     ===================================================== */
+
+    const centralTutorUrl =
+        "{% url 'ai_services:tutor_dashboard' %}?context=school&subject={{ subject.name|default:''|urlencode }}&class_level={{ school_class.name|default:''|urlencode }}&context_label={{ lesson.title|default:subject.name|default:'School Learning'|urlencode }}";
+
+    window.paOpenCentralTutor = function (event) {
+
+        if (event) {
+            event.preventDefault();
+        }
+
+        window.location.href = centralTutorUrl;
+
+        return false;
+    };
 
     window.paToggleAI = function (force) {
 
-        if (!aiPanel || !aiLauncher) return;
-
-        const shouldOpen =
-            typeof force === "boolean"
-                ? force
-                : !aiPanel.classList.contains("open");
-
-        aiPanel.classList.toggle("open", shouldOpen);
-
-        aiPanel.setAttribute(
-            "aria-hidden",
-            String(!shouldOpen)
-        );
-
-        aiLauncher.setAttribute(
-            "aria-expanded",
-            String(shouldOpen)
-        );
-
-        if (shouldOpen && aiInput) {
-            aiInput.focus();
+        if (force === false) {
+            return;
         }
 
-    };
-
-    window.paAddMessage = function (message, type) {
-
-        if (!aiMessages) return null;
-
-        const element = document.createElement("div");
-
-        element.className =
-            "pa-ai-message" +
-            (type === "user" ? " user" : "");
-
-        element.textContent = message;
-
-        aiMessages.appendChild(element);
-
-        aiMessages.scrollTop = aiMessages.scrollHeight;
-
-        return element;
+        window.location.href = centralTutorUrl;
 
     };
-
-    window.paClearAI = function () {
-
-        if (!aiMessages) return;
-
-        aiMessages.replaceChildren();
-
-        const intro = document.createElement("div");
-
-        intro.className = "pa-ai-message";
-
-        intro.textContent = "Your chat has been cleared.";
-
-        aiMessages.appendChild(intro);
-
-    };
-
-    /* AI suggestion buttons */
-
-    document.querySelectorAll(".pa-ai-suggestion")
-        .forEach(function (button) {
-
-            button.addEventListener("click", function () {
-
-                if (!aiInput) return;
-
-                aiInput.value =
-                    button.dataset.prompt || "";
-
-                aiInput.focus();
-
-            });
-
-        });
-
-    /* AI form preview */
-
-    if (aiForm) {
-
-        aiForm.addEventListener("submit", function (event) {
-
-            event.preventDefault();
-
-            if (!aiInput) return;
-
-            const question = aiInput.value.trim();
-
-            if (!question) return;
-
-            window.paAddMessage(question, "user");
-
-            window.paAddMessage(
-                "The AI backend is not connected yet. Your question has not been sent.",
-                "assistant"
-            );
-
-            aiInput.value = "";
-
-        });
-
-    }
-
     /* =====================================================
        KEYBOARD AND RESPONSIVE BEHAVIOUR
     ===================================================== */
@@ -1969,9 +1779,6 @@
         if (event.key === "Escape") {
 
             window.paCloseSidebar();
-
-            window.paToggleAI(false);
-
             closeNormalNavigation();
 
         }
