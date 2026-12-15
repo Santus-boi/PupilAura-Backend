@@ -1,0 +1,567 @@
+
+{% extends "tech/base.html" %}
+
+{% block title %}{% block academy_title %}Technology Academy | PupilAura{% endblock %}{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+
+<style>
+    :root {
+        --academy-primary: #2563eb;
+        --academy-primary-dark: #1d4ed8;
+        --academy-primary-soft: #eff6ff;
+        --academy-ink: #172033;
+        --academy-muted: #718096;
+        --academy-border: #e5eaf2;
+        --academy-background: #f5f7fb;
+        --academy-sidebar-width: 260px;
+    }
+
+    /* Hide the old global navigation inside the Academy.
+       The original base and AI Tutor remain intact. */
+
+    body.tech-academy .tech-navbar {
+        display: none;
+    }
+
+    body.tech-academy .tech-footer {
+        display: none;
+    }
+
+    body.tech-academy .tech-main {
+        min-height: 100vh;
+    }
+
+    .academy-layout,
+    .academy-layout * {
+        box-sizing: border-box;
+    }
+
+    .academy-layout {
+        min-height: 100vh;
+        display: flex;
+        background: var(--academy-background);
+        color: var(--academy-ink);
+    }
+
+    /* SIDEBAR */
+
+    .academy-sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 1040;
+        display: flex;
+        flex-direction: column;
+        width: var(--academy-sidebar-width);
+        height: 100dvh;
+        padding: 22px 16px;
+        overflow-y: auto;
+        background: #fff;
+        border-right: 1px solid var(--academy-border);
+        transition: transform .25s ease;
+    }
+
+    .academy-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 5px 8px 25px;
+        color: var(--academy-ink);
+        text-decoration: none;
+    }
+
+    .academy-brand:hover {
+        color: var(--academy-primary);
+    }
+
+    .academy-brand-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 43px;
+        height: 43px;
+        flex-shrink: 0;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #2563eb, #4f46e5);
+        color: #fff;
+        font-size: 21px;
+    }
+
+    .academy-brand-name {
+        display: flex;
+        flex-direction: column;
+        font-size: 16px;
+        font-weight: 850;
+        line-height: 1.25;
+    }
+
+    .academy-brand-name small {
+        margin-top: 5px;
+        color: var(--academy-muted);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .academy-sidebar-label {
+        margin: 13px 10px 10px;
+        color: #9aa4b5;
+        font-size: 10px;
+        font-weight: 850;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+    }
+
+    .academy-sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .academy-sidebar-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 46px;
+        padding: 11px 13px;
+        border: 1px solid transparent;
+        border-radius: 11px;
+        color: #596579;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background .2s ease, color .2s ease;
+    }
+
+    .academy-sidebar-link i {
+        width: 19px;
+        text-align: center;
+        font-size: 17px;
+    }
+
+    .academy-sidebar-link:hover {
+        background: #f3f6fc;
+        color: var(--academy-primary);
+    }
+
+    .academy-sidebar-link.active {
+        border-color: #dbeafe;
+        background: var(--academy-primary-soft);
+        color: var(--academy-primary-dark);
+    }
+
+    .academy-sidebar-divider {
+        height: 1px;
+        margin: 20px 5px;
+        background: var(--academy-border);
+    }
+
+    .academy-sidebar-bottom {
+        margin-top: auto;
+        padding-top: 22px;
+    }
+
+    .academy-sidebar-link.back-link {
+        color: #475569;
+    }
+
+    .academy-sidebar-link.logout-link {
+        color: #dc2626;
+    }
+
+    .academy-sidebar-link.logout-link:hover {
+        background: #fef2f2;
+    }
+
+    /* MAIN AREA */
+
+    .academy-main-area {
+        min-width: 0;
+        width: calc(100% - var(--academy-sidebar-width));
+        min-height: 100vh;
+        margin-left: var(--academy-sidebar-width);
+    }
+
+    /* TOP HEADER */
+
+    .academy-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 1020;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        min-height: 72px;
+        padding: 12px 30px;
+        border-bottom: 1px solid var(--academy-border);
+        background: rgba(255,255,255,.94);
+        backdrop-filter: blur(14px);
+    }
+
+    .academy-topbar-left,
+    .academy-topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+    }
+
+    .academy-topbar-title {
+        margin: 0;
+        color: var(--academy-ink);
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .academy-topbar-subtitle {
+        margin-top: 3px;
+        color: var(--academy-muted);
+        font-size: 11px;
+    }
+
+    .academy-user-chip {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 11px;
+        border: 1px solid var(--academy-border);
+        border-radius: 30px;
+        background: #fff;
+        color: #475569;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .academy-user-avatar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 29px;
+        height: 29px;
+        border-radius: 50%;
+        background: #dbeafe;
+        color: #1d4ed8;
+        font-size: 12px;
+        font-weight: 850;
+    }
+
+    .academy-back-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 38px;
+        padding: 8px 12px;
+        border: 1px solid var(--academy-border);
+        border-radius: 9px;
+        background: #fff;
+        color: #475569;
+        font-size: 11px;
+        font-weight: 750;
+        text-decoration: none;
+    }
+
+    .academy-back-button:hover {
+        border-color: #bfdbfe;
+        background: #eff6ff;
+        color: var(--academy-primary);
+    }
+
+    .academy-mobile-toggle {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--academy-border);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--academy-ink);
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .academy-content {
+        width: 100%;
+        min-height: calc(100vh - 72px);
+        padding: 30px;
+    }
+
+    .academy-sidebar-overlay {
+        display: none;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 1050px) {
+        .academy-sidebar {
+            transform: translateX(-105%);
+            box-shadow: 15px 0 40px rgba(15,23,42,.08);
+        }
+
+        .academy-sidebar.is-open {
+            transform: translateX(0);
+        }
+
+        .academy-main-area {
+            width: 100%;
+            margin-left: 0;
+        }
+
+        .academy-mobile-toggle {
+            display: inline-flex;
+        }
+
+        .academy-sidebar-overlay.is-visible {
+            position: fixed;
+            inset: 0;
+            z-index: 1035;
+            display: block;
+            background: rgba(15,23,42,.45);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .academy-topbar {
+            min-height: 64px;
+            padding: 10px 14px;
+        }
+
+        .academy-topbar-subtitle {
+            display: none;
+        }
+
+        .academy-user-chip {
+            padding: 5px;
+            border: 0;
+        }
+
+        .academy-user-chip span:last-child {
+            display: none;
+        }
+
+        .academy-back-button {
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            font-size: 0;
+        }
+
+        .academy-back-button i {
+            font-size: 16px;
+        }
+
+        .academy-content {
+            padding: 18px 13px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .academy-sidebar,
+        .academy-sidebar-link {
+            transition: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="academy-layout">
+
+    <aside class="academy-sidebar" id="academySidebar">
+
+        <a href="{% url 'tech:tech_home' %}" class="academy-brand">
+            <span class="academy-brand-icon">
+                <i class="bi bi-code-slash"></i>
+            </span>
+
+            <span class="academy-brand-name">
+                PupilAura
+                <small>Technology Academy</small>
+            </span>
+        </a>
+
+        <div class="academy-sidebar-label">Learning</div>
+
+        <nav class="academy-sidebar-nav" aria-label="Technology Academy navigation">
+
+            <a href="{% url 'tech:tech_home' %}"
+               class="academy-sidebar-link {% if request.resolver_match.url_name == 'tech_home' %}active{% endif %}">
+                <i class="bi bi-grid-1x2"></i>
+                Dashboard
+            </a>
+
+            <a href="{% url 'tech:tech_home' %}#academy-courses"
+               class="academy-sidebar-link">
+                <i class="bi bi-compass"></i>
+                Explore Courses
+            </a>
+
+            <a href="{% url 'tech:tech_home' %}#my-courses"
+               class="academy-sidebar-link">
+                <i class="bi bi-collection-play"></i>
+                My Courses
+            </a>
+
+            <a href="{% url 'tech:tech_home' %}#learning-progress"
+               class="academy-sidebar-link">
+                <i class="bi bi-graph-up-arrow"></i>
+                My Progress
+            </a>
+
+            <a href="{% url 'tech:tech_home' %}#academy-quizzes"
+               class="academy-sidebar-link">
+                <i class="bi bi-patch-question"></i>
+                Quizzes
+            </a>
+
+        </nav>
+
+        <div class="academy-sidebar-label">Practice</div>
+
+        <nav class="academy-sidebar-nav" aria-label="Practice tools">
+            <a href="{% url 'tech:tech_home' %}#code-playground"
+               class="academy-sidebar-link">
+                <i class="bi bi-code-square"></i>
+                Code Playground
+            </a>
+        </nav>
+
+        <div class="academy-sidebar-bottom">
+
+            <div class="academy-sidebar-divider"></div>
+
+            <a href="{% url 'student_dashboard' %}"
+               class="academy-sidebar-link back-link">
+                <i class="bi bi-arrow-left-circle"></i>
+                Back to PupilAura
+            </a>
+
+            <a href="{% url 'accounts:user_logout' %}"
+               class="academy-sidebar-link logout-link">
+                <i class="bi bi-box-arrow-right"></i>
+                Log out
+            </a>
+
+        </div>
+
+    </aside>
+
+    <div class="academy-sidebar-overlay" id="academySidebarOverlay"></div>
+
+    <div class="academy-main-area">
+
+        <header class="academy-topbar">
+
+            <div class="academy-topbar-left">
+
+                <button
+                    type="button"
+                    class="academy-mobile-toggle"
+                    id="academyMobileToggle"
+                    aria-label="Open Academy menu"
+                    aria-controls="academySidebar"
+                    aria-expanded="false"
+                >
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h1 class="academy-topbar-title">
+                        Technology Academy
+                    </h1>
+
+                    <div class="academy-topbar-subtitle">
+                        Learn. Practise. Build.
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="academy-topbar-actions">
+
+                <div class="academy-user-chip">
+                    <span class="academy-user-avatar">
+                        {{ request.user.username|first|upper }}
+                    </span>
+
+                    <span>
+                        {{ request.user.get_short_name|default:request.user.username }}
+                    </span>
+                </div>
+
+                <a href="{% url 'student_dashboard' %}"
+                   class="academy-back-button">
+                    <i class="bi bi-arrow-left"></i>
+                    Back to PupilAura
+                </a>
+
+            </div>
+
+        </header>
+
+        <main class="academy-content">
+            {% block academy_content %}{% endblock %}
+        </main>
+
+    </div>
+
+</div>
+
+<script>
+(() => {
+    "use strict";
+
+    const sidebar = document.getElementById("academySidebar");
+    const toggle = document.getElementById("academyMobileToggle");
+    const overlay = document.getElementById("academySidebarOverlay");
+
+    if (!sidebar || !toggle || !overlay) {
+        return;
+    }
+
+    function openSidebar() {
+        sidebar.classList.add("is-open");
+        overlay.classList.add("is-visible");
+        toggle.setAttribute("aria-expanded", "true");
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeSidebar() {
+        sidebar.classList.remove("is-open");
+        overlay.classList.remove("is-visible");
+        toggle.setAttribute("aria-expanded", "false");
+        document.body.style.overflow = "";
+    }
+
+    toggle.addEventListener("click", () => {
+        if (sidebar.classList.contains("is-open")) {
+            closeSidebar();
+        } else {
+            openSidebar();
+        }
+    });
+
+    overlay.addEventListener("click", closeSidebar);
+
+    sidebar.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", closeSidebar);
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            closeSidebar();
+        }
+    });
+
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 1050) {
+            closeSidebar();
+        }
+    });
+})();
+</script>
+{% endblock %}
