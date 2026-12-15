@@ -1,15 +1,10 @@
 
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101828">
+{% extends "ai_services/ai_tutor/base.html" %}
 
-    <title>AI Tutor | PupilAura</title>
+{% block title %}AI Tutor | PupilAura{% endblock %}
 
-    <style>
+{% block extra_css %}
+<style>
         :root {
             --tutor-primary: #635bff;
             --tutor-primary-dark: #5048df;
@@ -710,11 +705,10 @@
                 font-size: 9px;
             }
         }
-    </style>
-</head>
+    <</style>
+{% endblock %}
 
-<body>
-
+{% block tutor_workspace %}
 <div class="tutor-app">
 
     <aside class="tutor-sidebar" id="tutorSidebar">
@@ -1315,6 +1309,4 @@
 
 })();
 </script>
-
-</body>
-</html>
+{% endblock %}
