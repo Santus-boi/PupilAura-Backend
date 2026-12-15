@@ -1,9 +1,10 @@
+
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Q
+from django.db.models import Prefetch
 from django.shortcuts import render
 
-from exam_prep.models import ExamSyllabus
+from exam_prep.models import ExamSyllabus, SyllabusTopic
 from learning.models import (
     CurriculumMaterial,
     EducationLevel,
@@ -13,7 +14,7 @@ from learning.models import (
 
 @login_required
 def document_library(request):
-    """Display published examination syllabuses and school schemes."""
+    """Display examination syllabuses and term-based school schemes."""
 
     if getattr(request.user, "role", None) != "student":
         raise PermissionDenied(
@@ -21,6 +22,16 @@ def document_library(request):
         )
 
     # EXAMINATION SYLLABUSES
+    # Each syllabus displays its published topics in the official order.
+    published_topics = (
+        SyllabusTopic.objects.filter(
+            published=True,
+        ).order_by(
+            "order",
+            "title",
+        )
+    )
+
     syllabus_documents = ExamSyllabus.objects.filter(
         published=True,
         pdf_file__isnull=False,
@@ -31,6 +42,11 @@ def document_library(request):
     syllabuses = syllabus_documents.select_related(
         "subject",
         "subject__exam",
+    ).prefetch_related(
+        Prefetch(
+            "topics",
+            queryset=published_topics,
+        )
     ).order_by(
         "subject__exam__order",
         "subject__exam__name",
@@ -67,9 +83,13 @@ def document_library(request):
     )
 
     # SCHOOL SCHEMES OF WORK
+    # Only term-based documents appear here.
+    # Weekly curriculum materials are not school schemes of work.
     schemes = CurriculumMaterial.objects.filter(
         published=True,
         file__isnull=False,
+        term__isnull=False,
+        week__isnull=True,
     ).exclude(
         file="",
     ).select_related(
@@ -77,11 +97,6 @@ def document_library(request):
         "term__subject",
         "term__subject__school_class",
         "term__subject__school_class__education_level",
-        "week",
-        "week__term",
-        "week__term__subject",
-        "week__term__subject__school_class",
-        "week__term__subject__school_class__education_level",
     )
 
     selected_level = request.GET.get("level", "").strip()
@@ -89,39 +104,33 @@ def document_library(request):
     selected_term = request.GET.get("term", "").strip()
 
     if selected_level.isdigit():
-        level_id = int(selected_level)
         schemes = schemes.filter(
-            Q(
-                term__subject__school_class__education_level_id=level_id
-            )
-            | Q(
-                week__term__subject__school_class__education_level_id=level_id
+            term__subject__school_class__education_level_id=int(
+                selected_level
             )
         )
 
     if selected_class.isdigit():
-        class_id = int(selected_class)
         schemes = schemes.filter(
-            Q(term__subject__school_class_id=class_id)
-            | Q(week__term__subject__school_class_id=class_id)
+            term__subject__school_class_id=int(selected_class)
         )
 
     if selected_term in ("first", "second", "third"):
         schemes = schemes.filter(
-            Q(term__term_type=selected_term)
-            | Q(week__term__term_type=selected_term)
+            term__term_type=selected_term
         )
 
     schemes = schemes.order_by(
         "term__subject__school_class__education_level__order",
         "term__subject__school_class__order",
+        "term__term_type",
         "term__subject__name",
-        "term__order",
-        "week__number",
         "title",
     )
 
-    education_levels = EducationLevel.objects.all().order_by("order")
+    education_levels = EducationLevel.objects.all().order_by(
+        "order"
+    )
 
     school_classes = SchoolClass.objects.select_related(
         "education_level",
