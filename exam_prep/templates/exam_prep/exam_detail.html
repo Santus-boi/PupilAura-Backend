@@ -9,47 +9,6 @@
 Your examination preparation workspace.
 {% endblock %}
 
-{% block sidebar_nav %}
-
-<div class="sidebar-section-title">EXAM WORKSPACE</div>
-
-<a href="{% url 'exam_prep:exam_detail' exam.id %}"
-   class="sidebar-link active">
-    <i class="bi bi-grid"></i>
-    <span>Dashboard</span>
-</a>
-
-<a href="{% url 'exam_prep:exam_preparation' exam.id %}"
-   class="sidebar-link">
-    <i class="bi bi-journal-bookmark"></i>
-    <span>Syllabus & Lessons</span>
-</a>
-
-<a href="{% url 'exam_prep:exam_practice' exam.id %}"
-   class="sidebar-link">
-    <i class="bi bi-pencil-square"></i>
-    <span>Practice</span>
-</a>
-
-<div class="sidebar-section-title">MY ACCOUNT</div>
-
-{% if request.user.is_authenticated %}
-<a href="{% url 'exam_prep:history' %}"
-   class="sidebar-link">
-    <i class="bi bi-clock-history"></i>
-    <span>Exam History</span>
-</a>
-{% endif %}
-
-<a href="{% url 'exam_prep:home' %}"
-   class="sidebar-link">
-    <i class="bi bi-arrow-left"></i>
-    <span>All Examinations</span>
-</a>
-
-{% endblock %}
-
-
 {% block extra_css %}
 <style>
 .exam-dashboard {
@@ -257,7 +216,6 @@ Your examination preparation workspace.
 </style>
 {% endblock %}
 
-
 {% block content %}
 
 <div class="exam-dashboard">
@@ -307,7 +265,6 @@ Your examination preparation workspace.
         </div>
 
     </section>
-
 
     <section>
 
