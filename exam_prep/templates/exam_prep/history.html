@@ -1,3 +1,4 @@
+
 {% extends "exam_prep/base.html" %}
 {% load static %}
 
@@ -9,45 +10,32 @@
 
 {% block extra_css %}
 <style>
-    /* =========================================================
-       EXAM HISTORY — matches PupilAura design system
-    ========================================================= */
     :root {
         --primary: #2563eb;
         --primary-dark: #1d4ed8;
         --primary-light: #eff6ff;
-
         --success: #16a34a;
         --success-light: #f0fdf4;
-
         --warning: #d97706;
         --warning-light: #fffbeb;
-
         --purple: #7c3aed;
         --purple-light: #f5f3ff;
-
         --danger: #dc2626;
         --danger-light: #fee2e2;
-
         --text: #172033;
         --text-secondary: #4b5563;
         --text-muted: #6b7280;
-
         --background: #f5f7fb;
         --surface: #ffffff;
         --surface-soft: #f8fafc;
-
         --border: #e5e7eb;
         --border-light: #eef0f3;
-
         --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
         --shadow: 0 8px 30px rgba(15, 23, 42, 0.07);
         --shadow-lg: 0 18px 45px rgba(15, 23, 42, 0.10);
-
         --radius-sm: 10px;
         --radius: 16px;
         --radius-lg: 22px;
-
         --transition: 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
 
@@ -63,7 +51,6 @@
         margin: 0 auto;
     }
 
-    /* BREADCRUMB */
     .history-page .breadcrumb {
         display: flex;
         align-items: center;
@@ -86,9 +73,6 @@
         font-weight: 600;
     }
 
-    /* =========================================================
-       HERO
-    ========================================================= */
     .history-hero {
         position: relative;
         overflow: hidden;
@@ -182,9 +166,6 @@
     }
     .history-hero-meta-item i { color: #c7d2fe; font-size: 0.9rem; }
 
-    /* =========================================================
-       STATS STRIP
-    ========================================================= */
     .history-stats {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -244,9 +225,6 @@
         line-height: 1.3;
     }
 
-    /* =========================================================
-       SECTION HEADING
-    ========================================================= */
     .history-section-heading {
         display: flex;
         align-items: flex-end;
@@ -305,9 +283,6 @@
         font-weight: 850;
     }
 
-    /* =========================================================
-       ATTEMPT CARDS
-    ========================================================= */
     .attempt-list {
         display: grid;
         gap: 16px;
@@ -403,7 +378,6 @@
         margin: 0 8px;
     }
 
-    /* Status pill */
     .attempt-status {
         flex: 0 0 auto;
         display: inline-flex;
@@ -427,7 +401,6 @@
         border: 1px solid #fecaca;
     }
 
-    /* Stats row */
     .attempt-stats {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -466,7 +439,6 @@
     .attempt-stat-value.is-passed { color: var(--success); }
     .attempt-stat-value.is-failed { color: var(--danger); }
 
-    /* Footer */
     .attempt-footer {
         display: flex;
         align-items: center;
@@ -510,9 +482,6 @@
     .attempt-action i { transition: transform var(--transition); }
     .attempt-action:hover i { transform: translateX(3px); }
 
-    /* =========================================================
-       EMPTY STATE
-    ========================================================= */
     .history-empty {
         padding: 60px 24px;
         border: 1px dashed #cbd5e1;
@@ -570,9 +539,6 @@
         box-shadow: 0 16px 28px -10px rgba(37, 99, 235, 0.7);
     }
 
-    /* =========================================================
-       REVEAL
-    ========================================================= */
     @keyframes hr-rise {
         from { opacity: 0; transform: translateY(16px); }
         to { opacity: 1; transform: translateY(0); }
@@ -581,9 +547,6 @@
     .reveal.d1 { animation-delay: 0.05s; }
     .reveal.d2 { animation-delay: 0.15s; }
 
-    /* =========================================================
-       RESPONSIVE
-    ========================================================= */
     @media (max-width: 950px) {
         .attempt-main {
             flex-direction: column;
@@ -597,18 +560,14 @@
         .history-hero h1 { font-size: 1.9rem; }
         .history-hero-description { font-size: 0.94rem; }
         .history-hero-meta { display: grid; grid-template-columns: 1fr; }
-
         .history-stats { grid-template-columns: 1fr; gap: 10px; }
         .history-stat { padding: 16px; }
-
         .history-section-heading {
             align-items: flex-start;
             flex-direction: column;
         }
-
         .attempt-card { padding: 20px; }
         .attempt-stats { grid-template-columns: 1fr; }
-
         .attempt-footer {
             align-items: stretch;
             flex-direction: column;
@@ -631,7 +590,6 @@
 <div class="history-page">
     <div class="history-container">
 
-        <!-- BREADCRUMB -->
         <nav class="breadcrumb" aria-label="Breadcrumb">
             <a href="{% url 'student_dashboard' %}">Dashboard</a>
             <span class="breadcrumb-separator">/</span>
@@ -640,10 +598,8 @@
             <span class="breadcrumb-current">Exam History</span>
         </nav>
 
-        <!-- HERO -->
         <header class="history-hero reveal">
             <div class="history-hero-content">
-
                 <div class="history-hero-label">
                     <i class="bi bi-clock-history" aria-hidden="true"></i>
                     Your activity
@@ -671,11 +627,9 @@
                         Detailed reviews
                     </span>
                 </div>
-
             </div>
         </header>
 
-        <!-- STATS -->
         {% if attempts %}
             <div class="history-stats reveal d1">
                 <div class="history-stat">
@@ -720,7 +674,6 @@
             </div>
         {% endif %}
 
-        <!-- SECTION HEADING -->
         <div class="history-section-heading reveal d2">
             <div>
                 <div class="history-section-kicker">
@@ -729,7 +682,7 @@
                 </div>
                 <h2 class="history-section-title">Your test attempts</h2>
                 <p class="history-section-desc">
-                    Each card shows the exam, subject, year, score and
+                    Each card shows the exam, subject, resource, score and
                     result. Open an attempt to review every answer.
                 </p>
             </div>
@@ -742,7 +695,6 @@
             {% endif %}
         </div>
 
-        <!-- ATTEMPTS -->
         {% if attempts %}
             <div class="attempt-list">
                 {% for attempt in attempts %}
@@ -759,9 +711,11 @@
                                 </h3>
 
                                 <div class="attempt-resource">
-                                    <i class="bi bi-calendar3" aria-hidden="true"></i>
-                                    {{ attempt.resource.year.year }}
-                                    <span class="dot">·</span>
+                                    {% if attempt.resource.resource_type == 'past_questions' and attempt.resource.year %}
+                                        <i class="bi bi-calendar3" aria-hidden="true"></i>
+                                        {{ attempt.resource.year.year }}
+                                        <span class="dot">·</span>
+                                    {% endif %}
                                     {{ attempt.resource.title }}
                                 </div>
                             </div>
