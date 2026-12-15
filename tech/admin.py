@@ -1,3 +1,4 @@
+
 from django.contrib import admin
 
 from .models import (
@@ -14,6 +15,9 @@ from .models import (
     TechQuestion,
     TechChoice,
     TechQuizAttempt,
+    TechCodeExample,
+    TechPracticeExercise,
+    TechStudentProject,
 )
 
 
@@ -22,7 +26,6 @@ from .models import (
 # ==============================================================
 
 class TechModuleInline(admin.TabularInline):
-    """Modules of a TechCourse — reorder / glance."""
     model = TechModule
     extra = 0
     fields = ("order", "title", "published")
@@ -31,7 +34,6 @@ class TechModuleInline(admin.TabularInline):
 
 
 class TechLessonInline(admin.TabularInline):
-    """Lessons of a TechModule — reorder / glance."""
     model = TechLesson
     extra = 0
     fields = ("order", "title", "published")
@@ -40,7 +42,6 @@ class TechLessonInline(admin.TabularInline):
 
 
 class TechLessonVideoInline(admin.TabularInline):
-    """Video clips attached to a TechLesson."""
     model = TechLessonVideo
     extra = 0
     fields = ("order", "title", "video_url", "published")
@@ -49,7 +50,6 @@ class TechLessonVideoInline(admin.TabularInline):
 
 
 class TechLessonImageInline(admin.TabularInline):
-    """Images / diagrams attached to a TechLesson."""
     model = TechLessonImage
     extra = 0
     fields = ("order", "title", "image", "published")
@@ -58,7 +58,6 @@ class TechLessonImageInline(admin.TabularInline):
 
 
 class TechLessonResourceInline(admin.TabularInline):
-    """Downloadable files attached to a TechLesson."""
     model = TechLessonResource
     extra = 0
     fields = ("order", "title", "file", "published")
@@ -66,8 +65,41 @@ class TechLessonResourceInline(admin.TabularInline):
     show_change_link = True
 
 
+class TechCodeExampleInline(admin.StackedInline):
+    model = TechCodeExample
+    extra = 0
+    fields = (
+        "title",
+        "language",
+        "description",
+        "code",
+        "explanation",
+        "order",
+        "published",
+    )
+    ordering = ("order", "id")
+    show_change_link = True
+
+
+class TechPracticeExerciseInline(admin.StackedInline):
+    model = TechPracticeExercise
+    extra = 0
+    fields = (
+        "title",
+        "instructions",
+        "language",
+        "starter_code",
+        "expected_output",
+        "hint",
+        "solution_code",
+        "order",
+        "published",
+    )
+    ordering = ("order", "id")
+    show_change_link = True
+
+
 class TechQuestionInline(admin.TabularInline):
-    """Questions of a TechQuiz."""
     model = TechQuestion
     extra = 0
     fields = ("order", "question", "points")
@@ -76,7 +108,6 @@ class TechQuestionInline(admin.TabularInline):
 
 
 class TechChoiceInline(admin.TabularInline):
-    """Answer choices for a TechQuestion."""
     model = TechChoice
     extra = 4
     fields = ("order", "text", "is_correct")
@@ -102,7 +133,7 @@ class TechCategoryAdmin(admin.ModelAdmin):
 
 
 # ==============================================================
-# TECH COURSE  (modules inline)
+# TECH COURSE
 # ==============================================================
 
 @admin.register(TechCourse)
@@ -121,14 +152,11 @@ class TechCourseAdmin(admin.ModelAdmin):
         "category__name",
     )
     ordering = ("-created_at",)
-
-    inlines = [
-        TechModuleInline,
-    ]
+    inlines = [TechModuleInline]
 
 
 # ==============================================================
-# TECH MODULE  (lessons inline)
+# TECH MODULE
 # ==============================================================
 
 @admin.register(TechModule)
@@ -147,14 +175,11 @@ class TechModuleAdmin(admin.ModelAdmin):
         "course__title",
     )
     ordering = ("course", "order")
-
-    inlines = [
-        TechLessonInline,
-    ]
+    inlines = [TechLessonInline]
 
 
 # ==============================================================
-# TECH LESSON  (videos / images / resources inline)
+# TECH LESSON
 # ==============================================================
 
 @admin.register(TechLesson)
@@ -187,11 +212,95 @@ class TechLessonAdmin(admin.ModelAdmin):
         TechLessonVideoInline,
         TechLessonImageInline,
         TechLessonResourceInline,
+        TechCodeExampleInline,
+        TechPracticeExerciseInline,
     ]
 
     @admin.display(description="Course")
     def course(self, obj):
         return obj.module.course
+
+
+# ==============================================================
+# CODE EXAMPLES
+# ==============================================================
+
+@admin.register(TechCodeExample)
+class TechCodeExampleAdmin(admin.ModelAdmin):
+    list_display = (
+        "title",
+        "lesson",
+        "language",
+        "order",
+        "published",
+    )
+    list_filter = (
+        "language",
+        "published",
+        "lesson__module__course",
+    )
+    search_fields = (
+        "title",
+        "description",
+        "code",
+        "lesson__title",
+    )
+    ordering = ("lesson", "order")
+
+
+# ==============================================================
+# PRACTICE EXERCISES
+# ==============================================================
+
+@admin.register(TechPracticeExercise)
+class TechPracticeExerciseAdmin(admin.ModelAdmin):
+    list_display = (
+        "title",
+        "lesson",
+        "language",
+        "order",
+        "published",
+    )
+    list_filter = (
+        "language",
+        "published",
+        "lesson__module__course",
+    )
+    search_fields = (
+        "title",
+        "instructions",
+        "lesson__title",
+    )
+    ordering = ("lesson", "order")
+
+
+# ==============================================================
+# STUDENT PROJECTS
+# ==============================================================
+
+@admin.register(TechStudentProject)
+class TechStudentProjectAdmin(admin.ModelAdmin):
+    list_display = (
+        "title",
+        "student",
+        "language",
+        "lesson",
+        "updated_at",
+    )
+    list_filter = (
+        "language",
+        "created_at",
+    )
+    search_fields = (
+        "title",
+        "student__email",
+        "description",
+    )
+    ordering = ("-updated_at",)
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+    )
 
 
 # ==============================================================
@@ -326,7 +435,7 @@ class TechLessonProgressAdmin(admin.ModelAdmin):
 
 
 # ==============================================================
-# TECH QUIZ  (questions inline)
+# TECH QUIZ
 # ==============================================================
 
 @admin.register(TechQuiz)
@@ -351,14 +460,11 @@ class TechQuizAdmin(admin.ModelAdmin):
         "lesson__module__course__title",
     )
     ordering = ("-created_at",)
-
-    inlines = [
-        TechQuestionInline,
-    ]
+    inlines = [TechQuestionInline]
 
 
 # ==============================================================
-# TECH QUESTION  (choices inline)
+# TECH QUESTION
 # ==============================================================
 
 @admin.register(TechQuestion)
@@ -378,14 +484,8 @@ class TechQuestionAdmin(admin.ModelAdmin):
         "quiz__title",
         "quiz__lesson__title",
     )
-    ordering = (
-        "quiz",
-        "order",
-    )
-
-    inlines = [
-        TechChoiceInline,
-    ]
+    ordering = ("quiz", "order")
+    inlines = [TechChoiceInline]
 
 
 # ==============================================================
@@ -409,10 +509,7 @@ class TechChoiceAdmin(admin.ModelAdmin):
         "question__question",
         "question__quiz__title",
     )
-    ordering = (
-        "question",
-        "order",
-    )
+    ordering = ("question", "order")
 
 
 # ==============================================================
@@ -441,7 +538,6 @@ class TechQuizAttemptAdmin(admin.ModelAdmin):
         "quiz__lesson__title",
     )
     ordering = ("-completed_at",)
-
     readonly_fields = (
         "student",
         "quiz",
