@@ -8,6 +8,12 @@ app_name = "exam_prep"
 urlpatterns = [
     # Main exam pages
     path("", views.exam_home, name="home"),
+path(
+    "resources/<slug:resource_type>/",
+    views.resource_directory,
+    name="resource_directory",
+),
+
     path("exam/<int:exam_id>/", views.exam_detail, name="exam_detail"),
      
     path(
