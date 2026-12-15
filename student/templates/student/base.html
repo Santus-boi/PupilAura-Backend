@@ -1145,116 +1145,149 @@
         </a>
     </div>
 
-    <nav class="pa-nav" aria-label="Student dashboard navigation">
+ <nav class="pa-nav">
 
-        <div class="pa-nav-label">Workspace</div>
+    <div class="pa-nav-label">Main</div>
 
-        <a class="pa-nav-link {% if nav_active == 'dashboard' %}active{% endif %}"
-           href="{% url 'student_dashboard' %}">
-            <i class="bi bi-grid-1x2-fill"></i>
-            <span>Dashboard</span>
-        </a>
+    <a class="pa-nav-link {% if nav_active == 'dashboard' %}active{% endif %}"
+       href="{% url 'student_dashboard' %}">
+        <i class="bi bi-grid-1x2"></i>
+        <span>Dashboard</span>
+    </a>
 
-        <a class="pa-nav-link {% if nav_active == 'courses' %}active{% endif %}"
-           href="{% url 'my_courses' %}">
-            <i class="bi bi-book-half"></i>
-            <span>My Courses</span>
-        </a>
+    <a class="pa-nav-link {% if nav_active == 'courses' %}active{% endif %}"
+       href="{% url 'my_courses' %}">
+        <i class="bi bi-book"></i>
+        <span>My Courses</span>
+    </a>
 
-        <a class="pa-nav-link {% if nav_active == 'progress' %}active{% endif %}"
-           href="{% url 'my_progress' %}">
-            <i class="bi bi-graph-up-arrow"></i>
-            <span>My Progress</span>
-        </a>
+    <a class="pa-nav-link {% if nav_active == 'progress' %}active{% endif %}"
+       href="{% url 'my_progress' %}">
+        <i class="bi bi-graph-up-arrow"></i>
+        <span>My Progress</span>
+    </a>
 
-        <div class="pa-nav-label">Learning</div>
+    <a class="pa-nav-link {% if nav_active == 'curriculum' %}active{% endif %}"
+       href="{% url 'school_curriculum' %}">
+        <i class="bi bi-journal-text"></i>
+        <span>School Curriculum</span>
+    </a>
 
-        <a class="pa-nav-link {% if nav_active == 'classes' %}active{% endif %}"
-           href="{% url 'student_classes' %}">
-            <i class="bi bi-mortarboard-fill"></i>
-            <span>School Curriculum</span>
-        </a>
+    <a class="pa-nav-link {% if nav_active == 'tech' %}active{% endif %}"
+       href="{% url 'tech:tech_home' %}">
+        <i class="bi bi-laptop"></i>
+        <span>Tech Academy</span>
+    </a>
 
-        <a class="pa-nav-link {% if nav_active == 'tech' %}active{% endif %}"
-           href="{% url 'tech:tech_home' %}">
-            <i class="bi bi-laptop"></i>
-            <span>Tech Academy</span>
-        </a>
+    <a class="pa-nav-link {% if nav_active == 'assessments' %}active{% endif %}"
+       href="{% url 'student_assessments' %}">
+        <i class="bi bi-ui-checks"></i>
+        <span>Assessments</span>
+    </a>
 
-        <a class="pa-nav-link {% if nav_active == 'assessments' %}active{% endif %}"
-           href="{% url 'student_assessments' %}">
-            <i class="bi bi-ui-checks"></i>
-            <span>Assessments</span>
-        </a>
+    <div class="pa-nav-label">Exam Practice</div>
 
-        <a class="pa-nav-link {% if nav_active == 'play_learn' %}active{% endif %}"
-           href="{% url 'play_learn:home' %}">
-            <i class="bi bi-controller"></i>
-            <span>Play & Learn</span>
-        </a>
+    <a class="pa-nav-link {% if nav_active == 'exam_prep' %}active{% endif %}"
+       href="{% url 'exam_prep:home' %}">
+        <i class="bi bi-journal-bookmark"></i>
+        <span>Exam Preparation</span>
+    </a>
 
-<a class="pa-nav-link {% if nav_active == 'nursery' %}active{% endif %}"
-   href="{% url 'nursery:dashboard' %}">
-    <i class="bi bi-stars"></i>
-    <span>Nursery</span>
-</a>
+    <a class="pa-nav-link"
+       href="{% url 'exam_prep:resource_directory' 'past-questions' %}">
+        <i class="bi bi-file-earmark-text"></i>
+        <span>Past Questions</span>
+    </a>
 
-        <a class="pa-nav-link {% if nav_active == 'story_library' %}active{% endif %}"
-           href="{% url 'play_learn:story_library' %}">
-            <i class="bi bi-book"></i>
-            <span>Story Library</span>
-        </a>
+    <a class="pa-nav-link"
+       href="{% url 'exam_prep:resource_directory' 'solutions' %}">
+        <i class="bi bi-check2-square"></i>
+        <span>Solutions &amp; Answers</span>
+    </a>
 
-        <a class="pa-nav-link {% if nav_active == 'community' %}active{% endif %}"
-           href="{% url 'community:home' %}">
-            <i class="bi bi-people-fill"></i>
-            <span>Community</span>
-        </a>
+    <a class="pa-nav-link"
+       href="{% url 'exam_prep:resource_directory' 'practical' %}">
+        <i class="bi bi-tools"></i>
+        <span>Practical</span>
+    </a>
 
-        <div class="pa-nav-label">Exam Preparation</div>
+    <a class="pa-nav-link"
+       href="{% url 'exam_prep:resource_directory' 'lessons' %}">
+        <i class="bi bi-journal-text"></i>
+        <span>Lesson Questions</span>
+    </a>
 
-        <a class="pa-nav-link {% if nav_active == 'exam_prep' %}active{% endif %}"
-           href="{% url 'exam_prep:home' %}">
-            <i class="bi bi-journal-bookmark"></i>
-            <span>Exam Preparation</span>
-        </a>
+    <a class="pa-nav-link"
+       href="{% url 'exam_prep:resource_directory' 'topic-exercises' %}">
+        <i class="bi bi-pencil-square"></i>
+        <span>Topic Exercises</span>
+    </a>
 
-        <a class="pa-nav-link {% if nav_active == 'exam_history' %}active{% endif %}"
-           href="{% url 'exam_prep:history' %}">
-            <i class="bi bi-clock-history"></i>
-            <span>Exam History</span>
-        </a>
+    <a class="pa-nav-link"
+       href="{% url 'exam_prep:resource_directory' 'mock-exams' %}">
+        <i class="bi bi-stopwatch"></i>
+        <span>Mock Examinations / CBT</span>
+    </a>
 
-        <div class="pa-nav-label">Your Account</div>
+    <a class="pa-nav-link"
+       href="{% url 'exam_prep:resource_directory' 'revision' %}">
+        <i class="bi bi-arrow-repeat"></i>
+        <span>Revision</span>
+    </a>
 
-        <a class="pa-nav-link {% if nav_active == 'certificates' %}active{% endif %}"
-           href="{% url 'student_certificates' %}">
-            <i class="bi bi-award"></i>
-            <span>Certificates</span>
-        </a>
+    <a class="pa-nav-link {% if nav_active == 'exam_history' %}active{% endif %}"
+       href="{% url 'exam_prep:history' %}">
+        <i class="bi bi-clock-history"></i>
+        <span>Exam History</span>
+    </a>
 
-        <a class="pa-nav-link {% if nav_active == 'profile' %}active{% endif %}"
-           href="{% url 'student_profile' %}">
-            <i class="bi bi-person-circle"></i>
-            <span>Profile</span>
-        </a>
+    <div class="pa-nav-label">Learning</div>
 
-        <a class="pa-nav-link {% if nav_active == 'settings' %}active{% endif %}"
-           href="{% url 'student_settings' %}">
-            <i class="bi bi-gear"></i>
-            <span>Settings</span>
-        </a>
+    <a class="pa-nav-link"
+       href="{% url 'play_learn:home' %}">
+        <i class="bi bi-controller"></i>
+        <span>Play &amp; Learn</span>
+    </a>
 
-        <div style="height: 12px;"></div>
+    <a class="pa-nav-link"
+       href="{% url 'play_learn:story_library' %}">
+        <i class="bi bi-book-half"></i>
+        <span>Story Library</span>
+    </a>
 
-        <a class="pa-nav-link logout"
-           href="{% url 'accounts:user_logout' %}">
-            <i class="bi bi-box-arrow-left"></i>
-            <span>Logout</span>
-        </a>
+    <a class="pa-nav-link"
+       href="{% url 'community:home' %}">
+        <i class="bi bi-people"></i>
+        <span>Community</span>
+    </a>
 
-    </nav>
+    <a class="pa-nav-link"
+       href="{% url 'student_certificates' %}">
+        <i class="bi bi-award"></i>
+        <span>Certificates</span>
+    </a>
 
+    <div class="pa-nav-label">Account</div>
+
+    <a class="pa-nav-link"
+       href="{% url 'student_profile' %}">
+        <i class="bi bi-person-circle"></i>
+        <span>My Profile</span>
+    </a>
+
+    <a class="pa-nav-link"
+       href="{% url 'student_settings' %}">
+        <i class="bi bi-gear"></i>
+        <span>Settings</span>
+    </a>
+
+    <a class="pa-nav-link logout"
+       href="{% url 'accounts:user_logout' %}">
+        <i class="bi bi-box-arrow-left"></i>
+        <span>Logout</span>
+    </a>
+
+</nav>
     <div class="pa-sidebar-bottom">
         <div class="pa-mini-promo">
             <div class="promo-icon">
