@@ -12,19 +12,19 @@ Topic lessons and learning objectives
 
 <div class="sidebar-section-title">EXAM WORKSPACE</div>
 
-<a href="{% url 'exam_prep:exam_detail' topic.syllabus.year_subject.subject.exam_id %}"
+<a href="{% url 'exam_prep:exam_detail' topic.syllabus.subject.exam_id %}"
    class="sidebar-link">
     <i class="bi bi-grid"></i>
     <span>Dashboard</span>
 </a>
 
-<a href="{% url 'exam_prep:preparation_subject' topic.syllabus.year_subject.subject_id %}"
+<a href="{% url 'exam_prep:preparation_subject' topic.syllabus.subject_id %}"
    class="sidebar-link active">
     <i class="bi bi-journal-bookmark"></i>
     <span>Syllabus & Lessons</span>
 </a>
 
-<a href="{% url 'exam_prep:exam_practice' topic.syllabus.year_subject.subject.exam_id %}"
+<a href="{% url 'exam_prep:exam_practice' topic.syllabus.subject.exam_id %}"
    class="sidebar-link">
     <i class="bi bi-pencil-square"></i>
     <span>Practice</span>
@@ -43,6 +43,7 @@ Topic lessons and learning objectives
 </a>
 
 {% endblock %}
+
 
 {% block extra_css %}
 <style>
@@ -236,11 +237,12 @@ Topic lessons and learning objectives
 </style>
 {% endblock %}
 
+
 {% block content %}
 
 <div class="topic-page">
 
-    <a href="{% url 'exam_prep:preparation_subject' topic.syllabus.year_subject.subject_id %}"
+    <a href="{% url 'exam_prep:preparation_subject' topic.syllabus.subject_id %}"
        class="back-link">
         <i class="bi bi-arrow-left"></i>
         Back to Syllabus
