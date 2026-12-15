@@ -704,3 +704,13 @@ class TechQuizAttempt(models.Model):
             f"{self.quiz.title} - "
             f"{self.percentage}%"
         )
+
+# ==============================================================
+# TECHNOLOGY ACADEMY LEARNING TOOLS
+# ==============================================================
+
+from .learning_models import (
+    TechCodeExample,
+    TechPracticeExercise,
+    TechStudentProject,
+)
