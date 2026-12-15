@@ -403,7 +403,7 @@ class ExamYearSubjectAdmin(admin.ModelAdmin):
 class ExamSyllabusAdmin(admin.ModelAdmin):
     list_display = (
         "title",
-        "year_subject",
+        "subject",
         "version",
         "published",
         "updated_at",
@@ -411,19 +411,18 @@ class ExamSyllabusAdmin(admin.ModelAdmin):
 
     list_filter = (
         "published",
-        "year_subject__year__exam",
-        "year_subject__year",
+        "subject__exam",
     )
 
     search_fields = (
         "title",
         "description",
-        "year_subject__subject__name",
-        "year_subject__year__exam__name",
+        "subject__name",
+        "subject__exam__name",
     )
 
     autocomplete_fields = (
-        "year_subject",
+        "subject",
     )
 
     readonly_fields = (
@@ -436,21 +435,18 @@ class ExamSyllabusAdmin(admin.ModelAdmin):
     )
 
     list_select_related = (
-        "year_subject",
-        "year_subject__year",
-        "year_subject__subject",
+        "subject",
+        "subject__exam",
     )
 
     ordering = (
-        "year_subject__subject__name",
+        "subject__name",
     )
 
     actions = (
         publish_selected,
         unpublish_selected,
     )
-
-
 # =========================================================
 # SYLLABUS TOPICS
 # =========================================================
@@ -467,9 +463,8 @@ class SyllabusTopicAdmin(admin.ModelAdmin):
 
     list_filter = (
         "published",
-        "syllabus__year_subject__year__exam",
-        "syllabus__year_subject__year",
-        "syllabus__year_subject__subject",
+        "syllabus__subject__exam",
+        "syllabus__subject",
     )
 
     search_fields = (
@@ -494,9 +489,8 @@ class SyllabusTopicAdmin(admin.ModelAdmin):
 
     list_select_related = (
         "syllabus",
-        "syllabus__year_subject",
-        "syllabus__year_subject__year",
-        "syllabus__year_subject__subject",
+        "syllabus__subject",
+        "syllabus__subject__exam",
     )
 
     ordering = (
@@ -509,8 +503,6 @@ class SyllabusTopicAdmin(admin.ModelAdmin):
         publish_selected,
         unpublish_selected,
     )
-
-
 # =========================================================
 # TOPIC LESSONS
 # =========================================================
@@ -528,9 +520,8 @@ class TopicLessonAdmin(admin.ModelAdmin):
 
     list_filter = (
         "published",
-        "topic__syllabus__year_subject__year__exam",
-        "topic__syllabus__year_subject__year",
-        "topic__syllabus__year_subject__subject",
+        "topic__syllabus__subject__exam",
+        "topic__syllabus__subject",
     )
 
     search_fields = (
@@ -566,7 +557,7 @@ class TopicLessonAdmin(admin.ModelAdmin):
         (
             "Lesson Content",
             {
-               "fields": (
+                "fields": (
                     "introduction",
                     "content",
                     "main_image",
@@ -598,7 +589,8 @@ class TopicLessonAdmin(admin.ModelAdmin):
     list_select_related = (
         "topic",
         "topic__syllabus",
-        "topic__syllabus__year_subject",
+        "topic__syllabus__subject",
+        "topic__syllabus__subject__exam",
     )
 
     ordering = (
@@ -611,13 +603,11 @@ class TopicLessonAdmin(admin.ModelAdmin):
         publish_lessons,
         unpublish_selected,
     )
-     
+
     inlines = (
         LessonSectionInline,
         LessonImageInline,
     )
-
-
 # =========================================================
 # EXAMINATION RESOURCES
 # =========================================================
