@@ -14,6 +14,12 @@ path(
     name="resource_directory",
 ),
 
+path(
+    "resources/<slug:resource_type>/exam/<int:exam_id>/",
+    views.resource_directory,
+    name="resource_directory_exam",
+),
+
     path("exam/<int:exam_id>/", views.exam_detail, name="exam_detail"),
      
     path(
