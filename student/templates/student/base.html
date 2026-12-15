@@ -1579,7 +1579,7 @@
 ===================================================== -->
 
 <a
-    href="{% url 'ai_services:tutor_dashboard' %}?context=school&amp;subject={{ subject.name|default:''|urlencode }}&amp;class_level={{ school_class.name|default:''|urlencode }}&amp;context_label={{ lesson.title|default:subject.name|default:'School Learning'|urlencode }}"
+    href="{% url 'ai_services:tutor_dashboard' %}?context=school&amp;context_label=School%20Learning"
     class="pa-ai-launcher"
     id="paAiLauncher"
     onclick="return paOpenCentralTutor(event)"
@@ -1748,7 +1748,7 @@
     ===================================================== */
 
     const centralTutorUrl =
-        "{% url 'ai_services:tutor_dashboard' %}?context=school&subject={{ subject.name|default:''|urlencode }}&class_level={{ school_class.name|default:''|urlencode }}&context_label={{ lesson.title|default:subject.name|default:'School Learning'|urlencode }}";
+        "{% url 'ai_services:tutor_dashboard' %}?context=school&context_label=School%20Learning";
 
     window.paOpenCentralTutor = function (event) {
 
