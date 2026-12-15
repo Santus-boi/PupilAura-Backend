@@ -10,10 +10,12 @@ on:
       - "nursery/migrations/**"
       - "payments/migrations/**"
       - "play_learn/migrations/**"
+      - "exam_prep/migrations/**"
       - "accounts/models.py"
       - "nursery/models.py"
       - "payments/models.py"
       - "play_learn/models.py"
+      - "exam_prep/models.py"
 
 jobs:
   migration-check:
