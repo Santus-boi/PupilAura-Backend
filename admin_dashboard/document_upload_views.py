@@ -18,25 +18,19 @@ class DocumentUploadForm(forms.Form):
 
     document_type = forms.ChoiceField(
         choices=DOCUMENT_TYPES,
-        widget=forms.Select(attrs={
-            "class": "form-select",
-        }),
+        widget=forms.Select(attrs={"class": "form-select"}),
     )
 
     exam_subject = forms.ModelChoiceField(
         queryset=ExamSubject.objects.none(),
         required=False,
-        widget=forms.Select(attrs={
-            "class": "form-select",
-        }),
+        widget=forms.Select(attrs={"class": "form-select"}),
     )
 
     term = forms.ModelChoiceField(
         queryset=Term.objects.none(),
         required=False,
-        widget=forms.Select(attrs={
-            "class": "form-select",
-        }),
+        widget=forms.Select(attrs={"class": "form-select"}),
     )
 
     title = forms.CharField(
@@ -88,7 +82,9 @@ class DocumentUploadForm(forms.Form):
         )
 
         self.fields["exam_subject"].label_from_instance = (
-            lambda subject: f"{subject.exam.name} — {subject.name}"
+            lambda subject: (
+                f"{subject.exam.name} — {subject.name}"
+            )
         )
 
         self.fields["term"].queryset = (
@@ -101,6 +97,15 @@ class DocumentUploadForm(forms.Form):
                 "subject__school_class__order",
                 "subject__name",
                 "order",
+            )
+        )
+
+        self.fields["term"].label_from_instance = (
+            lambda term: (
+                f"{term.subject.school_class.education_level.name} — "
+                f"{term.subject.school_class.name} — "
+                f"{term.subject.name} — "
+                f"{term.term_type.capitalize()} Term"
             )
         )
 
@@ -132,7 +137,6 @@ class DocumentUploadForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-
         document_type = cleaned_data.get("document_type")
 
         if document_type == "exam_syllabus":
@@ -154,9 +158,11 @@ class DocumentUploadForm(forms.Form):
 
 @admin_required
 def document_upload(request):
-
     if request.method == "POST":
-        form = DocumentUploadForm(request.POST, request.FILES)
+        form = DocumentUploadForm(
+            request.POST,
+            request.FILES,
+        )
 
         if form.is_valid():
             document_type = form.cleaned_data["document_type"]
@@ -193,7 +199,7 @@ def document_upload(request):
                         "admin_dashboard:document_upload"
                     )
 
-                for field, errors in syllabus_form.errors.items():
+                for errors in syllabus_form.errors.values():
                     for error in errors:
                         form.add_error(None, error)
 
@@ -220,7 +226,9 @@ def document_upload(request):
                 )
 
                 if material_form.is_valid():
-                    saved_material = material_form.save(commit=False)
+                    saved_material = material_form.save(
+                        commit=False
+                    )
                     saved_material.term = term
                     saved_material.week = None
                     saved_material.save()
@@ -234,7 +242,7 @@ def document_upload(request):
                         "admin_dashboard:document_upload"
                     )
 
-                for field, errors in material_form.errors.items():
+                for errors in material_form.errors.values():
                     for error in errors:
                         form.add_error(None, error)
 
@@ -247,5 +255,6 @@ def document_upload(request):
         {
             "form": form,
             "page_title": "Document Upload Centre",
+            "nav_active": "document_upload",
         },
     )
