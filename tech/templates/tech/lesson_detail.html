@@ -1240,7 +1240,35 @@
                     <div class="lesson-tabs-wrap">
                         <ul class="nav nav-tabs lesson-tabs"
                             id="lessonTabs"
-                            role="tablist">
+                            role="tablist"> 
+                             
+<li class="nav-item" role="presentation">
+    <button class="nav-link"
+            id="code-examples-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#code-examples-content-tab"
+            type="button"
+            role="tab"
+            aria-controls="code-examples-content-tab"
+            aria-selected="false">
+        <i class="bi bi-code-slash"></i>
+        Code Examples
+    </button>
+</li>
+
+<li class="nav-item" role="presentation">
+    <button class="nav-link"
+            id="practice-exercises-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#practice-exercises-content-tab"
+            type="button"
+            role="tab"
+            aria-controls="practice-exercises-content-tab"
+            aria-selected="false">
+        <i class="bi bi-lightning-charge"></i>
+        Practice Exercises
+    </button>
+</li>
 
                             <li class="nav-item" role="presentation">
                                 <button class="nav-link active"
@@ -1496,6 +1524,202 @@
 
                             </div>
                         </div>
+                        
+<!-- Code Examples -->
+<div class="tab-pane fade"
+     id="code-examples-content-tab"
+     role="tabpanel"
+     aria-labelledby="code-examples-tab"
+     tabindex="0">
+
+    <div class="lesson-tab-content">
+
+        {% if code_examples %}
+            <div class="d-grid gap-4">
+
+                {% for example in code_examples %}
+                    <article class="lesson-card p-3 p-md-4">
+
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                            <div>
+                                <h4 class="mb-2">{{ example.title }}</h4>
+
+                                <span class="badge bg-primary">
+                                    {{ example.get_language_display }}
+                                </span>
+                            </div>
+
+                            <button type="button"
+                                    class="btn btn-outline-primary btn-sm"
+                                    onclick="copyTechCode(this)">
+                                <i class="bi bi-clipboard"></i>
+                                Copy code
+                            </button>
+                        </div>
+
+                        {% if example.description %}
+                            <p class="text-muted">
+                                {{ example.description }}
+                            </p>
+                        {% endif %}
+
+                        <pre class="p-3 rounded"
+                             style="background:#111b2e;color:#e4ebf7;overflow-x:auto;white-space:pre;"><code>{{ example.code }}</code></pre>
+
+                        {% if example.explanation %}
+                            <div class="mt-3 p-3 rounded"
+                                 style="background:#f3f6ff;border-left:4px solid #3457d5;">
+                                <h6 class="fw-bold mb-2">
+                                    <i class="bi bi-lightbulb"></i>
+                                    Explanation
+                                </h6>
+
+                                <div style="white-space:pre-line;">
+                                    {{ example.explanation }}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                    </article>
+                {% endfor %}
+
+            </div>
+        {% else %}
+            <div class="lesson-empty-state">
+                <div class="lesson-empty-state-icon">
+                    <i class="bi bi-code-slash"></i>
+                </div>
+
+                <h4>No code examples available yet</h4>
+
+                <p>
+                    Code demonstrations and explanations
+                    will appear here when published.
+                </p>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+
+<!-- Practice Exercises -->
+<div class="tab-pane fade"
+     id="practice-exercises-content-tab"
+     role="tabpanel"
+     aria-labelledby="practice-exercises-tab"
+     tabindex="0">
+
+    <div class="lesson-tab-content">
+
+        {% if practice_exercises %}
+            <div class="d-grid gap-4">
+
+                {% for exercise in practice_exercises %}
+                    <article class="lesson-card p-3 p-md-4">
+
+                        <div class="mb-3">
+                            <span class="badge bg-success mb-2">
+                                {{ exercise.get_language_display }}
+                            </span>
+
+                            <h4>{{ exercise.title }}</h4>
+                        </div>
+
+                        <h6 class="fw-bold">Your task</h6>
+
+                        <div class="mb-4"
+                             style="white-space:pre-line;">
+                            {{ exercise.instructions }}
+                        </div>
+
+                        {% if exercise.starter_code %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h6 class="fw-bold mb-0">Starter code</h6>
+
+                                    <button type="button"
+                                            class="btn btn-outline-primary btn-sm"
+                                            onclick="copyTechCode(this)">
+                                        <i class="bi bi-clipboard"></i>
+                                        Copy
+                                    </button>
+                                </div>
+
+                                <pre class="p-3 rounded"
+                                     style="background:#111b2e;color:#e4ebf7;overflow-x:auto;white-space:pre;"><code>{{ exercise.starter_code }}</code></pre>
+                            </div>
+                        {% endif %}
+
+                        {% if exercise.expected_output %}
+                            <div class="p-3 rounded mb-3"
+                                 style="background:#f0faf5;border-left:4px solid #198754;">
+                                <h6 class="fw-bold">
+                                    <i class="bi bi-check-circle"></i>
+                                    Expected output
+                                </h6>
+
+                                <pre class="mb-0"
+                                     style="white-space:pre-wrap;">{{ exercise.expected_output }}</pre>
+                            </div>
+                        {% endif %}
+
+                        {% if exercise.hint %}
+                            <details class="mb-3">
+                                <summary class="fw-bold text-primary">
+                                    <i class="bi bi-lightbulb"></i>
+                                    Show hint
+                                </summary>
+
+                                <div class="p-3 mt-2 rounded"
+                                     style="background:#f3f6ff;white-space:pre-line;">
+                                    {{ exercise.hint }}
+                                </div>
+                            </details>
+                        {% endif %}
+
+                        {% if exercise.solution_code %}
+                            <details>
+                                <summary class="fw-bold text-success">
+                                    <i class="bi bi-eye"></i>
+                                    Reveal solution
+                                </summary>
+
+                                <div class="mt-3">
+                                    <button type="button"
+                                            class="btn btn-outline-primary btn-sm mb-2"
+                                            onclick="copyTechCode(this)">
+                                        <i class="bi bi-clipboard"></i>
+                                        Copy solution
+                                    </button>
+
+                                    <pre class="p-3 rounded"
+                                         style="background:#111b2e;color:#e4ebf7;overflow-x:auto;white-space:pre;"><code>{{ exercise.solution_code }}</code></pre>
+                                </div>
+                            </details>
+                        {% endif %}
+
+                    </article>
+                {% endfor %}
+
+            </div>
+        {% else %}
+            <div class="lesson-empty-state">
+                <div class="lesson-empty-state-icon">
+                    <i class="bi bi-lightning-charge"></i>
+                </div>
+
+                <h4>No practice exercises available yet</h4>
+
+                <p>
+                    Practical coding challenges will appear
+                    here when they are published.
+                </p>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
 
 
                         <!-- Practical -->
@@ -1875,4 +2099,31 @@
     </div>
 
 </div>
+
+<script>
+function copyTechCode(button) {
+    const container = button.closest("article");
+    const code = container?.querySelector("pre code");
+
+    if (!code) {
+        return;
+    }
+
+    const originalText = button.innerHTML;
+
+    navigator.clipboard.writeText(code.innerText)
+        .then(() => {
+            button.innerHTML =
+                '<i class="bi bi-check-circle"></i> Copied';
+
+            setTimeout(() => {
+                button.innerHTML = originalText;
+            }, 1800);
+        })
+        .catch(() => {
+            button.innerHTML = "Copy failed";
+        });
+}
+</script>
+
 {% endblock %}
