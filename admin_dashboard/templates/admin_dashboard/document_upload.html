@@ -249,6 +249,96 @@
         line-height: 1.6;
         margin-top: 16px;
     }
+    
+    .processing-queue {
+        margin-top: 28px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .processing-queue h3 {
+        margin: 0 0 7px;
+        color: var(--text);
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .queue-description {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .syllabus-row {
+        padding: 17px 0;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .syllabus-details strong {
+        display: block;
+        color: var(--text);
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .syllabus-details small {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .status-label {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: var(--surface-soft);
+        color: var(--text);
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .process-button {
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 14px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .process-button:hover {
+        background: var(--primary-dark);
+    }
+
+    .process-button:disabled {
+        opacity: .55;
+        cursor: not-allowed;
+    }
+
+    .processing-error {
+        color: var(--danger);
+        font-size: 12px;
+        margin-top: 8px;
+        max-width: 600px;
+    }
+
+    .queue-empty {
+        color: var(--muted);
+        padding: 18px 0;
+        font-size: 13px;
+    }
+
 
     @media (max-width: 900px) {
         .upload-layout {
@@ -468,6 +558,95 @@
     </aside>
 
 </div>
+
+<section class="processing-queue">
+    <h3>Syllabus Processing Queue</h3>
+
+    <p class="queue-description">
+        Select an examination syllabus to extract its PDF content and
+        generate draft topics and learning objectives using AI.
+        Generated topics remain unpublished until reviewed.
+    </p>
+
+    {% for syllabus in syllabuses %}
+        <div class="syllabus-row">
+
+            <div class="syllabus-details">
+                <strong>{{ syllabus.title }}</strong>
+
+                <small>
+                    {{ syllabus.subject.exam.name }}
+                    — {{ syllabus.subject.name }}
+                </small>
+
+                <br>
+
+                <span class="status-label">
+                    {{ syllabus.get_processing_status_display }}
+                </span>
+
+                {% if syllabus.topics.count %}
+                    <br>
+                    <small>
+                        {{ syllabus.topics.count }} topic(s) generated.
+                    </small>
+                {% endif %}
+
+                {% if syllabus.processed_at %}
+                    <br>
+                    <small>
+                        Last processed:
+                        {{ syllabus.processed_at|date:"M d, Y H:i" }}
+                    </small>
+                {% endif %}
+
+                {% if syllabus.processing_error %}
+                    <div class="processing-error">
+                        {{ syllabus.processing_error|truncatechars:300 }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div>
+                {% if syllabus.processing_status == "processing" %}
+                    <button class="process-button" disabled>
+                        Processing...
+                    </button>
+
+                {% elif syllabus.topics.count %}
+                    <button class="process-button" disabled>
+                        Topics Awaiting Review
+                    </button>
+
+                {% else %}
+                    <form
+                        method="post"
+                        action="{% url 'admin_dashboard:process_exam_syllabus' syllabus.id %}"
+                    >
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            class="process-button"
+                            onclick="return confirm('Process this syllabus and generate unpublished draft topics?');"
+                        >
+                            {% if syllabus.processing_status == "failed" %}
+                                Retry Processing
+                            {% else %}
+                                Process Syllabus
+                            {% endif %}
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+
+        </div>
+    {% empty %}
+        <p class="queue-empty">
+            No examination syllabuses have been uploaded yet.
+        </p>
+    {% endfor %}
+</section>
 
 {% endblock %}
 
