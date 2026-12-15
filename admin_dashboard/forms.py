@@ -459,14 +459,14 @@ class ExamSyllabusForm(forms.ModelForm):
     class Meta:
         model = ExamSyllabus
         fields = [
-            "year_subject",
+            "subject",
             "title",
             "description",
             "version",
             "published",
         ]
         widgets = {
-            "year_subject": forms.Select(attrs={"class": "form-select"}),
+            "subject": forms.Select(attrs={"class": "form-select"}),
             "title": forms.TextInput(attrs={
                 "class": "form-control",
                 "placeholder": "e.g. JAMB Mathematics Syllabus",
@@ -478,7 +478,7 @@ class ExamSyllabusForm(forms.ModelForm):
             }),
             "version": forms.TextInput(attrs={
                 "class": "form-control",
-                "placeholder": "e.g. 2025/2026",
+                "placeholder": "e.g. 1.0",
             }),
             "published": forms.CheckboxInput(attrs={
                 "class": "form-check-input",
@@ -488,38 +488,28 @@ class ExamSyllabusForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        current_year_subject_id = (
-            self.instance.year_subject_id
+        current_subject_id = (
+            self.instance.subject_id
             if self.instance and self.instance.pk
             else None
         )
 
-        available_year_subjects = ExamYearSubject.objects.filter(
+        available_subjects = ExamSubject.objects.filter(
             Q(syllabus__isnull=True)
-            | Q(pk=current_year_subject_id)
+            | Q(pk=current_subject_id)
         ).select_related(
-            "year",
-            "year__exam",
-            "subject",
+            "exam",
         ).order_by(
-            "year__exam__order",
-            "year__exam__name",
-            "-year__year",
-            "subject__order",
-            "subject__name",
+            "exam__order",
+            "exam__name",
+            "order",
+            "name",
         )
 
-        self.fields["year_subject"].queryset = available_year_subjects
-
-        self.fields["year_subject"].label_from_instance = (
-            lambda obj: (
-                f"{obj.year.exam.name} → "
-                f"{obj.year.year} → "
-                f"{obj.subject.name}"
-            )
+        self.fields["subject"].queryset = available_subjects
+        self.fields["subject"].label_from_instance = (
+            lambda obj: f"{obj.exam.name} → {obj.name}"
         )
-
-
 # =============================================================
 # EXAM SYLLABUS — TOPIC FORM
 # =============================================================
