@@ -76,9 +76,7 @@ class ExamYear(models.Model):
     is_archived = models.BooleanField(default=False)
     order = models.PositiveIntegerField(default=0)
 
-    # Some examinations require students to select subjects.
     subject_selection_required = models.BooleanField(default=False)
-
     minimum_subjects = models.PositiveIntegerField(default=0)
 
     maximum_subjects = models.PositiveIntegerField(
@@ -173,8 +171,16 @@ class ExamYearSubject(models.Model):
 # SYLLABUS
 # =========================================================
 
-
 class ExamSyllabus(models.Model):
+
+    PROCESSING_STATUS_CHOICES = [
+        ("not_processed", "Not Processed"),
+        ("processing", "Processing"),
+        ("processed", "Processed"),
+        ("reviewed", "Reviewed"),
+        ("failed", "Failed"),
+    ]
+
     subject = models.OneToOneField(
         ExamSubject,
         on_delete=models.PROTECT,
@@ -192,6 +198,25 @@ class ExamSyllabus(models.Model):
         null=True,
     )
 
+    # Syllabus processing workflow
+    processing_status = models.CharField(
+        max_length=20,
+        choices=PROCESSING_STATUS_CHOICES,
+        default="not_processed",
+        db_index=True,
+    )
+
+    # Extracted text is retained for review and reprocessing.
+    extracted_text = models.TextField(blank=True)
+
+    # Stores a readable error when processing fails.
+    processing_error = models.TextField(blank=True)
+
+    processed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
     published = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -204,18 +229,20 @@ class ExamSyllabus(models.Model):
         return f"{self.title} - {self.subject}"
 
 
-
 class SyllabusTopic(models.Model):
     syllabus = models.ForeignKey(
         ExamSyllabus,
         on_delete=models.PROTECT,
         related_name="topics",
     )
+
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     learning_objectives = models.TextField(blank=True)
+
     order = models.PositiveIntegerField(default=0)
     published = models.BooleanField(default=False)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -247,9 +274,7 @@ class TopicLesson(models.Model):
         blank=True,
         null=True,
     )
-    # Flexible lesson sections:
-    # objectives, explanations, definitions, examples,
-    # diagrams, activities, summaries and further reading.
+
     structured_content = models.JSONField(
         default=dict,
         blank=True,
@@ -277,7 +302,6 @@ class TopicLesson(models.Model):
     def __str__(self):
         return f"{self.topic.title} - {self.title}"
 
-    
     def clean(self):
         super().clean()
 
@@ -432,6 +456,7 @@ class LessonImage(models.Model):
 
     class Meta:
         ordering = ["order", "id"]
+
     def clean(self):
         super().clean()
 
@@ -451,7 +476,6 @@ class LessonImage(models.Model):
 # =========================================================
 # EXAMINATION RESOURCES
 # =========================================================
-
 
 class ExamResource(models.Model):
 
@@ -477,7 +501,6 @@ class ExamResource(models.Model):
         related_name="resources",
     )
 
-    # Only Past Questions require an examination year.
     year = models.ForeignKey(
         ExamYear,
         on_delete=models.CASCADE,
@@ -536,11 +559,9 @@ class ExamResource(models.Model):
     published = models.BooleanField(default=True)
     order = models.PositiveIntegerField(default=0)
 
-    
     class Meta:
         ordering = ["order", "title"]
 
-    
     def clean(self):
         errors = {}
 
@@ -599,7 +620,10 @@ class ExamResource(models.Model):
                 )
 
         if self.topic_id:
-            if self.subject_id and self.topic.syllabus.subject_id != self.subject_id:
+            if (
+                self.subject_id
+                and self.topic.syllabus.subject_id != self.subject_id
+            ):
                 errors["topic"] = (
                     "The selected topic belongs to another subject."
                 )
@@ -621,6 +645,7 @@ class ExamResource(models.Model):
             f"{self.title}"
         )
 
+
 # =========================================================
 # CBT TEST SETTINGS
 # =========================================================
@@ -633,8 +658,6 @@ class ExamTestSettings(models.Model):
     )
 
     duration_minutes = models.PositiveIntegerField(default=60)
-
-    # Zero means use all available questions.
     question_limit = models.PositiveIntegerField(default=0)
 
     pass_mark = models.DecimalField(
@@ -645,9 +668,7 @@ class ExamTestSettings(models.Model):
 
     randomize_questions = models.BooleanField(default=False)
     randomize_choices = models.BooleanField(default=False)
-
     allow_review = models.BooleanField(default=True)
-
     negative_marking = models.BooleanField(default=False)
 
     negative_mark_value = models.DecimalField(
@@ -755,7 +776,6 @@ class ExamQuestion(models.Model):
             )
         ]
 
-  
     def clean(self):
         errors = {}
 
@@ -813,8 +833,6 @@ class ExamQuestion(models.Model):
 
         if errors:
             raise ValidationError(errors)
-
-
 
 
 # =========================================================
