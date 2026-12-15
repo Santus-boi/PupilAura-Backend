@@ -1,0 +1,550 @@
+
+{% extends "public_pages/base.html" %}
+
+{% block title %}Why Choose PupilAura | PupilAura{% endblock %}
+
+{% block meta_description %}
+Discover why PupilAura brings school learning, examination preparation, AI-powered learning support, technology education and student collaboration together.
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .why-intro {
+        max-width: 780px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .why-intro h2 {
+        margin: 18px 0;
+        font-family: "Poppins", sans-serif;
+        font-size: clamp(28px, 4vw, 42px);
+        line-height: 1.25;
+        letter-spacing: -1px;
+    }
+
+    .why-intro p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 2;
+    }
+
+    .why-feature {
+        height: 100%;
+        padding: 28px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: white;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+
+    .why-feature:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(20, 35, 80, .08);
+    }
+
+    .why-feature-icon {
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 20px;
+        border-radius: 16px;
+        color: var(--primary);
+        background: #eef2ff;
+        font-size: 23px;
+    }
+
+    .why-feature h3 {
+        margin: 0 0 11px;
+        font-family: "Poppins", sans-serif;
+        font-size: 17px;
+    }
+
+    .why-feature p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.9;
+    }
+
+    .why-feature-tag {
+        display: inline-flex;
+        margin-top: 17px;
+        padding: 6px 10px;
+        border-radius: 30px;
+        color: #3155d9;
+        background: #eef2ff;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .why-highlight {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 45px;
+        align-items: center;
+    }
+
+    .why-highlight h2 {
+        margin: 15px 0;
+        font-family: "Poppins", sans-serif;
+        font-size: clamp(26px, 4vw, 36px);
+        line-height: 1.3;
+        letter-spacing: -.8px;
+    }
+
+    .why-highlight p {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 2;
+    }
+
+    .why-check-list {
+        display: grid;
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .why-check {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        color: var(--text);
+        font-size: 13px;
+        line-height: 1.7;
+    }
+
+    .why-check i {
+        flex-shrink: 0;
+        color: #0e9f6e;
+        font-size: 18px;
+    }
+
+    .why-highlight-panel {
+        padding: 35px;
+        border-radius: 22px;
+        background: linear-gradient(145deg, #3155d9, #172d83);
+        color: white;
+    }
+
+    .why-highlight-panel h3 {
+        margin: 0 0 20px;
+        font-family: "Poppins", sans-serif;
+        font-size: 21px;
+    }
+
+    .why-highlight-panel p {
+        color: rgba(255,255,255,.8);
+    }
+
+    .why-highlight-panel .why-check {
+        color: white;
+    }
+
+    .why-highlight-panel .why-check i {
+        color: #91f0c4;
+    }
+
+    .why-steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .why-step {
+        padding: 25px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: white;
+    }
+
+    .why-step-number {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 18px;
+        border-radius: 13px;
+        color: white;
+        background: var(--primary);
+        font-weight: 800;
+    }
+
+    .why-step h3 {
+        margin: 0 0 9px;
+        font-family: "Poppins", sans-serif;
+        font-size: 16px;
+    }
+
+    .why-step p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.9;
+    }
+
+    .why-final {
+        text-align: center;
+    }
+
+    .why-final h2 {
+        margin: 0 0 13px;
+        font-family: "Poppins", sans-serif;
+        font-size: clamp(25px, 4vw, 36px);
+    }
+
+    .why-final p {
+        max-width: 650px;
+        margin: 0 auto 25px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.9;
+    }
+
+    @media (max-width: 800px) {
+        .why-highlight {
+            grid-template-columns: 1fr;
+            gap: 28px;
+        }
+
+        .why-steps {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="pa-page-hero">
+    <div class="pa-container">
+        <div class="pa-page-hero-content">
+            <span class="pa-eyebrow">
+                <i class="bi bi-stars"></i>
+                The PupilAura experience
+            </span>
+
+            <h1>Why Choose PupilAura?</h1>
+
+            <p>
+                Learning is more effective when resources, practice,
+                guidance and opportunities to grow work together.
+                PupilAura brings these experiences into one platform.
+            </p>
+
+            <div class="pa-breadcrumb">
+                <a href="{% url 'home' %}">Home</a>
+                <i class="bi bi-chevron-right"></i>
+                <span>Why Choose Us</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="pa-section">
+    <div class="pa-container">
+        <div class="why-intro">
+            <span class="pa-eyebrow">
+                <i class="bi bi-lightbulb-fill"></i>
+                More than study materials
+            </span>
+
+            <h2>A learning environment built around your growth.</h2>
+
+            <p>
+                Students need more than access to information. They need
+                structured learning, opportunities to practise, ways to
+                understand difficult concepts and tools that help them
+                develop beyond the classroom.
+            </p>
+
+            <p>
+                PupilAura combines these learning experiences so that
+                students can work towards different educational goals
+                without having to treat every learning activity as a
+                separate journey.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="pa-section pa-soft-section">
+    <div class="pa-container">
+
+        <div class="pa-section-heading">
+            <span class="pa-eyebrow">
+                <i class="bi bi-gem"></i>
+                What makes us different
+            </span>
+
+            <h2>Reasons to learn with PupilAura</h2>
+
+            <p>
+                Explore the features and learning opportunities that
+                make up the PupilAura experience.
+            </p>
+        </div>
+
+        <div class="pa-grid-3">
+
+            <div class="why-feature">
+                <div class="why-feature-icon">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                </div>
+
+                <h3>Connected Learning Environment</h3>
+
+                <p>
+                    School learning, exam preparation, technology
+                    education, AI assistance and student collaboration
+                    come together in one learning platform.
+                </p>
+
+                <span class="why-feature-tag">One learning destination</span>
+            </div>
+
+            <div class="why-feature">
+                <div class="why-feature-icon" style="color:#0e8f9b;background:#e7f8f7;">
+                    <i class="bi bi-journal-bookmark-fill"></i>
+                </div>
+
+                <h3>Structured School Learning</h3>
+
+                <p>
+                    Learners can explore organised educational content
+                    designed around school subjects, classes, terms
+                    and lessons.
+                </p>
+
+                <span class="why-feature-tag">Organised learning</span>
+            </div>
+
+            <div class="why-feature">
+                <div class="why-feature-icon" style="color:#b66a16;background:#fff4e5;">
+                    <i class="bi bi-clipboard2-check-fill"></i>
+                </div>
+
+                <h3>Examination Preparation</h3>
+
+                <p>
+                    Build examination readiness through revision
+                    resources, practice questions and assessment
+                    activities.
+                </p>
+
+                <span class="why-feature-tag">Prepare with purpose</span>
+            </div>
+
+            <div class="why-feature">
+                <div class="why-feature-icon" style="color:#8b5cf6;background:#f2edff;">
+                    <i class="bi bi-robot"></i>
+                </div>
+
+                <h3>AI-Powered Learning Support</h3>
+
+                <p>
+                    Ask questions, explore concepts and get additional
+                    explanations with AI-powered learning assistance.
+                </p>
+
+                <span class="why-feature-tag">Learn with guidance</span>
+            </div>
+
+            <div class="why-feature">
+                <div class="why-feature-icon" style="color:#db5793;background:#fff0f6;">
+                    <i class="bi bi-code-square"></i>
+                </div>
+
+                <h3>Practical Technology Education</h3>
+
+                <p>
+                    Go beyond theory with technology lessons,
+                    programming examples and opportunities to
+                    practise digital skills.
+                </p>
+
+                <span class="why-feature-tag">Build useful skills</span>
+            </div>
+
+            <div class="why-feature">
+                <div class="why-feature-icon" style="color:#0d9488;background:#e8faf5;">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+
+                <h3>Student Community</h3>
+
+                <p>
+                    Learning does not have to happen alone. Discover
+                    ways to connect, collaborate and engage with
+                    other learners.
+                </p>
+
+                <span class="why-feature-tag">Grow together</span>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="pa-section">
+    <div class="pa-container">
+
+        <div class="why-highlight">
+
+            <div>
+                <span class="pa-eyebrow">
+                    <i class="bi bi-phone-fill"></i>
+                    Learning flexibility
+                </span>
+
+                <h2>Designed to make digital learning easier to navigate.</h2>
+
+                <p>
+                    A learning platform should help students focus on
+                    learning instead of struggling to find their way
+                    around.
+                </p>
+
+                <p>
+                    PupilAura brings its learning areas into a connected
+                    experience, with interfaces designed to work across
+                    different screen sizes.
+                </p>
+
+                <div class="why-check-list">
+                    <div class="why-check">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Access different learning areas from one platform.</span>
+                    </div>
+
+                    <div class="why-check">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Navigate learning experiences on mobile and desktop.</span>
+                    </div>
+
+                    <div class="why-check">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Explore learning resources and practice activities.</span>
+                    </div>
+
+                    <div class="why-check">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Use learning tools to support independent study.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="why-highlight-panel">
+                <h3>Learning that goes beyond the classroom</h3>
+
+                <p>
+                    Academic knowledge matters. So do problem-solving,
+                    digital skills, curiosity and the ability to keep
+                    learning.
+                </p>
+
+                <div class="why-check-list">
+                    <div class="why-check">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Strengthen subject knowledge.</span>
+                    </div>
+
+                    <div class="why-check">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Practise and assess understanding.</span>
+                    </div>
+
+                    <div class="why-check">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Explore technology and practical skills.</span>
+                    </div>
+
+                    <div class="why-check">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Connect with other learners.</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="pa-section pa-soft-section">
+    <div class="pa-container">
+
+        <div class="pa-section-heading">
+            <span class="pa-eyebrow">
+                <i class="bi bi-signpost-split-fill"></i>
+                Getting started
+            </span>
+
+            <h2>Your learning journey in three steps</h2>
+
+            <p>
+                Start with a goal, explore the tools available and
+                make learning a consistent part of your routine.
+            </p>
+        </div>
+
+        <div class="why-steps">
+
+            <div class="why-step">
+                <div class="why-step-number">01</div>
+
+                <h3>Create Your Account</h3>
+
+                <p>
+                    Join PupilAura and access the learning environment
+                    available to your account.
+                </p>
+            </div>
+
+            <div class="why-step">
+                <div class="why-step-number">02</div>
+
+                <h3>Choose Your Learning Path</h3>
+
+                <p>
+                    Explore school learning, examination preparation,
+                    technology education and other available learning
+                    areas.
+                </p>
+            </div>
+
+            <div class="why-step">
+                <div class="why-step-number">03</div>
+
+                <h3>Learn and Practise</h3>
+
+                <p>
+                    Study your materials, ask questions, practise
+                    what you learn and keep developing your skills.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="pa-section">
+    <div class="pa-container">
+        <div class="pa-cta why-final">
+            <h2>Ready to take your learning further?</h2>
+
+            <p>
+                Your next step starts with a decision to learn.
+                Join PupilAura and explore the opportunities available
+                to help you grow academically and develop useful skills.
+            </p>
+
+            <a href="{% url 'accounts:register' %}" class="pa-button" style="background:white;color:#2442b5;">
+                Get Started
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
