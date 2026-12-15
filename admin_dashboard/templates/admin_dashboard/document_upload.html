@@ -1,0 +1,499 @@
+
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}Document Upload Centre | PupilAura Admin{% endblock %}
+{% block page_title %}Document Upload Centre{% endblock %}
+{% block page_subtitle %}Upload examination syllabuses and school schemes of work{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-intro {
+        background: linear-gradient(135deg, #1d4ed8, #2563eb 60%, #4f46e5);
+        color: #fff;
+        padding: 25px;
+        border-radius: 16px;
+        margin-bottom: 24px;
+    }
+
+    .upload-intro h3 {
+        color: #fff;
+        font-size: 21px;
+        font-weight: 800;
+        margin: 0 0 8px;
+    }
+
+    .upload-intro p {
+        color: rgba(255,255,255,.88);
+        margin: 0;
+        line-height: 1.6;
+        font-size: 14px;
+    }
+
+    .upload-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(250px, .8fr);
+        gap: 22px;
+        align-items: start;
+    }
+
+    .upload-card, .info-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 24px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .upload-card h3, .info-card h3 {
+        margin: 0 0 7px;
+        font-size: 17px;
+        font-weight: 800;
+        color: var(--text);
+    }
+
+    .card-description {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0 0 23px;
+        line-height: 1.6;
+    }
+
+    .form-field {
+        margin-bottom: 19px;
+    }
+
+    .form-field label {
+        display: block;
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--text);
+        margin-bottom: 7px;
+    }
+
+    .form-control, .form-select {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        font: inherit;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus, .form-select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+
+    textarea.form-control {
+        min-height: 105px;
+        resize: vertical;
+    }
+
+    .field-help {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 6px;
+        line-height: 1.5;
+    }
+
+    .field-error, .form-errors {
+        color: var(--danger);
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    .form-errors {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 9px;
+        padding: 12px 15px;
+        margin-bottom: 18px;
+    }
+
+    .form-errors ul {
+        margin: 5px 0 0;
+        padding-left: 19px;
+    }
+
+    .document-type-panel {
+        background: var(--surface-soft);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 17px;
+        margin-bottom: 21px;
+    }
+
+    .document-type-panel label {
+        font-weight: 800;
+    }
+
+    .conditional-fields {
+        padding: 17px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 20px;
+    }
+
+    .conditional-fields h4 {
+        font-size: 14px;
+        font-weight: 800;
+        margin: 0 0 15px;
+        color: var(--text);
+    }
+
+    .hidden-field {
+        display: none;
+    }
+
+    .checkbox-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 14px;
+        background: var(--surface-soft);
+        border-radius: 9px;
+        margin-bottom: 21px;
+    }
+
+    .checkbox-row input {
+        width: 17px;
+        height: 17px;
+        margin-top: 2px;
+        accent-color: var(--primary);
+    }
+
+    .checkbox-row label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+        margin: 0;
+    }
+
+    .checkbox-row small {
+        display: block;
+        color: var(--muted);
+        font-weight: 400;
+        margin-top: 4px;
+        line-height: 1.5;
+    }
+
+    .submit-button {
+        width: 100%;
+        border: 0;
+        border-radius: 10px;
+        padding: 13px 18px;
+        background: var(--primary);
+        color: white;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .submit-button:hover {
+        background: var(--primary-dark);
+        transform: translateY(-1px);
+    }
+
+    .info-card {
+        margin-bottom: 18px;
+    }
+
+    .info-item {
+        display: flex;
+        gap: 12px;
+        margin-top: 19px;
+        align-items: flex-start;
+    }
+
+    .info-icon {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: #eff6ff;
+        color: var(--primary);
+        font-size: 16px;
+    }
+
+    .info-item strong {
+        display: block;
+        font-size: 13px;
+        color: var(--text);
+        margin-bottom: 4px;
+    }
+
+    .info-item p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+    }
+
+    .upload-notice {
+        padding: 13px;
+        border-radius: 9px;
+        background: #eff6ff;
+        color: #1e40af;
+        font-size: 12px;
+        line-height: 1.6;
+        margin-top: 16px;
+    }
+
+    @media (max-width: 900px) {
+        .upload-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .upload-card, .info-card {
+            padding: 17px;
+        }
+
+        .upload-intro {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="upload-intro">
+    <h3>Manage Student Documents</h3>
+    <p>
+        Upload official examination syllabuses and school schemes of work.
+        Published documents become available in the student document library.
+    </p>
+</section>
+
+<div class="upload-layout">
+
+    <section class="upload-card">
+        <h3>Upload a Document</h3>
+        <p class="card-description">
+            Select the document category and provide the required details.
+            Documents are stored separately from ordinary learning materials.
+        </p>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    <strong>Please correct the following:</strong>
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="document-type-panel">
+                <div class="form-field" style="margin-bottom:0;">
+                    <label for="{{ form.document_type.id_for_label }}">
+                        Document Category
+                    </label>
+                    {{ form.document_type }}
+                    {% for error in form.document_type.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div id="examFields" class="conditional-fields">
+                <h4>Examination Syllabus Details</h4>
+
+                <div class="form-field">
+                    <label for="{{ form.exam_subject.id_for_label }}">
+                        Examination and Subject
+                    </label>
+                    {{ form.exam_subject }}
+                    <small class="field-help">
+                        Select the examination and subject this syllabus belongs to.
+                    </small>
+                    {% for error in form.exam_subject.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div id="schoolFields" class="conditional-fields hidden-field">
+                <h4>School Scheme Details</h4>
+
+                <div class="form-field">
+                    <label for="{{ form.term.id_for_label }}">
+                        Class, Subject and Term
+                    </label>
+                    {{ form.term }}
+                    <small class="field-help">
+                        Select the school class, subject and term for this scheme.
+                        School schemes are organised by First, Second or Third Term.
+                    </small>
+                    {% for error in form.term.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.title.id_for_label }}">
+                    Document Title
+                </label>
+                {{ form.title }}
+                {% for error in form.title.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.description.id_for_label }}">
+                    Description
+                </label>
+                {{ form.description }}
+                <small class="field-help">
+                    Briefly explain what students will find in this document.
+                </small>
+                {% for error in form.description.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.pdf_file.id_for_label }}">
+                    PDF Document
+                </label>
+                {{ form.pdf_file }}
+                <small class="field-help">
+                    PDF files only. Maximum file size: 20 MB.
+                </small>
+                {% for error in form.pdf_file.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="checkbox-row">
+                {{ form.published }}
+                <div>
+                    <label for="{{ form.published.id_for_label }}">
+                        Publish this document
+                    </label>
+                    <small>
+                        When enabled, the document becomes visible in the
+                        student document library after upload.
+                    </small>
+                    {% for error in form.published.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button type="submit" class="submit-button">
+                <i class="bi bi-cloud-arrow-up-fill"></i>
+                Upload Document
+            </button>
+        </form>
+    </section>
+
+    <aside>
+        <div class="info-card">
+            <h3>Upload Guidelines</h3>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                </div>
+                <div>
+                    <strong>PDF documents only</strong>
+                    <p>
+                        Upload readable PDF files. Other file formats are not accepted.
+                    </p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <i class="bi bi-book"></i>
+                </div>
+                <div>
+                    <strong>Examination syllabuses</strong>
+                    <p>
+                        Choose an examination subject such as WAEC English,
+                        NECO Biology or JAMB Mathematics.
+                    </p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <i class="bi bi-calendar3"></i>
+                </div>
+                <div>
+                    <strong>School schemes of work</strong>
+                    <p>
+                        Select the appropriate class, subject and term.
+                        Do not upload weekly lesson materials here.
+                    </p>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-icon">
+                    <i class="bi bi-eye"></i>
+                </div>
+                <div>
+                    <strong>Publication control</strong>
+                    <p>
+                        Unpublished documents remain hidden from students.
+                        Publish only after checking the document.
+                    </p>
+                </div>
+            </div>
+
+            <div class="upload-notice">
+                <strong>Important:</strong>
+                This upload centre is exclusively for examination syllabuses
+                and school schemes of work. Ordinary notes, lessons and
+                learning resources belong in their own management sections.
+            </div>
+        </div>
+    </aside>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const documentType = document.getElementById(
+        "{{ form.document_type.id_for_label }}"
+    );
+
+    const examFields = document.getElementById("examFields");
+    const schoolFields = document.getElementById("schoolFields");
+
+    function updateDocumentFields() {
+        if (!documentType) return;
+
+        const isExam = documentType.value === "exam_syllabus";
+
+        examFields.classList.toggle("hidden-field", !isExam);
+        schoolFields.classList.toggle("hidden-field", isExam);
+    }
+
+    if (documentType) {
+        documentType.addEventListener("change", updateDocumentFields);
+        updateDocumentFields();
+    }
+})();
+</script>
+{% endblock %}
