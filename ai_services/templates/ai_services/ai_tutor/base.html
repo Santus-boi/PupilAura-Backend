@@ -1,0 +1,182 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101828">
+
+    <title>{% block title %}AI Tutor | PupilAura{% endblock %}</title>
+
+    {% block base_css %}
+    <style>
+        :root {
+            --tutor-primary: #635bff;
+            --tutor-primary-dark: #5048df;
+            --tutor-bg: #f7f8fc;
+            --tutor-sidebar: #ffffff;
+            --tutor-card: #ffffff;
+            --tutor-text: #182230;
+            --tutor-muted: #667085;
+            --tutor-border: #e4e7ec;
+            --tutor-user: #635bff;
+            --tutor-assistant: #ffffff;
+            --tutor-radius: 16px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", sans-serif;
+            color: var(--tutor-text);
+            background: var(--tutor-bg);
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .tutor-app {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        .tutor-sidebar {
+            width: 285px;
+            min-width: 285px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background: var(--tutor-sidebar);
+            border-right: 1px solid var(--tutor-border);
+            z-index: 30;
+        }
+
+        .tutor-main {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .tutor-header {
+            min-height: 69px;
+            padding: 0 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            background: white;
+            border-bottom: 1px solid var(--tutor-border);
+        }
+
+        .tutor-chat-area {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            padding: 32px 20px;
+        }
+
+        .chat-inner {
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .composer-section {
+            background: linear-gradient(
+                to top,
+                var(--tutor-bg) 80%,
+                rgba(247, 248, 252, 0)
+            );
+            padding: 12px 20px 20px;
+        }
+
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @media (max-width: 850px) {
+            .tutor-sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100%;
+                height: 100dvh;
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+                box-shadow: 10px 0 35px rgba(0, 0, 0, .08);
+            }
+
+            .tutor-sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.open {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 20;
+                background: rgba(16, 24, 40, .45);
+            }
+
+            .tutor-header {
+                padding: 0 15px;
+            }
+
+            .tutor-chat-area {
+                padding: 22px 15px;
+            }
+
+            .composer-section {
+                padding: 10px 13px 14px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+            }
+        }
+    </style>
+    {% endblock %}
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    {% block tutor_workspace %}{% endblock %}
+
+    {% block base_js %}{% endblock %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
