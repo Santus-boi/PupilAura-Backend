@@ -1138,53 +1138,74 @@
     }
 
     async function createConversation() {
-        if (conversationId) {
-            return conversationId;
-        }
-
-        const response = await fetch(createConversationUrl, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": csrfToken
-            },
-            body: JSON.stringify({
-                context: contextSelect.value,
-                subject: subjectInput.value.trim(),
-                class_level: classLevelInput.value.trim()
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            throw new Error(
-                data.error || "Could not create a conversation."
-            );
-        }
-
-        window.location.href = data.redirect_url;
-
-        return data.conversation_id;
+    if (conversationId) {
+        return conversationId;
     }
 
-    async function startNewConversation() {
-        if (busy) {
-            return;
-        }
-
-        const params = new URLSearchParams({
+    const response = await fetch(createConversationUrl, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": csrfToken
+        },
+        body: JSON.stringify({
             context: contextSelect.value,
+            context_label: "",
             subject: subjectInput.value.trim(),
             class_level: classLevelInput.value.trim()
-        });
+        })
+    });
 
-        window.location.href = "?"+params.toString();
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+        throw new Error(
+            data.error || "Could not create a conversation."
+        );
     }
 
-    newChatButton.addEventListener("click", startNewConversation);
-    headerNewChat.addEventListener("click", startNewConversation);
+    conversationId = data.conversation_id;
 
+    const url = new URL(window.location.href);
+    url.searchParams.set("conversation", conversationId);
+
+    window.history.replaceState({}, "", url);
+
+    const welcome = document.getElementById("welcomeScreen");
+
+    if (welcome) {
+        welcome.remove();
+    }
+
+    const messageList = document.createElement("div");
+    messageList.className = "message-list";
+    messageList.id = "messageList";
+    messageList.dataset.conversationId = conversationId;
+
+    document.querySelector(".chat-inner").prepend(messageList);
+
+    const link = document.createElement("a");
+    link.href = "?conversation=" + conversationId;
+    link.className = "conversation-link active";
+    link.innerHTML =
+        '<span class="conversation-icon">◷</span>' +
+        '<span class="conversation-title"></span>';
+
+    link.querySelector(".conversation-title").textContent =
+        "New conversation";
+
+    const list = document.getElementById("conversationList");
+
+    const empty = list.querySelector(".empty-history");
+
+    if (empty) {
+        empty.remove();
+    }
+
+    list.prepend(link);
+
+    return conversationId;
+}
     async function sendMessage(message) {
         if (busy || !message.trim()) {
             return;
