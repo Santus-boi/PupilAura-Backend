@@ -455,6 +455,7 @@ class ExamYearForm(forms.ModelForm):
 # EXAM SYLLABUS — SYLLABUS FORM
 # =============================================================
 
+
 class ExamSyllabusForm(forms.ModelForm):
     class Meta:
         model = ExamSyllabus
@@ -463,10 +464,14 @@ class ExamSyllabusForm(forms.ModelForm):
             "title",
             "description",
             "version",
+            "pdf_file",
             "published",
         ]
+
         widgets = {
-            "subject": forms.Select(attrs={"class": "form-select"}),
+            "subject": forms.Select(attrs={
+                "class": "form-select",
+            }),
             "title": forms.TextInput(attrs={
                 "class": "form-control",
                 "placeholder": "e.g. JAMB Mathematics Syllabus",
@@ -480,6 +485,10 @@ class ExamSyllabusForm(forms.ModelForm):
                 "class": "form-control",
                 "placeholder": "e.g. 1.0",
             }),
+            "pdf_file": forms.ClearableFileInput(attrs={
+                "class": "form-control",
+                "accept": ".pdf,application/pdf",
+            }),
             "published": forms.CheckboxInput(attrs={
                 "class": "form-check-input",
             }),
@@ -487,6 +496,12 @@ class ExamSyllabusForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+        self.fields["pdf_file"].required = False
+        self.fields["pdf_file"].label = "Syllabus PDF"
+        self.fields["pdf_file"].help_text = (
+            "Upload a PDF document. Maximum file size: 20 MB."
+        )
 
         current_subject_id = (
             self.instance.subject_id
@@ -510,7 +525,33 @@ class ExamSyllabusForm(forms.ModelForm):
         self.fields["subject"].label_from_instance = (
             lambda obj: f"{obj.exam.name} → {obj.name}"
         )
-# =============================================================
+
+    def clean_pdf_file(self):
+        uploaded_file = self.cleaned_data.get("pdf_file")
+
+        if not uploaded_file or not hasattr(uploaded_file, "read"):
+            return uploaded_file
+
+        if uploaded_file.size > 20 * 1024 * 1024:
+            raise forms.ValidationError(
+                "The PDF file must not exceed 20 MB."
+            )
+
+        if not uploaded_file.name.lower().endswith(".pdf"):
+            raise forms.ValidationError(
+                "Only PDF documents are allowed."
+            )
+
+        file_header = uploaded_file.read(5)
+        uploaded_file.seek(0)
+
+        if file_header != b"%PDF-":
+            raise forms.ValidationError(
+                "The uploaded file is not a valid PDF document."
+            )
+
+        return uploaded_file
+ =============================================================
 # EXAM SYLLABUS — TOPIC FORM
 # =============================================================
 
