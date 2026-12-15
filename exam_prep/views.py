@@ -1298,6 +1298,7 @@ def start_test(request, resource_id):
 # SUBMIT CBT TEST
 # ==============================================================
 
+
 @login_required
 @transaction.atomic
 def submit_test(request, attempt_id):
@@ -1312,7 +1313,7 @@ def submit_test(request, attempt_id):
             "resource__exam",
             "resource__subject",
             "resource__year",
-        ).select_for_update(),
+        ).select_for_update(of=("self",)),
         id=attempt_id,
         student=student,
     )
