@@ -1,3 +1,4 @@
+
 from decimal import Decimal
 
 from django.contrib import messages
@@ -53,15 +54,108 @@ def tech_home(request):
         .annotate(course_count=Count("courses", distinct=True))
     )
 
-    enrollments = (
+    enrollments = list(
         TechEnrollment.objects
         .filter(student=student)
         .select_related("course", "course__category")
+        .order_by("-enrolled_at")
+    )
+
+    total_enrolled_courses = len(enrollments)
+    completed_courses = 0
+    in_progress_courses = 0
+    total_completed_lessons = 0
+
+    for enrollment in enrollments:
+        total_lessons = TechLesson.objects.filter(
+            module__course=enrollment.course,
+            module__published=True,
+            published=True,
+        ).count()
+
+        completed_lessons = (
+            TechLessonProgress.objects
+            .filter(
+                enrollment=enrollment,
+                completed=True,
+                lesson__published=True,
+                lesson__module__published=True,
+            )
+            .count()
+        )
+
+        progress_percentage = 0
+
+        if total_lessons:
+            progress_percentage = round(
+                (completed_lessons / total_lessons) * 100
+            )
+
+        enrollment.total_lessons = total_lessons
+        enrollment.completed_lessons = completed_lessons
+        enrollment.progress_percentage = progress_percentage
+
+        total_completed_lessons += completed_lessons
+
+        if total_lessons and completed_lessons >= total_lessons:
+            completed_courses += 1
+        elif completed_lessons > 0:
+            in_progress_courses += 1
+
+    if total_enrolled_courses:
+        in_progress_courses = (
+            total_enrolled_courses - completed_courses
+        )
+
+    quiz_attempts = (
+        TechQuizAttempt.objects
+        .filter(student=student)
+        .select_related(
+            "quiz",
+            "quiz__lesson",
+            "quiz__lesson__module",
+            "quiz__lesson__module__course",
+        )
+    )
+
+    quiz_attempt_count = quiz_attempts.count()
+
+    recent_attempts = quiz_attempts.order_by(
+        "-completed_at"
+    )[:5]
+
+    average_quiz_score = None
+
+    if quiz_attempt_count:
+        score_total = sum(
+            attempt.percentage for attempt in quiz_attempts
+        )
+        average_quiz_score = round(
+            score_total / quiz_attempt_count,
+            1,
+        )
+
+    published_courses = (
+        TechCourse.objects
+        .filter(
+            published=True,
+            category__published=True,
+        )
+        .select_related("category")
+        .order_by("-created_at")[:6]
     )
 
     context = {
         "categories": categories,
         "enrollments": enrollments,
+        "published_courses": published_courses,
+        "total_enrolled_courses": total_enrolled_courses,
+        "completed_courses": completed_courses,
+        "in_progress_courses": in_progress_courses,
+        "total_completed_lessons": total_completed_lessons,
+        "quiz_attempt_count": quiz_attempt_count,
+        "recent_attempts": recent_attempts,
+        "average_quiz_score": average_quiz_score,
     }
 
     return render(request, "tech/home.html", context)
@@ -156,7 +250,9 @@ def course_detail(request, course_id):
     progress_percentage = 0
 
     if total_lessons:
-        progress_percentage = round((completed_lessons / total_lessons) * 100)
+        progress_percentage = round(
+            (completed_lessons / total_lessons) * 100
+        )
 
     context = {
         "course": course,
@@ -280,9 +376,17 @@ def lesson_detail(request, lesson_id):
             .first()
         )
 
-    videos = lesson.videos.filter(published=True).order_by("order", "id")
-    images = lesson.images.filter(published=True).order_by("order", "id")
-    resources = lesson.resources.filter(published=True).order_by("order", "id")
+    videos = lesson.videos.filter(
+        published=True
+    ).order_by("order", "id")
+
+    images = lesson.images.filter(
+        published=True
+    ).order_by("order", "id")
+
+    resources = lesson.resources.filter(
+        published=True
+    ).order_by("order", "id")
 
     quiz = (
         TechQuiz.objects
@@ -467,7 +571,9 @@ def submit_quiz(request, quiz_id):
         )
 
     questions = list(
-        quiz.questions.prefetch_related("choices").order_by("order", "id")
+        quiz.questions
+        .prefetch_related("choices")
+        .order_by("order", "id")
     )
 
     score = 0
@@ -476,7 +582,9 @@ def submit_quiz(request, quiz_id):
     for question in questions:
         total_points += question.points
 
-        selected_choice_id = request.POST.get(f"question_{question.id}")
+        selected_choice_id = request.POST.get(
+            f"question_{question.id}"
+        )
 
         if not selected_choice_id:
             continue
@@ -492,7 +600,9 @@ def submit_quiz(request, quiz_id):
     percentage = Decimal("0.00")
 
     if total_points > 0:
-        percentage = (Decimal(score) / Decimal(total_points)) * Decimal("100")
+        percentage = (
+            Decimal(score) / Decimal(total_points)
+        ) * Decimal("100")
 
     percentage = percentage.quantize(Decimal("0.01"))
 
