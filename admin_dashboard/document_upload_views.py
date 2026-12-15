@@ -68,11 +68,11 @@ class DocumentUploadForm(forms.Form):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
+        # Show every examination subject, including subjects
+        # that already have a syllabus.
         self.fields["exam_subject"].queryset = (
             ExamSubject.objects.select_related(
                 "exam",
-            ).filter(
-                syllabus__isnull=True,
             ).order_by(
                 "exam__order",
                 "exam__name",
@@ -174,26 +174,44 @@ def document_upload(request):
             if document_type == "exam_syllabus":
                 subject = form.cleaned_data["exam_subject"]
 
+                # Reuse the existing syllabus if one exists.
+                existing_syllabus = ExamSyllabus.objects.filter(
+                    subject=subject,
+                ).first()
+
+                version = (
+                    existing_syllabus.version
+                    if existing_syllabus
+                    else "1.0"
+                )
+
                 syllabus_form = ExamSyllabusForm(
                     {
                         "subject": subject.pk,
                         "title": title,
                         "description": description,
-                        "version": "1.0",
+                        "version": version,
                         "published": published,
                     },
                     {
                         "pdf_file": pdf_file,
                     },
+                    instance=existing_syllabus,
                 )
 
                 if syllabus_form.is_valid():
                     syllabus_form.save()
 
-                    messages.success(
-                        request,
-                        "Examination syllabus uploaded successfully.",
-                    )
+                    if existing_syllabus:
+                        messages.success(
+                            request,
+                            "Examination syllabus updated successfully.",
+                        )
+                    else:
+                        messages.success(
+                            request,
+                            "Examination syllabus uploaded successfully.",
+                        )
 
                     return redirect(
                         "admin_dashboard:document_upload"
