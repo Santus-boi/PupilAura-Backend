@@ -1,29 +1,9 @@
 
 {% extends "exam_prep/base.html" %}
 
+{% block title %}{{ subject.name }} Resources | PupilAura{% endblock %}
 {% block page_title %}{{ subject.name }} Resources{% endblock %}
 {% block page_subtitle %}Browse {{ subject.name }} learning and examination resources.{% endblock %}
-
-{% block sidebar_nav %}
-<div class="sidebar-section-title">Examination</div>
-
-<a href="{% url 'exam_prep:home' %}" class="sidebar-link">
-    <i class="bi bi-grid"></i> Examinations
-</a>
-
-<a href="{% url 'exam_prep:subject_detail' subject.id %}" class="sidebar-link">
-    <i class="bi bi-book"></i> {{ subject.name }}
-</a>
-
-<div class="sidebar-section-title">Study Resources</div>
-
-{% for slug, label, icon in resource_nav %}
-<a href="{% url 'exam_prep:subject_resources' subject.id slug %}"
-   class="sidebar-link {% if resource_type_slug == slug %}active{% endif %}">
-    <i class="bi {{ icon }}"></i> {{ label }}
-</a>
-{% endfor %}
-{% endblock %}
 
 {% block content %}
 <style>
