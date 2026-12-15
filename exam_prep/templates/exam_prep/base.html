@@ -29,21 +29,15 @@
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
             --primary-light: #eff6ff;
-
-            --sidebar-width: 250px;
-
+            --sidebar-width: 260px;
             --background: #f8fafc;
             --surface: #ffffff;
-
             --text: #111827;
             --text-secondary: #4b5563;
             --muted: #6b7280;
-
             --border: #e5e7eb;
-
             --success: #15803d;
             --danger: #dc2626;
-
             --radius: 12px;
         }
 
@@ -68,8 +62,6 @@
             font-family: inherit;
         }
 
-        /* APP LAYOUT */
-
         .exam-app {
             min-height: 100vh;
         }
@@ -90,12 +82,13 @@
         }
 
         .sidebar-brand {
-            height: 76px;
+            min-height: 76px;
             padding: 0 22px;
             display: flex;
             align-items: center;
             gap: 11px;
             border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
         }
 
         .brand-icon {
@@ -108,9 +101,11 @@
             align-items: center;
             justify-content: center;
             font-size: 19px;
+            flex-shrink: 0;
         }
 
         .brand-name {
+            display: block;
             font-size: 17px;
             font-weight: 800;
             color: var(--text);
@@ -129,15 +124,15 @@
         .sidebar-content {
             flex: 1;
             overflow-y: auto;
-            padding: 22px 14px;
+            padding: 18px 14px 25px;
         }
 
         .sidebar-section-title {
             padding: 0 10px;
-            margin: 18px 0 9px;
+            margin: 20px 0 9px;
             color: #9ca3af;
             font-size: 10px;
-            font-weight: 700;
+            font-weight: 800;
             letter-spacing: 1px;
             text-transform: uppercase;
         }
@@ -155,8 +150,8 @@
             margin-bottom: 4px;
             border-radius: 8px;
             color: var(--text-secondary);
-            font-size: 13px;
-            font-weight: 500;
+            font-size: 12px;
+            font-weight: 600;
             transition: background .2s, color .2s;
         }
 
@@ -164,6 +159,7 @@
             width: 19px;
             font-size: 16px;
             text-align: center;
+            flex-shrink: 0;
         }
 
         .sidebar-link:hover {
@@ -174,12 +170,13 @@
         .sidebar-link.active {
             background: var(--primary-light);
             color: var(--primary);
-            font-weight: 700;
+            font-weight: 800;
         }
 
         .sidebar-bottom {
             padding: 15px;
             border-top: 1px solid var(--border);
+            flex-shrink: 0;
         }
 
         .sidebar-bottom a {
@@ -225,12 +222,13 @@
             display: flex;
             align-items: center;
             gap: 14px;
+            min-width: 0;
         }
 
         .topbar-title {
             margin: 0;
             font-size: 17px;
-            font-weight: 700;
+            font-weight: 800;
             letter-spacing: -.4px;
         }
 
@@ -269,10 +267,10 @@
 
         .topbar-login {
             color: var(--primary);
-            font-weight: 600;
+            font-weight: 700;
         }
 
-        /* MOBILE BUTTON */
+        /* MOBILE NAVIGATION */
 
         .sidebar-toggle {
             width: 38px;
@@ -285,6 +283,7 @@
             border-radius: 8px;
             color: var(--text);
             font-size: 19px;
+            cursor: pointer;
         }
 
         .sidebar-overlay {
@@ -323,7 +322,7 @@
             line-height: 1.6;
         }
 
-        /* GENERAL COMPONENTS */
+        /* SHARED COMPONENTS */
 
         .exam-card {
             background: var(--surface);
@@ -406,7 +405,7 @@
             color: var(--text-secondary);
         }
 
-        /* MOBILE */
+        /* RESPONSIVE */
 
         @media (max-width: 900px) {
             .exam-sidebar {
@@ -478,7 +477,6 @@
 
 <div class="exam-app">
 
-    <!-- SIDEBAR -->
     <aside class="exam-sidebar" id="examSidebar">
 
         <a href="{% url 'exam_prep:home' %}" class="sidebar-brand">
@@ -496,15 +494,207 @@
 
             {% block sidebar_nav %}
 
-            <div class="sidebar-section-title">Workspace</div>
+            <div class="sidebar-section-title">Exam Workspace</div>
 
-            <a href="{% url 'exam_prep:home' %}" class="sidebar-link">
+            <a href="{% url 'exam_prep:home' %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
                 <i class="bi bi-grid"></i>
-                <span>Examinations</span>
+                <span>All Examinations</span>
             </a>
 
+            {% if exam %}
+            <a href="{% url 'exam_prep:exam_detail' exam.id %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'exam_detail' %}active{% endif %}">
+                <i class="bi bi-journal-check"></i>
+                <span>{{ exam.name }} Dashboard</span>
+            </a>
+
+            <a href="{% url 'exam_prep:exam_preparation' exam.id %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'exam_preparation' %}active{% endif %}">
+                <i class="bi bi-journal-bookmark"></i>
+                <span>Syllabus & Topics</span>
+            </a>
+
+            <a href="{% url 'exam_prep:exam_practice' exam.id %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'exam_practice' %}active{% endif %}">
+                <i class="bi bi-pencil-square"></i>
+                <span>Practice Subjects</span>
+            </a>
+            {% endif %}
+
+            {% if subject %}
+            <div class="sidebar-section-title">Syllabus & Lessons</div>
+
+            <a href="{% url 'exam_prep:preparation_subject' subject.id %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'preparation_subject' %}active{% endif %}">
+                <i class="bi bi-journal-richtext"></i>
+                <span>{{ subject.name }} Syllabus</span>
+            </a>
+
+            <a href="{% url 'exam_prep:preparation_subject' subject.id %}"
+               class="sidebar-link">
+                <i class="bi bi-list-nested"></i>
+                <span>Syllabus Topics</span>
+            </a>
+
+            <a href="{% url 'exam_prep:preparation_subject' subject.id %}"
+               class="sidebar-link">
+                <i class="bi bi-journal-text"></i>
+                <span>Topic Lessons</span>
+            </a>
+
+            {% elif topic %}
+            <div class="sidebar-section-title">Syllabus & Lessons</div>
+
+            <a href="{% url 'exam_prep:preparation_subject' topic.syllabus.subject.id %}"
+               class="sidebar-link">
+                <i class="bi bi-journal-richtext"></i>
+                <span>{{ topic.syllabus.subject.name }} Syllabus</span>
+            </a>
+
+            {% endif %}
+
+            {% if subject %}
+            <div class="sidebar-section-title">Exam Practice</div>
+
+            <a href="{% url 'exam_prep:subject_resources' subject.id 'past-questions' %}"
+               class="sidebar-link {% if resource_type_slug == 'past-questions' %}active{% endif %}">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Past Questions</span>
+            </a>
+
+            <a href="{% url 'exam_prep:subject_resources' subject.id 'solutions' %}"
+               class="sidebar-link {% if resource_type_slug == 'solutions' %}active{% endif %}">
+                <i class="bi bi-check2-square"></i>
+                <span>Solutions & Answers</span>
+            </a>
+
+            <a href="{% url 'exam_prep:subject_resources' subject.id 'lessons' %}"
+               class="sidebar-link {% if resource_type_slug == 'lessons' %}active{% endif %}">
+                <i class="bi bi-journal-bookmark"></i>
+                <span>Lesson Questions</span>
+            </a>
+
+            <a href="{% url 'exam_prep:subject_resources' subject.id 'topic-exercises' %}"
+               class="sidebar-link {% if resource_type_slug == 'topic-exercises' %}active{% endif %}">
+                <i class="bi bi-pencil-square"></i>
+                <span>Topic Exercises</span>
+            </a>
+
+            <a href="{% url 'exam_prep:subject_resources' subject.id 'practical' %}"
+               class="sidebar-link {% if resource_type_slug == 'practical' %}active{% endif %}">
+                <i class="bi bi-tools"></i>
+                <span>Practical</span>
+            </a>
+
+            <a href="{% url 'exam_prep:subject_resources' subject.id 'mock-exams' %}"
+               class="sidebar-link {% if resource_type_slug == 'mock-exams' %}active{% endif %}">
+                <i class="bi bi-stopwatch"></i>
+                <span>Mock Exams / CBT</span>
+            </a>
+
+            <a href="{% url 'exam_prep:subject_resources' subject.id 'revision' %}"
+               class="sidebar-link {% if resource_type_slug == 'revision' %}active{% endif %}">
+                <i class="bi bi-arrow-repeat"></i>
+                <span>Revision Materials</span>
+            </a>
+
+            {% elif exam %}
+            <div class="sidebar-section-title">Exam Practice</div>
+
+            <a href="{% url 'exam_prep:resource_directory_exam' 'past-questions' exam.id %}"
+               class="sidebar-link">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Past Questions</span>
+            </a>
+
+            <a href="{% url 'exam_prep:resource_directory_exam' 'solutions' exam.id %}"
+               class="sidebar-link">
+                <i class="bi bi-check2-square"></i>
+                <span>Solutions & Answers</span>
+            </a>
+
+            <a href="{% url 'exam_prep:resource_directory_exam' 'lessons' exam.id %}"
+               class="sidebar-link">
+                <i class="bi bi-journal-bookmark"></i>
+                <span>Lesson Questions</span>
+            </a>
+
+            <a href="{% url 'exam_prep:resource_directory_exam' 'topic-exercises' exam.id %}"
+               class="sidebar-link">
+                <i class="bi bi-pencil-square"></i>
+                <span>Topic Exercises</span>
+            </a>
+
+            <a href="{% url 'exam_prep:resource_directory_exam' 'practical' exam.id %}"
+               class="sidebar-link">
+                <i class="bi bi-tools"></i>
+                <span>Practical</span>
+            </a>
+
+            <a href="{% url 'exam_prep:resource_directory_exam' 'mock-exams' exam.id %}"
+               class="sidebar-link">
+                <i class="bi bi-stopwatch"></i>
+                <span>Mock Exams / CBT</span>
+            </a>
+
+            <a href="{% url 'exam_prep:resource_directory_exam' 'revision' exam.id %}"
+               class="sidebar-link">
+                <i class="bi bi-arrow-repeat"></i>
+                <span>Revision Materials</span>
+            </a>
+
+            {% else %}
+            <div class="sidebar-section-title">Exam Practice</div>
+
+            <a href="{% url 'exam_prep:resource_directory' 'past-questions' %}"
+               class="sidebar-link">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Past Questions</span>
+            </a>
+
+            <a href="{% url 'exam_prep:resource_directory' 'solutions' %}"
+               class="sidebar-link">
+                <i class="bi bi-check2-square"></i>
+                <span>Solutions & Answers</span>
+            </a>
+
+            <a href="{% url 'exam_prep:resource_directory' 'lessons' %}"
+               class="sidebar-link">
+                <i class="bi bi-journal-bookmark"></i>
+                <span>Lesson Questions</span>
+            </a>
+
+            <a href="{% url 'exam_prep:resource_directory' 'topic-exercises' %}"
+               class="sidebar-link">
+                <i class="bi bi-pencil-square"></i>
+                <span>Topic Exercises</span>
+            </a>
+
+            <a href="{% url 'exam_prep:resource_directory' 'practical' %}"
+               class="sidebar-link">
+                <i class="bi bi-tools"></i>
+                <span>Practical</span>
+            </a>
+
+            <a href="{% url 'exam_prep:resource_directory' 'mock-exams' %}"
+               class="sidebar-link">
+                <i class="bi bi-stopwatch"></i>
+                <span>Mock Exams / CBT</span>
+            </a>
+
+            <a href="{% url 'exam_prep:resource_directory' 'revision' %}"
+               class="sidebar-link">
+                <i class="bi bi-arrow-repeat"></i>
+                <span>Revision Materials</span>
+            </a>
+            {% endif %}
+
             {% if request.user.is_authenticated %}
-            <a href="{% url 'exam_prep:history' %}" class="sidebar-link">
+            <div class="sidebar-section-title">My Account</div>
+
+            <a href="{% url 'exam_prep:history' %}"
+               class="sidebar-link {% if request.resolver_match.url_name == 'history' %}active{% endif %}">
                 <i class="bi bi-clock-history"></i>
                 <span>Exam History</span>
             </a>
@@ -539,10 +729,8 @@
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    <!-- MAIN CONTENT -->
     <main class="exam-main">
 
-        <!-- TOPBAR -->
         <header class="exam-topbar">
 
             <div class="topbar-left">
@@ -551,6 +739,7 @@
                         class="sidebar-toggle"
                         id="sidebarToggle"
                         aria-label="Toggle navigation"
+                        aria-controls="examSidebar"
                         aria-expanded="false">
                     <i class="bi bi-list"></i>
                 </button>
@@ -572,7 +761,6 @@
             <div class="topbar-actions">
 
                 {% if request.user.is_authenticated %}
-
                 <div class="topbar-account">
                     <div class="account-avatar">
                         <i class="bi bi-person"></i>
@@ -582,25 +770,20 @@
                         {{ request.user.get_full_name|default:request.user.username }}
                     </span>
                 </div>
-
                 {% else %}
-
                 <a href="{% url 'accounts:user_login' %}" class="topbar-login">
                     Login
                 </a>
-
                 {% endif %}
 
             </div>
 
         </header>
 
-        <!-- PAGE BODY -->
         <section class="exam-content">
 
             {% if messages %}
             <div class="exam-messages">
-
                 {% for message in messages %}
                 <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
                      role="alert">
@@ -611,29 +794,23 @@
                             class="btn-close"
                             data-bs-dismiss="alert"
                             aria-label="Close"></button>
-
                 </div>
                 {% endfor %}
-
             </div>
             {% endif %}
+
+            {% block breadcrumb %}{% endblock %}
+
+            {% block hero %}{% endblock %}
 
             {% block content %}{% endblock %}
 
         </section>
 
-        <!-- FOOTER -->
         <footer class="exam-footer">
             <div class="exam-footer-inner">
-
-                <span>
-                    © {% now "Y" %} PupilAura
-                </span>
-
-                <span>
-                    Learn. Practise. Improve.
-                </span>
-
+                <span>© {% now "Y" %} PupilAura</span>
+                <span>Learn. Practise. Improve.</span>
             </div>
         </footer>
 
@@ -644,25 +821,30 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
+(function () {
     const sidebar = document.getElementById("examSidebar");
-    const sidebarToggle = document.getElementById("sidebarToggle");
-    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const toggle = document.getElementById("sidebarToggle");
+    const overlay = document.getElementById("sidebarOverlay");
+
+    if (!sidebar || !toggle || !overlay) {
+        return;
+    }
 
     function openSidebar() {
         sidebar.classList.add("open");
-        sidebarOverlay.classList.add("show");
-        sidebarToggle.setAttribute("aria-expanded", "true");
+        overlay.classList.add("show");
+        toggle.setAttribute("aria-expanded", "true");
         document.body.style.overflow = "hidden";
     }
 
     function closeSidebar() {
         sidebar.classList.remove("open");
-        sidebarOverlay.classList.remove("show");
-        sidebarToggle.setAttribute("aria-expanded", "false");
+        overlay.classList.remove("show");
+        toggle.setAttribute("aria-expanded", "false");
         document.body.style.overflow = "";
     }
 
-    sidebarToggle.addEventListener("click", function () {
+    toggle.addEventListener("click", function () {
         if (sidebar.classList.contains("open")) {
             closeSidebar();
         } else {
@@ -670,7 +852,15 @@
         }
     });
 
-    sidebarOverlay.addEventListener("click", closeSidebar);
+    overlay.addEventListener("click", closeSidebar);
+
+    sidebar.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+            if (window.innerWidth <= 900) {
+                closeSidebar();
+            }
+        });
+    });
 
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
@@ -683,6 +873,7 @@
             closeSidebar();
         }
     });
+})();
 </script>
 
 {% block extra_js %}{% endblock %}
