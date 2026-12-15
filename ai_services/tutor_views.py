@@ -61,6 +61,20 @@ def _student_required(request):
     return None
 
 
+def _allowed_contexts():
+    return {
+        choice[0]
+        for choice in TutorConversation.CONTEXT_CHOICES
+    }
+
+
+def _clean_value(value, maximum_length):
+    if value is None:
+        return ""
+
+    return str(value).strip()[:maximum_length]
+
+
 def _conversation_context(conversation):
     details = [
         f"Learning area: {conversation.get_context_display()}",
@@ -114,27 +128,49 @@ def tutor_dashboard(request):
         )
 
         tutor_messages = (
-            active_conversation.messages
-            .all()
+            active_conversation.messages.all()
+        )
+
+        tutor_context = active_conversation.context
+        tutor_subject = active_conversation.subject
+        tutor_class_level = active_conversation.class_level
+        tutor_context_label = active_conversation.context_label
+
+    else:
+        requested_context = _clean_value(
+            request.GET.get("context", "general"),
+            30,
+        )
+
+        tutor_context = (
+            requested_context
+            if requested_context in _allowed_contexts()
+            else TutorConversation.CONTEXT_GENERAL
+        )
+
+        tutor_subject = _clean_value(
+            request.GET.get("subject"),
+            120,
+        )
+
+        tutor_class_level = _clean_value(
+            request.GET.get("class_level"),
+            80,
+        )
+
+        tutor_context_label = _clean_value(
+            request.GET.get("context_label"),
+            120,
         )
 
     context = {
         "conversations": conversations,
         "active_conversation": active_conversation,
         "tutor_messages": tutor_messages,
-        "tutor_context": request.GET.get(
-            "context",
-            TutorConversation.CONTEXT_GENERAL,
-        ),
-        "tutor_subject": request.GET.get("subject", ""),
-        "tutor_class_level": request.GET.get(
-            "class_level",
-            "",
-        ),
-        "tutor_context_label": request.GET.get(
-            "context_label",
-            "",
-        ),
+        "tutor_context": tutor_context,
+        "tutor_subject": tutor_subject,
+        "tutor_class_level": tutor_class_level,
+        "tutor_context_label": tutor_context_label,
     }
 
     return render(
@@ -147,11 +183,9 @@ def tutor_dashboard(request):
 @login_required
 @require_POST
 def create_tutor_conversation(request):
-    rejection = _student_required(request)
-
-    if rejection:
+    if not _is_student(request.user):
         return JsonResponse(
-            {"error": "Student access required."},
+            {"success": False, "error": "Student access required."},
             status=403,
         )
 
@@ -159,22 +193,33 @@ def create_tutor_conversation(request):
         data = json.loads(request.body or "{}")
     except (json.JSONDecodeError, UnicodeDecodeError):
         return JsonResponse(
-            {"error": "Invalid request data."},
+            {
+                "success": False,
+                "error": "Invalid request data.",
+            },
             status=400,
         )
 
-    allowed_contexts = {
-        choice[0]
-        for choice in TutorConversation.CONTEXT_CHOICES
-    }
-
-    context = str(
-        data.get("context", "general")
-    ).strip()
-
-    if context not in allowed_contexts:
+    if not isinstance(data, dict):
         return JsonResponse(
-            {"error": "Invalid learning context."},
+            {
+                "success": False,
+                "error": "Invalid request format.",
+            },
+            status=400,
+        )
+
+    context = _clean_value(
+        data.get("context", "general"),
+        30,
+    )
+
+    if context not in _allowed_contexts():
+        return JsonResponse(
+            {
+                "success": False,
+                "error": "Invalid learning context.",
+            },
             status=400,
         )
 
@@ -182,15 +227,18 @@ def create_tutor_conversation(request):
         user=request.user,
         title="New conversation",
         context=context,
-        context_label=str(
-            data.get("context_label", "")
-        ).strip()[:120],
-        subject=str(
-            data.get("subject", "")
-        ).strip()[:120],
-        class_level=str(
-            data.get("class_level", "")
-        ).strip()[:80],
+        context_label=_clean_value(
+            data.get("context_label"),
+            120,
+        ),
+        subject=_clean_value(
+            data.get("subject"),
+            120,
+        ),
+        class_level=_clean_value(
+            data.get("class_level"),
+            80,
+        ),
     )
 
     return JsonResponse(
@@ -208,11 +256,9 @@ def create_tutor_conversation(request):
 @login_required
 @require_POST
 def send_tutor_message(request, conversation_id):
-    rejection = _student_required(request)
-
-    if rejection:
+    if not _is_student(request.user):
         return JsonResponse(
-            {"error": "Student access required."},
+            {"success": False, "error": "Student access required."},
             status=403,
         )
 
@@ -227,23 +273,33 @@ def send_tutor_message(request, conversation_id):
         data = json.loads(request.body or "{}")
     except (json.JSONDecodeError, UnicodeDecodeError):
         return JsonResponse(
-            {"error": "Invalid request data."},
+            {
+                "success": False,
+                "error": "Invalid request data.",
+            },
             status=400,
         )
 
-    message_text = str(
-        data.get("message", "")
-    ).strip()
+    if not isinstance(data, dict):
+        return JsonResponse(
+            {
+                "success": False,
+                "error": "Invalid request format.",
+            },
+            status=400,
+        )
+
+    message_text = _clean_value(
+        data.get("message"),
+        12000,
+    )
 
     if not message_text:
         return JsonResponse(
-            {"error": "Please enter a message."},
-            status=400,
-        )
-
-    if len(message_text) > 12000:
-        return JsonResponse(
-            {"error": "Your message is too long. Maximum is 12,000 characters."},
+            {
+                "success": False,
+                "error": "Please enter a message.",
+            },
             status=400,
         )
 
@@ -261,7 +317,9 @@ def send_tutor_message(request, conversation_id):
         if len(message_text) > 65:
             conversation.title += "..."
 
-        conversation.save(update_fields=["title", "updated_at"])
+        conversation.save(
+            update_fields=["title", "updated_at"]
+        )
 
     # Load recent conversation history for the AI.
     previous_messages = list(
@@ -274,9 +332,14 @@ def send_tutor_message(request, conversation_id):
     history = []
 
     for message in previous_messages:
+        speaker = (
+            "Student"
+            if message.role == TutorMessage.ROLE_USER
+            else "Tutor"
+        )
+
         history.append(
-            f"{'Student' if message.role == 'user' else 'Tutor'}: "
-            f"{message.content}"
+            f"{speaker}: {message.content}"
         )
 
     user_prompt = (
@@ -407,11 +470,9 @@ def send_tutor_message(request, conversation_id):
 @login_required
 @require_POST
 def archive_tutor_conversation(request, conversation_id):
-    rejection = _student_required(request)
-
-    if rejection:
+    if not _is_student(request.user):
         return JsonResponse(
-            {"error": "Student access required."},
+            {"success": False, "error": "Student access required."},
             status=403,
         )
 
@@ -423,6 +484,8 @@ def archive_tutor_conversation(request, conversation_id):
     )
 
     conversation.is_archived = True
-    conversation.save(update_fields=["is_archived", "updated_at"])
+    conversation.save(
+        update_fields=["is_archived", "updated_at"]
+    )
 
     return JsonResponse({"success": True})
