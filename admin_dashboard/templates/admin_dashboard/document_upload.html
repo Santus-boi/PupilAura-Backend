@@ -614,10 +614,13 @@
                     </button>
 
                 {% elif syllabus.topics.count %}
-                    <button class="process-button" disabled>
-                        Topics Awaiting Review
-                    </button>
-
+    <a
+        href="{% url 'admin_dashboard:syllabus_topics' syllabus.id %}"
+        class="process-button"
+        style="display:inline-block; text-decoration:none;"
+    >
+        Review {{ syllabus.topics.count }} Topics
+    </a>
                 {% else %}
                     <form
                         method="post"
