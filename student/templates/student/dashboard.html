@@ -510,7 +510,10 @@
                                     {{ attempt.resource.exam.name }} — {{ attempt.resource.subject.name }}
                                 </strong>
                                 <span>
-                                    {{ attempt.resource.year.year }} · {{ attempt.resource.title }}
+                                    {% if attempt.resource.resource_type == 'past_questions' and attempt.resource.year %}
+                                        {{ attempt.resource.year.year }} ·
+                                    {% endif %}
+                                    {{ attempt.resource.title }}
                                     {% if attempt.submitted_at %}
                                         <br>{{ attempt.submitted_at|date:"M d, Y · g:i A" }}
                                     {% endif %}
