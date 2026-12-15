@@ -1,6 +1,6 @@
-
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db.models import Q
 from django.shortcuts import render
 
 from exam_prep.models import ExamSyllabus
@@ -8,44 +8,34 @@ from learning.models import (
     CurriculumMaterial,
     EducationLevel,
     SchoolClass,
-    Term,
 )
 
 
 @login_required
 def document_library(request):
-    """
-    Student library for published examination syllabuses
-    and school schemes of work.
-    """
+    """Display published examination syllabuses and school schemes."""
 
     if getattr(request.user, "role", None) != "student":
         raise PermissionDenied(
             "Only student accounts can access this library."
         )
 
-    # ---------------------------------------------------------
     # EXAMINATION SYLLABUSES
-    # ---------------------------------------------------------
+    syllabus_documents = ExamSyllabus.objects.filter(
+        published=True,
+        pdf_file__isnull=False,
+    ).exclude(
+        pdf_file="",
+    )
 
-    syllabuses = (
-        ExamSyllabus.objects
-        .filter(
-            published=True,
-        )
-        .exclude(
-            pdf_file="",
-        )
-        .select_related(
-            "subject",
-            "subject__exam",
-        )
-        .order_by(
-            "subject__exam__order",
-            "subject__exam__name",
-            "subject__order",
-            "subject__name",
-        )
+    syllabuses = syllabus_documents.select_related(
+        "subject",
+        "subject__exam",
+    ).order_by(
+        "subject__exam__order",
+        "subject__exam__name",
+        "subject__order",
+        "subject__name",
     )
 
     selected_exam = request.GET.get("exam", "").strip()
@@ -53,75 +43,45 @@ def document_library(request):
 
     if selected_exam.isdigit():
         syllabuses = syllabuses.filter(
-            subject__exam_id=int(selected_exam),
+            subject__exam_id=int(selected_exam)
         )
 
     if selected_subject.isdigit():
         syllabuses = syllabuses.filter(
-            subject_id=int(selected_subject),
+            subject_id=int(selected_subject)
         )
 
-    exams = (
-        ExamSyllabus.objects
-        .filter(
-            published=True,
-        )
-        .exclude(
-            pdf_file="",
-        )
-        .values(
-            "subject__exam_id",
-            "subject__exam__name",
-        )
-        .distinct()
-        .order_by(
-            "subject__exam__name",
-        )
+    exams = syllabus_documents.values(
+        "subject__exam_id",
+        "subject__exam__name",
+    ).distinct().order_by(
+        "subject__exam__name",
     )
 
-    subjects = (
-        ExamSyllabus.objects
-        .filter(
-            published=True,
-        )
-        .exclude(
-            pdf_file="",
-        )
-        .select_related("subject")
-        .values(
-            "subject_id",
-            "subject__name",
-            "subject__exam_id",
-        )
-        .distinct()
-        .order_by(
-            "subject__name",
-        )
+    subjects = syllabus_documents.values(
+        "subject_id",
+        "subject__name",
+        "subject__exam_id",
+    ).distinct().order_by(
+        "subject__name",
     )
 
-    # ---------------------------------------------------------
     # SCHOOL SCHEMES OF WORK
-    # ---------------------------------------------------------
-
-    schemes = (
-        CurriculumMaterial.objects
-        .filter(
-            published=True,
-        )
-        .exclude(
-            file="",
-        )
-        .select_related(
-            "term",
-            "term__subject",
-            "term__subject__school_class",
-            "term__subject__school_class__education_level",
-            "week",
-            "week__term",
-            "week__term__subject",
-            "week__term__subject__school_class",
-            "week__term__subject__school_class__education_level",
-        )
+    schemes = CurriculumMaterial.objects.filter(
+        published=True,
+        file__isnull=False,
+    ).exclude(
+        file="",
+    ).select_related(
+        "term",
+        "term__subject",
+        "term__subject__school_class",
+        "term__subject__school_class__education_level",
+        "week",
+        "week__term",
+        "week__term__subject",
+        "week__term__subject__school_class",
+        "week__term__subject__school_class__education_level",
     )
 
     selected_level = request.GET.get("level", "").strip()
@@ -129,18 +89,27 @@ def document_library(request):
     selected_term = request.GET.get("term", "").strip()
 
     if selected_level.isdigit():
+        level_id = int(selected_level)
         schemes = schemes.filter(
-            models_school_level_filter(int(selected_level))
+            Q(
+                term__subject__school_class__education_level_id=level_id
+            )
+            | Q(
+                week__term__subject__school_class__education_level_id=level_id
+            )
         )
 
     if selected_class.isdigit():
+        class_id = int(selected_class)
         schemes = schemes.filter(
-            models_school_class_filter(int(selected_class))
+            Q(term__subject__school_class_id=class_id)
+            | Q(week__term__subject__school_class_id=class_id)
         )
 
     if selected_term in ("first", "second", "third"):
         schemes = schemes.filter(
-            models_school_term_filter(selected_term)
+            Q(term__term_type=selected_term)
+            | Q(week__term__term_type=selected_term)
         )
 
     schemes = schemes.order_by(
@@ -180,31 +149,4 @@ def document_library(request):
         request,
         "student/document_library.html",
         context,
-    )
-
-
-def models_school_level_filter(level_id):
-    from django.db.models import Q
-
-    return (
-        Q(term__subject__school_class__education_level_id=level_id)
-        | Q(week__term__subject__school_class__education_level_id=level_id)
-    )
-
-
-def models_school_class_filter(class_id):
-    from django.db.models import Q
-
-    return (
-        Q(term__subject__school_class_id=class_id)
-        | Q(week__term__subject__school_class_id=class_id)
-    )
-
-
-def models_school_term_filter(term_type):
-    from django.db.models import Q
-
-    return (
-        Q(term__term_type=term_type)
-        | Q(week__term__term_type=term_type)
     )
