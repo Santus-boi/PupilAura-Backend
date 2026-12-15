@@ -152,9 +152,7 @@ def document_library(request):
         "title",
     )
 
-    education_levels = EducationLevel.objects.filter(
-        curriculum_materials__published=True,
-    ).distinct().order_by("order") if False else EducationLevel.objects.all()
+    education_levels = EducationLevel.objects.all().order_by("order")
 
     school_classes = SchoolClass.objects.select_related(
         "education_level",
