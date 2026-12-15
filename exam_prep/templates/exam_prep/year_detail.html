@@ -7,64 +7,6 @@
 <meta name="description" content="Access {{ subject.name }} past questions for {{ year.year }} on PupilAura.">
 {% endblock %}
 
-{% block sidebar_nav %}
-
-<div class="sidebar-section-title">Examination</div>
-
-<a href="{% url 'exam_prep:home' %}" class="sidebar-link">
-    <i class="bi bi-grid"></i>
-    <span>Examinations</span>
-</a>
-
-<a href="{% url 'exam_prep:exam_detail' subject.exam.id %}" class="sidebar-link">
-    <i class="bi bi-arrow-left"></i>
-    <span>{{ subject.exam.name }}</span>
-</a>
-
-<a href="{% url 'exam_prep:subject_detail' subject.id %}" class="sidebar-link">
-    <i class="bi bi-book"></i>
-    <span>{{ subject.name }}</span>
-</a>
-
-<div class="sidebar-section-title">Study Resources</div>
-
-<a href="{% url 'exam_prep:subject_resources' subject.id 'past-questions' %}"
-   class="sidebar-link active">
-    <i class="bi bi-file-earmark-text"></i>
-    <span>Past Questions</span>
-</a>
-
-<a href="{% url 'exam_prep:subject_resources' subject.id 'solutions' %}" class="sidebar-link">
-    <i class="bi bi-check2-square"></i>
-    <span>Solutions &amp; Answers</span>
-</a>
-
-<a href="{% url 'exam_prep:subject_resources' subject.id 'lessons' %}" class="sidebar-link">
-    <i class="bi bi-journal-bookmark"></i>
-    <span>Lesson Questions</span>
-</a>
-
-<a href="{% url 'exam_prep:subject_resources' subject.id 'topic-exercises' %}" class="sidebar-link">
-    <i class="bi bi-pencil-square"></i>
-    <span>Topic Exercises</span>
-</a>
-
-<a href="{% url 'exam_prep:subject_resources' subject.id 'practical' %}" class="sidebar-link">
-    <i class="bi bi-tools"></i>
-    <span>Practical</span>
-</a>
-
-<a href="{% url 'exam_prep:subject_resources' subject.id 'mock-exams' %}" class="sidebar-link">
-    <i class="bi bi-stopwatch"></i>
-    <span>Mock Examinations</span>
-</a>
-
-<a href="{% url 'exam_prep:subject_resources' subject.id 'revision' %}" class="sidebar-link">
-    <i class="bi bi-arrow-repeat"></i>
-    <span>Revision</span>
-</a>
-
-{% endblock %}
 {% block content %}
 <style>
 .year-page {
@@ -272,7 +214,6 @@
 
 <div class="year-page">
 
-    <!-- BREADCRUMB -->
     <nav class="year-breadcrumb" aria-label="Breadcrumb">
         <a href="{% url 'exam_prep:home' %}">Exams</a>
         <span>/</span>
@@ -290,7 +231,6 @@
         <strong>{{ year.year }}</strong>
     </nav>
 
-    <!-- HEADER -->
     <header class="year-header">
         <span>PAST QUESTIONS · EXAMINATION YEAR</span>
 
@@ -306,7 +246,6 @@
         </a>
     </header>
 
-    <!-- PAST QUESTION RESOURCES -->
     <section>
         <div class="year-section-heading">
             <h2>Past Question Resources</h2>
@@ -325,11 +264,9 @@
         </div>
 
         {% if resources %}
-
             <div class="year-resource-grid">
 
                 {% for resource in resources %}
-
                     <a href="{% url 'exam_prep:resource_detail' resource.id %}"
                        class="year-resource-card">
 
@@ -361,9 +298,7 @@
                                     {% endif %}
                                 </span>
                             {% elif resource.is_free %}
-                                <span class="year-badge">
-                                    Free
-                                </span>
+                                <span class="year-badge">Free</span>
                             {% else %}
                                 <span class="year-badge locked">
                                     ₦{{ resource.price|floatformat:0 }}
@@ -379,15 +314,11 @@
                             </span>
 
                         </div>
-
                     </a>
-
                 {% endfor %}
 
             </div>
-
         {% else %}
-
             <div class="year-empty">
                 <h3>No Past Questions Available</h3>
 
@@ -400,9 +331,7 @@
                     Return to {{ subject.name }}
                 </a>
             </div>
-
         {% endif %}
-
     </section>
 
 </div>
