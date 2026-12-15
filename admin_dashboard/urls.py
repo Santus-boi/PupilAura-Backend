@@ -23,6 +23,7 @@ from . import (
     student_views,
     tech_views,
     nursery_views,
+    document_upload_views,
 )
 
 
@@ -36,6 +37,13 @@ urlpatterns = [
     # =========================================================
 
     path("", dashboard_views.dashboard, name="dashboard"),
+
+    # DEDICATED DOCUMENT UPLOAD CENTRE
+path(
+    "documents/upload/",
+    document_upload_views.document_upload,
+    name="document_upload",
+),
 
     # =========================================================
     # STUDENTS
