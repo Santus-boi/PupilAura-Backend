@@ -332,6 +332,7 @@ def module_detail(request, course_id, module_id):
     return render(request, "tech/module_detail.html", context)
 
 
+
 @login_required
 def lesson_detail(request, lesson_id):
     student = student_only(request)
@@ -365,7 +366,10 @@ def lesson_detail(request, lesson_id):
 
     enrollment = (
         TechEnrollment.objects
-        .filter(student=student, course=course)
+        .filter(
+            student=student,
+            course=course,
+        )
         .first()
     )
 
@@ -374,7 +378,10 @@ def lesson_detail(request, lesson_id):
     if enrollment:
         progress = (
             TechLessonProgress.objects
-            .filter(enrollment=enrollment, lesson=lesson)
+            .filter(
+                enrollment=enrollment,
+                lesson=lesson,
+            )
             .first()
         )
 
@@ -389,19 +396,25 @@ def lesson_detail(request, lesson_id):
     resources = lesson.resources.filter(
         published=True
     ).order_by("order", "id")
-     
-    code_examples = lesson.code_examples.filter(
-    published=True
-).order_by("order", "id")
 
-practice_exercises = lesson.practice_exercises.filter(
-    published=True
-).order_by("order", "id")
+    code_examples = lesson.code_examples.filter(
+        published=True
+    ).order_by("order", "id")
+
+    practice_exercises = lesson.practice_exercises.filter(
+        published=True
+    ).order_by("order", "id")
 
     quiz = (
         TechQuiz.objects
-        .filter(lesson=lesson, published=True)
-        .prefetch_related("questions", "questions__choices")
+        .filter(
+            lesson=lesson,
+            published=True,
+        )
+        .prefetch_related(
+            "questions",
+            "questions__choices",
+        )
         .first()
     )
 
@@ -420,8 +433,11 @@ practice_exercises = lesson.practice_exercises.filter(
         "practice_exercises": practice_exercises,
     }
 
-    return render(request, "tech/lesson_detail.html", context)
-
+    return render(
+        request,
+        "tech/lesson_detail.html",
+        context,
+    )
 
 @login_required
 def complete_lesson(request, lesson_id):
