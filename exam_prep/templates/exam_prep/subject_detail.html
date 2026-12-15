@@ -1,40 +1,12 @@
 
 {% extends "exam_prep/base.html" %}
 
+{% block title %}{{ subject.name }} | {{ subject.exam.name }} | PupilAura{% endblock %}
+
 {% block page_title %}{{ subject.name }}{% endblock %}
-{% block page_subtitle %}Choose a study resource for {{ subject.name }}.{% endblock %}
 
-{% block sidebar_nav %}
-<div class="sidebar-section-title">Examination</div>
-<a href="{% url 'exam_prep:home' %}" class="sidebar-link">
-    <i class="bi bi-grid"></i> Examinations
-</a>
-<a href="{% url 'exam_prep:exam_detail' subject.exam.id %}" class="sidebar-link">
-    <i class="bi bi-arrow-left"></i> {{ subject.exam.name }}
-</a>
-
-<div class="sidebar-section-title">Study Resources</div>
-<a href="{% url 'exam_prep:subject_resources' subject.id 'past-questions' %}" class="sidebar-link">
-    <i class="bi bi-file-earmark-text"></i> Past Questions
-</a>
-<a href="{% url 'exam_prep:subject_resources' subject.id 'solutions' %}" class="sidebar-link">
-    <i class="bi bi-check2-square"></i> Solutions &amp; Answers
-</a>
-<a href="{% url 'exam_prep:subject_resources' subject.id 'lessons' %}" class="sidebar-link">
-    <i class="bi bi-journal-bookmark"></i> Lesson Questions
-</a>
-<a href="{% url 'exam_prep:subject_resources' subject.id 'topic-exercises' %}" class="sidebar-link">
-    <i class="bi bi-pencil-square"></i> Topic Exercises
-</a>
-<a href="{% url 'exam_prep:subject_resources' subject.id 'practical' %}" class="sidebar-link">
-    <i class="bi bi-tools"></i> Practical
-</a>
-<a href="{% url 'exam_prep:subject_resources' subject.id 'mock-exams' %}" class="sidebar-link">
-    <i class="bi bi-stopwatch"></i> Mock Examinations
-</a>
-<a href="{% url 'exam_prep:subject_resources' subject.id 'revision' %}" class="sidebar-link">
-    <i class="bi bi-arrow-repeat"></i> Revision
-</a>
+{% block page_subtitle %}
+Choose a study resource for {{ subject.name }}.
 {% endblock %}
 
 {% block extra_css %}
@@ -162,7 +134,9 @@
 
     <header class="subject-hero">
         <small>{{ subject.exam.name }} · Study Centre</small>
+
         <h1>{{ subject.name }}</h1>
+
         <p>
             Choose what you want to study. Past questions have their own
             examination-year selection. Other resources are organised
@@ -172,6 +146,7 @@
 
     <section>
         <h2 class="subject-section-title">Choose a Resource</h2>
+
         <p class="subject-section-description">
             Each category opens its own dedicated page.
         </p>
@@ -180,58 +155,93 @@
 
             <a class="subject-resource-card"
                href="{% url 'exam_prep:subject_resources' subject.id 'past-questions' %}">
-                <div class="subject-resource-icon"><i class="bi bi-file-earmark-text"></i></div>
+                <div class="subject-resource-icon">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
                 <h3>Past Questions</h3>
                 <p>Practise previous examination questions, organised by year.</p>
-                <div class="subject-resource-open"><span>Browse years</span><i class="bi bi-arrow-right"></i></div>
+                <div class="subject-resource-open">
+                    <span>Browse years</span>
+                    <i class="bi bi-arrow-right"></i>
+                </div>
             </a>
 
             <a class="subject-resource-card"
                href="{% url 'exam_prep:subject_resources' subject.id 'solutions' %}">
-                <div class="subject-resource-icon"><i class="bi bi-check2-square"></i></div>
+                <div class="subject-resource-icon">
+                    <i class="bi bi-check2-square"></i>
+                </div>
                 <h3>Solutions &amp; Answers</h3>
                 <p>Study answers and explanations for examination questions.</p>
-                <div class="subject-resource-open"><span>View solutions</span><i class="bi bi-arrow-right"></i></div>
+                <div class="subject-resource-open">
+                    <span>View solutions</span>
+                    <i class="bi bi-arrow-right"></i>
+                </div>
             </a>
 
             <a class="subject-resource-card"
                href="{% url 'exam_prep:subject_resources' subject.id 'lessons' %}">
-                <div class="subject-resource-icon"><i class="bi bi-journal-bookmark"></i></div>
+                <div class="subject-resource-icon">
+                    <i class="bi bi-journal-bookmark"></i>
+                </div>
                 <h3>Lesson Questions</h3>
                 <p>Test your understanding of lessons and topics.</p>
-                <div class="subject-resource-open"><span>Open lessons</span><i class="bi bi-arrow-right"></i></div>
+                <div class="subject-resource-open">
+                    <span>Open lessons</span>
+                    <i class="bi bi-arrow-right"></i>
+                </div>
             </a>
 
             <a class="subject-resource-card"
                href="{% url 'exam_prep:subject_resources' subject.id 'topic-exercises' %}">
-                <div class="subject-resource-icon"><i class="bi bi-pencil-square"></i></div>
+                <div class="subject-resource-icon">
+                    <i class="bi bi-pencil-square"></i>
+                </div>
                 <h3>Topic Exercises</h3>
                 <p>Practise specific topics and strengthen weak areas.</p>
-                <div class="subject-resource-open"><span>Start exercises</span><i class="bi bi-arrow-right"></i></div>
+                <div class="subject-resource-open">
+                    <span>Start exercises</span>
+                    <i class="bi bi-arrow-right"></i>
+                </div>
             </a>
 
             <a class="subject-resource-card"
                href="{% url 'exam_prep:subject_resources' subject.id 'practical' %}">
-                <div class="subject-resource-icon"><i class="bi bi-tools"></i></div>
+                <div class="subject-resource-icon">
+                    <i class="bi bi-tools"></i>
+                </div>
                 <h3>Practical</h3>
                 <p>Access practical questions and related learning materials.</p>
-                <div class="subject-resource-open"><span>View practical</span><i class="bi bi-arrow-right"></i></div>
+                <div class="subject-resource-open">
+                    <span>View practical</span>
+                    <i class="bi bi-arrow-right"></i>
+                </div>
             </a>
 
             <a class="subject-resource-card"
                href="{% url 'exam_prep:subject_resources' subject.id 'mock-exams' %}">
-                <div class="subject-resource-icon"><i class="bi bi-stopwatch"></i></div>
+                <div class="subject-resource-icon">
+                    <i class="bi bi-stopwatch"></i>
+                </div>
                 <h3>Mock Examinations</h3>
                 <p>Attempt examination simulations and assess your readiness.</p>
-                <div class="subject-resource-open"><span>Start mock exam</span><i class="bi bi-arrow-right"></i></div>
+                <div class="subject-resource-open">
+                    <span>Start mock exam</span>
+                    <i class="bi bi-arrow-right"></i>
+                </div>
             </a>
 
             <a class="subject-resource-card"
                href="{% url 'exam_prep:subject_resources' subject.id 'revision' %}">
-                <div class="subject-resource-icon"><i class="bi bi-arrow-repeat"></i></div>
+                <div class="subject-resource-icon">
+                    <i class="bi bi-arrow-repeat"></i>
+                </div>
                 <h3>Revision</h3>
                 <p>Review important concepts and prepare for your examinations.</p>
-                <div class="subject-resource-open"><span>Start revision</span><i class="bi bi-arrow-right"></i></div>
+                <div class="subject-resource-open">
+                    <span>Start revision</span>
+                    <i class="bi bi-arrow-right"></i>
+                </div>
             </a>
 
         </div>
