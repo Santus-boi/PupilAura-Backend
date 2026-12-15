@@ -24,17 +24,18 @@ from .forms import (
 
 @admin_required
 def exam_syllabi(request):
- syllabi = ExamSyllabus.objects.select_related(
-    "subject",
-    "subject__exam",
-).prefetch_related(
-    "topics",
-).order_by(
-    "subject__exam__order",
-    "subject__exam__name",
-    "subject__order",
-    "subject__name",
-)
+    syllabi = ExamSyllabus.objects.select_related(
+        "subject",
+        "subject__exam",
+    ).prefetch_related(
+        "topics",
+    ).order_by(
+        "subject__exam__order",
+        "subject__exam__name",
+        "subject__order",
+        "subject__name",
+    )
+
     context = {
         "syllabi": syllabi,
         "total_syllabi": syllabi.count(),
@@ -92,10 +93,8 @@ def exam_syllabus_create(request):
 def exam_syllabus_detail(request, syllabus_id):
     syllabus = get_object_or_404(
         ExamSyllabus.objects.select_related(
-            "year_subject",
-            "year_subject__year",
-            "year_subject__year__exam",
-            "year_subject__subject",
+            "subject",
+            "subject__exam",
         ).prefetch_related(
             "topics__lessons",
         ),
@@ -131,9 +130,8 @@ def exam_syllabus_detail(request, syllabus_id):
 def exam_syllabus_edit(request, syllabus_id):
     syllabus = get_object_or_404(
         ExamSyllabus.objects.select_related(
-            "year_subject",
-            "year_subject__year",
-            "year_subject__subject",
+            "subject",
+            "subject__exam",
         ),
         pk=syllabus_id,
     )
@@ -179,9 +177,8 @@ def exam_syllabus_edit(request, syllabus_id):
 def exam_syllabus_delete(request, syllabus_id):
     syllabus = get_object_or_404(
         ExamSyllabus.objects.select_related(
-            "year_subject",
-            "year_subject__year",
-            "year_subject__subject",
+            "subject",
+            "subject__exam",
         ),
         pk=syllabus_id,
     )
@@ -229,10 +226,8 @@ def exam_syllabus_delete(request, syllabus_id):
 def syllabus_topics(request, syllabus_id):
     syllabus = get_object_or_404(
         ExamSyllabus.objects.select_related(
-            "year_subject",
-            "year_subject__year",
-            "year_subject__year__exam",
-            "year_subject__subject",
+            "subject",
+            "subject__exam",
         ),
         pk=syllabus_id,
     )
@@ -309,9 +304,8 @@ def syllabus_topic_detail(request, topic_id):
     topic = get_object_or_404(
         SyllabusTopic.objects.select_related(
             "syllabus",
-            "syllabus__year_subject",
-            "syllabus__year_subject__year",
-            "syllabus__year_subject__subject",
+            "syllabus__subject",
+            "syllabus__subject__exam",
         ).prefetch_related(
             "lessons",
         ),
@@ -489,9 +483,8 @@ def topic_lesson_detail(request, lesson_id):
         TopicLesson.objects.select_related(
             "topic",
             "topic__syllabus",
-            "topic__syllabus__year_subject",
-            "topic__syllabus__year_subject__year",
-            "topic__syllabus__year_subject__subject",
+            "topic__syllabus__subject",
+            "topic__syllabus__subject__exam",
         ),
         pk=lesson_id,
     )
