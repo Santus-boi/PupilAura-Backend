@@ -1,0 +1,882 @@
+
+{% extends "tech/academy_base.html" %}
+
+{% block academy_title %}Code Playground | Technology Academy{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+
+<style>
+.playground-page {
+    color: #172033;
+    padding: 24px;
+    max-width: 1500px;
+    margin: auto;
+}
+
+.playground-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.playground-heading h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.playground-heading p {
+    color: #64748b;
+    margin: 0;
+}
+
+.playground-badge {
+    background: #dcfce7;
+    color: #166534;
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.playground-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(280px, .85fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.playground-panel {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, .04);
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 18px;
+    border-bottom: 1px solid #e2e8f0;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.panel-header h3 {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.panel-body {
+    padding: 17px;
+}
+
+.editor-tabs {
+    display: flex;
+    gap: 7px;
+    padding: 12px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    overflow-x: auto;
+}
+
+.editor-tab {
+    border: 0;
+    padding: 10px 17px;
+    border-radius: 8px;
+    background: transparent;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.editor-tab.active {
+    background: #1e293b;
+    color: #fff;
+}
+
+.editor-area {
+    display: none;
+    width: 100%;
+}
+
+.editor-area.active {
+    display: block;
+}
+
+.editor-area textarea {
+    display: block;
+    width: 100%;
+    min-height: 390px;
+    resize: vertical;
+    padding: 20px;
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 0;
+    outline: none;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    tab-size: 4;
+}
+
+.playground-toolbar {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    padding: 14px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.pg-btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.pg-btn:hover {
+    opacity: .85;
+    transform: translateY(-1px);
+}
+
+.pg-run {
+    background: #2563eb;
+    color: #fff;
+}
+
+.pg-save {
+    background: #16a34a;
+    color: #fff;
+}
+
+.pg-secondary {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.pg-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.pg-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+}
+
+.pg-input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+}
+
+.preview-frame {
+    width: 100%;
+    height: 390px;
+    border: 0;
+    background: #fff;
+    display: block;
+}
+
+.preview-placeholder {
+    min-height: 390px;
+    display: grid;
+    place-items: center;
+    color: #94a3b8;
+    text-align: center;
+    padding: 20px;
+}
+
+.preview-placeholder i {
+    font-size: 35px;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.console-output {
+    min-height: 120px;
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 14px;
+    background: #0f172a;
+    color: #cbd5e1;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+}
+
+.console-line {
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.console-line.error {
+    color: #fca5a5;
+}
+
+.console-line.success {
+    color: #86efac;
+}
+
+.saved-project {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.saved-project:last-child {
+    border-bottom: 0;
+}
+
+.saved-project a {
+    text-decoration: none;
+    color: #1e293b;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.saved-project small {
+    display: block;
+    color: #94a3b8;
+    margin-top: 4px;
+    font-size: 11px;
+}
+
+.saved-project-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.saved-project-actions button {
+    border: 0;
+    cursor: pointer;
+}
+
+.pg-empty {
+    text-align: center;
+    color: #94a3b8;
+    padding: 20px 5px;
+    font-size: 13px;
+}
+
+.playground-note {
+    background: #eff6ff;
+    color: #1e40af;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+
+@media(max-width: 900px) {
+    .playground-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .playground-page {
+        padding: 13px;
+    }
+
+    .playground-heading h1 {
+        font-size: 23px;
+    }
+
+    .editor-area textarea {
+        min-height: 300px;
+        font-size: 12px;
+    }
+
+    .preview-frame {
+        height: 320px;
+    }
+
+    .playground-toolbar .pg-btn {
+        flex: 1;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block academy_content %}
+
+<div class="playground-page">
+
+    <div class="playground-heading">
+        <div>
+            <h1>Code Playground</h1>
+            <p>Write code, experiment and bring your ideas to life.</p>
+        </div>
+
+        <span class="playground-badge">
+            HTML · CSS · JavaScript
+        </span>
+    </div>
+
+
+    <div class="playground-layout">
+
+        <div>
+
+            <div class="playground-panel">
+
+                <div class="panel-header">
+                    <h3>Code Editor</h3>
+                    <span style="font-size:12px;color:#64748b;">
+                        Your workspace
+                    </span>
+                </div>
+
+
+                <div class="editor-tabs">
+
+                    <button type="button"
+                            class="editor-tab active"
+                            data-tab="html">
+                        HTML
+                    </button>
+
+                    <button type="button"
+                            class="editor-tab"
+                            data-tab="css">
+                        CSS
+                    </button>
+
+                    <button type="button"
+                            class="editor-tab"
+                            data-tab="javascript">
+                        JavaScript
+                    </button>
+
+                </div>
+
+
+                <div class="editor-area active" id="editor-html">
+                    <textarea
+                        id="html-code"
+                        spellcheck="false"
+                        aria-label="HTML editor">{{ editor_data.html }}</textarea>
+                </div>
+
+                <div class="editor-area" id="editor-css">
+                    <textarea
+                        id="css-code"
+                        spellcheck="false"
+                        aria-label="CSS editor">{{ editor_data.css }}</textarea>
+                </div>
+
+                <div class="editor-area" id="editor-javascript">
+                    <textarea
+                        id="javascript-code"
+                        spellcheck="false"
+                        aria-label="JavaScript editor">{{ editor_data.javascript }}</textarea>
+                </div>
+
+
+                <div class="playground-toolbar">
+
+                    <button type="button"
+                            class="pg-btn pg-run"
+                            id="run-code">
+                        ▶ Run Code
+                    </button>
+
+                    <button type="button"
+                            class="pg-btn pg-secondary"
+                            id="reset-code">
+                        Reset
+                    </button>
+
+                    <button type="button"
+                            class="pg-btn pg-secondary"
+                            id="copy-code">
+                        Copy Active Code
+                    </button>
+
+                    <button type="button"
+                            class="pg-btn pg-secondary"
+                            id="clear-console">
+                        Clear Console
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="playground-panel">
+
+                <div class="panel-header">
+                    <h3>Live Preview</h3>
+
+                    <span style="font-size:11px;color:#64748b;">
+                        Sandboxed browser execution
+                    </span>
+                </div>
+
+                <div id="preview-placeholder" class="preview-placeholder">
+                    <div>
+                        <i>⌨️</i>
+                        <strong>Your preview will appear here.</strong>
+                        <p>Write some code and click Run Code.</p>
+                    </div>
+                </div>
+
+                <iframe
+                    id="code-preview"
+                    class="preview-frame"
+                    title="Student code preview"
+                    sandbox="allow-scripts"
+                    hidden>
+                </iframe>
+
+            </div>
+
+
+            <div class="playground-panel">
+
+                <div class="panel-header">
+                    <h3>Console Output</h3>
+                    <span style="font-size:11px;color:#64748b;">
+                        Logs and errors
+                    </span>
+                </div>
+
+                <div id="console-output" class="console-output">
+                    <div class="console-line">
+                        Ready. Run your code to see output.
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div>
+
+            <div class="playground-panel">
+
+                <div class="panel-header">
+                    <h3>Save Your Project</h3>
+                </div>
+
+                <div class="panel-body">
+
+                    <form method="POST"
+                          action="{% url 'tech:tech_playground' %}"
+                          id="save-project-form">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="action"
+                               value="save">
+
+                        <input type="hidden"
+                               name="project_id"
+                               value="{% if selected_project %}{{ selected_project.id }}{% endif %}">
+
+                        <label for="project-title"
+                               style="display:block;font-size:12px;font-weight:800;margin-bottom:8px;">
+                            Project name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="project-title"
+                            name="title"
+                            class="pg-input"
+                            maxlength="200"
+                            required
+                            value="{% if selected_project %}{{ selected_project.title }}{% else %}My First Project{% endif %}">
+
+                        <input type="hidden"
+                               name="html_code"
+                               id="save-html">
+
+                        <input type="hidden"
+                               name="css_code"
+                               id="save-css">
+
+                        <input type="hidden"
+                               name="javascript_code"
+                               id="save-javascript">
+
+                        <button type="submit"
+                                class="pg-btn pg-save"
+                                style="width:100%;margin-top:13px;">
+                            💾 Save Project
+                        </button>
+
+                    </form>
+
+                    {% if selected_project %}
+                    <div class="playground-note">
+                        You are editing an existing saved project.
+                        Saving will update this project.
+                    </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <div class="playground-panel">
+
+                <div class="panel-header">
+                    <h3>My Saved Projects</h3>
+                    <span style="font-size:11px;color:#64748b;">
+                        {{ projects|length }} saved
+                    </span>
+                </div>
+
+                <div class="panel-body">
+
+                    {% for project in projects %}
+
+                    <div class="saved-project">
+
+                        <div style="min-width:0;">
+                            <a href="{% url 'tech:tech_playground' %}?project={{ project.id }}">
+                                {{ project.title|truncatechars:25 }}
+                            </a>
+
+                            <small>
+                                Updated {{ project.updated_at|date:"M d, Y" }}
+                            </small>
+                        </div>
+
+                        <div class="saved-project-actions">
+
+                            <a href="{% url 'tech:tech_playground' %}?project={{ project.id }}"
+                               class="pg-btn pg-secondary"
+                               style="padding:7px 9px;font-size:11px;">
+                                Open
+                            </a>
+
+                            <form method="POST"
+                                  action="{% url 'tech:tech_playground' %}"
+                                  onsubmit="return confirm('Delete this project permanently?');">
+
+                                {% csrf_token %}
+
+                                <input type="hidden"
+                                       name="action"
+                                       value="delete">
+
+                                <input type="hidden"
+                                       name="project_id"
+                                       value="{{ project.id }}">
+
+                                <button type="submit"
+                                        class="pg-btn pg-danger"
+                                        style="padding:7px 9px;font-size:11px;">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                    {% empty %}
+
+                    <div class="pg-empty">
+                        <div style="font-size:30px;margin-bottom:10px;">
+                            📁
+                        </div>
+
+                        You haven't saved any projects yet.
+                        <br>
+                        Your projects will appear here.
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <div class="playground-note">
+                <strong>Learning tip</strong><br>
+                Don't just copy code. Change values, experiment,
+                break things and understand why they work.
+                Python execution will be added separately.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+(function () {
+    "use strict";
+
+    const htmlEditor = document.getElementById("html-code");
+    const cssEditor = document.getElementById("css-code");
+    const jsEditor = document.getElementById("javascript-code");
+
+    const preview = document.getElementById("code-preview");
+    const placeholder = document.getElementById("preview-placeholder");
+    const consoleOutput = document.getElementById("console-output");
+
+    const runButton = document.getElementById("run-code");
+    const resetButton = document.getElementById("reset-code");
+    const copyButton = document.getElementById("copy-code");
+    const clearConsoleButton = document.getElementById("clear-console");
+
+    const saveForm = document.getElementById("save-project-form");
+
+    const defaultCode = {
+        html: htmlEditor.value,
+        css: cssEditor.value,
+        javascript: jsEditor.value
+    };
+
+
+    function showConsole(message, type = "") {
+        const line = document.createElement("div");
+
+        line.className = "console-line " + type;
+        line.textContent = String(message);
+
+        consoleOutput.appendChild(line);
+        consoleOutput.scrollTop = consoleOutput.scrollHeight;
+    }
+
+
+    function clearConsole() {
+        consoleOutput.replaceChildren();
+    }
+
+
+    function activateEditor(tab) {
+        document.querySelectorAll(".editor-tab").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.tab === tab
+            );
+        });
+
+        document.querySelectorAll(".editor-area").forEach(area => {
+            area.classList.toggle(
+                "active",
+                area.id === "editor-" + tab
+            );
+        });
+    }
+
+
+    document.querySelectorAll(".editor-tab").forEach(button => {
+        button.addEventListener("click", function () {
+            activateEditor(this.dataset.tab);
+        });
+    });
+
+
+    function runCode() {
+        clearConsole();
+
+        placeholder.hidden = true;
+        preview.hidden = false;
+
+        showConsole("Running your project...", "success");
+
+        const html = htmlEditor.value;
+        const css = cssEditor.value;
+        const javascript = jsEditor.value;
+
+        const cssTag = "<style>" + css + "</style>";
+
+        const bridge = `
+            <script>
+                (function () {
+                    const originalLog = console.log;
+                    const originalError = console.error;
+                    const originalWarn = console.warn;
+
+                    function send(type, args) {
+                        parent.postMessage({
+                            source: "pupilaura-playground",
+                            type: type,
+                            message: Array.from(args).map(value => {
+                                try {
+                                    return typeof value === "object"
+                                        ? JSON.stringify(value)
+                                        : String(value);
+                                } catch (error) {
+                                    return String(value);
+                                }
+                            }).join(" ")
+                        }, "*");
+                    }
+
+                    console.log = function () {
+                        send("log", arguments);
+                        originalLog.apply(console, arguments);
+                    };
+
+                    console.error = function () {
+                        send("error", arguments);
+                        originalError.apply(console, arguments);
+                    };
+
+                    console.warn = function () {
+                        send("warn", arguments);
+                        originalWarn.apply(console, arguments);
+                    };
+
+                    window.addEventListener("error", function (event) {
+                        send("error", [event.message]);
+                    });
+
+                    window.addEventListener("unhandledrejection", function (event) {
+                        send("error", [event.reason]);
+                    });
+
+                    send("ready", ["Preview started successfully."]);
+                })();
+            <\/script>
+        `;
+
+        const safeJavascript = JSON.stringify(javascript)
+            .replace(/</g, "\\u003c");
+
+        const executionScript =
+            "<script>" +
+            "try { (0, eval)(" + safeJavascript + "); }" +
+            "catch(error) { console.error(error.stack || error.message); }" +
+            "<\/script>";
+
+        let documentContent = html;
+
+        if (/<\/head>/i.test(documentContent)) {
+            documentContent = documentContent.replace(
+                /<\/head>/i,
+                cssTag + "</head>"
+            );
+        } else {
+            documentContent = cssTag + documentContent;
+        }
+
+        if (/<\/body>/i.test(documentContent)) {
+            documentContent = documentContent.replace(
+                /<\/body>/i,
+                bridge + executionScript + "</body>"
+            );
+        } else {
+            documentContent += bridge + executionScript;
+        }
+
+        preview.srcdoc = documentContent;
+    }
+
+
+    window.addEventListener("message", function (event) {
+        if (event.source !== preview.contentWindow) {
+            return;
+        }
+
+        const data = event.data;
+
+        if (!data || data.source !== "pupilaura-playground") {
+            return;
+        }
+
+        if (data.type === "ready") {
+            showConsole(data.message, "success");
+        } else if (data.type === "error") {
+            showConsole(data.message, "error");
+        } else {
+            showConsole(data.message);
+        }
+    });
+
+
+    runButton.addEventListener("click", runCode);
+
+
+    resetButton.addEventListener("click", function () {
+        if (!confirm("Reset all editors to their original code?")) {
+            return;
+        }
+
+        htmlEditor.value = defaultCode.html;
+        cssEditor.value = defaultCode.css;
+        jsEditor.value = defaultCode.javascript;
+
+        clearConsole();
+
+        preview.hidden = true;
+        placeholder.hidden = false;
+
+        showConsole("Editors have been reset.", "success");
+    });
+
+
+    copyButton.addEventListener("click", async function () {
+        const active = document.querySelector(".editor-tab.active");
+        const tab = active ? active.dataset.tab : "html";
+
+        const editor = {
+            html: htmlEditor,
+            css: cssEditor,
+            javascript: jsEditor
+        }[tab];
+
+        try {
+            await navigator.clipboard.writeText(editor.value);
+            showConsole(tab.toUpperCase() + " code copied.", "success");
+        } catch (error) {
+            editor.select();
+            document.execCommand("copy");
+            showConsole("Copy attempted. Check your clipboard.", "success");
+        }
+    });
+
+
+    clearConsoleButton.addEventListener("click", clearConsole);
+
+
+    saveForm.addEventListener("submit", function () {
+        document.getElementById("save-html").value = htmlEditor.value;
+        document.getElementById("save-css").value = cssEditor.value;
+        document.getElementById("save-javascript").value = jsEditor.value;
+    });
+
+})();
+</script>
+
+{% endblock %}
