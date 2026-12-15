@@ -1,18 +1,17 @@
- {% extends "student/base.html" %}
 
-{% block title %}Syllabus & Schemes of Work | PupilAura{% endblock %}
+{% extends "student/base.html" %}
+
+{% block title %}Syllabus & School Schemes | PupilAura{% endblock %}
 
 {% block breadcrumb %}
     Learning Resources
     <span class="pa-breadcrumb-sep">/</span>
-    <strong>Syllabus &amp; Schemes</strong>
+    <strong>Syllabus &amp; School Schemes</strong>
 {% endblock %}
 
 {% block extra_css %}
 <style>
-.document-library {
-    width: 100%;
-}
+.document-library { width: 100%; }
 
 .library-hero {
     padding: 34px;
@@ -69,9 +68,7 @@
     font: 800 27px "Plus Jakarta Sans", sans-serif;
 }
 
-.library-section {
-    margin-bottom: 34px;
-}
+.library-section { margin-bottom: 34px; }
 
 .library-section-heading {
     display: flex;
@@ -269,6 +266,57 @@
     color: #536078;
 }
 
+.syllabus-topics {
+    padding: 0 19px 15px;
+}
+
+.syllabus-topics details {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.syllabus-topics summary {
+    padding: 12px;
+    color: var(--primary);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.syllabus-topic-list {
+    padding: 0 12px 12px;
+}
+
+.syllabus-topic {
+    padding: 11px 0;
+    border-top: 1px solid var(--border);
+}
+
+.syllabus-topic h4 {
+    margin: 0 0 5px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.syllabus-topic p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.syllabus-topic-objectives {
+    white-space: pre-line;
+}
+
+.syllabus-no-topics {
+    padding: 0 19px 15px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
 .document-preview {
     display: none;
     padding: 12px;
@@ -276,9 +324,7 @@
     background: #f8fafc;
 }
 
-.document-preview.open {
-    display: block;
-}
+.document-preview.open { display: block; }
 
 .document-preview iframe {
     width: 100%;
@@ -327,27 +373,17 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .document-grid {
-        grid-template-columns: 1fr;
-    }
+    .document-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 560px) {
-    .library-hero {
-        padding: 25px 20px;
-    }
+    .library-hero { padding: 25px 20px; }
 
-    .library-stats {
-        gap: 9px;
-    }
+    .library-stats { gap: 9px; }
 
-    .library-stat {
-        padding: 14px;
-    }
+    .library-stat { padding: 14px; }
 
-    .library-stat strong {
-        font-size: 23px;
-    }
+    .library-stat strong { font-size: 23px; }
 
     .library-filter {
         grid-template-columns: 1fr;
@@ -359,13 +395,9 @@
         grid-template-columns: 1fr 1fr;
     }
 
-    .library-section-heading h2 {
-        font-size: 18px;
-    }
+    .library-section-heading h2 { font-size: 18px; }
 
-    .document-preview iframe {
-        height: 350px;
-    }
+    .document-preview iframe { height: 350px; }
 }
 </style>
 {% endblock %}
@@ -379,7 +411,7 @@
             Student Resource Centre
         </div>
 
-        <h1>Syllabus &amp; Schemes of Work</h1>
+        <h1>Syllabus &amp; School Schemes of Work</h1>
 
         <p>
             Access examination syllabuses and school schemes of work
@@ -421,7 +453,7 @@
         </div>
 
         <form method="get"
-              action="{% url 'document_library' %}"
+              action="{% url 'document_library' %}#examination-syllabuses"
               class="library-filter">
 
             <div>
@@ -456,7 +488,7 @@
                 <button type="submit">
                     <i class="bi bi-funnel"></i> Filter
                 </button>
-                <a href="{% url 'document_library' %}">Reset</a>
+                <a href="{% url 'document_library' %}#examination-syllabuses">Reset</a>
             </div>
         </form>
 
@@ -495,12 +527,49 @@
                                 {{ syllabus.subject.name }}
                             </span>
 
-                            <span class="document-tag">
-                                Version {{ syllabus.version }}
-                            </span>
-
                             <span class="document-tag">PDF</span>
                         </div>
+
+                        {% with topics=syllabus.topics.all %}
+                            {% if topics %}
+                                <div class="syllabus-topics">
+                                    <details>
+                                        <summary>
+                                            <i class="bi bi-list-ol"></i>
+                                            Syllabus Topics ({{ topics|length }})
+                                        </summary>
+
+                                        <div class="syllabus-topic-list">
+                                            {% for topic in topics %}
+                                                <div class="syllabus-topic">
+                                                    <h4>
+                                                        {{ forloop.counter }}.
+                                                        {{ topic.title }}
+                                                    </h4>
+
+                                                    {% if topic.description %}
+                                                        <p>
+                                                            {{ topic.description|linebreaksbr }}
+                                                        </p>
+                                                    {% endif %}
+
+                                                    {% if topic.learning_objectives %}
+                                                        <p class="syllabus-topic-objectives">
+                                                            <strong>Learning objectives:</strong><br>
+                                                            {{ topic.learning_objectives|linebreaksbr }}
+                                                        </p>
+                                                    {% endif %}
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </details>
+                                </div>
+                            {% else %}
+                                <div class="syllabus-no-topics">
+                                    The syllabus topic outline has not been added yet.
+                                </div>
+                            {% endif %}
+                        {% endwith %}
 
                         <div class="document-actions">
                             <a class="document-button download"
@@ -546,7 +615,7 @@
 
     <hr class="library-divider">
 
-    <!-- SCHOOL SCHEMES -->
+    <!-- SCHOOL SCHEMES OF WORK -->
     <section class="library-section" id="school-schemes">
 
         <div class="library-section-heading">
@@ -567,7 +636,7 @@
         </div>
 
         <form method="get"
-              action="{% url 'document_library' %}"
+              action="{% url 'document_library' %}#school-schemes"
               class="library-filter">
 
             <div>
@@ -637,17 +706,10 @@
                             <div>
                                 <h3>{{ material.title }}</h3>
 
-                                {% if material.term %}
-                                    <div class="document-category">
-                                        {{ material.term.subject.school_class.education_level.name }}
-                                        · {{ material.term.subject.school_class.name }}
-                                    </div>
-                                {% elif material.week %}
-                                    <div class="document-category">
-                                        {{ material.week.term.subject.school_class.education_level.name }}
-                                        · {{ material.week.term.subject.school_class.name }}
-                                    </div>
-                                {% endif %}
+                                <div class="document-category">
+                                    {{ material.term.subject.school_class.education_level.name }}
+                                    · {{ material.term.subject.school_class.name }}
+                                </div>
                             </div>
                         </div>
 
@@ -658,32 +720,15 @@
                         {% endif %}
 
                         <div class="document-meta">
+                            <span class="document-tag">
+                                {{ material.term.subject.name }}
+                            </span>
 
-                            {% if material.term %}
-                                <span class="document-tag">
-                                    {{ material.term.subject.name }}
-                                </span>
-
-                                <span class="document-tag">
-                                    {{ material.term.name }}
-                                </span>
-
-                            {% elif material.week %}
-                                <span class="document-tag">
-                                    {{ material.week.term.subject.name }}
-                                </span>
-
-                                <span class="document-tag">
-                                    {{ material.week.term.name }}
-                                </span>
-
-                                <span class="document-tag">
-                                    Week {{ material.week.number }}
-                                </span>
-                            {% endif %}
+                            <span class="document-tag">
+                                {{ material.term.name }}
+                            </span>
 
                             <span class="document-tag">PDF</span>
-
                         </div>
 
                         <div class="document-actions">
@@ -719,9 +764,8 @@
                 <i class="bi bi-folder2-open"></i>
                 <h3>No school schemes found</h3>
                 <p>
-                    No published schemes of work match these filters.
-                    Check back when your school curriculum documents
-                    have been uploaded.
+                    No published school schemes match these filters.
+                    Check back when curriculum documents have been uploaded.
                 </p>
             </div>
         {% endif %}
