@@ -3,7 +3,6 @@
 {% load static %}
 
 {% block title %}{{ page_title }} | PupilAura Admin{% endblock %}
-
 {% block page_title %}{{ page_title }}{% endblock %}
 
 {% block page_subtitle %}
@@ -153,6 +152,26 @@ select:focus {
     margin-bottom: 22px;
     font-size: 13px;
 }
+.current-file {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 13px;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-soft);
+    font-size: 12px;
+}
+.current-file a {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+.current-file a:hover {
+    text-decoration: underline;
+}
 .publish-option {
     display: flex;
     align-items: flex-start;
@@ -265,12 +284,13 @@ select:focus {
         </h3>
         <p>
             Each examination subject has its own syllabus, independent
-            of examination years. Add topics and lessons after saving.
+            of examination years. You can attach a PDF for students
+            to preview and download.
         </p>
     </div>
 
     <div class="form-card">
-        <form method="POST" novalidate>
+        <form method="POST" enctype="multipart/form-data" novalidate>
             {% csrf_token %}
 
             {% if form.non_field_errors %}
@@ -297,9 +317,7 @@ select:focus {
                         {{ form.subject }}
 
                         {% if form.subject.help_text %}
-                            <small class="form-help">
-                                {{ form.subject.help_text }}
-                            </small>
+                            <small class="form-help">{{ form.subject.help_text }}</small>
                         {% else %}
                             <small class="form-help">
                                 Select the examination and subject.
@@ -308,9 +326,7 @@ select:focus {
                         {% endif %}
 
                         {% if form.subject.errors %}
-                            <div class="field-errors">
-                                {{ form.subject.errors }}
-                            </div>
+                            <div class="field-errors">{{ form.subject.errors }}</div>
                         {% endif %}
                     </div>
                 </div>
@@ -319,7 +335,7 @@ select:focus {
             <div class="form-section">
                 <div class="section-heading">
                     <h4>2. Syllabus Information</h4>
-                    <p>Provide the title, description and version.</p>
+                    <p>Provide the title, description, version and PDF document.</p>
                 </div>
 
                 <div class="form-grid">
@@ -373,6 +389,40 @@ select:focus {
 
                         {% if form.version.errors %}
                             <div class="field-errors">{{ form.version.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label class="form-label" for="{{ form.pdf_file.id_for_label }}">
+                            Syllabus PDF
+                        </label>
+
+                        {{ form.pdf_file }}
+
+                        {% if form.pdf_file.help_text %}
+                            <small class="form-help">{{ form.pdf_file.help_text }}</small>
+                        {% else %}
+                            <small class="form-help">
+                                Upload a PDF document. Maximum file size: 20 MB.
+                            </small>
+                        {% endif %}
+
+                        {% if form.pdf_file.errors %}
+                            <div class="field-errors">{{ form.pdf_file.errors }}</div>
+                        {% endif %}
+
+                        {% if form.instance.pk and form.instance.pdf_file %}
+                            <div class="current-file">
+                                <i class="bi bi-file-earmark-pdf"></i>
+                                <span>Current PDF:</span>
+                                <a href="{{ form.instance.pdf_file.url }}" target="_blank" rel="noopener">
+                                    View or download existing syllabus
+                                </a>
+                            </div>
+                            <small class="form-help">
+                                Leave the upload field empty to keep the current PDF.
+                                Upload another PDF only when you want to replace it.
+                            </small>
                         {% endif %}
                     </div>
                 </div>
