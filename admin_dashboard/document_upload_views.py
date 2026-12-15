@@ -156,6 +156,7 @@ class DocumentUploadForm(forms.Form):
         return cleaned_data
 
 
+
 @admin_required
 def document_upload(request):
     if request.method == "POST":
@@ -174,7 +175,6 @@ def document_upload(request):
             if document_type == "exam_syllabus":
                 subject = form.cleaned_data["exam_subject"]
 
-                # Reuse the existing syllabus if one exists.
                 existing_syllabus = ExamSyllabus.objects.filter(
                     subject=subject,
                 ).first()
@@ -200,7 +200,22 @@ def document_upload(request):
                 )
 
                 if syllabus_form.is_valid():
-                    syllabus_form.save()
+                    saved_syllabus = syllabus_form.save()
+
+                    # Reset processing information when the PDF changes.
+                    saved_syllabus.processing_status = "not_processed"
+                    saved_syllabus.extracted_text = ""
+                    saved_syllabus.processing_error = ""
+                    saved_syllabus.processed_at = None
+                    saved_syllabus.save(
+                        update_fields=[
+                            "processing_status",
+                            "extracted_text",
+                            "processing_error",
+                            "processed_at",
+                            "updated_at",
+                        ]
+                    )
 
                     if existing_syllabus:
                         messages.success(
@@ -267,11 +282,24 @@ def document_upload(request):
     else:
         form = DocumentUploadForm()
 
+    syllabuses = (
+        ExamSyllabus.objects
+        .select_related(
+            "subject",
+            "subject__exam",
+        )
+        .order_by(
+            "subject__exam__name",
+            "subject__name",
+        )
+    )
+
     return render(
         request,
         "admin_dashboard/document_upload.html",
         {
             "form": form,
+            "syllabuses": syllabuses,
             "page_title": "Document Upload Centre",
             "nav_active": "document_upload",
         },
