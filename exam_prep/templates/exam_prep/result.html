@@ -5,7 +5,7 @@
 {% block title %}Test Result | PupilAura{% endblock %}
 
 {% block meta_description %}
-<meta name="description" content="Test result for {{ attempt.resource.title }} — {{ attempt.resource.subject.name }} {{ attempt.resource.year.year }}.">
+<meta name="description" content="Test result for {{ attempt.resource.title }} — {{ attempt.resource.subject.name }}{% if attempt.resource.resource_type == 'past_questions' and attempt.resource.year %} {{ attempt.resource.year.year }}{% endif %}.">
 {% endblock %}
 
 {% block extra_css %}
@@ -47,7 +47,6 @@
         margin: 0 auto;
     }
 
-    /* BREADCRUMB */
     .result-page .breadcrumb {
         display: flex;
         align-items: center;
@@ -77,7 +76,6 @@
         font-weight: 600;
     }
 
-    /* RESULT HERO */
     .result-hero {
         position: relative;
         overflow: hidden;
@@ -236,7 +234,6 @@
         color: rgba(255, 255, 255, 0.75);
     }
 
-    /* ACTIONS */
     .result-actions {
         display: flex;
         flex-wrap: wrap;
@@ -283,7 +280,6 @@
         transform: translateY(-1px);
     }
 
-    /* SECTION HEADING */
     .result-section-heading {
         display: flex;
         align-items: flex-end;
@@ -341,7 +337,6 @@
         font-size: 0.92rem;
     }
 
-    /* ANSWER CARDS */
     .answer-list {
         display: grid;
         gap: 14px;
@@ -428,7 +423,6 @@
         overflow-wrap: anywhere;
     }
 
-    /* QUESTION IMAGE */
     .answer-question-image {
         margin: 0 0 18px;
         padding: 10px;
@@ -455,7 +449,6 @@
         font-size: 0.75rem;
     }
 
-    /* CHOICES */
     .answer-choices {
         display: grid;
         gap: 8px;
@@ -530,7 +523,6 @@
         color: #fff;
     }
 
-    /* MARKS */
     .answer-marks {
         display: inline-flex;
         align-items: center;
@@ -549,7 +541,6 @@
         color: var(--primary);
     }
 
-    /* EXPLANATION AND SOLUTION */
     .answer-information {
         display: grid;
         gap: 12px;
@@ -610,7 +601,6 @@
         margin-bottom: 0;
     }
 
-    /* EMPTY */
     .result-empty {
         padding: 55px 24px;
         border: 1px dashed #cbd5e1;
@@ -640,7 +630,6 @@
         line-height: 1.7;
     }
 
-    /* REVEAL */
     @keyframes rr-rise {
         from {
             opacity: 0;
@@ -665,7 +654,6 @@
         animation-delay: 0.15s;
     }
 
-    /* RESPONSIVE */
     @media (max-width: 700px) {
         .result-page {
             padding: 20px 12px 48px;
@@ -737,7 +725,6 @@
 <div class="result-page">
     <div class="result-container">
 
-        <!-- BREADCRUMB -->
         <nav class="breadcrumb" aria-label="Breadcrumb">
             <a href="{% url 'exam_prep:home' %}">Exam Preparation</a>
 
@@ -753,18 +740,17 @@
                 {{ attempt.resource.subject.name }}
             </a>
 
+            {% if attempt.resource.resource_type == 'past_questions' and attempt.resource.year %}
+                <span class="breadcrumb-separator">/</span>
+                <a href="{% url 'exam_prep:year_detail' attempt.resource.subject.id attempt.resource.year.id %}">
+                    {{ attempt.resource.year.year }}
+                </a>
+            {% endif %}
+
             <span class="breadcrumb-separator">/</span>
-
-            <a href="{% url 'exam_prep:year_detail' attempt.resource.subject.id attempt.resource.year.id %}">
-                {{ attempt.resource.year.year }}
-            </a>
-
-            <span class="breadcrumb-separator">/</span>
-
             <span class="breadcrumb-current">Result</span>
         </nav>
 
-        <!-- RESULT HERO -->
         <header class="result-hero reveal {% if attempt.passed %}is-passed{% else %}is-failed{% endif %}">
             <div class="result-hero-content">
 
@@ -813,16 +799,17 @@
                         {{ attempt.resource.subject.name }}
                     </span>
 
-                    <span class="result-hero-meta-item">
-                        <i class="bi bi-calendar3" aria-hidden="true"></i>
-                        {{ attempt.resource.year.year }}
-                    </span>
+                    {% if attempt.resource.resource_type == 'past_questions' and attempt.resource.year %}
+                        <span class="result-hero-meta-item">
+                            <i class="bi bi-calendar3" aria-hidden="true"></i>
+                            {{ attempt.resource.year.year }}
+                        </span>
+                    {% endif %}
                 </div>
 
             </div>
         </header>
 
-        <!-- ACTIONS -->
         <div class="result-actions reveal d1">
             <a href="{% url 'exam_prep:resource_detail' attempt.resource.id %}"
                class="result-btn result-btn--primary">
@@ -837,7 +824,6 @@
             </a>
         </div>
 
-        <!-- REVIEW HEADING -->
         <div class="result-section-heading reveal d2">
             <div>
                 <div class="result-section-kicker">
@@ -863,7 +849,6 @@
             {% endif %}
         </div>
 
-        <!-- ANSWER REVIEW -->
         {% if answers %}
             <div class="answer-list">
 
@@ -877,7 +862,6 @@
                             is-wrong
                         {% endif %}">
 
-                        <!-- QUESTION HEADER -->
                         <div class="answer-top">
 
                             <span class="answer-number">
@@ -912,12 +896,10 @@
 
                         </div>
 
-                        <!-- QUESTION TEXT -->
                         <p class="answer-question-text">
                             {{ answer.question.question_text|linebreaksbr }}
                         </p>
 
-                        <!-- QUESTION IMAGE -->
                         {% if answer.question.image %}
                             <figure class="answer-question-image">
                                 <img
@@ -931,21 +913,13 @@
                             </figure>
                         {% endif %}
 
-                        <!-- MARKS AWARDED -->
                         <div class="answer-marks">
                             <i class="bi bi-award" aria-hidden="true"></i>
-
                             Marks awarded:
                             <strong>{{ answer.marks_awarded }}</strong>
-
-                            {% if answer.is_correct %}
-                                / {{ answer.question.marks }}
-                            {% else %}
-                                / {{ answer.question.marks }}
-                            {% endif %}
+                            / {{ answer.question.marks }}
                         </div>
 
-                        <!-- ANSWER CHOICES -->
                         <div class="answer-choices">
 
                             {% if answer.selected_choice %}
@@ -988,7 +962,6 @@
                                 </div>
                             {% endif %}
 
-                            <!-- ALWAYS SHOW THE CORRECT CHOICE -->
                             {% for choice in answer.question.choices.all %}
                                 {% if choice.is_correct %}
                                     <div class="answer-choice answer-choice--correct">
@@ -1006,7 +979,6 @@
 
                         </div>
 
-                        <!-- EXPLANATION AND WORKED SOLUTION -->
                         {% if answer.question.explanation or answer.question.solution %}
                             <div class="answer-information">
 
