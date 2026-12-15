@@ -25,13 +25,15 @@ from . import (
     nursery_views,
     document_upload_views,
     syllabus_extraction_views,
+    syllabus_processing_views,
+)
 )
 
 
 app_name = "admin_dashboard"
 
 
-urlpatterns = [
+urlpatterns = 
 
     # =========================================================
     # ADMIN DASHBOARD
@@ -50,6 +52,12 @@ path(
     "documents/<int:syllabus_id>/extract-text/",
     syllabus_extraction_views.extract_syllabus_text,
     name="extract_syllabus_text",
+),
+
+path(
+    "documents/<int:syllabus_id>/process/",
+    syllabus_processing_views.process_exam_syllabus,
+    name="process_exam_syllabus",
 ),
 
     # =========================================================
