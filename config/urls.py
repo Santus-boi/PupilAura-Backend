@@ -39,6 +39,9 @@ urlpatterns = [
     # ASSESSMENTS
     path("assessments/", include("assessments.urls")),
 
+    # CENTRAL AI SERVICES AND AI TUTOR
+    path("ai/", include("ai_services.urls")),
+
     # TECH
     path("student/tech/", include("tech.urls")),
 
