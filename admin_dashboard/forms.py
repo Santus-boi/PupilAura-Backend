@@ -1229,21 +1229,26 @@ class ExamQuestionForm(forms.ModelForm):
 # EXAM CHOICE
 # =============================================================
 
+
 class ExamChoiceForm(forms.ModelForm):
     class Meta:
         model = ExamChoice
-        fields = ["text", "is_correct", "order"]
+        fields = ["text", "is_correct"]
         widgets = {
-            "text": forms.Textarea(attrs={"class": "form-control", "rows": 3, "placeholder": "Enter this answer choice..."}),
-            "is_correct": forms.CheckboxInput(attrs={"class": "form-check-input"}),
-            "order": forms.NumberInput(attrs={"class": "form-control", "min": "0"}),
+            "text": forms.Textarea(attrs={
+                "class": "form-control",
+                "rows": 3,
+                "placeholder": "Enter this answer choice...",
+            }),
+            "is_correct": forms.CheckboxInput(attrs={
+                "class": "form-check-input",
+            }),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["text"].required = False
         self.fields["is_correct"].required = False
-        self.fields["order"].required = False
 
 
 # =============================================================
