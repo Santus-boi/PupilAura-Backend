@@ -497,22 +497,17 @@
 
             <h2>{{ syllabus.title }}</h2>
 
-            <div class="syllabus-meta">
-                <span>
-                    <i class="bi bi-mortarboard"></i>
-                    {{ syllabus.year_subject.year.exam.name }}
-                </span>
+      <div class="syllabus-meta">
+    <span>
+        <i class="bi bi-mortarboard"></i>
+        {{ syllabus.subject.exam.name }}
+    </span>
 
-                <span>
-                    <i class="bi bi-calendar3"></i>
-                    {{ syllabus.year_subject.year.year }}
-                </span>
-
-                <span>
-                    <i class="bi bi-book"></i>
-                    {{ syllabus.year_subject.subject.name }}
-                </span>
-            </div>
+    <span>
+        <i class="bi bi-book"></i>
+        {{ syllabus.subject.name }}
+    </span>
+</div>
         </div>
 
         <div class="banner-actions">
