@@ -24,20 +24,17 @@ from .forms import (
 
 @admin_required
 def exam_syllabi(request):
-    syllabi = ExamSyllabus.objects.select_related(
-        "year_subject",
-        "year_subject__year",
-        "year_subject__year__exam",
-        "year_subject__subject",
-    ).prefetch_related(
-        "topics",
-    ).order_by(
-        "year_subject__year__exam__order",
-        "year_subject__year__exam__name",
-        "-year_subject__year__year",
-        "year_subject__subject__name",
-    )
-
+ syllabi = ExamSyllabus.objects.select_related(
+    "subject",
+    "subject__exam",
+).prefetch_related(
+    "topics",
+).order_by(
+    "subject__exam__order",
+    "subject__exam__name",
+    "subject__order",
+    "subject__name",
+)
     context = {
         "syllabi": syllabi,
         "total_syllabi": syllabi.count(),
