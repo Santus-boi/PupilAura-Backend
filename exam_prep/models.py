@@ -195,6 +195,28 @@ class ExamSyllabus(models.Model):
         return f"{self.title} - {self.subject}"
 
 
+
+class SyllabusTopic(models.Model):
+    syllabus = models.ForeignKey(
+        ExamSyllabus,
+        on_delete=models.PROTECT,
+        related_name="topics",
+    )
+    title = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    learning_objectives = models.TextField(blank=True)
+    order = models.PositiveIntegerField(default=0)
+    published = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["order", "title"]
+
+    def __str__(self):
+        return self.title
+
+
 # =========================================================
 # STRUCTURED LESSONS
 # =========================================================
