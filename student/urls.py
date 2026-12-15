@@ -1,7 +1,30 @@
+
 from django.urls import path
-from . import views, portal_views
+
+from . import views, portal_views, public_views
+
 
 urlpatterns = [
+    # PUBLIC PAGES
+    path(
+        "about/",
+        public_views.about_us,
+        name="about_us",
+    ),
+
+    path(
+        "why-choose-us/",
+        public_views.why_choose_us,
+        name="why_choose_us",
+    ),
+
+    path(
+        "contact/",
+        public_views.contact_us,
+        name="contact_us",
+    ),
+
+    # STUDENT DASHBOARD
     path(
         "dashboard/",
         views.dashboard,
@@ -44,7 +67,7 @@ urlpatterns = [
         name="student_settings",
     ),
 
-    # Curriculum
+    # CURRICULUM
     path(
         "classes/",
         views.classes,
@@ -81,35 +104,38 @@ urlpatterns = [
         name="student_lessons",
     ),
 
-    # Lesson detail
+    # LESSON DETAIL
     path(
         "lessons/<int:lesson_id>/",
         views.lesson_detail,
         name="student_lesson_detail",
     ),
 
-    # Complete lesson
+    # COMPLETE LESSON
     path(
         "lessons/<int:lesson_id>/complete/",
         views.complete_lesson,
         name="complete_lesson",
     ),
 
+    # ASSESSMENT RESULT
     path(
         "assessments/<int:attempt_id>/result/",
         views.assessment_result,
         name="student_assessment_result",
     ),
+
+    # STUDENT PORTAL
     path(
         "portal/",
         portal_views.student_portal,
         name="student_portal",
     ),
 
+    # NURSERY WORLD
     path(
         "nursery/",
         portal_views.nursery_world,
         name="nursery_world",
     ),
-
 ]
