@@ -579,27 +579,22 @@
                         </p>
                     {% endif %}
 
-                    <div class="hero-meta">
-                        <span>
-                            <i class="bi bi-mortarboard"></i>
-                            {{ syllabus.year_subject.year.exam.name }}
-                        </span>
+                    <<div class="hero-meta">
+    <span>
+        <i class="bi bi-mortarboard"></i>
+        {{ syllabus.subject.exam.name }}
+    </span>
 
-                        <span>
-                            <i class="bi bi-calendar3"></i>
-                            {{ syllabus.year_subject.year.year }}
-                        </span>
+    <span>
+        <i class="bi bi-book"></i>
+        {{ syllabus.subject.name }}
+    </span>
 
-                        <span>
-                            <i class="bi bi-book"></i>
-                            {{ syllabus.year_subject.subject.name }}
-                        </span>
-
-                        <span>
-                            <i class="bi bi-tag"></i>
-                            Version {{ syllabus.version }}
-                        </span>
-                    </div>
+    <span>
+        <i class="bi bi-tag"></i>
+        Version {{ syllabus.version }}
+    </span>
+</div>
                 </div>
 
                 <div class="hero-actions">
@@ -678,19 +673,19 @@
 
         <div class="card-body-custom">
             <div class="info-grid">
-                <div class="info-item">
-                    <span class="info-label">Examination</span>
-                    <div class="info-value">
-                        {{ syllabus.year_subject.year.exam.name }}
-                    </div>
-                </div>
+             <div class="info-item">
+    <span class="info-label">Examination</span>
+    <div class="info-value">
+        {{ syllabus.subject.exam.name }}
+    </div>
+</div>
 
-                <div class="info-item">
-                    <span class="info-label">Examination Year</span>
-                    <div class="info-value">
-                        {{ syllabus.year_subject.year.year }}
-                    </div>
-                </div>
+<div class="info-item">
+    <span class="info-label">Subject</span>
+    <div class="info-value">
+        {{ syllabus.subject.name }}
+    </div>
+</div>
 
                 <div class="info-item">
                     <span class="info-label">Subject</span>
