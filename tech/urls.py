@@ -1,6 +1,8 @@
+
 from django.urls import path
 
 from . import views
+from . import playground_views
 
 
 app_name = "tech"
@@ -43,10 +45,6 @@ urlpatterns = [
         name="tech_complete_lesson",
     ),
 
-    # --------------------------------------------------------
-    # TECH QUIZ
-    # --------------------------------------------------------
-
     path(
         "lesson/<int:lesson_id>/quiz/",
         views.quiz_detail,
@@ -63,5 +61,12 @@ urlpatterns = [
         "quiz/result/<int:attempt_id>/",
         views.quiz_result,
         name="tech_quiz_result",
+    ),
+
+    # CODE PLAYGROUND
+    path(
+        "playground/",
+        playground_views.code_playground,
+        name="tech_playground",
     ),
 ]
