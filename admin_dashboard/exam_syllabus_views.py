@@ -54,10 +54,14 @@ def exam_syllabi(request):
 # EXAM SYLLABUS — CREATE
 # =============================================================
 
+
 @admin_required
 def exam_syllabus_create(request):
     if request.method == "POST":
-        form = ExamSyllabusForm(request.POST)
+        form = ExamSyllabusForm(
+            request.POST,
+            request.FILES,
+        )
 
         if form.is_valid():
             syllabus = form.save()
@@ -126,6 +130,7 @@ def exam_syllabus_detail(request, syllabus_id):
 # EXAM SYLLABUS — EDIT
 # =============================================================
 
+
 @admin_required
 def exam_syllabus_edit(request, syllabus_id):
     syllabus = get_object_or_404(
@@ -139,6 +144,7 @@ def exam_syllabus_edit(request, syllabus_id):
     if request.method == "POST":
         form = ExamSyllabusForm(
             request.POST,
+            request.FILES,
             instance=syllabus,
         )
 
