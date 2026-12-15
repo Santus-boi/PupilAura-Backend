@@ -375,22 +375,17 @@ textarea.form-control {
         </div>
     </div>
 
-    <div class="parent-summary">
-        <span>
-            <i class="bi bi-mortarboard"></i>
-            {{ syllabus.year_subject.year.exam.name }}
-        </span>
+ <div class="parent-summary">
+    <span>
+        <i class="bi bi-mortarboard"></i>
+        {{ syllabus.subject.exam.name }}
+    </span>
 
-        <span>
-            <i class="bi bi-calendar3"></i>
-            {{ syllabus.year_subject.year.year }}
-        </span>
-
-        <span>
-            <i class="bi bi-book"></i>
-            {{ syllabus.year_subject.subject.name }}
-        </span>
-    </div>
+    <span>
+        <i class="bi bi-book"></i>
+        {{ syllabus.subject.name }}
+    </span>
+</div>
 
     <div class="form-card">
 
