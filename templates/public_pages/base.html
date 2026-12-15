@@ -1,0 +1,764 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% block meta_description %}Discover PupilAura, a learning platform for school education, examination preparation, technology and student growth.{% endblock %}">
+    <title>{% block title %}PupilAura{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --primary: #3155d9;
+            --primary-dark: #2442b5;
+            --secondary: #0ea5a4;
+            --accent: #ff9f43;
+            --ink: #172033;
+            --muted: #64748b;
+            --light: #f5f7ff;
+            --border: #e7eaf2;
+            --white: #fff;
+            --radius: 18px;
+            --shadow: 0 15px 45px rgba(31,48,91,.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--ink);
+            background: #fff;
+            font-family: "Inter", sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        .pa-container {
+            width: min(1160px, calc(100% - 40px));
+            margin-inline: auto;
+        }
+
+        /* HEADER */
+
+        .pa-header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255,255,255,.96);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(16px);
+        }
+
+        .pa-navbar {
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .pa-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: var(--ink);
+            flex-shrink: 0;
+        }
+
+        .pa-brand:hover {
+            color: var(--ink);
+        }
+
+        .pa-brand-mark {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), #6685ff);
+            border-radius: 13px;
+            font-size: 21px;
+        }
+
+        .pa-brand-name {
+            display: block;
+            font-family: "Poppins", sans-serif;
+            font-size: 19px;
+            line-height: 1.1;
+            font-weight: 800;
+            letter-spacing: -.6px;
+        }
+
+        .pa-brand-tagline {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .pa-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .pa-nav-link {
+            padding: 27px 0;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 750;
+            transition: .2s;
+        }
+
+        .pa-nav-link:hover,
+        .pa-nav-link.active {
+            color: var(--primary);
+        }
+
+        .pa-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pa-button {
+            min-height: 43px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .pa-button-primary {
+            color: white;
+            background: var(--primary);
+            box-shadow: 0 7px 18px rgba(49,85,217,.16);
+        }
+
+        .pa-button-primary:hover {
+            color: white;
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .pa-button-outline {
+            color: var(--ink);
+            background: white;
+            border-color: var(--border);
+        }
+
+        .pa-button-outline:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .pa-mobile-toggle {
+            display: none;
+            width: 43px;
+            height: 43px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            color: var(--ink);
+            background: white;
+            font-size: 22px;
+        }
+
+        .pa-mobile-menu {
+            display: none;
+            padding: 12px 0 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .pa-mobile-menu.active {
+            display: grid;
+            gap: 4px;
+        }
+
+        .pa-mobile-menu a {
+            padding: 12px 5px;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .pa-mobile-menu a:hover,
+        .pa-mobile-menu a.active {
+            color: var(--primary);
+        }
+
+        .pa-mobile-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .pa-mobile-actions a {
+            flex: 1;
+            text-align: center;
+        }
+
+        /* GENERAL PAGE ELEMENTS */
+
+        .pa-section {
+            padding: 75px 0;
+        }
+
+        .pa-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 13px;
+            border-radius: 30px;
+            color: var(--primary);
+            background: #eef2ff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+        }
+
+        .pa-section-heading {
+            max-width: 700px;
+            margin: 0 auto 42px;
+            text-align: center;
+        }
+
+        .pa-section-heading h2 {
+            margin: 16px 0 12px;
+            font-family: "Poppins", sans-serif;
+            font-size: clamp(27px, 4vw, 39px);
+            line-height: 1.2;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .pa-section-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .pa-page-hero {
+            position: relative;
+            overflow: hidden;
+            padding: 85px 0;
+            color: white;
+            background:
+                radial-gradient(circle at 85% 20%, rgba(91,133,255,.3), transparent 32%),
+                radial-gradient(circle at 10% 90%, rgba(14,165,164,.22), transparent 35%),
+                linear-gradient(110deg, #101b40, #20387d);
+        }
+
+        .pa-page-hero::after {
+            position: absolute;
+            content: "";
+            width: 350px;
+            height: 350px;
+            right: -120px;
+            bottom: -230px;
+            border: 1px solid rgba(255,255,255,.18);
+            border-radius: 50%;
+            box-shadow: 0 0 0 45px rgba(255,255,255,.025),
+                        0 0 0 90px rgba(255,255,255,.02);
+        }
+
+        .pa-page-hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 760px;
+        }
+
+        .pa-page-hero .pa-eyebrow {
+            color: #dce5ff;
+            background: rgba(255,255,255,.1);
+            border: 1px solid rgba(255,255,255,.15);
+        }
+
+        .pa-page-hero h1 {
+            margin: 22px 0 15px;
+            font-family: "Poppins", sans-serif;
+            font-size: clamp(36px, 5vw, 55px);
+            line-height: 1.15;
+            letter-spacing: -1.8px;
+            font-weight: 800;
+        }
+
+        .pa-page-hero p {
+            max-width: 650px;
+            margin: 0;
+            color: #d5def4;
+            font-size: 15px;
+            line-height: 1.9;
+        }
+
+        .pa-breadcrumb {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 9px;
+            margin-top: 25px;
+            color: #c4d0ee;
+            font-size: 11px;
+            font-weight: 650;
+        }
+
+        .pa-breadcrumb a {
+            color: white;
+        }
+
+        .pa-breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .pa-card {
+            padding: 27px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: white;
+            transition: .25s ease;
+        }
+
+        .pa-card:hover {
+            transform: translateY(-5px);
+            border-color: #d5ddff;
+            box-shadow: var(--shadow);
+        }
+
+        .pa-card-icon {
+            width: 49px;
+            height: 49px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 18px;
+            border-radius: 14px;
+            color: var(--primary);
+            background: #eef2ff;
+            font-size: 22px;
+        }
+
+        .pa-card h3 {
+            margin: 0 0 10px;
+            font-family: "Poppins", sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .pa-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        .pa-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .pa-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .pa-soft-section {
+            background: var(--light);
+        }
+
+        .pa-cta {
+            padding: 55px 25px;
+            color: white;
+            text-align: center;
+            border-radius: 22px;
+            background: linear-gradient(110deg, #20387d, #3155d9);
+        }
+
+        .pa-cta h2 {
+            margin: 0 0 12px;
+            font-family: "Poppins", sans-serif;
+            font-size: clamp(25px, 4vw, 34px);
+            font-weight: 800;
+        }
+
+        .pa-cta p {
+            max-width: 620px;
+            margin: 0 auto 22px;
+            color: #dce5ff;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        /* ALERT MESSAGES */
+
+        .pa-messages {
+            padding-top: 18px;
+        }
+
+        .pa-message {
+            margin-bottom: 10px;
+            padding: 13px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .pa-message.success {
+            color: #166534;
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+        .pa-message.error {
+            color: #991b1b;
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+
+        .pa-message.warning {
+            color: #92400e;
+            background: #fffbeb;
+            border-color: #fde68a;
+        }
+
+        /* FOOTER */
+
+        .pa-footer {
+            margin-top: 70px;
+            padding: 60px 0 25px;
+            color: #d5dcef;
+            background: #111a31;
+        }
+
+        .pa-footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 35px;
+            padding-bottom: 40px;
+        }
+
+        .pa-footer .pa-brand {
+            color: white;
+        }
+
+        .pa-footer .pa-brand-tagline {
+            color: #9caaca;
+        }
+
+        .pa-footer-about {
+            max-width: 310px;
+            margin-top: 18px;
+            color: #aab6d0;
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        .pa-footer h4 {
+            margin: 5px 0 18px;
+            color: white;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .pa-footer-links {
+            display: grid;
+            gap: 12px;
+        }
+
+        .pa-footer-links a {
+            color: #aab6d0;
+            font-size: 11px;
+            transition: .2s;
+        }
+
+        .pa-footer-links a:hover {
+            color: white;
+        }
+
+        .pa-footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding-top: 22px;
+            border-top: 1px solid rgba(255,255,255,.1);
+            color: #94a3b8;
+            font-size: 10px;
+        }
+
+        @media (max-width: 900px) {
+            .pa-nav-links,
+            .pa-nav-actions {
+                display: none;
+            }
+
+            .pa-mobile-toggle {
+                display: grid;
+                place-items: center;
+            }
+
+            .pa-footer-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .pa-container {
+                width: min(100% - 30px, 1160px);
+            }
+
+            .pa-section {
+                padding: 55px 0;
+            }
+
+            .pa-page-hero {
+                padding: 65px 0;
+            }
+
+            .pa-grid-2,
+            .pa-grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .pa-footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 28px 20px;
+            }
+
+            .pa-footer-grid > div:first-child {
+                grid-column: 1 / -1;
+            }
+
+            .pa-footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<header class="pa-header">
+    <div class="pa-container">
+        <nav class="pa-navbar">
+
+            <a href="{% url 'home' %}" class="pa-brand">
+                <span class="pa-brand-mark">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </span>
+                <span>
+                    <span class="pa-brand-name">PupilAura</span>
+                    <span class="pa-brand-tagline">Learn. Practice. Grow.</span>
+                </span>
+            </a>
+
+            <div class="pa-nav-links">
+                <a href="{% url 'home' %}" class="pa-nav-link">Home</a>
+                <a href="{% url 'about_us' %}" class="pa-nav-link {% if request.resolver_match.url_name == 'about_us' %}active{% endif %}">About Us</a>
+                <a href="{% url 'why_choose_us' %}" class="pa-nav-link {% if request.resolver_match.url_name == 'why_choose_us' %}active{% endif %}">Why Choose Us</a>
+                <a href="{% url 'contact_us' %}" class="pa-nav-link {% if request.resolver_match.url_name == 'contact_us' %}active{% endif %}">Contact</a>
+            </div>
+
+            <div class="pa-nav-actions">
+                {% if user.is_authenticated %}
+                    {% if user.is_staff or user.is_superuser %}
+                        <a href="{% url 'admin_dashboard:dashboard' %}" class="pa-button pa-button-primary">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{% url 'student_dashboard' %}" class="pa-button pa-button-primary">
+                            <i class="bi bi-grid"></i> Dashboard
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'accounts:user_login' %}" class="pa-button pa-button-outline">Log In</a>
+                    <a href="{% url 'accounts:register' %}" class="pa-button pa-button-primary">Get Started</a>
+                {% endif %}
+            </div>
+
+            <button class="pa-mobile-toggle" type="button" id="paMobileToggle"
+                    aria-label="Toggle navigation" aria-expanded="false"
+                    aria-controls="paMobileMenu">
+                <i class="bi bi-list"></i>
+            </button>
+
+        </nav>
+
+        <div class="pa-mobile-menu" id="paMobileMenu">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'about_us' %}">About Us</a>
+            <a href="{% url 'why_choose_us' %}">Why Choose Us</a>
+            <a href="{% url 'contact_us' %}">Contact</a>
+
+            <div class="pa-mobile-actions">
+                {% if user.is_authenticated %}
+                    {% if user.is_staff or user.is_superuser %}
+                        <a href="{% url 'admin_dashboard:dashboard' %}" class="pa-button pa-button-primary">Dashboard</a>
+                    {% else %}
+                        <a href="{% url 'student_dashboard' %}" class="pa-button pa-button-primary">Dashboard</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'accounts:user_login' %}" class="pa-button pa-button-outline">Log In</a>
+                    <a href="{% url 'accounts:register' %}" class="pa-button pa-button-primary">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</header>
+
+{% if messages %}
+    <div class="pa-container pa-messages">
+        {% for message in messages %}
+            <div class="pa-message {{ message.tags|default:'info' }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="pa-footer">
+    <div class="pa-container">
+
+        <div class="pa-footer-grid">
+
+            <div>
+                <a href="{% url 'home' %}" class="pa-brand">
+                    <span class="pa-brand-mark">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </span>
+                    <span>
+                        <span class="pa-brand-name">PupilAura</span>
+                        <span class="pa-brand-tagline">Learn. Practice. Grow.</span>
+                    </span>
+                </a>
+
+                <p class="pa-footer-about">
+                    PupilAura brings school learning, examination preparation,
+                    technology education and student collaboration together
+                    to support continuous growth.
+                </p>
+            </div>
+
+            <div>
+                <h4>Explore</h4>
+                <div class="pa-footer-links">
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'about_us' %}">About PupilAura</a>
+                    <a href="{% url 'why_choose_us' %}">Why Choose Us</a>
+                    <a href="{% url 'contact_us' %}">Contact Us</a>
+                </div>
+            </div>
+
+            <div>
+                <h4>Learning</h4>
+                <div class="pa-footer-links">
+                    <a href="{% url 'student_classes' %}">School Subjects</a>
+                    <a href="/student/tech/">Technology Academy</a>
+                    <a href="/exam-prep/">Exam Preparation</a>
+                    <a href="/play-learn/">Play and Learn</a>
+                </div>
+            </div>
+
+            <div>
+                <h4>Account</h4>
+                <div class="pa-footer-links">
+                    {% if user.is_authenticated %}
+                        {% if user.is_staff or user.is_superuser %}
+                            <a href="{% url 'admin_dashboard:dashboard' %}">Admin Dashboard</a>
+                        {% else %}
+                            <a href="{% url 'student_dashboard' %}">My Dashboard</a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'accounts:user_login' %}">Log In</a>
+                        <a href="{% url 'accounts:register' %}">Create Account</a>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+        <div class="pa-footer-bottom">
+            <span>&copy; {% now "Y" %} PupilAura. All rights reserved.</span>
+            <span>Learn. Practice. Connect. Grow.</span>
+        </div>
+
+    </div>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const toggle = document.getElementById("paMobileToggle");
+    const menu = document.getElementById("paMobileMenu");
+
+    if (!toggle || !menu) return;
+
+    toggle.addEventListener("click", function () {
+        const isOpen = menu.classList.toggle("active");
+        toggle.setAttribute("aria-expanded", String(isOpen));
+        toggle.innerHTML = isOpen
+            ? '<i class="bi bi-x-lg"></i>'
+            : '<i class="bi bi-list"></i>';
+    });
+});
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
