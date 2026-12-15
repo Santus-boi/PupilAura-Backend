@@ -173,6 +173,7 @@ class ExamYearSubject(models.Model):
 # SYLLABUS
 # =========================================================
 
+
 class ExamSyllabus(models.Model):
     subject = models.OneToOneField(
         ExamSubject,
@@ -183,6 +184,14 @@ class ExamSyllabus(models.Model):
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     version = models.CharField(max_length=50, default="1.0")
+
+    # Uploaded examination syllabus PDF
+    pdf_file = models.FileField(
+        upload_to="exam_syllabi/%Y/%m/",
+        blank=True,
+        null=True,
+    )
+
     published = models.BooleanField(default=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
