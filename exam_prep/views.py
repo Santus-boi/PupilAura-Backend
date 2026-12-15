@@ -225,8 +225,9 @@ def exam_home(request):
 # EXAM RESOURCE DIRECTORY
 # ==============================================================
 
+
 @login_required
-def resource_directory(request, resource_type):
+def resource_directory(request, resource_type, exam_id=None):
     student = student_only(request)
 
     if student is None:
@@ -248,29 +249,40 @@ def resource_directory(request, resource_type):
         from django.http import Http404
         raise Http404("Resource category not found.")
 
-    subjects = (
-        ExamSubject.objects.filter(
+    context = {
+        "student": student,
+        "resource_type_slug": resource_type,
+        "resource_title": selected[0],
+        "exams": Exam.objects.filter(
+            published=True
+        ).order_by("order", "name"),
+        "exam": None,
+        "subjects": [],
+    }
+
+    if exam_id is not None:
+        exam = get_object_or_404(
+            Exam,
+            id=exam_id,
             published=True,
-            exam__published=True,
         )
-        .select_related("exam")
-        .order_by(
-            "exam__order",
-            "exam__name",
-            "order",
-            "name",
+
+        subjects = (
+            ExamSubject.objects.filter(
+                exam=exam,
+                published=True,
+            )
+            .select_related("exam")
+            .order_by("order", "name")
         )
-    )
+
+        context["exam"] = exam
+        context["subjects"] = subjects
 
     return render(
         request,
         "exam_prep/resource_directory.html",
-        {
-            "student": student,
-            "resource_type_slug": resource_type,
-            "resource_title": selected[0],
-            "subjects": subjects,
-        },
+        context,
     )
 
 # ==============================================================
