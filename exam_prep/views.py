@@ -221,6 +221,57 @@ def exam_home(request):
             "exams": exams,
         },
     )
+# ==============================================================
+# EXAM RESOURCE DIRECTORY
+# ==============================================================
+
+@login_required
+def resource_directory(request, resource_type):
+    student = student_only(request)
+
+    if student is None:
+        return redirect("/")
+
+    resource_nav = {
+        "past-questions": ("Past Questions", "past_questions"),
+        "solutions": ("Solutions & Answers", "solutions"),
+        "lessons": ("Lesson Questions", "lesson"),
+        "topic-exercises": ("Topic Exercises", "topic_exercise"),
+        "practical": ("Practical", "practical"),
+        "mock-exams": ("Mock Examinations / CBT", "mock_exam"),
+        "revision": ("Revision", "revision"),
+    }
+
+    selected = resource_nav.get(resource_type)
+
+    if selected is None:
+        from django.http import Http404
+        raise Http404("Resource category not found.")
+
+    subjects = (
+        ExamSubject.objects.filter(
+            published=True,
+            exam__published=True,
+        )
+        .select_related("exam")
+        .order_by(
+            "exam__order",
+            "exam__name",
+            "order",
+            "name",
+        )
+    )
+
+    return render(
+        request,
+        "exam_prep/resource_directory.html",
+        {
+            "student": student,
+            "resource_type_slug": resource_type,
+            "resource_title": selected[0],
+            "subjects": subjects,
+        },
+    )
 
 # ==============================================================
 # EXAM DETAIL
