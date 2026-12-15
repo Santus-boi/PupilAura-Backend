@@ -1,0 +1,491 @@
+
+{% extends "public_pages/base.html" %}
+
+{% block title %}About Us | PupilAura{% endblock %}
+
+{% block meta_description %}
+Learn about PupilAura, our mission, vision and commitment to making education, examination preparation and technology learning more accessible.
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .about-intro {
+        display: grid;
+        grid-template-columns: 1.15fr .85fr;
+        align-items: center;
+        gap: 55px;
+    }
+
+    .about-copy h2 {
+        margin: 17px 0;
+        font-family: "Poppins", sans-serif;
+        font-size: clamp(27px, 4vw, 38px);
+        line-height: 1.25;
+        letter-spacing: -1px;
+    }
+
+    .about-copy p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 2;
+    }
+
+    .about-visual {
+        position: relative;
+        min-height: 340px;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        border-radius: 25px;
+        background:
+            radial-gradient(circle at 80% 20%, rgba(255,255,255,.3), transparent 30%),
+            linear-gradient(135deg, #3155d9, #0e8f9b);
+    }
+
+    .about-visual::before,
+    .about-visual::after {
+        position: absolute;
+        content: "";
+        border: 1px solid rgba(255,255,255,.2);
+        border-radius: 50%;
+    }
+
+    .about-visual::before {
+        width: 280px;
+        height: 280px;
+    }
+
+    .about-visual::after {
+        width: 390px;
+        height: 390px;
+    }
+
+    .about-visual-icon {
+        position: relative;
+        z-index: 1;
+        width: 145px;
+        height: 145px;
+        display: grid;
+        place-items: center;
+        color: white;
+        border: 1px solid rgba(255,255,255,.3);
+        border-radius: 35px;
+        background: rgba(255,255,255,.14);
+        backdrop-filter: blur(10px);
+        font-size: 75px;
+        box-shadow: 0 25px 60px rgba(0,0,0,.15);
+    }
+
+    .about-visual-label {
+        position: absolute;
+        z-index: 2;
+        bottom: 24px;
+        left: 24px;
+        right: 24px;
+        color: white;
+        text-align: center;
+        font-family: "Poppins", sans-serif;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .about-value-card {
+        height: 100%;
+        padding: 30px;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: white;
+    }
+
+    .about-value-card .pa-card-icon {
+        margin-bottom: 20px;
+    }
+
+    .about-value-card h3 {
+        margin: 0 0 12px;
+        font-family: "Poppins", sans-serif;
+        font-size: 20px;
+    }
+
+    .about-value-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.9;
+    }
+
+    .about-principles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .about-principle {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 20px;
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        background: white;
+    }
+
+    .about-principle i {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        color: var(--primary);
+        background: #eef2ff;
+        font-size: 18px;
+    }
+
+    .about-principle h3 {
+        margin: 1px 0 6px;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .about-principle p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.8;
+    }
+
+    @media (max-width: 800px) {
+        .about-intro {
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .about-visual {
+            min-height: 280px;
+        }
+    }
+
+    @media (max-width: 550px) {
+        .about-principles {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="pa-page-hero">
+    <div class="pa-container">
+        <div class="pa-page-hero-content">
+            <span class="pa-eyebrow">
+                <i class="bi bi-mortarboard-fill"></i>
+                Get to know us
+            </span>
+
+            <h1>About PupilAura</h1>
+
+            <p>
+                We are building a learning environment where students can
+                develop academically, prepare confidently for examinations,
+                explore technology and grow through collaboration.
+            </p>
+
+            <div class="pa-breadcrumb">
+                <a href="{% url 'home' %}">Home</a>
+                <i class="bi bi-chevron-right"></i>
+                <span>About Us</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="pa-section">
+    <div class="pa-container">
+        <div class="about-intro">
+
+            <div class="about-copy">
+                <span class="pa-eyebrow">
+                    <i class="bi bi-lightbulb"></i>
+                    Who we are
+                </span>
+
+                <h2>Learning should open doors, not create barriers.</h2>
+
+                <p>
+                    PupilAura is an educational platform designed to bring
+                    different parts of the learning journey into one
+                    accessible environment.
+                </p>
+
+                <p>
+                    From school subjects and structured lessons to
+                    examination preparation and practical technology
+                    education, our goal is to help learners build knowledge
+                    and develop useful skills.
+                </p>
+
+                <p>
+                    We also recognise that learning is not only about
+                    reading. It involves asking questions, practising,
+                    receiving guidance, solving problems and connecting
+                    with others.
+                </p>
+
+                <p>
+                    That is why PupilAura brings learning resources,
+                    assessments, AI-powered assistance and student
+                    collaboration together.
+                </p>
+            </div>
+
+            <div class="about-visual">
+                <div class="about-visual-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <div class="about-visual-label">
+                    Learn. Practice. Connect. Grow.
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="pa-section pa-soft-section">
+    <div class="pa-container">
+
+        <div class="pa-section-heading">
+            <span class="pa-eyebrow">
+                <i class="bi bi-compass"></i>
+                Our direction
+            </span>
+
+            <h2>What guides PupilAura</h2>
+
+            <p>
+                Our mission and vision define the kind of learning experience
+                we want to build and continuously improve.
+            </p>
+        </div>
+
+        <div class="pa-grid-2">
+
+            <div class="about-value-card">
+                <div class="pa-card-icon">
+                    <i class="bi bi-flag-fill"></i>
+                </div>
+
+                <h3>Our Mission</h3>
+
+                <p>
+                    To make meaningful learning more accessible by providing
+                    students with organised educational resources,
+                    examination preparation, practical technology education
+                    and tools that support independent learning.
+                </p>
+            </div>
+
+            <div class="about-value-card">
+                <div class="pa-card-icon" style="color:#0e8f9b;background:#e7f8f7;">
+                    <i class="bi bi-eye-fill"></i>
+                </div>
+
+                <h3>Our Vision</h3>
+
+                <p>
+                    To build a trusted digital learning environment where
+                    learners can discover their potential, strengthen their
+                    knowledge, develop relevant skills and prepare for
+                    opportunities beyond the classroom.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="pa-section">
+    <div class="pa-container">
+
+        <div class="pa-section-heading">
+            <span class="pa-eyebrow">
+                <i class="bi bi-grid-fill"></i>
+                What we bring together
+            </span>
+
+            <h2>One platform. Multiple learning pathways.</h2>
+
+            <p>
+                Learners have different goals. PupilAura is designed to
+                support different stages and directions of learning.
+            </p>
+        </div>
+
+        <div class="pa-grid-3">
+
+            <div class="pa-card">
+                <div class="pa-card-icon">
+                    <i class="bi bi-book-half"></i>
+                </div>
+                <h3>School Learning</h3>
+                <p>
+                    Explore school subjects, organised lessons,
+                    curriculum-based learning materials and assessments
+                    that support classroom education.
+                </p>
+            </div>
+
+            <div class="pa-card">
+                <div class="pa-card-icon" style="color:#0e8f9b;background:#e7f8f7;">
+                    <i class="bi bi-clipboard2-check"></i>
+                </div>
+                <h3>Exam Preparation</h3>
+                <p>
+                    Prepare for important examinations through study
+                    resources, revision materials, practice questions
+                    and assessment activities.
+                </p>
+            </div>
+
+            <div class="pa-card">
+                <div class="pa-card-icon" style="color:#b66a16;background:#fff4e5;">
+                    <i class="bi bi-code-slash"></i>
+                </div>
+                <h3>Technology Academy</h3>
+                <p>
+                    Develop practical digital skills through technology
+                    courses, structured lessons, examples and coding
+                    practice.
+                </p>
+            </div>
+
+            <div class="pa-card">
+                <div class="pa-card-icon" style="color:#8b5cf6;background:#f2edff;">
+                    <i class="bi bi-stars"></i>
+                </div>
+                <h3>AI Learning Support</h3>
+                <p>
+                    Use AI-powered learning assistance to ask questions,
+                    explore concepts and receive explanations that
+                    support understanding.
+                </p>
+            </div>
+
+            <div class="pa-card">
+                <div class="pa-card-icon" style="color:#db5793;background:#fff0f6;">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <h3>Student Community</h3>
+                <p>
+                    Discover opportunities to connect with other learners,
+                    find study partners and participate in learning
+                    communities.
+                </p>
+            </div>
+
+            <div class="pa-card">
+                <div class="pa-card-icon" style="color:#0d9488;background:#e8faf5;">
+                    <i class="bi bi-controller"></i>
+                </div>
+                <h3>Interactive Learning</h3>
+                <p>
+                    Make learning more engaging through practice,
+                    activities and opportunities to apply what you
+                    have studied.
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="pa-section pa-soft-section">
+    <div class="pa-container">
+
+        <div class="pa-section-heading">
+            <span class="pa-eyebrow">
+                <i class="bi bi-heart-fill"></i>
+                Our principles
+            </span>
+
+            <h2>What we believe in</h2>
+
+            <p>
+                These principles shape how we approach education,
+                technology and the learner experience.
+            </p>
+        </div>
+
+        <div class="about-principles">
+
+            <div class="about-principle">
+                <i class="bi bi-universal-access"></i>
+                <div>
+                    <h3>Accessible Learning</h3>
+                    <p>
+                        Learning resources should be organised and
+                        approachable for learners with different needs.
+                    </p>
+                </div>
+            </div>
+
+            <div class="about-principle">
+                <i class="bi bi-lightbulb-fill"></i>
+                <div>
+                    <h3>Understanding Over Memorisation</h3>
+                    <p>
+                        We value explanations, practice and real
+                        understanding alongside academic preparation.
+                    </p>
+                </div>
+            </div>
+
+            <div class="about-principle">
+                <i class="bi bi-graph-up-arrow"></i>
+                <div>
+                    <h3>Continuous Improvement</h3>
+                    <p>
+                        Learning is a process. We aim to support
+                        consistency, curiosity and steady progress.
+                    </p>
+                </div>
+            </div>
+
+            <div class="about-principle">
+                <i class="bi bi-shield-check"></i>
+                <div>
+                    <h3>Responsible Technology</h3>
+                    <p>
+                        Technology and AI should support learning,
+                        critical thinking and responsible use of
+                        digital tools.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="pa-section">
+    <div class="pa-container">
+        <div class="pa-cta">
+            <h2>Your learning journey starts here.</h2>
+
+            <p>
+                Explore the learning opportunities available on PupilAura
+                and take your next step towards building knowledge and
+                useful skills.
+            </p>
+
+            <a href="{% url 'accounts:register' %}" class="pa-button" style="background:white;color:#2442b5;">
+                Create Your Account
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
