@@ -1107,7 +1107,7 @@ class LessonProgressAdmin(admin.ModelAdmin):
 
     list_filter = (
         "completed",
-        "lesson__topic__syllabus__year_subject__year__exam",
+        "lesson__topic__syllabus__subject__exam",
     )
 
     search_fields = (
@@ -1151,7 +1151,7 @@ class TopicProgressAdmin(admin.ModelAdmin):
 
     list_filter = (
         "status",
-        "topic__syllabus__year_subject__year__exam",
+        "topic__syllabus__subject__exam",
     )
 
     search_fields = (
