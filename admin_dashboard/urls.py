@@ -27,13 +27,13 @@ from . import (
     syllabus_extraction_views,
     syllabus_processing_views,
 )
-)
+
 
 
 app_name = "admin_dashboard"
 
 
-urlpatterns = 
+urlpatterns = [
 
     # =========================================================
     # ADMIN DASHBOARD
