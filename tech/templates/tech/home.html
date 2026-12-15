@@ -975,35 +975,38 @@
         {% endif %}
     </section>
 
-    <section class="dashboard-section" id="code-playground">
-        <div class="section-heading-row">
-            <div class="section-heading-copy">
-                <h3>Code playground</h3>
-                <p>A dedicated space for hands-on coding practice.</p>
+   
+<section class="dashboard-section" id="code-playground">
+    <div class="section-heading-row">
+        <div class="section-heading-copy">
+            <h3>Code Playground</h3>
+            <p>A dedicated workspace for practical coding and experimentation.</p>
+        </div>
+    </div>
+
+    <div class="playground-card">
+        <div class="playground-copy">
+            <div class="playground-icon">
+                <i class="bi bi-code-slash"></i>
+            </div>
+
+            <div>
+                <h4>Build. Run. Experiment.</h4>
+                <p>
+                    Write HTML, style with CSS, execute JavaScript,
+                    preview your work and save projects to continue later.
+                </p>
             </div>
         </div>
 
-        <div class="playground-card">
-            <div class="playground-copy">
-                <div class="playground-icon">
-                    <i class="bi bi-code-slash"></i>
-                </div>
+        <a href="{% url 'tech:tech_playground' %}"
+           class="btn btn-primary">
+            <i class="bi bi-code-square"></i>
+            Open Code Playground
+        </a>
+    </div>
+</section>
 
-                <div>
-                    <h4>Build. Run. Experiment.</h4>
-                    <p>
-                        The interactive coding workspace is being prepared.
-                        It will support practical exercises and project work.
-                    </p>
-                </div>
-            </div>
-
-            <span class="playground-status">
-                <i class="bi bi-tools"></i>
-                In development
-            </span>
-        </div>
-    </section>
 
     <section class="dashboard-section" id="academy-courses">
         <div class="section-heading-row">
