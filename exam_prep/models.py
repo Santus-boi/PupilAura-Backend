@@ -509,6 +509,7 @@ class ExamResource(models.Model):
     class Meta:
         ordering = ["order", "title"]
 
+    
     def clean(self):
         errors = {}
 
@@ -524,10 +525,15 @@ class ExamResource(models.Model):
                 "An examination year is required for Past Questions."
             )
 
-        if self.resource_type != "past_questions" and self.year_id:
-            errors["year"] = (
-                "Only Past Questions can have an examination year."
-            )
+        if self.resource_type != "past_questions":
+            if self.year_id:
+                errors["year"] = (
+                    "Only Past Questions can have an examination year."
+                )
+            if self.year_subject_id:
+                errors["year_subject"] = (
+                    "Only Past Questions can have a year-specific subject."
+                )
 
         if self.year_id and self.exam_id:
             if self.year.exam_id != self.exam_id:
@@ -562,20 +568,7 @@ class ExamResource(models.Model):
                 )
 
         if self.topic_id:
-            topic_year_subject = self.topic.syllabus.year_subject
-
-            if (
-                self.year_id
-                and topic_year_subject.year_id != self.year_id
-            ):
-                errors["topic"] = (
-                    "The selected topic belongs to another examination year."
-                )
-
-            if (
-                self.subject_id
-                and topic_year_subject.subject_id != self.subject_id
-            ):
+            if self.subject_id and self.topic.syllabus.subject_id != self.subject_id:
                 errors["topic"] = (
                     "The selected topic belongs to another subject."
                 )
@@ -779,38 +772,17 @@ class ExamQuestion(models.Model):
                 )
 
         if self.topic_id and self.resource_id:
-            topic_year_subject = self.topic.syllabus.year_subject
             resource = self.resource
 
-            if (
-                topic_year_subject.subject_id
-                != resource.subject_id
-            ):
+            if self.topic.syllabus.subject_id != resource.subject_id:
                 errors["topic"] = (
                     "The question topic must belong "
                     "to the same subject as its resource."
                 )
 
-            if (
-                resource.year_id
-                and topic_year_subject.year_id != resource.year_id
-            ):
-                errors["topic"] = (
-                    "The question topic must belong "
-                    "to the same examination year as its resource."
-                )
-
-            if (
-                resource.year_subject_id
-                and topic_year_subject.pk != resource.year_subject_id
-            ):
-                errors["topic"] = (
-                    "The question topic must belong "
-                    "to the resource's selected syllabus."
-                )
-
         if errors:
             raise ValidationError(errors)
+
 
 
 
