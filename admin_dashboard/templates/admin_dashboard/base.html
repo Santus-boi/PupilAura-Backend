@@ -1641,6 +1641,11 @@
             <span>Exam Syllabi</span>
         </a>
 
+<a href="{% url 'admin_dashboard:document_upload' %}"
+   class="sidebar-link {% if nav_active == 'document_upload' %}active{% endif %}">
+    <i class="bi bi-cloud-arrow-up"></i>
+    <span>Document Upload Centre</span>
+</a>
         <a href="{% url 'admin_dashboard:resource_generator' %}"
            class="sidebar-link {% if nav_active == 'resource_generator' %}active{% endif %}">
             <i class="bi bi-upload"></i>
