@@ -1,4 +1,5 @@
 
+import logging
 from io import BytesIO
 
 from django.http import JsonResponse
@@ -11,6 +12,8 @@ from exam_prep.models import ExamSyllabus
 from .admin_access import admin_required
 
 
+logger = logging.getLogger(__name__)
+
 MAX_EXTRACTED_CHARACTERS = 200000
 MAX_PAGES = 500
 
@@ -18,12 +21,6 @@ MAX_PAGES = 500
 @admin_required
 @require_GET
 def extract_syllabus_text(request, syllabus_id):
-    """
-    Extract text from an uploaded examination syllabus PDF.
-
-    The file is opened through Django's configured storage backend,
-    including Cloudinary-backed storage.
-    """
     syllabus = get_object_or_404(
         ExamSyllabus.objects.select_related("subject", "subject__exam"),
         pk=syllabus_id,
@@ -80,6 +77,11 @@ def extract_syllabus_text(request, syllabus_id):
             try:
                 page_text = reader.pages[page_number].extract_text() or ""
             except Exception:
+                logger.exception(
+                    "Text extraction failed on page %s of syllabus %s",
+                    page_number + 1,
+                    syllabus.pk,
+                )
                 page_text = ""
 
             remaining = MAX_EXTRACTED_CHARACTERS - characters_extracted
@@ -145,6 +147,10 @@ def extract_syllabus_text(request, syllabus_id):
         return JsonResponse(response_data)
 
     except (PdfReadError, ValueError):
+        logger.exception(
+            "Invalid or unreadable PDF for syllabus %s",
+            syllabus.pk,
+        )
         return JsonResponse(
             {
                 "success": False,
@@ -152,13 +158,18 @@ def extract_syllabus_text(request, syllabus_id):
             },
             status=422,
         )
+
     except Exception:
+        logger.exception(
+            "Unexpected error while opening or processing PDF for syllabus %s",
+            syllabus.pk,
+        )
         return JsonResponse(
             {
                 "success": False,
                 "error": (
                     "The syllabus PDF could not be opened or processed. "
-                    "Check the stored file and try again."
+                    "Check the Render application logs for the detailed error."
                 ),
             },
             status=500,
