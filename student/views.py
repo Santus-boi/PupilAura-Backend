@@ -2279,5 +2279,5 @@ def home(request):
 
     return render(
         request,
-        "home.html",
+        "home_redesign.html",
     )
