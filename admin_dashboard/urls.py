@@ -24,6 +24,7 @@ from . import (
     tech_views,
     nursery_views,
     document_upload_views,
+    syllabus_extraction_views,
 )
 
 
@@ -43,6 +44,12 @@ path(
     "documents/upload/",
     document_upload_views.document_upload,
     name="document_upload",
+),
+
+path(
+    "documents/<int:syllabus_id>/extract-text/",
+    syllabus_extraction_views.extract_syllabus_text,
+    name="extract_syllabus_text",
 ),
 
     # =========================================================
