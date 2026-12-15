@@ -174,8 +174,8 @@ class ExamYearSubject(models.Model):
 # =========================================================
 
 class ExamSyllabus(models.Model):
-    year_subject = models.OneToOneField(
-        ExamYearSubject,
+    subject = models.OneToOneField(
+        ExamSubject,
         on_delete=models.PROTECT,
         related_name="syllabus",
     )
@@ -189,34 +189,10 @@ class ExamSyllabus(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["year_subject__subject__name"]
+        ordering = ["subject__name"]
 
     def __str__(self):
-        return f"{self.title} - {self.year_subject}"
-
-
-class SyllabusTopic(models.Model):
-    syllabus = models.ForeignKey(
-        ExamSyllabus,
-        on_delete=models.PROTECT,
-        related_name="topics",
-    )
-
-    title = models.CharField(max_length=255)
-    description = models.TextField(blank=True)
-    learning_objectives = models.TextField(blank=True)
-
-    order = models.PositiveIntegerField(default=0)
-    published = models.BooleanField(default=False)
-
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        ordering = ["order", "title"]
-
-    def __str__(self):
-        return f"{self.syllabus.title} - {self.title}"
+        return f"{self.title} - {self.subject}"
 
 
 # =========================================================
