@@ -1173,6 +1173,11 @@
         <span>School Curriculum</span>
     </a>
 
+    <a class="pa-nav-link {% if nav_active == 'documents' %}active{% endif %}"
+href="{% url 'document_library' %}">
+<i class="bi bi-file-earmark-pdf"></i>
+<span>Syllabus & Schemes</span>
+</a>
     <a class="pa-nav-link {% if nav_active == 'tech' %}active{% endif %}"
        href="{% url 'tech:tech_home' %}">
         <i class="bi bi-laptop"></i>
