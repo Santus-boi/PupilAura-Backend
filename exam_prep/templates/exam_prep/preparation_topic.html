@@ -1,3 +1,4 @@
+
 {% extends "exam_prep/base.html" %}
 
 {% block title %}{{ topic.title }} | PupilAura{% endblock %}
@@ -7,43 +8,6 @@
 {% block page_subtitle %}
 Topic lessons and learning objectives
 {% endblock %}
-
-{% block sidebar_nav %}
-
-<div class="sidebar-section-title">EXAM WORKSPACE</div>
-
-<a href="{% url 'exam_prep:exam_detail' topic.syllabus.subject.exam_id %}"
-   class="sidebar-link">
-    <i class="bi bi-grid"></i>
-    <span>Dashboard</span>
-</a>
-
-<a href="{% url 'exam_prep:preparation_subject' topic.syllabus.subject_id %}"
-   class="sidebar-link active">
-    <i class="bi bi-journal-bookmark"></i>
-    <span>Syllabus & Lessons</span>
-</a>
-
-<a href="{% url 'exam_prep:exam_practice' topic.syllabus.subject.exam_id %}"
-   class="sidebar-link">
-    <i class="bi bi-pencil-square"></i>
-    <span>Practice</span>
-</a>
-
-<div class="sidebar-section-title">MY ACCOUNT</div>
-
-<a href="{% url 'exam_prep:history' %}" class="sidebar-link">
-    <i class="bi bi-clock-history"></i>
-    <span>Exam History</span>
-</a>
-
-<a href="{% url 'exam_prep:home' %}" class="sidebar-link">
-    <i class="bi bi-arrow-left"></i>
-    <span>All Examinations</span>
-</a>
-
-{% endblock %}
-
 
 {% block extra_css %}
 <style>
@@ -236,7 +200,6 @@ Topic lessons and learning objectives
 }
 </style>
 {% endblock %}
-
 
 {% block content %}
 
