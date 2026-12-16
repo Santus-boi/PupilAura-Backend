@@ -26,8 +26,8 @@ from . import (
     document_upload_views,
     syllabus_extraction_views,
     syllabus_processing_views,
+    neon_migration,
 )
-
 
 
 app_name = "admin_dashboard"
@@ -40,6 +40,12 @@ urlpatterns = [
     # =========================================================
 
     path("", dashboard_views.dashboard, name="dashboard"),
+
+   path(
+    "neon-migration/",
+    neon_migration.run_neon_migrations,
+    name="neon_migration",
+),
 
     # DEDICATED DOCUMENT UPLOAD CENTRE
 path(
