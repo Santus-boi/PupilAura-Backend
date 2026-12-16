@@ -153,6 +153,7 @@ ASGI_APPLICATION = "config.asgi.application"
 # DATABASE
 # ============================================================
 
+
 DATABASES = {
     "default": dj_database_url.config(
         default=os.getenv(
@@ -164,6 +165,13 @@ DATABASES = {
     ),
 }
 
+# Secondary database for safe migration to Neon
+if os.getenv("NEON_DATABASE_URL"):
+    DATABASES["neon"] = dj_database_url.parse(
+        os.getenv("NEON_DATABASE_URL"),
+        conn_max_age=0,
+        ssl_require=True,
+    )
 
 # ============================================================
 # PASSWORD VALIDATION
