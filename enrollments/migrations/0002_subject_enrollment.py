@@ -1,8 +1,12 @@
+
 from django.db import migrations, models
 import django.db.models.deletion
 
 
 def copy_course_to_subject(apps, schema_editor):
+    # Always use the database currently being migrated.
+    db_alias = schema_editor.connection.alias
+
     Enrollment = apps.get_model("enrollments", "Enrollment")
     Subject = apps.get_model("learning", "Subject")
     LessonProgress = apps.get_model(
@@ -10,17 +14,15 @@ def copy_course_to_subject(apps, schema_editor):
         "LessonProgress",
     )
 
-    for enrollment in Enrollment.objects.all():
+    enrollments = Enrollment.objects.using(db_alias).all()
+
+    for enrollment in enrollments:
         subject_id = None
 
-        # First try to determine the correct subject from
-        # the student's existing lesson progress.
         progress = (
-            LessonProgress.objects
+            LessonProgress.objects.using(db_alias)
             .filter(enrollment_id=enrollment.pk)
-            .select_related(
-                "lesson__week__term__subject"
-            )
+            .select_related("lesson__week__term__subject")
             .first()
         )
 
@@ -36,10 +38,9 @@ def copy_course_to_subject(apps, schema_editor):
                     if term.subject_id:
                         subject_id = term.subject_id
 
-        # Fallback for the current test data.
         if not subject_id:
             subject = (
-                Subject.objects
+                Subject.objects.using(db_alias)
                 .filter(name__iexact="Computer Studies")
                 .first()
             )
@@ -50,17 +51,15 @@ def copy_course_to_subject(apps, schema_editor):
         if subject_id:
             enrollment.subject_id = subject_id
             enrollment.save(
-                update_fields=["subject"]
+                using=db_alias,
+                update_fields=["subject"],
             )
 
 
 class Migration(migrations.Migration):
 
     dependencies = [
-        (
-            "enrollments",
-            "0001_initial",
-        ),
+        ("enrollments", "0001_initial"),
         (
             "learning",
             "0010_remove_lesson_course_remove_lesson_resource_file_and_more",
@@ -68,10 +67,6 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-
-        # ---------------------------------------------------------
-        # 1. Add the new Subject field temporarily as nullable.
-        # ---------------------------------------------------------
         migrations.AddField(
             model_name="enrollment",
             name="subject",
@@ -84,25 +79,16 @@ class Migration(migrations.Migration):
             ),
         ),
 
-        # ---------------------------------------------------------
-        # 2. Convert existing enrollment data.
-        # ---------------------------------------------------------
         migrations.RunPython(
             copy_course_to_subject,
             migrations.RunPython.noop,
         ),
 
-        # ---------------------------------------------------------
-        # 3. Remove the old Course relationship.
-        # ---------------------------------------------------------
         migrations.RemoveField(
             model_name="enrollment",
             name="course",
         ),
 
-        # ---------------------------------------------------------
-        # 4. Subject is now required.
-        # ---------------------------------------------------------
         migrations.AlterField(
             model_name="enrollment",
             name="subject",
@@ -113,41 +99,21 @@ class Migration(migrations.Migration):
             ),
         ),
 
-        # ---------------------------------------------------------
-        # 5. Add the new student + subject uniqueness rule.
-        #
-        # We intentionally do NOT remove the old constraint here
-        # because it does not exist in the actual database.
-        # ---------------------------------------------------------
         migrations.AddConstraint(
             model_name="enrollment",
             constraint=models.UniqueConstraint(
-                fields=[
-                    "student",
-                    "subject",
-                ],
+                fields=["student", "subject"],
                 name="unique_student_subject_enrollment",
             ),
         ),
 
-        # ---------------------------------------------------------
-        # 6. Update model ordering.
-        # ---------------------------------------------------------
         migrations.AlterModelOptions(
             name="enrollment",
-            options={
-                "ordering": [
-                    "-enrolled_at",
-                ],
-            },
+            options={"ordering": ["-enrolled_at"]},
         ),
 
         migrations.AlterModelOptions(
             name="lessonprogress",
-            options={
-                "ordering": [
-                    "-completed_at",
-                ],
-            },
+            options={"ordering": ["-completed_at"]},
         ),
     ]
