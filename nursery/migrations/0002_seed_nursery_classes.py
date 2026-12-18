@@ -46,9 +46,4 @@ class Migration(migrations.Migration):
         ("learning", "0014_curriculummaterial"),
     ]
 
-    operations = [
-        migrations.RunPython(
-            create_nursery_classes,
-            migrations.RunPython.noop,
-        ),
-    ]
+    operations = []
