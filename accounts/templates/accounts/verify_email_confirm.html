@@ -1,0 +1,59 @@
+
+{% extends "accounts/auth_base.html" %}
+
+{% block title %}Confirm Email | PupilAura{% endblock %}
+
+{% block auth_eyebrow %}ACCOUNT VERIFICATION{% endblock %}
+
+{% block auth_heading %}Confirm your email{% endblock %}
+
+{% block auth_subheading %}
+You're one step away from accessing your PupilAura account.
+{% endblock %}
+
+{% block auth_content %}
+
+<div class="text-center mb-4">
+    <div class="mx-auto d-flex align-items-center justify-content-center rounded-circle"
+         style="width:82px;height:82px;background:#edf3ff;color:#4169f5;font-size:2.2rem;">
+        ✓
+    </div>
+</div>
+
+<div class="text-center mb-4">
+    <h5 class="fw-bold mb-2" style="color:#17213b;">
+        Verify your email address
+    </h5>
+
+    <p class="text-secondary mb-0" style="line-height:1.8;">
+        Confirm that you own this email address to activate your
+        PupilAura account.
+    </p>
+</div>
+
+<form method="POST"
+      action="{% url 'accounts:verify_email' token=token %}">
+    {% csrf_token %}
+
+    <button type="submit" class="btn btn-primary w-100">
+        Verify email and continue
+    </button>
+</form>
+
+<div class="text-center mt-4">
+    <p class="small text-secondary mb-2">
+        Didn't create a PupilAura account?
+    </p>
+
+    <a href="{% url 'accounts:user_login' %}" class="small fw-semibold">
+        Go to sign in
+    </a>
+</div>
+
+{% endblock %}
+
+{% block auth_footer %}
+<div class="auth-footer">
+    © {% now "Y" %} PupilAura. All rights reserved.
+</div>
+{% endblock %}
