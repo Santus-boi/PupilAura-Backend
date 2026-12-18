@@ -391,9 +391,4 @@ class Migration(migrations.Migration):
         ("play_learn", "0007_seed_brave_boy_of_umuofia"),
     ]
 
-    operations = [
-        migrations.RunPython(
-            seed_chapters,
-            reverse_seed_chapters,
-        ),
-    ]
+    operations = []
