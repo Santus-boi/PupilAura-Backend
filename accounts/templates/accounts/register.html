@@ -1,25 +1,29 @@
 
 {% extends "accounts/auth_base.html" %}
 
-{% block title %}Create Account | PupilAura{% endblock %}
+{% block title %}Create Your Account | PupilAura{% endblock %}
 
-{% block auth_eyebrow %}JOIN PUPILAURA{% endblock %}
+{% block auth_eyebrow %}GET STARTED{% endblock %}
 
 {% block auth_heading %}Create your account{% endblock %}
 
 {% block auth_subheading %}
-Choose how you want to use PupilAura and create your account.
+Join PupilAura and take the next step in your learning journey.
 {% endblock %}
 
 {% block auth_content %}
 
-<form method="post" action="{% url 'accounts:register' %}" id="registrationForm">
+<form method="POST"
+      action="{% url 'accounts:register' %}"
+      id="registrationForm"
+      novalidate>
+
     {% csrf_token %}
 
-    <!-- Account type -->
+    <!-- ACCOUNT TYPE -->
     <div class="mb-4">
-        <label class="form-label fw-semibold" for="account_type">
-            I want to register as
+        <label class="form-label" for="account_type">
+            Account type
         </label>
 
         <select
@@ -32,46 +36,50 @@ Choose how you want to use PupilAura and create your account.
             <option value="parent">Parent / Guardian</option>
         </select>
 
-        <div class="form-text">
-            Select the account type that best describes you.
+        <div class="form-text mt-2">
+            Choose the account you want to create.
         </div>
     </div>
 
-    <!-- Student username -->
-    <div class="mb-3" id="usernameGroup">
+    <!-- STUDENT INFORMATION -->
+    <div id="usernameGroup" class="mb-3">
+
         <label class="form-label" for="username">
             Username
         </label>
 
         <input
-            class="form-control"
             type="text"
+            class="form-control"
             id="username"
             name="username"
+            placeholder="Choose a username"
             minlength="3"
             maxlength="30"
             pattern="[A-Za-z0-9_.-]+"
-            placeholder="Choose a username"
             autocomplete="username"
             required
         >
 
-        <div class="form-text">
-            3–30 characters: letters, numbers, dots, underscores or hyphens.
+        <div class="form-text mt-2">
+            3–30 characters. Letters, numbers, dots, underscores and hyphens.
         </div>
+
     </div>
 
-    <!-- Parent names -->
+    <!-- PARENT INFORMATION -->
     <div id="parentNameGroup" hidden>
+
         <div class="row">
-            <div class="col-md-6 mb-3">
+
+            <div class="col-sm-6 mb-3">
                 <label class="form-label" for="first_name">
                     First name
                 </label>
 
                 <input
-                    class="form-control"
                     type="text"
+                    class="form-control"
                     id="first_name"
                     name="first_name"
                     placeholder="First name"
@@ -80,14 +88,14 @@ Choose how you want to use PupilAura and create your account.
                 >
             </div>
 
-            <div class="col-md-6 mb-3">
+            <div class="col-sm-6 mb-3">
                 <label class="form-label" for="last_name">
                     Last name
                 </label>
 
                 <input
-                    class="form-control"
                     type="text"
+                    class="form-control"
                     id="last_name"
                     name="last_name"
                     placeholder="Last name"
@@ -95,6 +103,7 @@ Choose how you want to use PupilAura and create your account.
                     disabled
                 >
             </div>
+
         </div>
 
         <div class="mb-3">
@@ -104,8 +113,8 @@ Choose how you want to use PupilAura and create your account.
             </label>
 
             <input
-                class="form-control"
                 type="text"
+                class="form-control"
                 id="occupation"
                 name="occupation"
                 placeholder="Your occupation"
@@ -124,64 +133,79 @@ Choose how you want to use PupilAura and create your account.
                 id="address"
                 name="address"
                 rows="2"
-                placeholder="Enter your address"
+                placeholder="Enter your residential address"
                 disabled
             ></textarea>
         </div>
+
     </div>
 
-    <!-- Email -->
+    <!-- EMAIL -->
     <div class="mb-3">
+
         <label class="form-label" for="email">
             Email address
         </label>
 
         <input
-            class="form-control"
             type="email"
+            class="form-control"
             id="email"
             name="email"
             placeholder="you@example.com"
             autocomplete="email"
             required
         >
+
+        <div class="form-text mt-2">
+            We'll send your account verification link here.
+        </div>
+
     </div>
 
-    <!-- Phone -->
-    <div class="mb-3">
+    <!-- PHONE -->
+    <div class="mb-4">
+
         <label class="form-label" for="phone_number">
             Phone number
             <span class="text-secondary fw-normal">(Optional)</span>
         </label>
 
         <input
-            class="form-control"
             type="tel"
+            class="form-control"
             id="phone_number"
             name="phone_number"
             placeholder="+2348012345678"
             autocomplete="tel"
         >
 
-        <div class="form-text">
-            Use international format if you provide a phone number.
+        <div class="form-text mt-2">
+            Use international format, including your country code.
         </div>
+
     </div>
 
-    <!-- Password -->
-    <div class="mb-3">
+    <div class="border-top mb-4"></div>
+
+    <!-- PASSWORD -->
+    <div class="mb-4">
+
         <label class="form-label" for="password">
             Create password
         </label>
 
         <div class="password-field">
+
             <input
-                class="form-control"
                 type="password"
+                class="form-control"
                 id="password"
                 name="password"
                 placeholder="Create a secure password"
                 autocomplete="new-password"
+                data-password-strength="#passwordStrength"
+                aria-describedby="passwordStrength"
                 required
             >
 
@@ -195,23 +219,91 @@ Choose how you want to use PupilAura and create your account.
             >
                 Show
             </button>
+
         </div>
+
+        <!-- STRENGTH METER -->
+        <div
+            class="password-strength"
+            id="passwordStrength"
+            aria-live="polite"
+        >
+
+            <div class="password-strength-track">
+                <span class="password-strength-segment"></span>
+                <span class="password-strength-segment"></span>
+                <span class="password-strength-segment"></span>
+                <span class="password-strength-segment"></span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="form-text">Password strength</span>
+
+                <span
+                    class="password-strength-label"
+                    data-strength-label
+                >
+                    Not entered
+                </span>
+            </div>
+
+            <!-- REQUIREMENTS -->
+            <div class="password-requirements">
+
+                <div class="password-requirement"
+                     data-requirement="length">
+                    <span class="requirement-icon">•</span>
+                    <span>At least 8 characters</span>
+                </div>
+
+                <div class="password-requirement"
+                     data-requirement="lowercase">
+                    <span class="requirement-icon">•</span>
+                    <span>One lowercase letter</span>
+                </div>
+
+                <div class="password-requirement"
+                     data-requirement="uppercase">
+                    <span class="requirement-icon">•</span>
+                    <span>One uppercase letter</span>
+                </div>
+
+                <div class="password-requirement"
+                     data-requirement="number">
+                    <span class="requirement-icon">•</span>
+                    <span>One number</span>
+                </div>
+
+                <div class="password-requirement"
+                     data-requirement="special">
+                    <span class="requirement-icon">•</span>
+                    <span>One special character</span>
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 
-    <!-- Confirm password -->
+    <!-- CONFIRM PASSWORD -->
     <div class="mb-4">
+
         <label class="form-label" for="confirm_password">
             Confirm password
         </label>
 
         <div class="password-field">
+
             <input
-                class="form-control"
                 type="password"
+                class="form-control"
                 id="confirm_password"
                 name="confirm_password"
                 placeholder="Enter your password again"
                 autocomplete="new-password"
+                data-password-confirm="password"
+                data-match-feedback="#passwordMatchFeedback"
                 required
             >
 
@@ -220,43 +312,72 @@ Choose how you want to use PupilAura and create your account.
                 class="password-toggle"
                 data-password-toggle
                 data-target="confirm_password"
-                aria-label="Show password"
+                aria-label="Show confirmation password"
                 aria-pressed="false"
             >
                 Show
             </button>
+
         </div>
+
+        <div
+            id="passwordMatchFeedback"
+            class="password-match"
+            aria-live="polite"
+        ></div>
+
     </div>
 
-    <!-- Verification notice -->
-    <div class="p-3 rounded-3 mb-4" style="background:#f1f5ff;">
-        <div class="d-flex gap-2 align-items-start">
-            <span style="color:#4169f5;font-size:1.1rem;">✓</span>
+    <!-- VERIFICATION INFORMATION -->
+    <div class="p-3 rounded-3 mb-4"
+         style="background:#f4f7ff;border:1px solid #e3eaff;">
 
-            <div class="small text-secondary">
-                <strong class="d-block text-dark mb-1">
-                    Email verification required
-                </strong>
+        <div class="d-flex align-items-start gap-3">
 
-                Verify your email address after registration to access
-                your PupilAura account.
+            <div
+                style="width:32px;height:32px;flex-shrink:0;display:grid;place-items:center;border-radius:9px;background:#e5edff;color:#315efb;font-weight:800;"
+            >
+                ✓
             </div>
+
+            <div>
+                <div class="fw-bold small mb-1"
+                     style="color:#25324b;">
+                    Secure email verification
+                </div>
+
+                <p class="small text-secondary mb-0"
+                   style="line-height:1.65;">
+                    After registration, we'll send you a verification
+                    link. Confirm your email to activate your account.
+                </p>
+            </div>
+
         </div>
+
     </div>
 
-    <button type="submit" class="btn btn-primary w-100" id="registerButton">
-        Create Student Account
+    <!-- SUBMIT -->
+    <button
+        type="submit"
+        class="btn btn-primary w-100"
+        id="registerButton"
+    >
+        Create student account
     </button>
 
 </form>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
     const accountType = document.getElementById("account_type");
+
     const usernameGroup = document.getElementById("usernameGroup");
     const parentNameGroup = document.getElementById("parentNameGroup");
 
     const username = document.getElementById("username");
+
     const firstName = document.getElementById("first_name");
     const lastName = document.getElementById("last_name");
 
@@ -266,6 +387,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const registerButton = document.getElementById("registerButton");
 
     function updateRegistrationFields() {
+
         const isParent = accountType.value === "parent";
 
         usernameGroup.hidden = isParent;
@@ -284,13 +406,40 @@ document.addEventListener("DOMContentLoaded", function () {
         address.disabled = !isParent;
 
         registerButton.textContent = isParent
-            ? "Create Parent Account"
-            : "Create Student Account";
+            ? "Create parent account"
+            : "Create student account";
     }
 
     accountType.addEventListener("change", updateRegistrationFields);
 
     updateRegistrationFields();
+
+    /* Prevent mismatched passwords from being submitted. */
+    const registrationForm = document.getElementById("registrationForm");
+
+    const password = document.getElementById("password");
+    const confirmPassword = document.getElementById("confirm_password");
+
+    registrationForm.addEventListener("submit", function (event) {
+
+        if (password.value !== confirmPassword.value) {
+            event.preventDefault();
+
+            confirmPassword.focus();
+
+            document.getElementById(
+                "passwordMatchFeedback"
+            ).textContent = "Your passwords do not match.";
+
+            document.getElementById(
+                "passwordMatchFeedback"
+            ).className = "password-match no-match";
+
+            return;
+        }
+
+    });
+
 });
 </script>
 
@@ -299,7 +448,7 @@ document.addEventListener("DOMContentLoaded", function () {
 {% block auth_footer %}
 <div class="auth-footer">
     Already have an account?
-    <a href="{% url 'accounts:user_login' %}" class="fw-bold">
+    <a href="{% url 'accounts:user_login' %}" class="auth-link">
         Sign in
     </a>
 </div>
