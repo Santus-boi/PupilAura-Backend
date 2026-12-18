@@ -24,9 +24,11 @@ USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_.-]{3,30}$")
 PHONE_PATTERN = re.compile(r"^\+[1-9]\d{7,14}$")
 OTP_PATTERN = re.compile(r"^\d{6}$")
 
+AUTH_BACKEND = "accounts.backends.EmailUsernamePhoneBackend"
+
 
 def _dashboard_redirect(user):
-    """Send each account type to its permitted destination."""
+    """Redirect users to the dashboard appropriate to their role."""
 
     if user.role == User.Role.ADMIN:
         return redirect("/admin-dashboard/")
@@ -35,6 +37,16 @@ def _dashboard_redirect(user):
         return redirect("accounts:parent_dashboard")
 
     return redirect("student_dashboard")
+
+
+def _sign_in_user(request, user):
+    """Authenticate a newly created or verified user into the session."""
+
+    login(
+        request,
+        user,
+        backend=AUTH_BACKEND,
+    )
 
 
 def _render_login(request):
@@ -49,8 +61,8 @@ def register(request):
     """
     Unified public registration for students and parents.
 
-    The server validates the selected account type and assigns
-    the corresponding role and profile.
+    Registration creates an unverified account, sends the verification
+    email, signs the user in and redirects to the verification page.
     """
 
     if request.user.is_authenticated:
@@ -68,10 +80,7 @@ def register(request):
     ).strip().lower()
 
     if account_type not in ("student", "parent"):
-        messages.error(
-            request,
-            "Please select a valid account type.",
-        )
+        messages.error(request, "Please select a valid account type.")
         return _render_register(request)
 
     username = request.POST.get("username", "").strip()
@@ -85,10 +94,7 @@ def register(request):
     confirm_password = request.POST.get("confirm_password", "")
 
     if not email or not password:
-        messages.error(
-            request,
-            "Email and password are required.",
-        )
+        messages.error(request, "Email and password are required.")
         return _render_register(request)
 
     if account_type == "student" and not username:
@@ -124,26 +130,17 @@ def register(request):
         return _render_register(request)
 
     if password != confirm_password:
-        messages.error(
-            request,
-            "Passwords do not match.",
-        )
+        messages.error(request, "Passwords do not match.")
         return _render_register(request)
 
     if User.objects.filter(email__iexact=email).exists():
-        messages.error(
-            request,
-            "That email is already registered.",
-        )
+        messages.error(request, "That email is already registered.")
         return _render_register(request)
 
     if username and User.objects.filter(
         username__iexact=username
     ).exists():
-        messages.error(
-            request,
-            "That username is already taken.",
-        )
+        messages.error(request, "That username is already taken.")
         return _render_register(request)
 
     if phone_number and User.objects.filter(
@@ -157,6 +154,7 @@ def register(request):
 
     try:
         validate_password(password)
+
     except ValidationError as error:
         for message in error.messages:
             messages.error(request, message)
@@ -171,7 +169,6 @@ def register(request):
 
     try:
         with transaction.atomic():
-
             user_data = {
                 "email": email,
                 "password": password,
@@ -197,9 +194,7 @@ def register(request):
                     address=address,
                 )
             else:
-                StudentProfile.objects.create(
-                    user=user,
-                )
+                StudentProfile.objects.create(user=user)
 
     except IntegrityError:
         messages.error(
@@ -208,27 +203,25 @@ def register(request):
         )
         return _render_register(request)
 
+    # Sign in immediately, but restrict access until verification.
+    _sign_in_user(request, user)
+
     try:
         send_verification_email(user, request)
 
     except Exception:
         messages.warning(
             request,
-            "Your account was created, but the verification email "
-            "could not be sent. Sign in to request another email.",
+            "Your account has been created, but we could not send "
+            "the verification email. You can request another email below.",
         )
 
-    else:
-        messages.success(
-            request,
-            "Your account was created successfully. "
-            "Check your email to complete verification.",
-        )
-
-    return redirect("accounts:user_login")
+    return redirect("accounts:verification_pending")
 
 
 def user_login(request):
+    """Authenticate student, parent or administrator accounts."""
+
     if request.user.is_authenticated:
         if not request.user.email_verified:
             return redirect("accounts:verification_pending")
@@ -276,6 +269,13 @@ def user_login(request):
 
 
 def verify_email(request, token):
+    """
+    Verify the email address and automatically sign in the account.
+
+    The signed verification token is time-limited and can only verify
+    an account once.
+    """
+
     user, status = verify_email_token(token)
 
     if status == "expired":
@@ -283,20 +283,19 @@ def verify_email(request, token):
             request,
             "That verification link has expired. Request a new one.",
         )
+        return redirect("accounts:user_login")
 
-    elif status != "success":
+    if status != "success":
         messages.error(
             request,
-            "That verification link is invalid.",
+            "That verification link is invalid or has already been used.",
         )
+        return redirect("accounts:user_login")
 
-    else:
-        messages.success(
-            request,
-            "Your email address has been verified. You can now log in.",
-        )
+    # Automatically sign in after successful email verification.
+    _sign_in_user(request, user)
 
-    return redirect("accounts:user_login")
+    return _dashboard_redirect(user)
 
 
 @login_required
@@ -320,10 +319,7 @@ def send_phone_verification(request):
         return redirect("student_dashboard")
 
     if user.phone_verified:
-        messages.info(
-            request,
-            "Your phone number is already verified.",
-        )
+        messages.info(request, "Your phone number is already verified.")
         return redirect("student_dashboard")
 
     throttle_key = f"phone-otp:{user.pk}"
@@ -369,10 +365,7 @@ def verify_phone_page(request):
         return _dashboard_redirect(user)
 
     if user.phone_verified:
-        messages.info(
-            request,
-            "Your phone number is already verified.",
-        )
+        messages.info(request, "Your phone number is already verified.")
         return redirect("student_dashboard")
 
     if request.method == "POST":
@@ -404,5 +397,4 @@ def verify_phone_page(request):
 
 def user_logout(request):
     logout(request)
-    messages.success(request, "You have been logged out.")
     return redirect("accounts:user_login")
