@@ -437,9 +437,4 @@ class Migration(migrations.Migration):
         ("nursery", "0010_nursery_class_pricing"),
     ]
 
-    operations = [
-        migrations.RunPython(
-            seed_nursery_content,
-            remove_nursery_content,
-        ),
-    ]
+    operations = []
