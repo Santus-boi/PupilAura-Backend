@@ -34,15 +34,10 @@ def send_verification_email(user, request):
 
     token = signing.dumps(
         {
-    "version": 2,
-    "user_id": user.pk,
-    "email": user.email,
-    "last_login": (
-        user.last_login.isoformat()
-        if user.last_login
-        else None
-    ),
-},
+            "version": 2,
+            "user_id": user.pk,
+            "email": user.email,
+        },
         salt=EMAIL_TOKEN_SALT,
     )
 
@@ -98,12 +93,14 @@ def send_verification_email(user, request):
     return 1
 
 
-
 def verify_email_token(token):
     """
     Validate a time-limited, single-use email verification token.
-    """
 
+    A token cannot verify an account that has already been verified.
+    The database row is locked during verification to prevent
+    simultaneous requests from consuming the same token.
+    """
     try:
         payload = signing.loads(
             token,
@@ -129,37 +126,29 @@ def verify_email_token(token):
     if not user_id or not isinstance(email, str):
         return None, "invalid"
 
-    user = User.objects.filter(
-        pk=user_id,
-        email__iexact=email,
-    ).first()
+    with transaction.atomic():
+        user = (
+            User.objects
+            .select_for_update()
+            .filter(
+                pk=user_id,
+                email__iexact=email,
+            )
+            .first()
+        )
 
-    if user is None:
-        return None, "invalid"
+        if user is None:
+            return None, "invalid"
 
-    token_last_login = payload.get("last_login")
+        if user.email_verified:
+            return None, "invalid"
 
-    current_last_login = (
-        user.last_login.isoformat()
-        if user.last_login
-        else None
-    )
+        user.email_verified = True
 
-    # A successful login changes last_login and invalidates
-    # this verification link.
-    if token_last_login != current_last_login:
-        return None, "invalid"
+        user.save(
+            update_fields=["email_verified"]
+        )
 
-    if if not user.email_verified:
-    user.email_verified = True
-    user.last_login = timezone.now()
-
-    user.save(
-        update_fields=[
-            "email_verified",
-            "last_login",
-        ]
-    )
     return user, "success"
 
 
@@ -199,6 +188,7 @@ def send_termii_otp(phone_number, otp):
 
     try:
         result = response.json()
+
     except ValueError as error:
         raise RuntimeError(
             "Termii returned an invalid response."
