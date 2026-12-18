@@ -68,9 +68,4 @@ class Migration(migrations.Migration):
         ("learning", "0017_seed_primary1_english_second"),
     ]
 
-    operations = [
-        migrations.RunPython(
-            seed_primary1_english_third,
-            migrations.RunPython.noop,
-        ),
-    ]
+    operations = []
