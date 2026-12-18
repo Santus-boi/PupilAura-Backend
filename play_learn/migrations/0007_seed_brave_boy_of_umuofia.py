@@ -288,9 +288,4 @@ class Migration(migrations.Migration):
         ("play_learn", "0006_game_builder_models"),
     ]
 
-    operations = [
-        migrations.RunPython(
-            seed_brave_boy,
-            unseed_brave_boy,
-        ),
-    ]
+    operations = []
