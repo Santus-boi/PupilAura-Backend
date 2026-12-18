@@ -484,9 +484,4 @@ class Migration(migrations.Migration):
         ),
     ]
 
-    operations = [
-        migrations.RunPython(
-            seed_examinations,
-            migrations.RunPython.noop,
-        ),
-    ]
+    operations = []
