@@ -27,6 +27,7 @@ from . import (
     syllabus_extraction_views,
     syllabus_processing_views,
     neon_migration,
+    neon_data_transfer,
 )
 
 
@@ -45,6 +46,11 @@ urlpatterns = [
     "neon-migration/",
     neon_migration.run_neon_migrations,
     name="neon_migration",
+),
+path(
+    "neon-data-transfer/",
+    neon_data_transfer.transfer_operational_data_to_neon,
+    name="neon_data_transfer",
 ),
 
     # DEDICATED DOCUMENT UPLOAD CENTRE
