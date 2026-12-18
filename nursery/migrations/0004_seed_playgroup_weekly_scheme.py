@@ -128,9 +128,4 @@ class Migration(migrations.Migration):
         ("learning", "0014_curriculummaterial"),
     ]
 
-    operations = [
-        migrations.RunPython(
-            seed_playgroup_scheme,
-            migrations.RunPython.noop,
-        ),
-    ]
+    operations = []
