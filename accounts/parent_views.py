@@ -24,13 +24,25 @@ from .services import send_verification_email
 
 PHONE_PATTERN = re.compile(r"^\+[1-9]\d{7,14}$")
 
+AUTH_BACKEND = "accounts.backends.EmailUsernamePhoneBackend"
+
 
 def _parent_dashboard_redirect():
     return redirect("accounts:parent_dashboard")
 
 
+def _sign_in_user(request, user):
+    """Create an authenticated session for the parent."""
+
+    login(
+        request,
+        user,
+        backend=AUTH_BACKEND,
+    )
+
+
 def parent_register(request):
-    """Register a parent account."""
+    """Register a parent and automatically sign them in."""
 
     if request.user.is_authenticated:
         if request.user.role == User.Role.PARENT:
@@ -94,6 +106,7 @@ def parent_register(request):
 
     try:
         validate_password(password)
+
     except ValidationError as error:
         for message in error.messages:
             messages.error(request, message)
@@ -126,21 +139,21 @@ def parent_register(request):
         )
         return render(request, "accounts/parent_register.html")
 
+    # Sign in immediately, but keep the account restricted
+    # until its email address has been verified.
+    _sign_in_user(request, user)
+
     try:
         send_verification_email(user, request)
+
     except Exception:
         messages.warning(
             request,
-            "Your parent account was created, but the verification "
-            "email could not be sent. Please sign in to request another.",
-        )
-    else:
-        messages.success(
-            request,
-            "Parent account created. Check your email to complete verification.",
+            "Your parent account has been created, but we could not "
+            "send the verification email. You can request another below.",
         )
 
-    return redirect("accounts:parent_login")
+    return redirect("accounts:verification_pending")
 
 
 def parent_login(request):
@@ -192,10 +205,6 @@ def parent_login(request):
     login(request, user)
 
     if not user.email_verified:
-        messages.info(
-            request,
-            "Verify your email address before accessing the Parent Portal.",
-        )
         return redirect("accounts:verification_pending")
 
     return _parent_dashboard_redirect()
@@ -279,6 +288,7 @@ def create_parent_invitation(request):
 
     if request.method == "POST":
         invitation_code = secrets.token_urlsafe(18)
+
         code_hash = hashlib.sha256(
             invitation_code.encode("utf-8")
         ).hexdigest()
@@ -339,6 +349,7 @@ def redeem_parent_invitation(request):
 
     if not submitted_code:
         messages.error(request, "Enter an invitation code.")
+
         return render(
             request,
             "parents/redeem_invitation.html",
@@ -407,6 +418,7 @@ def redeem_parent_invitation(request):
                 existing_link.status = ParentStudentLink.Status.PENDING
                 existing_link.approved_by = None
                 existing_link.approved_at = None
+
                 existing_link.save(
                     update_fields=[
                         "status",
