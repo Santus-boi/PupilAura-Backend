@@ -3,40 +3,124 @@
 
 {% block title %}Verify Your Email | PupilAura{% endblock %}
 
-{% block auth_eyebrow %}ACCOUNT SECURITY{% endblock %}
+{% block auth_eyebrow %}ACCOUNT VERIFICATION{% endblock %}
 
-{% block auth_heading %}Verify your email{% endblock %}
+{% block auth_heading %}Check your inbox{% endblock %}
 
 {% block auth_subheading %}
-One final step before accessing your PupilAura dashboard.
+Your PupilAura account is almost ready. Verify your email address to continue.
 {% endblock %}
 
 {% block auth_content %}
 
-<div class="text-center mb-4">
-    <div class="mx-auto d-flex align-items-center justify-content-center rounded-circle"
-         style="width:76px;height:76px;background:#4169f518;color:#4169f5;font-size:2rem;">
-        ✉
+<style>
+    .verification-icon {
+        width: 82px;
+        height: 82px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 26px;
+        border-radius: 24px;
+        background: #edf3ff;
+        color: #4169f5;
+        font-size: 2.2rem;
+    }
+
+    .verification-email-card {
+        padding: 19px;
+        border: 1px solid #e1e8f5;
+        border-radius: 15px;
+        background: #f7f9fd;
+        margin-bottom: 24px;
+    }
+
+    .verification-email-label {
+        color: #77839a;
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .09em;
+        margin-bottom: 8px;
+    }
+
+    .verification-email-address {
+        color: #17213b;
+        font-size: .98rem;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+    }
+
+    .verification-instructions {
+        color: #69758a;
+        font-size: .91rem;
+        line-height: 1.8;
+    }
+
+    .verification-tip {
+        display: flex;
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid #e8edf5;
+        border-radius: 13px;
+        background: #fbfcfe;
+    }
+
+    .verification-tip-icon {
+        flex-shrink: 0;
+        color: #4169f5;
+        font-size: 1.1rem;
+    }
+
+    .verification-tip-title {
+        color: #17213b;
+        font-size: .87rem;
+        font-weight: 750;
+        margin-bottom: 4px;
+    }
+
+    .verification-tip-text {
+        color: #788397;
+        font-size: .82rem;
+        line-height: 1.65;
+        margin: 0;
+    }
+
+    .verification-secondary-link {
+        color: #4169f5;
+        font-size: .87rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .verification-secondary-link:hover {
+        color: #294bc5;
+        text-decoration: underline;
+    }
+</style>
+
+<div class="text-center">
+
+    <div class="verification-icon">
+        <span aria-hidden="true">✉</span>
     </div>
+
+    <div class="verification-email-card text-start">
+        <div class="verification-email-label">
+            VERIFICATION EMAIL SENT TO
+        </div>
+
+        <div class="verification-email-address">
+            {{ request.user.email }}
+        </div>
+    </div>
+
+    <p class="verification-instructions mb-4">
+        We have sent a verification link to the email address above.
+        Open the message and follow the instructions to confirm
+        that you own this email address.
+    </p>
+
 </div>
-
-<div class="p-3 mb-4 rounded-3"
-     style="background:#f0f4ff;border:1px solid #dce5ff;">
-
-    <div class="small fw-bold text-secondary mb-2">
-        VERIFICATION EMAIL SENT TO
-    </div>
-
-    <div class="fw-bold text-break" style="color:#17213b;">
-        {{ request.user.email }}
-    </div>
-
-</div>
-
-<p class="text-secondary mb-4" style="line-height:1.8;">
-    Open your email inbox and click the verification link we sent.
-    If you cannot find it, check your spam or junk folder.
-</p>
 
 <form method="POST" action="{% url 'accounts:resend_verification' %}">
     {% csrf_token %}
@@ -46,27 +130,43 @@ One final step before accessing your PupilAura dashboard.
     </button>
 </form>
 
-<div class="text-center small text-secondary mb-4">
-    You can request another email once every 60 seconds.
+<div class="text-center text-secondary small mb-4">
+    You can request another verification email once every 60 seconds.
 </div>
 
-<div class="p-3 rounded-3 mb-4"
-     style="background:#f8f9fc;border:1px solid #e5eaf3;">
+<div class="verification-tip mb-4">
+    <div class="verification-tip-icon">ⓘ</div>
 
-    <div class="fw-bold mb-2" style="color:#17213b;">
-        What about phone verification?
+    <div>
+        <div class="verification-tip-title">
+            Can't find the email?
+        </div>
+
+        <p class="verification-tip-text">
+            Check your spam, junk or promotions folder.
+            Make sure you are checking the email address displayed above.
+        </p>
     </div>
-
-    <p class="small text-secondary mb-0" style="line-height:1.7;">
-        Phone verification is optional. You can complete it later from
-        your account settings if you have added a phone number.
-    </p>
-
 </div>
 
-<div class="text-center">
+<div class="verification-tip mb-4">
+    <div class="verification-tip-icon">✓</div>
+
+    <div>
+        <div class="verification-tip-title">
+            What happens after verification?
+        </div>
+
+        <p class="verification-tip-text">
+            Once you confirm your email, PupilAura will sign you in
+            and take you to the appropriate account dashboard.
+        </p>
+    </div>
+</div>
+
+<div class="text-center mt-4">
     <a href="{% url 'accounts:user_logout' %}"
-       class="small fw-semibold">
+       class="verification-secondary-link">
         Sign out of this account
     </a>
 </div>
@@ -75,6 +175,6 @@ One final step before accessing your PupilAura dashboard.
 
 {% block auth_footer %}
 <div class="auth-footer">
-    Need help? Contact PupilAura support.
+    Your learning journey starts here.
 </div>
 {% endblock %}
