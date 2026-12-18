@@ -453,9 +453,4 @@ class Migration(migrations.Migration):
         ("play_learn", "0008_seed_brave_boy_chapters_2_to_5"),
     ]
 
-    operations = [
-        migrations.RunPython(
-            complete_and_publish_story,
-            reverse_complete_and_publish,
-        ),
-    ]
+    operations = []
