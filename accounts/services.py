@@ -150,10 +150,16 @@ def verify_email_token(token):
     if token_last_login != current_last_login:
         return None, "invalid"
 
-    if not user.email_verified:
-        user.email_verified = True
-        user.save(update_fields=["email_verified"])
+    if if not user.email_verified:
+    user.email_verified = True
+    user.last_login = timezone.now()
 
+    user.save(
+        update_fields=[
+            "email_verified",
+            "last_login",
+        ]
+    )
     return user, "success"
 
 
