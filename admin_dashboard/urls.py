@@ -42,17 +42,6 @@ urlpatterns = [
 
     path("", dashboard_views.dashboard, name="dashboard"),
 
-   path(
-    "neon-migration/",
-    neon_migration.run_neon_migrations,
-    name="neon_migration",
-),
-path(
-    "neon-data-transfer/",
-    neon_data_transfer.transfer_operational_data_to_neon,
-    name="neon_data_transfer",
-),
-
     # DEDICATED DOCUMENT UPLOAD CENTRE
 path(
     "documents/upload/",
