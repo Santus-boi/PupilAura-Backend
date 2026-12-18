@@ -411,6 +411,4 @@ class Migration(migrations.Migration):
         ("exam_prep", "0006_seed_nigerian_examinations"),
     ]
 
-    operations = [
-        migrations.RunPython(seed_cell_pilot, migrations.RunPython.noop),
-    ]
+    operations = []
