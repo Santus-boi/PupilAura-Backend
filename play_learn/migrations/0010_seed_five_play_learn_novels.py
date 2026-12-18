@@ -70,9 +70,4 @@ class Migration(migrations.Migration):
         ("play_learn", "0009_complete_and_publish_brave_boy"),
     ]
 
-    operations = [
-        migrations.RunPython(
-            seed_play_learn_novels,
-            reverse_seed_play_learn_novels,
-        ),
-    ]
+    operations = []
