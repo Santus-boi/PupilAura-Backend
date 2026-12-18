@@ -222,9 +222,4 @@ class Migration(migrations.Migration):
         ("learning", "0014_curriculummaterial"),
     ]
 
-    operations = [
-        migrations.RunPython(
-            seed_curriculum,
-            migrations.RunPython.noop,
-        ),
-    ]
+    operations = []
