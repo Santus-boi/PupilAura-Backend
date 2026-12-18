@@ -9,7 +9,7 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.shortcuts import redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .models import User, StudentProfile, ParentProfile
 from .services import (
@@ -60,9 +60,6 @@ def _render_register(request):
 def register(request):
     """
     Unified public registration for students and parents.
-
-    Registration creates an unverified account, sends the verification
-    email, signs the user in and redirects to the verification page.
     """
 
     if request.user.is_authenticated:
@@ -268,13 +265,21 @@ def user_login(request):
     return _dashboard_redirect(user)
 
 
+@require_http_methods(["GET", "POST"])
 def verify_email(request, token):
     """
-    Verify the email address and automatically sign in the account.
+    GET displays a confirmation page without consuming the token.
 
-    The signed verification token is time-limited and can only verify
-    an account once.
+    POST validates the token, verifies the email and automatically
+    signs the user in.
     """
+
+    if request.method == "GET":
+        return render(
+            request,
+            "accounts/verify_email_confirm.html",
+            {"token": token},
+        )
 
     user, status = verify_email_token(token)
 
