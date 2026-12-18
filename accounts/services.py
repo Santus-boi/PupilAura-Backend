@@ -34,9 +34,15 @@ def send_verification_email(user, request):
 
     token = signing.dumps(
         {
-            "user_id": user.pk,
-            "email": user.email,
-        },
+    "version": 2,
+    "user_id": user.pk,
+    "email": user.email,
+    "last_login": (
+        user.last_login.isoformat()
+        if user.last_login
+        else None
+    ),
+},
         salt=EMAIL_TOKEN_SALT,
     )
 
@@ -92,10 +98,12 @@ def send_verification_email(user, request):
     return 1
 
 
+
 def verify_email_token(token):
     """
-    Validate an email verification token and activate email_verified.
+    Validate a time-limited, single-use email verification token.
     """
+
     try:
         payload = signing.loads(
             token,
@@ -112,6 +120,9 @@ def verify_email_token(token):
     if not isinstance(payload, dict):
         return None, "invalid"
 
+    if payload.get("version") != 2:
+        return None, "invalid"
+
     user_id = payload.get("user_id")
     email = payload.get("email")
 
@@ -124,6 +135,19 @@ def verify_email_token(token):
     ).first()
 
     if user is None:
+        return None, "invalid"
+
+    token_last_login = payload.get("last_login")
+
+    current_last_login = (
+        user.last_login.isoformat()
+        if user.last_login
+        else None
+    )
+
+    # A successful login changes last_login and invalidates
+    # this verification link.
+    if token_last_login != current_last_login:
         return None, "invalid"
 
     if not user.email_verified:
