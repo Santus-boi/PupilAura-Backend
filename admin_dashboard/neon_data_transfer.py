@@ -5,7 +5,9 @@ from django.contrib.auth.hashers import identify_hasher, make_password
 from django.db import connections, transaction
 from django.http import HttpResponse
 from django.utils.html import escape
-from django.views.decorators.http import require_POST
+from django.middleware.csrf import get_token
+from django.views.decorators.http import require_http_methods
+from psycopg2.extras import Json
 
 
 TABLES = [
@@ -26,13 +28,27 @@ TABLES = [
 
 
 @login_required
-@require_POST
+@require_http_methods(["GET", "POST"])
 def transfer_operational_data_to_neon(request):
     if not request.user.is_superuser:
         return HttpResponse("Access denied.", status=403)
 
     if "neon" not in settings.DATABASES:
         return HttpResponse("Neon is not configured.", status=500)
+
+    if request.method == "GET":
+        token = escape(get_token(request))
+        return HttpResponse(
+            "<h2>Transfer essential PupilAura data to Neon</h2>"
+            "<p>This copies accounts, profiles, programme enrolments "
+            "and payment records. Educational content is excluded.</p>"
+            "<p>Plaintext passwords will be disabled and webhook "
+            "payloads redacted.</p>"
+            "<form method='post'>"
+            f"<input type='hidden' name='csrfmiddlewaretoken' value='{token}'>"
+            "<button type='submit'>Start transfer</button>"
+            "</form>"
+        )
 
     source = connections["default"]
     target = connections["neon"]
@@ -44,31 +60,28 @@ def transfer_operational_data_to_neon(request):
 
         source_rows = {}
 
-        # Read and validate everything before writing anything.
+        # Read source data and check that Neon is empty.
         with source.cursor() as src, target.cursor() as dst:
             for table in TABLES:
-                src.execute(
-                    f'SELECT * FROM "{table}" ORDER BY id'
-                )
-                columns = [c[0] for c in src.description]
+                src.execute(f'SELECT * FROM "{table}" ORDER BY id')
+                columns = [column[0] for column in src.description]
+
                 source_rows[table] = [
                     dict(zip(columns, row))
                     for row in src.fetchall()
                 ]
 
-                dst.execute(
-                    f'SELECT COUNT(*) FROM "{table}"'
-                )
+                dst.execute(f'SELECT COUNT(*) FROM "{table}"')
                 existing = dst.fetchone()[0]
 
                 if existing:
                     return HttpResponse(
-                        f"Safety stop: {table} already contains "
-                        f"{existing} records in Neon. Nothing copied.",
+                        f"Safety stop: {table} already has "
+                        f"{existing} Neon records. Nothing copied.",
                         status=409,
                     )
 
-        # All Neon inserts happen in one transaction.
+        # Copy all selected records in one Neon transaction.
         with transaction.atomic(using="neon"):
             with target.cursor() as dst:
                 for table in TABLES:
@@ -85,7 +98,7 @@ def transfer_operational_data_to_neon(request):
 
                     if table == "payments_webhookevent":
                         for row in rows:
-                            row["payload"] = {}
+                            row["payload"] = Json({})
 
                     if table == "accounts_user":
                         for row in rows:
@@ -98,9 +111,9 @@ def transfer_operational_data_to_neon(request):
 
                     columns = list(rows[0].keys())
 
-                    quoted = ", ".join(
-                        target.ops.quote_name(c)
-                        for c in columns
+                    quoted_columns = ", ".join(
+                        target.ops.quote_name(column)
+                        for column in columns
                     )
 
                     placeholders = ", ".join(
@@ -110,18 +123,18 @@ def transfer_operational_data_to_neon(request):
                     sql = (
                         f"INSERT INTO "
                         f"{target.ops.quote_name(table)} "
-                        f"({quoted}) VALUES ({placeholders})"
+                        f"({quoted_columns}) "
+                        f"VALUES ({placeholders})"
                     )
 
                     dst.executemany(
                         sql,
                         [
-                            [row.get(c) for c in columns]
+                            [row.get(column) for column in columns]
                             for row in rows
                         ],
                     )
 
-                    # Restore ID sequences.
                     if "id" in columns:
                         dst.execute(
                             "SELECT setval("
@@ -139,18 +152,18 @@ def transfer_operational_data_to_neon(request):
                     )
 
         return HttpResponse(
-            "<h2>Transfer completed</h2>"
-            "<pre>" + escape("\n".join(report)) + "</pre>"
-            "<p>Plaintext-password accounts require password resets. "
-            "Webhook payloads were redacted. Educational content "
-            "was not copied.</p>"
+            "<h2>Transfer completed</h2><pre>"
+            + escape("\n".join(report))
+            + "</pre><p>Render source database was not modified. "
+            "Educational content was not copied. Accounts with "
+            "disabled passwords require password resets.</p>"
         )
 
     except Exception as error:
         return HttpResponse(
             "<h2>Transfer failed</h2><pre>"
             + escape(str(error))
-            + "</pre><p>Neon transaction rolled back. "
-            "Render source unchanged.</p>",
+            + "</pre><p>The Neon transaction was rolled back. "
+            "The Render source was not modified.</p>",
             status=500,
         )
