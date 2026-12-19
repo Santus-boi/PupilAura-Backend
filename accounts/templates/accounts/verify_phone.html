@@ -8,60 +8,104 @@
 {% block auth_heading %}Verify your phone{% endblock %}
 
 {% block auth_subheading %}
-Enter the six-digit verification code sent to your phone number.
+Confirm your phone number to help secure your PupilAura account.
 {% endblock %}
 
 {% block auth_content %}
 
+<style>
+    .phone-verify-icon {
+        width: 76px;
+        height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 24px;
+        border-radius: 50%;
+        background: #eaf4ff;
+        color: #2563eb;
+        font-size: 2rem;
+    }
+
+    .otp-input {
+        min-height: 64px;
+        border: 1px solid #dce3ed;
+        border-radius: 12px;
+        background: #f8fafc;
+        font-size: 1.65rem;
+        font-weight: 700;
+        letter-spacing: 12px;
+        padding-left: 20px;
+    }
+
+    .otp-input:focus {
+        background: #fff;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+    }
+
+    .phone-info {
+        padding: 15px;
+        border: 1px solid #e5eaf1;
+        border-radius: 12px;
+        background: #f8fafc;
+    }
+</style>
+
 <div class="text-center mb-4">
-    <div class="mx-auto d-flex align-items-center justify-content-center rounded-circle"
-         style="width:76px;height:76px;background:#4169f51a;color:#4169f5;font-size:2rem;">
-        ✓
-    </div>
+    <div class="phone-verify-icon">✓</div>
+
+    <h5 class="fw-bold mb-2">One more security step</h5>
+
+    <p class="text-muted small mb-0">
+        Enter the six-digit code sent to your phone number.
+    </p>
 </div>
 
 <form method="post">
     {% csrf_token %}
 
     <div class="mb-4">
-        <label for="otp" class="form-label">
-            Six-digit verification code
+        <label for="otp" class="form-label fw-semibold">
+            Verification code
         </label>
 
         <input
-            class="form-control text-center"
+            class="form-control otp-input text-center"
             type="text"
             id="otp"
             name="otp"
             inputmode="numeric"
             pattern="[0-9]{6}"
             maxlength="6"
+            minlength="6"
             autocomplete="one-time-code"
             placeholder="000000"
-            style="font-size:1.5rem;letter-spacing:10px;font-weight:800;"
             required
         >
 
         <div class="form-text mt-2">
-            Enter all six digits of your verification code.
+            Enter all six digits. Do not share this code with anyone.
         </div>
     </div>
 
-    <button class="btn btn-primary w-100" type="submit">
+    <button class="btn btn-primary w-100 py-3" type="submit">
         Verify Phone Number
     </button>
 </form>
 
-<div class="my-4 text-center">
-    <div class="text-secondary small mb-3">
-        Didn't receive a code?
-    </div>
+<div class="phone-info mt-4 text-center">
+    <p class="small fw-semibold mb-1">Didn't receive your code?</p>
+
+    <p class="small text-muted mb-3">
+        Check your phone's messages before requesting another code.
+    </p>
 
     <form method="post" action="{% url 'accounts:send_phone_verification' %}">
         {% csrf_token %}
 
         <button class="btn btn-outline-primary w-100" type="submit">
-            Send Another Code
+            Resend Verification Code
         </button>
     </form>
 </div>
