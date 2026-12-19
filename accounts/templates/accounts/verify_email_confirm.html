@@ -3,50 +3,95 @@
 
 {% block title %}Confirm Email | PupilAura{% endblock %}
 
-{% block auth_eyebrow %}ACCOUNT VERIFICATION{% endblock %}
+{% block auth_eyebrow %}SECURE ACCOUNT ACTIVATION{% endblock %}
 
 {% block auth_heading %}Confirm your email{% endblock %}
 
 {% block auth_subheading %}
-You're one step away from accessing your PupilAura account.
+One final confirmation is needed to activate your PupilAura account.
 {% endblock %}
 
 {% block auth_content %}
 
-<div class="text-center mb-4">
-    <div class="mx-auto d-flex align-items-center justify-content-center rounded-circle"
-         style="width:82px;height:82px;background:#edf3ff;color:#4169f5;font-size:2.2rem;">
-        ✓
-    </div>
-</div>
+<style>
+    .confirm-icon {
+        width: 88px;
+        height: 88px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 25px;
+        border-radius: 26px;
+        background: #edf3ff;
+        color: #4169f5;
+        font-size: 2.5rem;
+    }
 
-<div class="text-center mb-4">
+    .confirm-info {
+        padding: 18px;
+        margin-bottom: 25px;
+        border: 1px solid #e5eaf3;
+        border-radius: 14px;
+        background: #f8faff;
+        color: #66738a;
+        font-size: .88rem;
+        line-height: 1.75;
+    }
+
+    .confirm-action {
+        min-height: 52px;
+        font-weight: 750;
+    }
+
+    .confirm-security {
+        color: #8993a5;
+        font-size: .78rem;
+        line-height: 1.6;
+    }
+</style>
+
+<div class="text-center">
+
+    <div class="confirm-icon">
+        <span aria-hidden="true">✓</span>
+    </div>
+
     <h5 class="fw-bold mb-2" style="color:#17213b;">
-        Verify your email address
+        You're almost there!
     </h5>
 
-    <p class="text-secondary mb-0" style="line-height:1.8;">
-        Confirm that you own this email address to activate your
-        PupilAura account.
+    <p class="text-secondary mb-4" style="line-height:1.8;">
+        Click the button below to confirm your email address
+        and activate your PupilAura account.
     </p>
+
+</div>
+
+<div class="confirm-info">
+    <strong style="color:#17213b;">What happens next?</strong>
+    <br>
+    Your email address will be verified, you'll be signed in
+    automatically, and you'll be redirected to your account dashboard.
 </div>
 
 <form method="POST"
       action="{% url 'accounts:verify_email' token=token %}">
     {% csrf_token %}
 
-    <button type="submit" class="btn btn-primary w-100">
-        Verify email and continue
+    <button type="submit"
+            class="btn btn-primary w-100 confirm-action">
+        Confirm email and continue
     </button>
 </form>
 
 <div class="text-center mt-4">
-    <p class="small text-secondary mb-2">
-        Didn't create a PupilAura account?
+    <p class="confirm-security mb-2">
+        If you did not create this account, you can safely leave this page.
     </p>
 
-    <a href="{% url 'accounts:user_login' %}" class="small fw-semibold">
-        Go to sign in
+    <a href="{% url 'accounts:user_login' %}"
+       class="small fw-semibold">
+        Return to sign in
     </a>
 </div>
 
